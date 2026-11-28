@@ -15,6 +15,7 @@ import * as X from './gtaextras.js';
 import * as C from './citylayout.js';
 import { climbStep, formatTime } from './climblogic.js';
 import { getGta, setGta } from './gtastore.js';
+import * as CTm from './gtacontracts.js';
 
 const _w = new THREE.Vector3(), _d = new THREE.Vector3();
 let probe = null;
@@ -97,6 +98,12 @@ export function createGtaProps(o) {
         dot(C.CRANE.x, C.CRANE.z, '#ffb020', 6, 'C');
         for (const b of api.bags()) if (!b.got) dot(b.x, b.z, '#ffd060', 7, '$');
         if (api.vehicles) for (const v of api.vehicles()) dot(v.x, v.z, '#7ad0ff', 6, 'V');
+        const deal = api.deal && api.deal();   // cele najbliższego niezaliczonego zlecenia: dwa jasne pierścienie na mapie i skrót zlecenia
+        if (deal) {
+            const tg = CTm.contractTargets(deal.id, { climbs: spots.climb.map(q => ({ x: q.pad[0], z: q.pad[2] })).concat([{ x: C.CRANE.x, z: C.CRANE.z }]), pickups: api.pickups ? api.pickups() : [], bags: api.bags() });
+            x.strokeStyle = '#00ffd0'; x.lineWidth = 2; for (const t of tg) { const p = X.mapXY(t.x, t.z); x.beginPath(); x.arc(p[0], p[1], 12, 0, 7); x.stroke(); x.beginPath(); x.arc(p[0], p[1], 17, 0, 7); x.stroke(); }
+            x.textAlign = 'left'; x.fillStyle = '#00ffd0'; x.font = '13px monospace'; x.fillText('DEAL: ' + deal.text.slice(0, 54), 14, 74);
+        }
         const me = c;
         for (const q of api.cops()) if (Math.hypot(q.x - me.x, q.z - me.z) < 45) dot(q.x, q.z, '#ff3a3a', 4);
         const h = api.heli(); if (h) dot(h.x, h.z, '#ff3a3a', 8, 'H');
