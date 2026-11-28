@@ -172,7 +172,7 @@ export function build() {
         addHeat: (v) => { if (isAuth()) S.sim.addHeat('me', v); else send({ k: 'ev', kind: 'alarm' }); },
         setSight: (m) => { if (isAuth()) S.sim.sightMul.me = m; else { if (m < 1 && !S.disSent) send({ k: 'ev', kind: 'dis' }); S.disSent = m < 1; } },
         setPower: (on) => { if (on !== S.powerOn) { S.powerOn = on; applyLights(); if (isAuth()) powerZone(on ? 45 : 0); else if (on) send({ k: 'ev', kind: 'power' }); } },
-        vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id)).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
+        vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
         eggs: () => secretsInfo()
     } });
     S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const b = S.buildings.find(q => q.name === id), c = b ? HS.centerOf(b) : null; S.sim.addHeat('me', HS.HEIST.HEAT[id]); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist' }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
@@ -477,7 +477,7 @@ function hostShot(id, sh, checked, wId) {
     }
     if (id === 'me' && landed) S.hitMark = { t: DL.DMG.HIT_SHOW, text: DL.hitText(shown.zone, shown.dmg, kill) };   // znacznik trafienia u strzelca: HIT 25% / HEADSHOT 50% / KILL (strzelba: suma pocisków)
     const o2 = sh.o.map(v => +v.toFixed(2)), fxEnd = shown ? shown.end : ends[0];
-    send({ k: 'fx', s: toNet(id), o: o2, e: fxEnd.map(v => +v.toFixed(2)), h: shown && shown.res.kind === 'player' ? toNet(shown.res.id) : null, z: shown && shown.zone === 'head' ? 'h' : 'b', kill, c: shown && shown.res.kind === 'cop' ? 1 : 0, cb: body });
+    send({ k: 'fx', s: toNet(id), o: o2, e: fxEnd.map(v => +v.toFixed(2)), h: shown && shown.res.kind === 'player' ? toNet(shown.res.id) : null, z: shown && shown.zone === 'head' ? 'h' : 'b', kill, c: shown && shown.res.kind === 'cop' ? 1 : 0, cb: body, p: shown ? Math.min(100, shown.dmg) : 0 });
     for (const e of ends.slice(1)) send({ k: 'fx', s: toNet(id), o: o2, e: e.map(v => +v.toFixed(2)), h: null, z: 'b', kill: false, c: 0, cb: null });   // reszta pocisków strzelby to same ślady
     if (id !== 'me' || dirs.length > 1) { for (const e of (id !== 'me' ? ends : ends.slice(1))) drawTracer(sh.o, e); }
     if (id !== 'me') { camera.getWorldPosition(_p); if (Math.hypot(_p.x - sh.o[0], _p.z - sh.o[2]) < 45) SFX.shot(); }
@@ -846,14 +846,14 @@ function onNet(msg, from) {
         }
         { const veh = VL.cleanVehicles(msg.veh); S.fleet = VL.newFleet().map(c => { const e = veh.find(q => q.car === c.id); return e ? { id: c.id, occ: fromNet(e.occ), route: e.route, t0: S.clock - e.age, stop: e.stop } : c; }); { const nb = BL.cleanBlocks(msg.rb); if (BL.newNodes(S.rbSeen ? S.blocks.nodes : null, nb).length) S.flags.block = true; S.rbSeen = true; S.blocks = { nodes: nb, quiet: 0 }; } }
         setNight(msg.nt); if (msg.pw === 1 || msg.pw === 0) { const on = msg.pw === 1; if (on !== S.powerOn && !S.gx.debug().power) { S.powerOn = on; applyLights(); } }
-        const hpm = GU.cleanHp(msg.hp); if (Number.isFinite(hpm[N.myId()])) S.gunS.me.hp = hpm[N.myId()]; { const my = GU.cleanShells(msg.sg)[N.myId()] || 0, me = S.gunS.me; if (my > 0) { if (me.weapon !== 'shotgun') { GU.grantShotgun(me, S.clock); toast('SHOTGUN! 8 shells.', '#ffb060'); } me.shells = my; } else if (me.weapon === 'shotgun') { me.weapon = 'pistol'; me.shells = 0; me.ammo = me.pAmmo; me.reloadAt = -1; } } if (msg.m === 'coop' || msg.m === 'ffa') S.mode = msg.m;
+        const hpm = GU.cleanHp(msg.hp); if (Number.isFinite(hpm[N.myId()])) S.gunS.me.hp = hpm[N.myId()]; { const sy = GU.syncShells(S.gunS.me, GU.cleanShells(msg.sg)[N.myId()] || 0, S.sgLast || 0, S.clock); S.sgLast = sy.last; if (sy.granted) toast('SHOTGUN! 8 shells.', '#ffb060'); } if (msg.m === 'coop' || msg.m === 'ffa') S.mode = msg.m;
         const mh = heats[N.myId()]; if (mh) { S.sim.heats.me = { v: mh.v, seenT: 0 }; S.sim.hiddenNow.me = mh.hidden; }
     } else if (msg.k === 'fx') {
         const fx = GU.cleanFx(msg); if (!fx) return;
         pedShot(fx.o, fx.e);   // także własne strzały gościa wracają tu jako `fx`
         if (fromNet(fx.s) !== 'me') { drawTracer(fx.o, fx.e); camera.getWorldPosition(_p); if (Math.hypot(_p.x - fx.o[0], _p.z - fx.o[2]) < 45) SFX.shot(); }
         if (fx.hit === N.myId()) { S.hurtT = 0.45; buzz('both', 0.7, 120); }
-        if (fromNet(fx.s) === 'me' && (fx.hit || fx.cop || fx.kill)) S.hitMark = { t: DL.DMG.HIT_SHOW, text: DL.hitText(fx.zone, GU.damageOf(fx.zone), fx.kill) };
+        if (fromNet(fx.s) === 'me' && (fx.hit || fx.cop || fx.kill)) S.hitMark = { t: DL.DMG.HIT_SHOW, text: DL.hitText(fx.zone, fx.dmg > 0 ? fx.dmg : GU.damageOf(fx.zone), fx.kill) };
         if (fx.body) S.corp.spawn('c' + fx.body[0].toFixed(1) + ',' + fx.body[1].toFixed(1), fx.body[0], fx.body[1], { kind: 'cop', yaw: fx.body[2] });
     } else if (msg.k === 'hit') {   // potrącenie autem (host): czerwony błysk ofiary, znacznik RUN OVER u sprawcy, ciało zabitego policjanta
         const ht = GU.cleanHit(msg); if (!ht) return;

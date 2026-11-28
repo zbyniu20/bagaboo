@@ -78,7 +78,7 @@ export function cleanFx(m) {
     if (!m || typeof m !== 'object') return null;
     const o = vec(m.o), e = vec(m.e), s = tidy(m.s); if (!o || !e || !s) return null;
     const cb = Array.isArray(m.cb) && m.cb.length === 3 && m.cb.every(fin) && Math.abs(m.cb[0]) < GUN.MAX_COORD && Math.abs(m.cb[1]) < GUN.MAX_COORD && Math.abs(m.cb[2]) <= 7 ? [m.cb[0], m.cb[1], m.cb[2]] : null;   // ciało zabitego policjanta: x, z, kierunek upadku
-    return { s: s, o: o, e: e, hit: m.h ? tidy(m.h) : null, zone: m.z === 'h' ? 'head' : 'body', kill: !!m.kill, cop: !!m.c, body: cb };
+    return { s: s, o: o, e: e, hit: m.h ? tidy(m.h) : null, zone: m.z === 'h' ? 'head' : 'body', kill: !!m.kill, cop: !!m.c, body: cb, dmg: fin(m.p) ? Math.max(0, Math.min(100, Math.round(m.p))) : 0 };
 }
 export function cleanHp(o) {
     const out = {}; if (!o || typeof o !== 'object' || Array.isArray(o)) return out; let n = 0;
@@ -133,5 +133,16 @@ export function damageFor(wp, zone, t) {
 export function cleanShells(o) {
     const out = {}; if (!o || typeof o !== 'object' || Array.isArray(o)) return out; let n = 0;
     for (const k of Object.keys(o)) { if (n >= 10) break; const id = tidy(k); if (id && fin(o[k])) { out[id] = Math.max(0, Math.min(WEAPONS.shotgun.shells, Math.floor(o[k]))); n++; } }
+    return out;
+}
+// Gość: zgodność lokalnej broni z migawką hosta. Naboje hosta (`host`) są prawdą, ale spóźniona migawka (wysłana przed przetworzeniem ostatniego strzału) wciąż pokazuje stare naboje, więc broń przyznaje się DOPIERO przy WZROŚCIE
+// liczby naboi względem poprzedniej migawki (`last`): prawdziwe podniesienie to 0 -> 8, uzupełnienie też rośnie. Zwraca { granted, last }; granted = pokaż napis o nowej broni.
+export function syncShells(me, host, last, now) {
+    const h = fin(host) ? Math.max(0, Math.min(WEAPONS.shotgun.shells, Math.floor(host))) : 0, l = fin(last) ? last : 0, out = { granted: false, last: h };
+    if (!me) return out;
+    if (h > 0) {
+        if (me.weapon === 'shotgun') me.shells = h;
+        else if (h > l) { grantShotgun(me, now); me.shells = h; out.granted = true; }
+    } else if (me.weapon === 'shotgun') { me.weapon = 'pistol'; me.shells = 0; me.ammo = me.pAmmo; me.reloadAt = -1; }
     return out;
 }

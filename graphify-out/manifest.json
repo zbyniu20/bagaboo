@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795888125.0452328,
-    "seen": 1795888294.7682884,
-    "ast_hash": "95a75311c21fc5efff178c98106d0e0e",
+    "mtime": 1795889567.1876924,
+    "seen": 1795889624.6586158,
+    "ast_hash": "2396b489aa21cbc787c2afec12748166",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10818,9 +10818,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1795888187.1134036,
-    "seen": 1795888294.7682028,
-    "ast_hash": "9079482c37d5f8d8643759b2a94feb0f",
+    "mtime": 1795889582.2760723,
+    "seen": 1795889624.6585329,
+    "ast_hash": "9ba2d305c148bba32843a34221d0f462",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10872,9 +10872,9 @@
     "semantic_hash": ""
   },
   "core/gunlogic.js": {
-    "mtime": 1795888125.038759,
-    "seen": 1795888294.7680058,
-    "ast_hash": "1b450228941aae5444e1d6e36c3fd077",
+    "mtime": 1795889550.1331997,
+    "seen": 1795889624.6582818,
+    "ast_hash": "b7306319760cf55eff00ac821578a41d",
     "semantic_hash": ""
   },
   "core/heli.js": {
@@ -11334,9 +11334,9 @@
     "semantic_hash": ""
   },
   "tests/shotgun.mjs": {
-    "mtime": 1795888187.0953958,
-    "seen": 1795888294.7683284,
-    "ast_hash": "0979a770ee8011fefab3f4baaa80655f",
+    "mtime": 1795888880.8941438,
+    "seen": 1795889624.658655,
+    "ast_hash": "767ebe4e6658a45294a2a487c0eb9544",
     "semantic_hash": ""
   },
   "package-lock.json": {
