@@ -5,11 +5,17 @@
 // ==========================================
 import { lineBlocked } from './cityai.js';
 export const GUN = { HP: 100, DMG: 25, HEAD_MUL: 2, RATE: 0.28, MAG: 12, RELOAD: 1.6, RANGE: 60, HEAD_R: 0.2, TORSO_R: 0.34, LEG_R: 0.3, ORIGIN_TOL: 2.5, RESPAWN: 5, PROTECT: 3, COP_EYE: 1.7, COP_HP: 100, MAX_COORD: 400 };
+// Bronie: pistolet (domyślny) i strzelba (z skrzyni w magazynie; 8 naboi, 2 w komorze, 6 pocisków na strzał). Parametry czyta host (tempo, magazynek, przeładowanie) i klient (ten sam wzór w lokalnym `shotCheck`).
+export const WEAPONS = {
+    pistol: { id: 'pistol', rate: GUN.RATE, mag: GUN.MAG, reload: GUN.RELOAD, pellets: 1 },
+    shotgun: { id: 'shotgun', rate: 0.9, mag: 2, reload: 2.2, pellets: 6, spread: 0.075, dmgMul: 0.4, near: 6, range: 24, shells: 8, perCar: 1 }
+};
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const vec = (a) => Array.isArray(a) && a.length === 3 && a.every(v => fin(v) && Math.abs(v) < GUN.MAX_COORD) ? a : null;
 export const modeFor = (diffId) => diffId === 'easy' ? 'coop' : 'ffa';
 export const friendlyFire = (mode) => mode === 'ffa';
-export const newShooter = () => ({ ammo: GUN.MAG, last: -9, reloadAt: -1, hp: GUN.HP, deadUntil: 0, protectUntil: 0 });
+export const newShooter = () => ({ ammo: GUN.MAG, last: -9, reloadAt: -1, hp: GUN.HP, deadUntil: 0, protectUntil: 0, weapon: 'pistol', shells: 0, pAmmo: GUN.MAG, gunAt: -999 });
+export const weaponOf = (sh) => (sh && WEAPONS[sh.weapon]) || WEAPONS.pistol;
 // Wiadomość strzału od klienta: tylko dwa trzyelementowe wektory ze skończonych liczb
 export function cleanShot(m) {
     if (!m || typeof m !== 'object') return null;
@@ -23,11 +29,14 @@ export function shotCheck(sh, shot, now, head) {
     if (now < sh.deadUntil) return { ok: false, reason: 'dead' };
     if (!head || !fin(head.x) || !fin(head.y) || !fin(head.z)) return { ok: false, reason: 'nohead' };
     if (Math.hypot(shot.o[0] - head.x, shot.o[1] - head.y, shot.o[2] - head.z) > GUN.ORIGIN_TOL) return { ok: false, reason: 'origin' };
-    if (sh.reloadAt >= 0) { if (now >= sh.reloadAt) { sh.ammo = GUN.MAG; sh.reloadAt = -1; } else return { ok: false, reason: 'reloading' }; }
-    if (now - sh.last < GUN.RATE * 0.8) return { ok: false, reason: 'rate' };
-    if (sh.ammo <= 0) { sh.reloadAt = now + GUN.RELOAD; return { ok: false, reason: 'empty' }; }
-    sh.ammo--; sh.last = now; if (sh.ammo === 0) sh.reloadAt = now + GUN.RELOAD;
-    return { ok: true };
+    const wp = weaponOf(sh);
+    if (sh.reloadAt >= 0) { if (now >= sh.reloadAt) { sh.ammo = wp.id === 'shotgun' ? Math.min(wp.mag, sh.shells) : wp.mag; sh.reloadAt = -1; } else return { ok: false, reason: 'reloading' }; }
+    if (now - sh.last < wp.rate * 0.8) return { ok: false, reason: 'rate' };
+    if (sh.ammo <= 0) { sh.reloadAt = now + wp.reload; return { ok: false, reason: 'empty' }; }
+    sh.ammo--; sh.last = now;
+    if (wp.id === 'shotgun') { sh.shells--; if (sh.shells <= 0) { sh.weapon = 'pistol'; sh.shells = 0; sh.ammo = sh.pAmmo; sh.reloadAt = -1; } else if (sh.ammo === 0) sh.reloadAt = now + wp.reload; }   // ostatni nabój oddany: wracasz do pistoletu z jego magazynkiem
+    else if (sh.ammo === 0) sh.reloadAt = now + wp.reload;
+    return { ok: true, weapon: wp.id };
 }
 function raySphere(o, d, c, r) {
     const ox = o[0] - c[0], oy = o[1] - c[1], oz = o[2] - c[2], b = ox * d[0] + oy * d[1] + oz * d[2], cc = ox * ox + oy * oy + oz * oz - r * r, disc = b * b - cc;
@@ -62,7 +71,7 @@ export function hurt(sh, dmg, now) {
     if (sh.hp <= 0) { sh.deadUntil = now + GUN.RESPAWN; return { hp: 0, dead: true, ignored: false }; }
     return { hp: sh.hp, dead: false, ignored: false };
 }
-export function revive(sh, now) { sh.hp = GUN.HP; sh.ammo = GUN.MAG; sh.reloadAt = -1; sh.deadUntil = 0; sh.protectUntil = now + GUN.PROTECT; }
+export function revive(sh, now) { sh.hp = GUN.HP; sh.ammo = GUN.MAG; sh.weapon = 'pistol'; sh.shells = 0; sh.pAmmo = GUN.MAG; sh.reloadAt = -1; sh.deadUntil = 0; sh.protectUntil = now + GUN.PROTECT; }
 // Efekt strzału od hosta (kreska śladu, trafienie, zabójstwo) i mapa życia: tylko skończone liczby i krótkie identyfikatory
 const tidy = (id) => { const s = typeof id === 'string' ? id.replace(/[^\w:.-]/g, '').slice(0, 48) : ''; return s || null; };
 export function cleanFx(m) {
@@ -84,4 +93,45 @@ export function cleanHit(m) {
     const v = m.v === null || m.v === undefined ? null : tidy(m.v), by = tidy(m.by); if ((m.v !== null && m.v !== undefined && !v) || !by || !fin(m.p)) return null;
     const cb = Array.isArray(m.cb) && m.cb.length === 3 && m.cb.every(fin) && Math.abs(m.cb[0]) < GUN.MAX_COORD && Math.abs(m.cb[1]) < GUN.MAX_COORD && Math.abs(m.cb[2]) <= 7 ? [m.cb[0], m.cb[1], m.cb[2]] : null;
     return { victim: v, by: by, pct: Math.round(Math.max(0, Math.min(100, m.p))), kill: !!m.kill, body: cb };
+}
+// ----- strzelba (WSZYSTKO rozstrzyga host: nigdy nie ufamy broni zgłoszonej przez klienta, wiadomość strzału jej nie niesie) -----
+// Przyznanie strzelby po podniesieniu skrzyni (host): ponowne podniesienie uzupełnia naboje; magazynek pistoletu jest zapamiętany na powrót
+export function grantShotgun(sh, now) {
+    if (!sh) return false; const w = WEAPONS.shotgun;
+    if (sh.weapon !== 'shotgun') sh.pAmmo = sh.reloadAt >= 0 ? GUN.MAG : Math.max(0, sh.ammo);
+    sh.weapon = 'shotgun'; sh.shells = w.shells; sh.ammo = w.mag; sh.reloadAt = -1; sh.gunAt = now; return true;
+}
+// Czy podniesienie jest dozwolone: żywy, głowa najwyżej `reach` m (poziomo) od skrzyni z WIDOKU HOSTA, nie częściej niż co `cooldown` s
+export function pickupCheck(sh, head, spot, now, reach, cooldown) {
+    if (!sh || !spot || !head || !fin(head.x) || !fin(head.z) || !fin(spot.x) || !fin(spot.z)) return { ok: false, reason: 'bad' };
+    if (now < sh.deadUntil) return { ok: false, reason: 'dead' };
+    if (Math.hypot(head.x - spot.x, head.z - spot.z) > (fin(reach) ? reach : 3.4)) return { ok: false, reason: 'far' };
+    if (now - sh.gunAt < (fin(cooldown) ? cooldown : 60)) return { ok: false, reason: 'cooldown' };
+    return { ok: true };
+}
+// Pociski strzelby: n jednostkowych kierunków w stożku wokół `d` (promień `spread` rad), deterministycznie z ziarna (mulberry32)
+export function pelletDirs(d, n, spread, seed) {
+    let a = (fin(seed) ? Math.floor(seed) : 1) >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const len = Math.hypot(d[0], d[1], d[2]) || 1, f = [d[0] / len, d[1] / len, d[2] / len];
+    const up = Math.abs(f[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0];
+    let e1 = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]]; const l1 = Math.hypot(e1[0], e1[1], e1[2]) || 1; e1 = e1.map(v => v / l1);
+    const e2 = [f[1] * e1[2] - f[2] * e1[1], f[2] * e1[0] - f[0] * e1[2], f[0] * e1[1] - f[1] * e1[0]], out = [];
+    for (let i = 0; i < n; i++) {
+        const r = Math.min(Math.max(fin(spread) ? spread : 0, 0), 0.3) * Math.sqrt(rnd()), th = rnd() * Math.PI * 2, c = Math.cos(th) * r, sn = Math.sin(th) * r;
+        const v = [f[0] + e1[0] * c + e2[0] * sn, f[1] + e1[1] * c + e2[1] * sn, f[2] + e1[2] * c + e2[2] * sn], l = Math.hypot(v[0], v[1], v[2]) || 1; out.push([v[0] / l, v[1] / l, v[2] / l]);
+    }
+    return out;
+}
+// Obrażenia jednego pocisku broni `wp` w strefie `zone` z odległości t: pistolet stały (głowa x2), strzelba bez premii za głowę i maleje liniowo od `near` do `range` m (poza zasięgiem 0)
+export function damageFor(wp, zone, t) {
+    if (!wp || wp.id !== 'shotgun') return damageOf(zone);
+    const base = GUN.DMG;   // pociski strzelby nie mają premii za głowę: sześć trafień w głowę z bliska to 120 i zabijałoby jednym strzałem; tak maksymalnie 60 na spust, dwa strzały zabijają
+    const k = !fin(t) ? 0 : t <= wp.near ? 1 : t >= wp.range ? 0 : 1 - (t - wp.near) / (wp.range - wp.near);
+    return k <= 0 ? 0 : Math.max(1, Math.round(base * wp.dmgMul * k));
+}
+// Naboje strzelby w migawce hosta: id -> 0..8 (tylko skończone liczby i krótkie identyfikatory, najwyżej 10 wpisów)
+export function cleanShells(o) {
+    const out = {}; if (!o || typeof o !== 'object' || Array.isArray(o)) return out; let n = 0;
+    for (const k of Object.keys(o)) { if (n >= 10) break; const id = tidy(k); if (id && fin(o[k])) { out[id] = Math.max(0, Math.min(WEAPONS.shotgun.shells, Math.floor(o[k]))); n++; } }
+    return out;
 }

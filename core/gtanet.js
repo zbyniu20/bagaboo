@@ -65,7 +65,7 @@ export function cleanRequest(m, bagIds) {
     if (m.k === 'take') return typeof m.b === 'string' && bagIds.includes(m.b) ? { k: 'take', b: m.b } : null;
     if (m.k === 'ev' && m.kind === 'board') return typeof m.car === 'string' && isCar(m.car) ? { k: 'ev', kind: 'board', car: m.car } : null;
     if (m.k === 'ev' && m.kind === 'drive') { const d = cleanDrive(m); return d ? { k: 'ev', kind: 'drive', car: d.car, route: d.route } : null; }
-    if (m.k === 'ev') return ['shout', 'ride', 'spray', 'alarm', 'heist', 'dis', 'power', 'deliver', 'dismount'].includes(m.kind) ? { k: 'ev', kind: m.kind } : null;
+    if (m.k === 'ev') return ['shout', 'ride', 'spray', 'alarm', 'heist', 'gun', 'dis', 'power', 'deliver', 'dismount'].includes(m.kind) ? { k: 'ev', kind: m.kind } : null;
     if (m.k === 'gbust') return { k: 'gbust' };
     return null;
 }
