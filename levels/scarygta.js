@@ -169,7 +169,7 @@ export function build() {
         addHeat: (v) => { if (isAuth()) S.sim.addHeat('me', v); else send({ k: 'ev', kind: 'alarm' }); },
         setSight: (m) => { if (isAuth()) S.sim.sightMul.me = m; else { if (m < 1 && !S.disSent) send({ k: 'ev', kind: 'dis' }); S.disSent = m < 1; } },
         setPower: (on) => { if (on !== S.powerOn) { S.powerOn = on; applyLights(); if (isAuth()) powerZone(on ? 45 : 0); else if (on) send({ k: 'ev', kind: 'power' }); } },
-        vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
+        vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id)).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
         eggs: () => secretsInfo()
     } });
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
@@ -180,7 +180,7 @@ export function build() {
     S.fdLast = {}; S.fdBad = {}; S.fdSeen = 0; S.fdIgnoreUntil = 0; S.peakStars = 0; S.track = {}; S.bustUntil = {}; S.rideUntil = {}; S.shoutAt = {}; S.netT = 0; S.lastHostMsg = 0; S.snap = null; S.sent = []; S.takeCd = {}; S.rideT = 0; S.gotPrev = 0;
     N.onLevelMsg(onNet);
     S.wx = WX.newWeather(Math.random, Math.random() < 0.5 ? 'clear' : 'drizzle'); S.weather = createWeather();   // pogoda lokalna: każdy klient ma własną
-    S.radio = RD.newRadio(); S.radioText = null; S.radioEnd = 0; S.flags = { swat: false, shot: false, busted: false, block: false };
+    S.radio = RD.newRadio(); S.fleetEv = RD.newFleetEvents(); S.patrolEv = RD.newPatrolEvents(); S.radioText = null; S.radioEnd = 0; S.flags = { swat: false, shot: false, busted: false, block: false };
     S.heli = HL.newHeli(); S.heliV = createHeli(); S.eyeOnMe = false;
     S.gunS = { me: GU.newShooter() }; S.mode = GU.modeFor(df.id); S.fx = []; S.feed = []; S.hurtT = 0; S.killer = null; S.gunMesh = null;
     buildFx(); L.onTrigger = (i) => fire(i);
@@ -526,7 +526,8 @@ function giveBag(b, who) {
 // Radio policyjne: komunikaty z radiologic.js jako napis w HUD i głos z formantów (ten sam syntezator co potwory), z trzaskiem na początku i końcu
 const RADIO_VOICE = { f0: 150, formant: 1.0, rate: 9, breath: 0.45 }, DJ_VOICE = { f0: 105, formant: 0.82, rate: 6, breath: 0.6 };   // DJ: niższy, wolniejszy, bardziej szeptany
 function radioTick(dt) {
-    const c = { stars: S.sim.starsOf('me'), heli: S.heli.mode !== 'away' && S.heli.mode !== 'leave', swat: S.flags.swat, shot: S.flags.shot, busted: S.flags.busted, block: S.flags.block };
+    const fe = RD.fleetEvents(S.fleetEv, cruisers()), driven = S.vehs.cars.filter(q => VL.isPolice(q.id) && q.free && q.free.driver).map(q => q.id);
+    const c = { stars: S.sim.starsOf('me'), heli: S.heli.mode !== 'away' && S.heli.mode !== 'leave', swat: S.flags.swat, shot: S.flags.shot, busted: S.flags.busted, block: S.flags.block, cruiser: fe.cruiser, down: fe.down, patrol: RD.patrolEvents(S.patrolEv, driven, roleOf('me') === 'cop') };
     S.flags.swat = S.flags.shot = S.flags.busted = S.flags.block = false;
     if (S.radioEnd > 0 && S.clock >= S.radioEnd) { S.radioEnd = 0; SFX.beep(1300, 0.04, 0.05); }
     const line = RD.radioStep(S.radio, dt, c);

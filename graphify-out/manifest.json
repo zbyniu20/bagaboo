@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795878281.9266958,
-    "seen": 1795878388.196597,
-    "ast_hash": "a180d522cd47ed4d843dece4ebed0955",
+    "mtime": 1795887406.1302702,
+    "seen": 1795887423.3431518,
+    "ast_hash": "3abe7bf8e2ff5c789e37c506dce29712",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795881008.9206212,
-    "seen": 1795881080.8048222,
-    "ast_hash": "fc7e4689112933a0153ea5a30775504c",
+    "mtime": 1795887366.0159404,
+    "seen": 1795887423.3428724,
+    "ast_hash": "ff5ee6f13b62f6f4167e7a9ef5e64599",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10818,9 +10818,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1795877709.956712,
-    "seen": 1795877766.009613,
-    "ast_hash": "cf6080173b7f5f7b38010c7dd62a01c1",
+    "mtime": 1795887354.3646984,
+    "seen": 1795887423.342789,
+    "ast_hash": "c4f5580c6bc2b90d34eb9ac2ca0585a4",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10902,9 +10902,9 @@
     "semantic_hash": ""
   },
   "core/radiologic.js": {
-    "mtime": 1795759771.0197926,
-    "seen": 1795760010.6072974,
-    "ast_hash": "02b90ef76b950ac0848ac4267d6353ec",
+    "mtime": 1795887300.2567499,
+    "seen": 1795887423.3426926,
+    "ast_hash": "b369d2400c7e046ed0dbebaea8f71905",
     "semantic_hash": ""
   },
   "core/weather.js": {
@@ -10926,9 +10926,9 @@
     "semantic_hash": ""
   },
   "core/gtaprops.js": {
-    "mtime": 1795728583.490751,
-    "seen": 1795730600.6942115,
-    "ast_hash": "1519f4e0b541d6aebd2d0a188b87d44b",
+    "mtime": 1795887354.3635182,
+    "seen": 1795887423.3425763,
+    "ast_hash": "16a0df22aac4c9f58ea087ac26e495a6",
     "semantic_hash": ""
   },
   "core/gtastore.js": {
@@ -11142,9 +11142,9 @@
     "semantic_hash": ""
   },
   "core/gtacontracts.js": {
-    "mtime": 1795812378.1206486,
-    "seen": 1795812404.4086442,
-    "ast_hash": "b19218d53db38faeb22ad6e6b8ab8108",
+    "mtime": 1795887354.3625917,
+    "seen": 1795887423.3425407,
+    "ast_hash": "8e48d8dba4d2385d6d13a74a98247f8a",
     "semantic_hash": ""
   },
   "tests/contracts.mjs": {
@@ -11304,9 +11304,9 @@
     "semantic_hash": ""
   },
   "tests/mshop.mjs": {
-    "mtime": 1795881041.6285336,
-    "seen": 1795881080.8048387,
-    "ast_hash": "0e047509e9c04a2686ad45078f945c33",
+    "mtime": 1795881198.727817,
+    "seen": 1795887423.3428884,
+    "ast_hash": "fc7fa05530be180f9d32b7945dad3902",
     "semantic_hash": ""
   },
   "package-lock.json": {

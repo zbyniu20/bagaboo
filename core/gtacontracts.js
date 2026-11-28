@@ -3,7 +3,7 @@
 // który liczy się WYŁĄCZNIE z tego, co klient zna lokalnie (własne gwiazdki z migawki, wysokość ciała, czy jedzie pickupem, faza nocy, własne torby, helikopter), więc działa też u gościa bez żadnej wiadomości sieciowej.
 // Nagroda raz na dobę za zlecenie (CT.REWARD) plus premia za komplet (CT.ALL_BONUS); wypłaca ją `completeContract`, a poziom NIE woła jej przy mutatorze ani w trakcie rundy trybu (bez farmienia).
 // Zapis: SAVE.gta.contracts { date, done: [id] } zawsze przez `normalizeContracts` (nowe pole musi być też w jawnej liście `normalizeGta`). Postęp bieżącego biegu (`newRun`) nie jest zapisywany.
-// 3D nie ma: telefon (mapa) pokazuje licznik i podpowiedź, napis dostajesz w toaście. Testy: tests/logic.mjs (blok "kontrakty"), w przeglądarce tests/contracts.mjs.
+// 3D nie ma: telefon (mapa) pokazuje licznik, podpowiedź i CELE najbliższego niezaliczonego zlecenia (`contractTargets`: kółka na mapie), napis dostajesz w toaście. Testy: tests/logic.mjs (blok "kontrakty"), w przeglądarce tests/contracts.mjs.
 // ==========================================
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
@@ -52,6 +52,15 @@ export function contractInfo(gta, today) {
     return { list: list, n: list.filter(q => q.done).length, total: list.length, next: next ? next.text : '' };
 }
 
+// Cele zlecenia do pokazania na mapie telefonu: czysta funkcja z układu (ctx: { climbs: [{x,z}], pickups: [{x,z}], bags: [{x,z,got}] }), nigdy ze stałych współrzędnych.
+// `cool` i `dark` NIE mają celu: pierwsze wymaga uniknięcia kabiny Pay n Spray (wskazanie jej kusiłoby do nieudanej próby), drugie zależy tylko od nocy. Najwyżej 8 punktów.
+export function contractTargets(id, ctx) {
+    const c = ctx || {}, pts = (a) => (Array.isArray(a) ? a : []).filter(p => p && fin(p.x) && fin(p.z)).map(p => ({ x: p.x, z: p.z }));
+    if (id === 'climb') return pts(c.climbs).slice(0, 8);
+    if (id === 'ride') return pts(c.pickups).slice(0, 8);
+    if (id === 'twin' || id === 'air') return pts((Array.isArray(c.bags) ? c.bags : []).filter(b => b && !b.got)).slice(0, 8);
+    return [];
+}
 // ----- detektory krokowe -----
 export const newRun = () => ({ hot: false, sprayedSince: false, dark: 'none', prevNight: 'calm', prevGot: 0 });
 // ev: { stars, sprayed (czy właśnie użyto Pay n Spray), y (wysokość ciała), arrived (dojazd pickupem, jednorazowo), night ('calm'|'blackout'|'horde'), busted, got (liczba toreb), heli (helikopter w powietrzu) }

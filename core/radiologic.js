@@ -12,6 +12,9 @@ export const LINES = {
     swat: { pri: 4, text: 'SWAT is on the ropes. Move in.' },
     block: { pri: 3, text: 'Roadblock in place. Nothing with wheels gets through.' },
     shots: { pri: 3, text: 'Shots fired. Shots fired.' },
+    cruiser: { pri: 3, text: 'Pursuit car rolling. He will not outrun a cruiser.' },
+    down: { pri: 2, text: 'Unit down. Cruiser disabled. Send another.' },
+    patrol: { pri: 2, text: 'Patrol car on the street. Suspect, pull over.' },
     busted: { pri: 5, text: 'Suspect in custody. Stand down.' },
     lost: { pri: 1, text: 'We lost him. Sweep the last known position.' },
     clear: { pri: 1, text: 'Suspect gone. All units return to patrol.' },
@@ -28,7 +31,7 @@ export function radioStep(st, dt, c, rnd) {
     if (c.stars > st.prevStars) { if (st.prevStars === 0) q('first'); if (c.stars >= 5 && st.prevStars < 5) q('up5'); else if (c.stars === 4) q('up4'); }
     if (c.stars < st.prevStars) q(c.stars === 0 ? 'clear' : 'lost');
     if (c.heli && !st.heli && c.stars >= 3) q('up3'); st.heli = !!c.heli;
-    if (c.block) q('block'); if (c.swat) q('swat'); if (c.shot) q('shots'); if (c.busted) q('busted');
+    if (c.block) q('block'); if (c.cruiser) q('cruiser'); if (c.down) q('down'); if (c.patrol) q('patrol'); if (c.swat) q('swat'); if (c.shot) q('shots'); if (c.busted) q('busted');
     st.prevStars = c.stars;
     if (c.stars > 0 && st.queue.length === 0) { st.idleT -= d; if (st.idleT <= 0) { st.idleT = RADIO.IDLE[0] + R() * (RADIO.IDLE[1] - RADIO.IDLE[0]); q('idle' + (1 + Math.floor(R() * 4))); } }
     if (st.cd > 0 || !st.queue.length) return null;
@@ -40,4 +43,18 @@ export function radioStep(st, dt, c, rnd) {
         return { key: key, text: LINES[key].text };
     }
     return null;
+}
+// Zdarzenia floty radiowozów z samej listy (host: własna flota, gość: migawka `pc` bez identyfikatorów, więc po LICZBACH): nowy radiowóz = więcej aut niż przed chwilą, wyłączony = więcej aut z hp <= 0.
+// Pierwsze wywołanie (np. po dołączeniu do trwającej gry) niczego nie zgłasza, tylko zapamiętuje stan.
+export const newFleetEvents = () => ({ init: false, n: 0, off: 0 });
+export function fleetEvents(st, cars) {
+    const list = Array.isArray(cars) ? cars : [], n = list.length, off = list.filter(c => c && typeof c.hp === 'number' && c.hp <= 0).length;
+    const out = { cruiser: st.init && n > st.n, down: st.init && off > st.off };
+    st.init = true; st.n = n; st.off = off; return out;
+}
+// Patrolowy pickup z nowym kierowcą (lista identyfikatorów aut policyjnych, którymi ktoś właśnie jedzie); sam policjant-gracz tego nie słyszy (`mine`), bo to jego drużyna
+export const newPatrolEvents = () => ({ init: false, driven: [] });
+export function patrolEvents(st, driven, mine) {
+    const list = Array.isArray(driven) ? driven.filter(x => typeof x === 'string') : [], fresh = list.some(id => !st.driven.includes(id));
+    const fire = st.init && fresh && !mine; st.init = true; st.driven = list; return fire;
 }
