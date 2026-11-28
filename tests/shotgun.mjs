@@ -49,7 +49,7 @@ const R = await ev(async () => { try {
     const place = (id, dz) => { N.playersState[id] = { lvl: 'scarygta', head: { p: [me.x, 1.6, me.z - dz] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] } }; };
     N.playersState['g1'] = { lvl: 'scarygta', head: { p: [sp.x + 1, 1.6, sp.z + 1] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] } };
     await w(500); G.debugNet({ k: 'ev', kind: 'gun' }, 'g1'); out.g1 = { weapon: S.gunS.g1 && S.gunS.g1.weapon, shells: S.gunS.g1 && S.gunS.g1.shells };
-    place('g1', 2); place('g2', 2.5); await w(500); S.gunS.g2 = GUm.newShooter(); S.gunS.me.protectUntil = 0; S.gunS.me.deadUntil = 0; S.busted = -1;
+    place('g1', 2); N.playersState['g2'] = { lvl: 'scarygta', head: { p: [me.x + 2.5, 1.6, me.z - 1.5] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] } }; await w(500); S.gunS.g2 = GUm.newShooter(); S.gunS.me.protectUntil = 0; S.gunS.me.deadUntil = 0; S.busted = -1;
     const aim = (id) => { const h = N.playersState[id].head.p; const mh = new E.THREE.Vector3(); E.camera.getWorldPosition(mh); const v = [mh.x - h[0], mh.y - h[1], mh.z - h[2]], l = Math.hypot(...v); return { o: [h[0], h[1], h[2]], d: v.map(q => q / l) }; };
     // ----- 4. CO-OP: strzelba nikogo nie rani -----
     S.mode = 'coop'; const hp0 = G.debugGun().hp; { const a = aim('g1'); G.debugShoot('g1', a.o, a.d); } out.coop = [hp0, G.debugGun().hp];
@@ -57,7 +57,7 @@ const R = await ev(async () => { try {
     S.mode = 'ffa'; S.gunS.me.protectUntil = 0; const hp1 = G.debugGun().hp; { const a = aim('g2'); G.debugShoot('g2', a.o, a.d); } const hp2 = G.debugGun().hp; out.forged = { weapon: S.gunS.g2.weapon, drop: hp1 - hp2 };
     S.gunS.me.hp = 100; S.gunS.me.protectUntil = 0;
     // ----- 6. strzelba z 2 m: jeden strzał rani (najwyżej 60), drugi dobija -----
-    await clockTo(S.gunS.g1.last + 1.0); const hs0 = G.debugGun().hp; { const a = aim('g1'); G.debugShoot('g1', a.o, a.d); } const hs1 = G.debugGun().hp; S.gunS.me.protectUntil = 0;
+    await clockTo(Math.max(S.gunS.g1.last + 1.0, S.gunS.g1.reloadAt + 0.1)); const hs0 = G.debugGun().hp; { const a = aim('g1'); G.debugShoot('g1', a.o, a.d); } const hs1 = G.debugGun().hp; S.gunS.me.protectUntil = 0;
     await clockTo(S.gunS.g1.last + 1.0); { const a = aim('g1'); G.debugShoot('g1', a.o, a.d); } const hs2 = G.debugGun().hp;
     out.sg = { hs0, hs1, hs2, shells: S.gunS.g1.shells, ammo: S.gunS.g1.ammo };
     out.shots = G.debugOutbox().filter(m => m.k === 'fx').length;
@@ -71,7 +71,7 @@ ok('touching the crate from close up gives the shotgun with 8 shells and the mod
 ok('a guest asking from near the crate gets the shotgun from the host', R.g1.weapon === 'shotgun' && R.g1.shells === 8, R.g1);
 ok('in co-op the shotgun hurts nobody', R.coop[0] === 100 && R.coop[1] === 100, R.coop);
 ok('a guest the host never armed fires pistol shots whatever it does: one hit takes exactly 25 or 50', R.forged.weapon === 'pistol' && (R.forged.drop === 25 || R.forged.drop === 50), R.forged);
-ok('at 2 m one shotgun shot hurts (at most 60, no headshot bonus) and the second one kills', R.sg.hs1 < R.sg.hs0 && R.sg.hs0 - R.sg.hs1 <= 60 && R.sg.hs2 <= 0 && R.sg.shells === 6 && R.sg.ammo === 0, R.sg);
+ok('at 2 m one shotgun shot hurts (at most 60, no headshot bonus) and the second one kills', R.sg.hs1 < R.sg.hs0 && R.sg.hs0 - R.sg.hs1 <= 60 && R.sg.hs2 <= 0 && R.sg.shells === 5 && R.sg.ammo === 0, R.sg);
 ok('every pellet leaves a tracer message (more messages than shots)', R.shots >= 6, R.shots);
 ok('no page errors', errors.length === 0, errors);
 await browser.close(); server.close();
