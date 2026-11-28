@@ -1630,5 +1630,17 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
             && /WL\.policeCares\(S\.sim\.starsOf\('me'\), S\.got\)/.test(g) && /WL\.policeCares\(S\.sim\.starsOf\(g\.id\), g\.carrying\)/.test(g)
             && /b\.reason === 'shot' \|\| b\.reason === 'gator'\) \{ S\.sim\.heats\.me = WL\.newHeat\(\); S\.sim\.calmCops\(\); \} else S\.sim\.heats\.me = WL\.afterBust/.test(b) && /b\.reason === 'shot' \|\| b\.reason === 'gator'\) \{ S\.sim\.heats\[b\.id\] = WL\.newHeat\(\); S\.sim\.calmCops\(\); \} else S\.sim\.heats\[b\.id\] = WL\.afterBust/.test(hb);
     })());
+    // --- poślizg wyprostowanego gracza (core/glidelogic.js) ---
+    const GLm = await import(url('core/glidelogic.js'));
+    check('glide: a gentle slide: from a 5 m/s run about a metre and about a second to a stop (not an instant stop, not a long ice slide), shorter for slower speeds, the speed only ever falls, and tiny speeds snap to zero', (() => {
+        const a = GLm.glideRun(5), b = GLm.glideRun(2), c = GLm.glideRun(0.04), v = { x: 3, z: 4 }; let mono = true, prev = 5; for (let i = 0; i < 200; i++) { const was = Math.hypot(v.x, v.z); GLm.glideStep(v, 1 / 90); if (Math.hypot(v.x, v.z) > was + 1e-12) mono = false; prev = was; }
+        return a.dist > 0.6 && a.dist <= 1.3 && a.time > 0.5 && a.time < 1.4 && b.dist < a.dist && b.dist > 0.2 && c.dist < 0.01 && mono && v.x === 0 && v.z === 0 && Math.abs(GLm.glideRun(5).dist - 5 * GLm.GLIDE.TAU) < 0.1;
+    })());
+    check('glide: only when upright (head within 0.25 m of the usual height); crouching, garbage and a missing reference keep the old hard braking, and the timestep drives the factor', GLm.isUpright(1.6, 1.65) && GLm.isUpright(1.5, 1.65) && !GLm.isUpright(1.3, 1.65) && !GLm.isUpright(NaN, 1.65) && !GLm.isUpright(1.6, undefined) && GLm.glideK(1 / 90) > 0.9 && GLm.glideK(1 / 90) < 1 && GLm.glideK(1 / 45) < GLm.glideK(1 / 90) && Math.abs(Math.pow(GLm.glideK(1 / 90), 90) - Math.exp(-1 / GLm.GLIDE.TAU)) < 1e-9 && GLm.glideK(NaN) === GLm.glideK(1 / 90));
+    check('glide: wired (the ground friction branch uses it only in VR, only after the run momentum ends, only while upright, off with SETTINGS.glide false, L.noGlide, L.noSlide or fly; hand on a surface, ropes and external moves are untouched; the setting is on by default)', (() => {
+        const pl = fs.readFileSync(path.join(ROOT, 'core/player.js'), 'utf8').replace(/\/\/.*$/gm, ''), se = fs.readFileSync(path.join(ROOT, 'core/settings.js'), 'utf8');
+        const br = pl.slice(pl.indexOf('else if (grounded && !ropeConstraint && !external.move && !handPushing)'), pl.indexOf('const cm = capMul();'));
+        return /const glide = !running && renderer\.xr\.isPresenting && SETTINGS\.glide !== false && !L\.noGlide && !L\.noSlide && !MOD\.fly && isUpright\(camera\.position\.y, standRef\)/.test(br) && /glideK\(1 \/ 90\)/.test(br) && /FRICTION_IDLE/.test(br) && /glide: true/.test(se) && /from '\.\/glidelogic\.js'/.test(pl);
+    })());
 }
 done('logic');

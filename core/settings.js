@@ -21,6 +21,7 @@ export const SETTINGS = Object.assign({
     jumpscares: true,  // nagłe straszenie na poziomach (poziom brutalności, core/intensitylogic.js); false = brak jumpscare'ów u tego gracza
     warned: false,     // czy gracz widział ekran ostrzeżenia i wybrał poziom brutalności (strona startowa pokazuje go raz)
     brightness: 1.0,   // jasność obrazu 0.6..1.8 (mnożnik ekspozycji)
+    glide: true,       // lekki poślizg wyprostowanego gracza po biegu i przy staniu (core/glidelogic.js); false = dawne twarde hamowanie
     driveAlign: true,  // w VR widok kierowcy skacze o 30° za kursem auta (core/alignlogic.js), żeby po skręcie nie patrzeć w bok
     snapTurn: false,   // obrót prawą gałką krokami co 30° zamiast płynnie (komfort VR)
     perfScale: 1.0,    // mnożnik rozdzielczości VR zapamiętany przez regulator wydajności (xrperf.js), 0.7..1

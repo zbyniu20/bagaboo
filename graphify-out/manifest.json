@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "core/player.js": {
-    "mtime": 1795875800.0042064,
-    "seen": 1795875919.4095995,
-    "ast_hash": "935b2c71fc5cc707c47060dafacba879",
+    "mtime": 1795877803.0215573,
+    "seen": 1795877939.3045344,
+    "ast_hash": "3af26b517fae946eb710dc12b3592451",
     "semantic_hash": ""
   },
   "core/presence.js": {
@@ -252,9 +252,9 @@
     "semantic_hash": "5dff5d507848ca2a0de7035c9d733172"
   },
   "core/settings.js": {
-    "mtime": 1795875800.0046852,
-    "seen": 1795875919.409626,
-    "ast_hash": "ee71a805fdc5420c08539d13ef4a5343",
+    "mtime": 1795877803.0221026,
+    "seen": 1795877939.3045652,
+    "ast_hash": "b7d33ad7b4124a457e0633d8416cd543",
     "semantic_hash": ""
   },
   "core/terminal.js": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1795876047.3004131,
-    "seen": 1795876211.0772948,
-    "ast_hash": "dd13a4924b4a8ee1a0e074372e422668",
+    "mtime": 1795877816.3732321,
+    "seen": 1795877939.305068,
+    "ast_hash": "f8b6756fbffca2c2f725b4237a7295d0",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795877718.872621,
-    "seen": 1795877766.009786,
-    "ast_hash": "5a5875a9c70d8e4af6e10f8a77da1fe8",
+    "mtime": 1795877852.0306702,
+    "seen": 1795877939.3047607,
+    "ast_hash": "27da688cafcb9f59439f503ad3243287",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10050,9 +10050,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1795876047.300835,
-    "seen": 1795876211.077072,
-    "ast_hash": "d52b99399fc7d6283c70163195b12d8d",
+    "mtime": 1795877816.3737159,
+    "seen": 1795877939.3048253,
+    "ast_hash": "01c7792faeefe6c6dfabf7a60814b832",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -11283,6 +11283,12 @@
     "mtime": 1795877709.9569736,
     "seen": 1795877766.0098248,
     "ast_hash": "8a2848dbff473f6aea280b158d2c1bd5",
+    "semantic_hash": ""
+  },
+  "core/glidelogic.js": {
+    "mtime": 1795877796.4893026,
+    "seen": 1795877939.3043656,
+    "ast_hash": "e2ad3c8e16b32527ee1eaa602e009aca",
     "semantic_hash": ""
   },
   "package-lock.json": {

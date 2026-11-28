@@ -12,6 +12,7 @@ import { MOD, BOOST_MULT, FLY_SPEED, PERSONAL, capMul } from './modstate.js';   
 import { SPEC } from './spectatelogic.js';
 import { TUT } from './tutoriallogic.js';
 import { newDive, diveStep } from './divelogic.js';
+import { glideK, GLIDE, isUpright } from './glidelogic.js';
 
 const radius = 0.35, gorillaStanceOffset = 0.35;   // widok wyżej, bo długie ręce goryla i tak sięgają podłogi
 const POWER = 1.0;            // siła trampolin i limit prędkości (1.0 = normalnie)
@@ -200,9 +201,12 @@ world.addEventListener('postStep', () => {
     updateSlide(p, v);
     if (sliding) { const k = Math.exp(-SLIDE_DRAG / 90); v.x *= k; v.z *= k; }   // ślizg: prawie bez tarcia
     else if (grounded && !ropeConstraint && !external.move && !handPushing) {   // dłoń na powierzchni steruje ruchem sama, bez tarcia
-        const k = simTime - lastPushTime < MOMENTUM_TIME ? FRICTION_RUN : FRICTION_IDLE;   // krótki poślizg po biegu, potem hamowanie
+        const running = simTime - lastPushTime < MOMENTUM_TIME;
+        const glide = !running && renderer.xr.isPresenting && SETTINGS.glide !== false && !L.noGlide && !L.noSlide && !MOD.fly && isUpright(camera.position.y, standRef);   // wyprostowany: delikatny poślizg (core/glidelogic.js), kucanie i dłoń na powierzchni bez zmian
+        const k = running ? FRICTION_RUN : (glide ? glideK(1 / 90) : FRICTION_IDLE);   // krótki poślizg po biegu, potem łagodne wytracanie (wyprostowany) albo hamowanie
         v.x *= k; v.z *= k;
-        if (k === FRICTION_IDLE) { if (Math.abs(v.x) < 0.08) v.x = 0; if (Math.abs(v.z) < 0.08) v.z = 0; }
+        if (glide) { if (Math.hypot(v.x, v.z) < GLIDE.STOP_V) { v.x = 0; v.z = 0; } }
+        else if (k === FRICTION_IDLE) { if (Math.abs(v.x) < 0.08) v.x = 0; if (Math.abs(v.z) < 0.08) v.z = 0; }
     }
     const cm = capMul();   // boost i duży goryl (BagaBooModMenu) podnoszą limity prędkości, normalnie 1
     const maxUp = (L.maxUp || 99) * cm; if (v.y > maxUp && simTime - lastTrampTime > 0.5) v.y = maxUp;   // limit prędkości w górę (trampoliny nadal wybijają wysoko)
