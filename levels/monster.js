@@ -16,7 +16,7 @@ import { loadGlbMonster } from '../core/glbmonster.js';
 import { BOT_KINDS } from '../core/glblogic.js';
 import { levelReward, getLook, SAVE, CURRENCY } from '../core/economy.js';
 import * as MSL from '../core/mshoplogic.js';
-import { getShop, buyItem, useRound, hasItem } from '../core/mshopstore.js';
+import { getShop, buyItem, buyPack, useRound, hasItem } from '../core/mshopstore.js';
 import { toast, Terminal, AMBER, AMBER_DIM, GOLD, OK_COL } from '../core/terminal.js';
 import { hands, setPlayerPosition } from '../core/player.js';
 import * as N from '../core/network.js';
@@ -195,22 +195,42 @@ const mapBoard = new Terminal((t) => {
 
 // Światło otoczenia mapy: preset razy mnożnik mapy (lobby jasne) razy Night eyes ze sklepu na mapach rund (lokalnie, tylko wygląd)
 const ambientMul = (md) => (md.hemiMul || 1) * (md.id === 'lobby' ? 1 : MSL.nightMul(getShop()));
-// Sklep w lobby: cztery przedmioty ułatwiające uciekinierowi grę, każdy ważny przez 5 rund (core/mshoplogic.js); wszystko lokalne
+// Sklep w lobby: przedmioty ułatwiające uciekinierowi grę; kupno dodaje 5 rund (najwyżej 10), pakiety to kilka przedmiotów taniej (core/mshoplogic.js); wszystko lokalne
 const shopBoard = new Terminal((t) => {
     t.background();
     if (!S) return;
-    const shop = getShop();
-    t.header('Runner shop', SAVE.wallet + ' ' + CURRENCY + '. Each item lasts ' + MSL.MSHOP.ROUNDS + ' rounds.', AMBER_DIM);
-    MSL.MSHOP.ITEMS.forEach((it, i) => {
-        const y = 140 + i * 112, left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id);
-        t.text(it.name, 40, y + 22, 34, left > 0 ? OK_COL : AMBER, 'left');
-        t.text(it.text, 40, y + 62, 21, AMBER_DIM, 'left');
-        if (left > 0) t.text('ACTIVE: ' + left + (left === 1 ? ' round left' : ' rounds left'), 740, y + 40, 28, OK_COL, 'center');
-        else t.btn('buy' + it.id, 560, y + 4, 420, 76, 'Buy ' + it.price + ' ' + CURRENCY, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' bought for ' + MSL.MSHOP.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : 'Cannot buy', '#ff6a6a'); }, { size: 26, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
+    const shop = getShop(), M = MSL.MSHOP, fail = (b) => toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : b.reason === 'full' ? 'Already at the ' + M.MAX + ' round limit' : 'Cannot buy', '#ff6a6a');
+    t.header('Runner shop', SAVE.wallet + ' ' + CURRENCY + '. Each buy adds ' + M.ROUNDS + ' rounds, max ' + M.MAX + '.', AMBER_DIM);
+    M.ITEMS.forEach((it, i) => {
+        const y = 118 + i * 76, left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id);
+        t.text(it.name, 40, y + 20, 30, left > 0 ? OK_COL : AMBER, 'left');
+        t.text(it.text, 40, y + 54, 21, AMBER_DIM, 'left');
+        t.text(left > 0 ? left + ' / ' + M.MAX + (left === 1 ? ' round' : ' rounds') : '', 640, y + 34, 24, OK_COL, 'center');
+        t.btn('buy' + it.id, 770, y + 2, 230, 66, r.reason === 'full' ? 'MAX' : (left > 0 ? '+' + M.ROUNDS + ' for ' : 'Buy ') + it.price, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' +' + M.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else fail(b); }, { size: 26, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
     });
-    t.text('Bought in the lobby, used when the round starts. Only you see and feel the effects.', 40, 604, 19, AMBER_DIM, 'left');
+    M.BUNDLES.forEach((b, i) => {
+        const r = MSL.canBuyBundle(shop, SAVE.wallet, b.id), save = MSL.bundleFull(b) - b.price;
+        t.btn('pack' + b.id, 30 + i * 494, 508, 470, 70, b.name + ' ' + b.price + ' (save ' + save + ')', () => { const q = buyPack(b.id); if (q.ok) { toast(b.name + ': +' + M.ROUNDS + ' rounds each', '#9aff60'); shopBoard.dirty = true; } else fail(q); }, { size: 24, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
+    });
+    t.text('Scout: radar, early, map. Gear: night eyes, boots. Only you feel the effects.', 40, 612, 21, AMBER_DIM, 'left');
     t.scanlines();
 });
+
+// Map sense (Runner shop): przez MAP_SECS s od startu rundy uciekinier widzi znaczniki kryjówek (md.hides, tylko stacja); jedna siatka punktów bez głębi i mgły, lokalnie
+function clearMapSense() { if (S && S.mapSense) { S.mapSense.pts.removeFromParent(); S.mapSense.pts.geometry.dispose(); S.mapSense.pts.material.dispose(); S.mapSense = null; } }
+function startMapSense(hides) {
+    clearMapSense(); if (!hides || !hides.length) return;
+    const pos = new Float32Array(hides.length * 3); hides.forEach((h, i) => { pos[i * 3] = h[0]; pos[i * 3 + 1] = h[1] + 1.1; pos[i * 3 + 2] = h[2]; });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x70ffc0, size: 14, sizeAttenuation: false, depthTest: false, depthWrite: false, fog: false, transparent: true, opacity: 0.9 }));
+    pts.frustumCulled = false; pts.renderOrder = 998; pts.visible = false; L.root.add(pts); S.mapSense = { pts: pts, t: MSL.MSHOP.MAP_SECS };
+}
+function updateMapSense(dt) {
+    const m = S.mapSense; if (!m) return;
+    if (S.phase !== 'play') { clearMapSense(); return; }
+    m.t -= dt; if (m.t <= 0) { clearMapSense(); return; }
+    m.pts.visible = S.mon !== 'me' && !S.caught.has('me');
+}
 
 // ---------- SIEĆ I ROLA ----------
 function isAuthority() {
@@ -493,7 +513,7 @@ export function debugTear() { return S && S.tearParts ? { parts: S.tearParts.len
 export function debugDismember(code) { if (!S) return false; S.dm = code ? Object.assign(Object.create(null), { [N.myId()]: code }) : Object.create(null); return true; }
 // Haki dla testu w przeglądarce (tests/hunt.mjs): wymuszają rundę z botem na zadanym czasie i podają stan polowania. Nie są używane w grze.
 export function debugPlay(timeLeft, botDx) { if (!S) return false; S.phase = 'play'; S.mon = 'bot'; S.t = timeLeft; S.caught = new Set(); S.dm = Object.create(null); camera.getWorldPosition(_p); S.bot = { x: _p.x + (botDx === undefined ? 40 : botDx), y: 0, z: _p.z, vy: 0, speed: BOT_SPEED, ground: true, stuck: 0, lastD: 99, side: 0 }; return true; }
-export function debugShop() { return S ? { shop: !!S.shop, visible: S.shop ? S.shop.visible : false, radar: S.radar && S.radar.shown ? Object.assign({}, S.radar.shown) : null, round: S.rstep, phase: S.phase, mon: S.mon, moveScale: L.moveScale } : null; }   // tylko testy (tests/mshop.mjs)
+export function debugShop() { return S ? { shop: !!S.shop, visible: S.shop ? S.shop.visible : false, radar: S.radar && S.radar.shown ? Object.assign({}, S.radar.shown) : null, round: S.rstep, phase: S.phase, mon: S.mon, moveScale: L.moveScale, mapSense: S.mapSense ? { t: S.mapSense.t, n: S.mapSense.pts.geometry.attributes.position.count, visible: S.mapSense.pts.visible } : null, hides: S.md && S.md.hides ? S.md.hides.length : 0 } : null; }   // tylko testy (tests/mshop.mjs)
 export function debugEndRound() { if (S) { S.phase = 'lobby'; S.mon = null; } }   // tylko testy: powrót do lobby (koniec rundy)
 export function debugHunt() { return S ? { phase: S.phase, final: S.final, pulse: S.pulseActive, fogMul: DREAD.fogMul, fear: S.fear.material.opacity, fearVisible: S.fear.visible, marks: S.marks.length } : null; }
 function syncDismember() {
@@ -629,7 +649,8 @@ export function update(dt, t, ctx) {
     S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.15; drawHud(); }
     if (S.board) S.board.visible = S.phase === 'lobby';
     if (S.shop) { S.shop.visible = S.phase === 'lobby'; const ss = SAVE.wallet + ':' + MSL.MSHOP.ITEMS.map(i => MSL.roundsLeft(getShop(), i.id)).join(','); if (ss !== S.shopSig) { S.shopSig = ss; shopBoard.dirty = true; } }
-    { const rs = MSL.roundStep(S.rstep, S.phase); S.rstep = rs.st; if (rs.count) { const gone = useRound(); if (gone.length) toast(gone.join(', ') + (gone.length === 1 ? ' has' : ' have') + ' run out. Buy again in the lobby.', '#ffb030'); } }   // runda liczy się raz, gdy zaczyna się faza play
+    { const rs = MSL.roundStep(S.rstep, S.phase); S.rstep = rs.st; if (rs.count) { const hides = S.md && S.md.hides && S.md.hides.length ? S.md.hides : null, sense = MSL.mapSenseOn(getShop(), !!hides), gone = useRound({ hasHides: !!hides }); if (sense) { startMapSense(hides); toast('Map sense: hiding spots marked', '#70ffc0'); } if (gone.length) toast(gone.join(', ') + (gone.length === 1 ? ' has' : ' have') + ' run out. Buy again in the lobby.', '#ffb030'); } }   // runda liczy się raz, gdy zaczyna się faza play
+    updateMapSense(dt);
     drawPadLabels();
     const bs = S.phase + ':' + Math.ceil(S.t) + ':' + S.map + ':' + S.gate.ph + ':' + S.opts.join(',') + ':' + S.votes.join(',') + ':' + S.win; if (bs !== S.boardSig) { S.boardSig = bs; mapBoard.dirty = true; }
 }
@@ -738,6 +759,7 @@ function randomScares(dt, t, p) {
     SFX.stinger({ x: x, y: 1.5, z: z });
 }
 export function dispose() {
+    clearMapSense();
     stopSpectate(false);
     N.setSpectatorCheck(null);
     if (S) { S.scare.dispose(); for (const id in N.playersState) N.setAvatarHidden(id, false); N.clearDismember(); camera.remove(S.flash); clearLocalTear(); for (const h of S.tornHeads) h.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S.neckGeo.dispose(); S.neckMat.dispose(); S.blobGeo.dispose(); S.sinewGeo.dispose(); S.sinewMat.dispose(); camera.remove(S.fear); if (S.final || S.fogBase) setFinalLook(false); DREAD.fogMul = 1; for (const mk of S.marks) L.root.remove(mk); setDread(null); if (hands.L) hands.L.visible = true; if (hands.R) hands.R.visible = true; }

@@ -1644,16 +1644,16 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     })());
     // --- sklep w lobby Become the Monster (core/mshoplogic.js, core/mshopstore.js) ---
     const MSm = await import(url('core/mshoplogic.js')), MMm = await import(url('core/monstermaps.js'));
-    check('monster shop: four items with prices, each lasting 5 rounds, only known ids survive normalising, garbage and out-of-range counts are cleaned, and the input is not mutated', (() => {
+    check('monster shop: five items with prices, each buy adding 5 rounds up to 10, only known ids survive normalising, garbage and out-of-range counts are cleaned, and the input is not mutated', (() => {
         const raw = { items: { radar: 9, early: -3, night: 2.7, boots: 'x', ghost: 5 }, junk: 1 }, copy = JSON.stringify(raw), n = MSm.normalizeShop(raw);
-        return MSm.MSHOP.ITEMS.length === 4 && MSm.MSHOP.ROUNDS === 5 && MSm.MSHOP.ITEMS.every(i => i.price > 0 && i.text.length > 10 && i.name.length > 3) && new Set(MSm.MSHOP.ITEMS.map(i => i.id)).size === 4
-            && n.items.radar === 5 && n.items.early === 0 && n.items.night === 2 && n.items.boots === 0 && !('ghost' in n.items) && JSON.stringify(raw) === copy && MSm.normalizeShop(null).items.radar === 0 && MSm.normalizeShop('x').items.night === 0 && Object.keys(MSm.normalizeShop([1]).items).length === 4;
+        return MSm.MSHOP.ITEMS.length === 5 && MSm.MSHOP.ROUNDS === 5 && MSm.MSHOP.MAX === 10 && MSm.MSHOP.ITEMS.every(i => i.price > 0 && i.text.length > 10 && i.name.length > 3) && new Set(MSm.MSHOP.ITEMS.map(i => i.id)).size === 5
+            && n.items.radar === 9 && MSm.normalizeShop({ items: { radar: 99 } }).items.radar === 10 && n.items.early === 0 && n.items.night === 2 && n.items.boots === 0 && !('ghost' in n.items) && JSON.stringify(raw) === copy && MSm.normalizeShop(null).items.radar === 0 && MSm.normalizeShop('x').items.night === 0 && Object.keys(MSm.normalizeShop([1]).items).length === 5;
     })());
-    check('monster shop: buying needs a known item, enough Bagabucks and an expired item (no stacking), sets 5 rounds, and every round played takes one round from every active item and reports the ones that just ran out', (() => {
+    check('monster shop: buying needs a known item and enough Bagabucks, adds 5 rounds (allowed while 5 or fewer remain), and every round played takes one round from every active item and reports the ones that just ran out', (() => {
         const s0 = MSm.normalizeShop(null), r1 = MSm.canBuy(s0, 100, 'radar'), r2 = MSm.canBuy(s0, 9999, 'radar'), r3 = MSm.canBuy(s0, 9999, 'x'), r4 = MSm.canBuy(s0, NaN, 'radar');
-        const s1 = MSm.buy(s0, 'radar'), r5 = MSm.canBuy(s1, 9999, 'radar'), r6 = MSm.canBuy(s1, 9999, 'early'); let s = MSm.buy(MSm.buy(s0, 'radar'), 'early'); s.items.early = 1; const log = [];
+        const s1 = MSm.buy(s0, 'radar'), r5 = MSm.canBuy(s1, 9999, 'radar'), r5f = MSm.canBuy(MSm.buy(s1, 'radar'), 9999, 'radar'), r6 = MSm.canBuy(s1, 9999, 'early'); let s = MSm.buy(MSm.buy(s0, 'radar'), 'early'); s.items.early = 1; const log = [];
         for (let i = 0; i < 6; i++) { const c = MSm.consumeRound(s); s = c.shop; log.push(c.expired.join('+') + '|' + c.used.join('+')); }
-        return !r1.ok && r1.reason === 'poor' && r2.ok && r2.price === 500 && r3.reason === 'unknown' && !r4.ok && s1.items.radar === 5 && s0.items.radar === 0 && r5.reason === 'active' && r6.ok && log[0] === 'early|radar+early' && log[1] === '|radar' && log[4] === 'radar|radar' && log[5] === '|' && MSm.consumeRound(MSm.normalizeShop(null)).used.length === 0 && MSm.buy(s0, 'nope').items.radar === 0;
+        return !r1.ok && r1.reason === 'poor' && r2.ok && r2.price === 500 && r3.reason === 'unknown' && !r4.ok && s1.items.radar === 5 && s0.items.radar === 0 && r5.ok && MSm.buy(s1, 'radar').items.radar === 10 && MSm.buy(MSm.buy(s1, 'radar'), 'radar').items.radar === 10 && r5f.reason === 'full' && r6.ok && log[0] === 'early|radar+early' && log[1] === '|radar' && log[4] === 'radar|radar' && log[5] === '|' && MSm.consumeRound(MSm.normalizeShop(null)).used.length === 0 && MSm.buy(s0, 'nope').items.radar === 0;
     })());
     check('monster shop: a round counts once when the phase becomes play (not twice while it lasts, again next round), and a player who joins in the middle of a round does not pay for it', (() => {
         let st = MSm.newRound('lobby'), n = 0; for (const ph of ['lobby', 'wait', 'play', 'play', 'play', 'results', 'lobby', 'wait', 'play', 'play']) { const r = MSm.roundStep(st, ph); st = r.st; if (r.count) n++; }
@@ -1664,6 +1664,18 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         const none = MSm.normalizeShop(null), all = MSm.buy(MSm.buy(MSm.buy(none, 'early'), 'night'), 'boots');
         const src = fs.readFileSync(path.join(ROOT, 'core/mshoplogic.js'), 'utf8').replace(/\/\/.*$/gm, '');
         return MSm.earlyLead(none) === 0 && MSm.nightMul(none) === 1 && MSm.bootsMul(none) === 1 && MSm.earlyLead(all) === 3 && MSm.nightMul(all) === 1.8 && MSm.bootsMul(all) === 1.06 && MSm.bootsMul(all) <= 1.1 && !/GRACE|RESCUE|CATCH/.test(src);
+    })());
+    check('monster shop: a bundle is atomic: all members must be extendable (a radar at 7 rounds refuses the whole Scout pack, the wallet is not touched in the logic), the price is lower than the sum, and a bought bundle adds 5 rounds to each member', (() => {
+        const s0 = MSm.normalizeShop(null), scout = MSm.bundleOf('scout'), gear = MSm.bundleOf('gear'), seven = MSm.normalizeShop({ items: { radar: 7 } });
+        const ok1 = MSm.canBuyBundle(s0, 1000, 'scout'), poor = MSm.canBuyBundle(s0, 999, 'scout'), full = MSm.canBuyBundle(seven, 9999, 'scout'), unk = MSm.canBuyBundle(s0, 9999, 'x'), b = MSm.buyBundle(s0, 'scout');
+        return MSm.MSHOP.BUNDLES.every(q => q.price < MSm.bundleFull(q) && q.items.every(i => MSm.itemOf(i))) && ok1.ok && ok1.price === 1000 && poor.reason === 'poor' && full.reason === 'full' && unk.reason === 'unknown' && b.items.radar === 5 && b.items.early === 5 && b.items.map === 5 && b.items.night === 0
+            && MSm.canBuyBundle(MSm.normalizeShop({ items: { night: 5, boots: 5 } }), 9999, 'gear').ok && gear.items.length === 2 && scout.items.length === 3 && JSON.stringify(MSm.buyBundle(seven, 'nope')) === JSON.stringify(seven);
+    })());
+    check('monster shop: Map sense is consumed only on maps that have hiding spots (the station), shows only when the map has them, and the panel says so', (() => {
+        const s = MSm.buy(MSm.normalizeShop(null), 'map'), noHides = MSm.consumeRound(s, { hasHides: false }), withHides = MSm.consumeRound(s, { hasHides: true }), plain = MSm.consumeRound(s);
+        const it = MSm.itemOf('map'), mon = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8').replace(/\/\/.*$/gm, '');
+        return noHides.shop.items.map === 5 && noHides.used.length === 0 && withHides.shop.items.map === 4 && plain.shop.items.map === 5 && MSm.mapSenseOn(s, true) && !MSm.mapSenseOn(s, false) && !MSm.mapSenseOn(MSm.normalizeShop(null), true) && /station/i.test(it.text) && MSm.MSHOP.MAP_SECS === 5
+            && /useRound\(\{ hasHides: !!hides \}\)/.test(mon) && /mapSenseOn\(getShop\(\), !!hides\)/.test(mon) && /depthTest: false/.test(mon.slice(mon.indexOf('function startMapSense'))) && /clearMapSense\(\);\s*\n\s*stopSpectate\(false\)/.test(mon);
     })());
     check('monster shop: the radar reads the direction relative to where you look (0 ahead, positive to the right), the distance to 5 m and a coarse band; it refreshes only every 2 s; garbage gives nothing', (() => {
         const f = { x: 0, z: -1 }, me = { x: 0, z: 0 }, ahead = MSm.radarReading(me, f, { x: 0, z: -12 }), right = MSm.radarReading(me, f, { x: 10, z: 0 }), left = MSm.radarReading(me, f, { x: -10, z: 0 }), back = MSm.radarReading(me, f, { x: 0, z: 40 }), east = MSm.radarReading(me, { x: 1, z: 0 }, { x: 0, z: -10 });
@@ -1681,7 +1693,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     })());
     check('monster shop: wired (the round is counted from the phase change and saved at once, the radar only for a living runner and refreshed through radarStep, the early warning shifts only the warning and not the real pulse, the boots touch only the runner, the night light multiplies the round-map ambient, and the store buys with spendBones)', (() => {
         const g = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8').replace(/\/\/.*$/gm, ''), st = fs.readFileSync(path.join(ROOT, 'core/mshopstore.js'), 'utf8').replace(/\/\/.*$/gm, '');
-        return /MSL\.roundStep\(S\.rstep, S\.phase\)/.test(g) && /if \(rs\.count\) \{ const gone = useRound\(\)/.test(g) && /MSL\.newRound\('lobby'\)/.test(g) && /hasItem\('radar'\)/.test(g) && /MSL\.radarStep\(S\.radar, S\.clock/.test(g) && /pw = lead \? pulseAt\(HUNT\.ROUND - S\.t \+ lead, alive\.length\) : pu/.test(g) && /if \(pw\.warn && S\.pulseWarn !== pw\.n && mon !== 'me'/.test(g) && /if \(pu\.active && S\.pulseN !== pu\.n\)/.test(g)
+        return /MSL\.roundStep\(S\.rstep, S\.phase\)/.test(g) && /if \(rs\.count\) \{ const hides = .*useRound\(\{ hasHides: !!hides \}\)/.test(g) && /MSL\.newRound\('lobby'\)/.test(g) && /hasItem\('radar'\)/.test(g) && /MSL\.radarStep\(S\.radar, S\.clock/.test(g) && /pw = lead \? pulseAt\(HUNT\.ROUND - S\.t \+ lead, alive\.length\) : pu/.test(g) && /if \(pw\.warn && S\.pulseWarn !== pw\.n && mon !== 'me'/.test(g) && /if \(pu\.active && S\.pulseN !== pu\.n\)/.test(g)
             && /\(mon && !S\.caught\.has\('me'\) \? MSL\.bootsMul\(getShop\(\)\) : 1\)/.test(g) && /md\.id === 'lobby' \? 1 : MSL\.nightMul\(getShop\(\)\)/.test(g) && /S\.hemi0 \* ambientMul\(md\)/.test(g) && /S\.hemi0 \* ambientMul\(S\.md\)/.test(g)
             && /spendBones\(r\.price, itemOf\(id\)\.name\)/.test(st) && /canBuy\(s, SAVE\.wallet, id\)/.test(st) && /saveGame\(\)/.test(st) && /normalizeShop\(SAVE\.mshop\)/.test(st);
     })());
