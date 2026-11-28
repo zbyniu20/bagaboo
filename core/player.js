@@ -368,6 +368,8 @@ const HEAD_TURN_MAX = Math.PI / 2, HEAD_TURN_SMOOTH = 14, HEAD_STICK_DEADZONE = 
 let headYaw = 0, baseYaw = 0;
 // Ustawia, w którą stronę świata patrzy gracz w VR (0 = wprost na -z): obraca platformę o różnicę między tym, gdzie patrzy teraz, a celem.
 // Bez argumentu (null) kasuje obrót i wraca do zwykłego zachowania (kierunek wyznacza ustawienie fizyczne gracza).
+// Obraca platformę gracza o `delta` radianów (skok widoku kierowcy za autem, core/alignlogic.js): ten sam znak co kurs auta; obrót wokół głowy, więc pozycja gracza się nie zmienia
+export function turnRig(delta) { if (Number.isFinite(delta)) baseYaw = Math.atan2(Math.sin(baseYaw + delta), Math.cos(baseYaw + delta)); }
 export function faceWorldYaw(target) {
     if (target === null || target === undefined) { baseYaw = 0; return; }
     playerRig.updateMatrixWorld(true); camera.updateWorldMatrix(true, false);

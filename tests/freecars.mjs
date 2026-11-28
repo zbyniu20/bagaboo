@@ -47,6 +47,7 @@ const R = await ev(async () => { try {
             const pb = P.playerBody.position, b = DR.bodyPos(st().drive, q); o.body = { dist: Math.hypot(pb.x - b.x, pb.z - b.z), y: pb.y, deck: q.DECK };
             G.debugDriveInput(1, 0, 0); let vmax = 0; await until(() => { const d = st().drive; if (!d) return true; vmax = Math.max(vmax, d.v); return d.v >= q.VMAX - 0.15 || st().bumps > 0; }, 25000);
             for (let i = 0; i < 15 && st().drive; i++) { vmax = Math.max(vmax, st().drive.v); await w(100); } o.vmax = vmax; o.limit = q.VMAX; o.still = !!st().drive;
+            S.dbgAlign = true; G.debugDriveInput(1, 0, 1); await until(() => !st().drive || st().turns > 0, 25000); o.turns = st().turns; S.dbgAlign = false;
             G.debugDriveInput(0, 0, 0); G.debugDriveExit(true); await w(700); G.debugDriveExit(false); o.out = !st().driving;
         }
         out.cars[fc.id] = o; G.debugDriveInput(null);
@@ -58,7 +59,7 @@ if (R.err) { console.log(R.err); process.exit(1); }
 for (const id of Object.keys(R.cars)) {
     const o = R.cars[id];
     ok(id + ': the mesh stands on its parking spot, a hand on the driver door steals it (alarm heat), the body is carried at the spec deck height and at the rear axis', o.mesh && o.driving && o.heat >= 25 && o.body && o.body.dist < 0.3 && Math.abs(o.body.y - (o.body.deck + 1.0)) < 0.2, o);
-    ok(id + ': full gas never exceeds the speed limit of that car and getting out works', o.still && o.vmax > 2 && o.vmax <= o.limit + 0.05 && o.out === true, o);
+    ok(id + ': full gas never exceeds the speed limit of that car, a long turn makes the driver view snap (30 degree steps) and getting out works', o.still && o.vmax > 2 && o.vmax <= o.limit + 0.05 && o.out === true && o.turns > 0, o);
 }
 ok('no page errors', errors.length === 0, errors);
 await browser.close(); server.close();

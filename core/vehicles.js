@@ -9,7 +9,8 @@
 // ==========================================
 import { THREE, L } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { playerBody, releaseAll, gripDown } from './player.js';
+import { playerBody, releaseAll, gripDown, turnRig } from './player.js';
+import { newAlign, alignStep } from './alignlogic.js';
 import { touching } from './gtaprops.js';
 import * as VL from './vehiclelogic.js';
 import * as DL from './drivelogic.js';
@@ -97,6 +98,7 @@ export function createVehicles(api) {
             let impact = 0; for (let k = 0; k < n; k++) { const r = DL.driveStep(d.st, api.drive.input(), step / n, api.drive.world(), d.spec); d.st = r.car; impact = Math.max(impact, r.impact); }
             if (car && car.free) { car.free.pose = { x: d.st.x, z: d.st.z, yaw: d.st.yaw, v: d.st.v }; car.free.idle = 0; }
             const sp = DL.runOverSpot(d.st, d.spec); if (sp && api.drive.onRunOver) { const hit = api.drive.onRunOver(sp.x, sp.z, sp.r, d.st.yaw); if (hit) G.ranOver += hit; }
+            if (api.drive.align && api.drive.align()) { const t = alignStep(d.align, d.st.yaw, d.st.v, step, true); if (t) { turnRig(t); G.turns = (G.turns || 0) + 1; } }   // widok kierowcy skacze o 30° za kursem auta (core/alignlogic.js)
             if (impact > 1.0) { G.bumps++; d.impactT = 0.4; if (api.drive.onBump) api.drive.onBump(impact); }
             // ciało: dochodzi do punktu przy tylnej osi; zwykła jazda to różnica rzędu milimetrów, a po uderzeniu (auto stanęło) ciało gładko hamuje zamiast stanąć w jednej klatce
             const tgt = DL.bodyPos(d.st, d.spec), px = d.shown.x + d.vx * step, pz = d.shown.z + d.vz * step, ex = tgt.x - px, ez = tgt.z - pz, big = Math.hypot(ex, ez) > 0.03, al = big ? 1 - Math.exp(-step / 0.18) : 1;
@@ -133,7 +135,7 @@ export function createVehicles(api) {
         const car = G.cars.find(c => c.id === carId); if (!car || G.drv || G.ride) return false;
         const pose = car.free ? (car.free.target || car.free.pose) : VL.parkedPose(carId), st = DL.newCar(pose.x, pose.z, pose.yaw), b = DL.bodyPos(st, car.spec);
         releaseAll(); car.free = { pose: { x: st.x, z: st.z, yaw: st.yaw, v: 0 }, driver: api.myKey, idle: 0, remote: false, pass: new Array(car.spec.SEATS).fill(null) };
-        G.drv = { car: carId, st: st, spec: car.spec, shown: { x: b.x, z: b.z }, vx: 0, vz: 0, hold: 0, impactT: 0 }; if (api.drive.onStart) api.drive.onStart(carId); return true;
+        G.drv = { car: carId, st: st, spec: car.spec, align: newAlign(st.yaw), shown: { x: b.x, z: b.z }, vx: 0, vz: 0, hold: 0, impactT: 0 }; if (api.drive.onStart) api.drive.onStart(carId); return true;
     };
     G.endFree = () => {   // wysiadasz przy drzwiach kierowcy; auto zostaje, gdzie jest
         if (!G.drv) return; const car = G.cars.find(c => c.id === G.drv.car), st = G.drv.st; if (car && car.free) { car.free.driver = null; car.free.idle = 0; car.free.pose.v = 0; car.free.pass.fill(null); }
@@ -180,7 +182,7 @@ export function createVehicles(api) {
     G.passInfo = () => G.pass ? { car: G.pass.car, k: G.pass.k, x: +G.pass.shown.x.toFixed(2), z: +G.pass.shown.z.toFixed(2) } : null;
     G.playerDist = (x, z) => Math.hypot(playerBody.position.x - x, playerBody.position.z - z);   // odległość gracza od punktu (porzucone auto wraca, gdy gracz jest daleko)
     G.riding = () => !!G.ride;
-    G.debug = () => ({ passing: G.passInfo(), pass: G.cars.filter(c => c.free && c.free.pass.some(Boolean)).map(c => [c.id, c.free.pass.slice()]), driving: !!G.drv, drive: G.drv ? { car: G.drv.car, x: +G.drv.st.x.toFixed(2), z: +G.drv.st.z.toFixed(2), yaw: +G.drv.st.yaw.toFixed(3), v: +G.drv.st.v.toFixed(2), steer: +G.drv.st.steer.toFixed(3) } : null, bumps: G.bumps, ranOver: G.ranOver, free: G.cars.filter(c => c.free).map(c => [c.id, +c.free.pose.x.toFixed(1), +c.free.pose.z.toFixed(1), c.free.driver, c.free.remote, +(c.free.target || c.free.pose).x.toFixed(2), +(c.free.target || c.free.pose).z.toFixed(2)]), riding: !!G.ride, boards: G.boards, dismounts: G.dismounts, cars: G.cars.map(c => [c.id, +c.m.position.x.toFixed(1), +c.m.position.z.toFixed(1)]), speed: G.ride ? +G.ride.pose.speed.toFixed(2) : 0 });
+    G.debug = () => ({ turns: G.turns || 0, passing: G.passInfo(), pass: G.cars.filter(c => c.free && c.free.pass.some(Boolean)).map(c => [c.id, c.free.pass.slice()]), driving: !!G.drv, drive: G.drv ? { car: G.drv.car, x: +G.drv.st.x.toFixed(2), z: +G.drv.st.z.toFixed(2), yaw: +G.drv.st.yaw.toFixed(3), v: +G.drv.st.v.toFixed(2), steer: +G.drv.st.steer.toFixed(3) } : null, bumps: G.bumps, ranOver: G.ranOver, free: G.cars.filter(c => c.free).map(c => [c.id, +c.free.pose.x.toFixed(1), +c.free.pose.z.toFixed(1), c.free.driver, c.free.remote, +(c.free.target || c.free.pose).x.toFixed(2), +(c.free.target || c.free.pose).z.toFixed(2)]), riding: !!G.ride, boards: G.boards, dismounts: G.dismounts, cars: G.cars.map(c => [c.id, +c.m.position.x.toFixed(1), +c.m.position.z.toFixed(1)]), speed: G.ride ? +G.ride.pose.speed.toFixed(2) : 0 });
     G.dispose = () => { for (const c of G.cars) c.m.removeFromParent(); for (const g of G.geos) g.dispose(); for (const m of G.mats) m.dispose(); };
     return G;
 }

@@ -1538,5 +1538,31 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         return g.indexOf('cruiserTick(dt, players, maxStars);') > g.indexOf('BL.blockStep(S.blocks') && g.indexOf('cruiserTick(dt, players, maxStars);') < g.indexOf('for (const b of out.busts)') && /CCl\.fleetStep\(S\.ccF/.test(ct) && /CCl\.pinStep\(S\.ccPins/.test(ct) && /bust\(\{ reason: 'cop'/.test(ct) && /hostBust\(\{ id: id, reason: 'cop'/.test(ct) && /S\.sim\.unloadCops\(/.test(ct)
             && /world: \(\) => driveWorld\(true\)/.test(g) && /blockers: dyn \? CCl\.blockersOf\(cruisers\(\)\)/.test(g) && !/driveWorld\(true\)/.test(hp) && /S\.ccSnap = CCl\.cleanCruisers\(msg\.pc\)/.test(g) && /pc: CCl\.snap\(S\.ccF\)/.test(g) && /S\.ccfx\.dispose\(\)/.test(g) && /G\.unloadCops = /.test(cs) && /S\.ccfx\.update\(au \? S\.ccF\.cars : S\.ccSnap, dt, !au\)/.test(g);
     })());
+    // --- wyrównanie widoku kierowcy (core/alignlogic.js) ---
+    const ALm = await import(url('core/alignlogic.js'));
+    const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    check('align: a car that turns 90 degrees makes three 30-degree snaps in the SAME direction as the car, one per half second at most, and the car stays in the same place relative to the rig (the error stays under one step plus what the car turns during the cooldown)', (() => {
+        const st = ALm.newAlign(0.4), turns = []; let yaw = 0.4, maxErr = 0, t = 0;
+        for (let i = 0; i < 600; i++) { t = i / 60; if (t > 1 && yaw < 0.4 + Math.PI / 2) yaw += 0.29 / 60; const r = ALm.alignStep(st, yaw, 7, 1 / 60, true); if (r) turns.push([t, r]); maxErr = Math.max(maxErr, Math.abs(wrapA(yaw - st.yaw0 - st.applied))); }
+        const left = ALm.newAlign(0); let ly = 0, lt = []; for (let i = 0; i < 600; i++) { ly -= 0.29 / 60; const r = ALm.alignStep(left, ly, 7, 1 / 60, true); if (r) lt.push(r); }
+        return turns.length === 3 && turns.every(x => x[1] > 0) && turns.every((x, i) => i === 0 || x[0] - turns[i - 1][0] >= ALm.ALIGN.COOLDOWN - 0.02) && Math.abs(st.applied - 3 * ALm.ALIGN.STEP) < 1e-9 && maxErr < ALm.ALIGN.STEP + 0.2 && lt.length >= 3 && lt.every(x => x < 0);
+    })());
+    check('align: the rig angle follows the car angle with the same sign (rotating the car forward into rig space by the applied snaps keeps the heading inside one step), wrapping through +-180 degrees works', (() => {
+        const st = ALm.newAlign(3.0); let yaw = 3.0; for (let i = 0; i < 1500; i++) { yaw += 0.2 / 60; ALm.alignStep(st, wrapA(yaw), 6, 1 / 60, true); }
+        const fwd = { x: Math.sin(yaw), z: Math.cos(yaw) }, a = st.applied, rx = fwd.x * Math.cos(-a) + fwd.z * Math.sin(-a), rz = -fwd.x * Math.sin(-a) + fwd.z * Math.cos(-a), rigSpace = Math.atan2(rx, rz);
+        return Math.abs(wrapA(rigSpace - 3.0)) <= ALm.ALIGN.STEP + 0.2 && st.applied > 4 * ALm.ALIGN.STEP;
+    })());
+    check('align: nothing happens when disabled, when the car is slow or stopped (under 1 m/s), during the cooldown, or with garbage input, and a looking-around player is never touched (the module never reads the camera)', (() => {
+        const mk = () => ALm.newAlign(0), far = 2.0;
+        const a = ALm.alignStep(mk(), far, 7, 0.1, false), b = ALm.alignStep(mk(), far, 0.5, 0.1, true), c = ALm.alignStep(mk(), far, -0.5, 0.1, true), d = ALm.alignStep(mk(), NaN, 7, 0.1, true), e = ALm.alignStep(mk(), far, NaN, 0.1, true);
+        const s = mk(); const first = ALm.alignStep(s, far, 7, 0.1, true), second = ALm.alignStep(s, far, 7, 0.1, true), later = ALm.alignStep(s, far, 7, 0.6, true);
+        const src = fs.readFileSync(path.join(ROOT, 'core/alignlogic.js'), 'utf8').replace(/\/\/.*$/gm, '');
+        return a === 0 && b === 0 && c === 0 && d === 0 && e === 0 && first > 0 && second === 0 && later > 0 && !/camera|import /.test(src) && ALm.newAlign(NaN).yaw0 === 0;
+    })());
+    check('align: wired (the driver step calls alignStep with the drive heading and turnRig only when the API allows it, which is only in VR and with the setting on; turnRig adds a delta to baseYaw; the setting is on by default and has a pause menu button; the aim of the module is documented)', (() => {
+        const v = fs.readFileSync(path.join(ROOT, 'core/vehicles.js'), 'utf8').replace(/\/\/.*$/gm, ''), g = fs.readFileSync(path.join(ROOT, 'levels/scarygta.js'), 'utf8').replace(/\/\/.*$/gm, ''), pl = fs.readFileSync(path.join(ROOT, 'core/player.js'), 'utf8').replace(/\/\/.*$/gm, ''), pa = fs.readFileSync(path.join(ROOT, 'core/pause.js'), 'utf8'), se = fs.readFileSync(path.join(ROOT, 'core/settings.js'), 'utf8');
+        return /api\.drive\.align && api\.drive\.align\(\)/.test(v) && /alignStep\(d\.align, d\.st\.yaw, d\.st\.v, step, true\)/.test(v) && /turnRig\(t\)/.test(v) && /align: newAlign\(st\.yaw\)/.test(v) && /export function turnRig\(delta\)/.test(pl) && /baseYaw = Math\.atan2\(Math\.sin\(baseYaw \+ delta\)/.test(pl)
+            && /align: \(\) => \(renderer\.xr\.isPresenting \|\| !!S\.dbgAlign\) && SETTINGS\.driveAlign/.test(g) && /driveAlign: true/.test(se) && /SETTINGS\.driveAlign = !SETTINGS\.driveAlign/.test(pa);
+    })());
 }
 done('logic');

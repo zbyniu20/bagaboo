@@ -210,15 +210,15 @@
     "semantic_hash": ""
   },
   "core/pause.js": {
-    "mtime": 1795627026.896838,
-    "seen": 1795628189.719217,
-    "ast_hash": "ef3badf52d858b8320298e36f889e54d",
+    "mtime": 1795875800.0052195,
+    "seen": 1795875919.4095864,
+    "ast_hash": "b254a89c76e9afb6b7970a65231ff5af",
     "semantic_hash": ""
   },
   "core/player.js": {
-    "mtime": 1795851191.595183,
-    "seen": 1795853163.0072637,
-    "ast_hash": "34317014e31bdd5f8484511273431906",
+    "mtime": 1795875800.0042064,
+    "seen": 1795875919.4095995,
+    "ast_hash": "935b2c71fc5cc707c47060dafacba879",
     "semantic_hash": ""
   },
   "core/presence.js": {
@@ -252,9 +252,9 @@
     "semantic_hash": "5dff5d507848ca2a0de7035c9d733172"
   },
   "core/settings.js": {
-    "mtime": 1795627014.1416073,
-    "seen": 1795628189.7192652,
-    "ast_hash": "1e6fb1555ffcbe6dc0dd8cd3d53ec371",
+    "mtime": 1795875800.0046852,
+    "seen": 1795875919.409626,
+    "ast_hash": "ee71a805fdc5420c08539d13ef4a5343",
     "semantic_hash": ""
   },
   "core/terminal.js": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1795859782.0698586,
-    "seen": 1795860253.561953,
-    "ast_hash": "be627ba5c14c1781c591ef815c35c81a",
+    "mtime": 1795875819.6691203,
+    "seen": 1795875919.410099,
+    "ast_hash": "f102995486692d6cc013e1ae42245ca3",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795860121.197737,
-    "seen": 1795860253.561569,
-    "ast_hash": "939ec93d065b278be36706ff885405e6",
+    "mtime": 1795875819.6753685,
+    "seen": 1795875919.409802,
+    "ast_hash": "e902bb2777e2f47f8e0843d4939fb5c2",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10050,9 +10050,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1795859782.0706437,
-    "seen": 1795860253.5616293,
-    "ast_hash": "2786684ddfead49405a6d46f4ff72dff",
+    "mtime": 1795875819.6709704,
+    "seen": 1795875919.4098494,
+    "ast_hash": "0a82fae8e35b4a50805b9e2d399cedca",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10818,9 +10818,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1795860132.3785892,
-    "seen": 1795860253.5614748,
-    "ast_hash": "ff10d5715501dfa2a94d7486f5a1bfc7",
+    "mtime": 1795875800.0061674,
+    "seen": 1795875919.409715,
+    "ast_hash": "3c3b4aa7eafddf78bdc1b44ddd35fddd",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10992,9 +10992,9 @@
     "semantic_hash": ""
   },
   "core/vehicles.js": {
-    "mtime": 1795859921.2278645,
-    "seen": 1795860253.561407,
-    "ast_hash": "80e48df6cc9c76cb4d298b4fc028044a",
+    "mtime": 1795875800.0055146,
+    "seen": 1795875919.4096599,
+    "ast_hash": "a4bb628e105800570da0a9aeffc6f7b6",
     "semantic_hash": ""
   },
   "tests/vehicles.mjs": {
@@ -11238,27 +11238,33 @@
     "semantic_hash": ""
   },
   "tests/copcars.mjs": {
-    "mtime": 1795859606.2760184,
-    "seen": 1795859768.1902893,
-    "ast_hash": "366ee17b63c36d2a5575361da6fcef50",
+    "mtime": 1795863378.9779787,
+    "seen": 1795875919.409746,
+    "ast_hash": "f0366e938ab51b180c8a0d3ebc5c2e74",
     "semantic_hash": ""
   },
   "tests/freecars.mjs": {
-    "mtime": 1795859870.8230836,
-    "seen": 1795860253.5615227,
-    "ast_hash": "e4b4a0fe98d4873c23149b95b2ad3f2b",
+    "mtime": 1795875854.5342312,
+    "seen": 1795875919.409756,
+    "ast_hash": "fd6b2a8aef22ab22226ca2af88cd3df6",
     "semantic_hash": ""
   },
   "tests/runover.mjs": {
-    "mtime": 1795859870.8224487,
-    "seen": 1795860253.5616095,
-    "ast_hash": "e2c67c672f7545002ee9e0888c8e29fb",
+    "mtime": 1795863378.9787147,
+    "seen": 1795875919.4098334,
+    "ast_hash": "518649c9cb56e1edf72ee92a5a320ace",
     "semantic_hash": ""
   },
   "tests/passenger.mjs": {
     "mtime": 1795860071.101532,
     "seen": 1795860253.5615928,
     "ast_hash": "0a43c738679b5e6c5905dc258484084e",
+    "semantic_hash": ""
+  },
+  "core/alignlogic.js": {
+    "mtime": 1795875799.944052,
+    "seen": 1795875919.409311,
+    "ast_hash": "05f18128e291ee4915d68f35788e654d",
     "semantic_hash": ""
   },
   "package-lock.json": {
