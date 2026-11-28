@@ -39,7 +39,7 @@ const R = await ev(async () => { try {
     S.sim.reset(); S.sim.heats = {}; G.debugHeat(0); G.debugBlocks && G.debugBlocks([]); P.setPlayerPosition(-38, 1.2, -56); await w(600);
     // 1) 5 gwiazdek: radiowozy pojawiają się daleko od gracza, jedna siatka karoserii i jedna świateł
     G.debugHeat(100); await until(() => cc().cars.length >= 1, 40000, true);
-    const c1 = cc(); out.spawn = { n: c1.cars.length, minDist: Math.min(...c1.cars.map(c => Math.hypot(c[0] + 38, c[1] + 56))), fx: c1.fx, blockers: c1.blockers };
+    await w(500); const c1 = cc(); out.spawn = { n: c1.cars.length, minDist: Math.min(...c1.cars.map(c => Math.hypot(c[0] + 38, c[1] + 56))), fx: c1.fx, blockers: c1.blockers };
     // 2) ruch: prędkość <= 6 m/s, odstęp między radiowozami, a po dojechaniu stoją krótko przed autem/graczem
     let vmax = 0, gap = 1e9; const tm = Date.now(); for (let i = 0; i < 40 && Date.now() - tm < 15000; i++) { G.debugHeat(100); const c = cc().cars; for (const a of c) vmax = Math.max(vmax, a[3]); for (const a of c) for (const b of c) if (a !== b) gap = Math.min(gap, Math.hypot(a[0] - b[0], a[1] - b[1])); await w(100); }
     out.move = { vmax, gap };
@@ -53,6 +53,7 @@ const R = await ev(async () => { try {
     await until(() => S.busted >= 0 || !st().driving, 12000, true); out.pin = { busted: S.busted >= 0, stillDriving: st().driving };
     G.debugCruiserClear();
     // 4b) strzały w radiowóz: traci zdrowie, wolniejszy, wyłączony przy 0, dymi; host liczy trafienie przez hostShot
+    for (let i = 0; i < 300 && S.busted >= 0; i++) await w(100);   // po BUSTED trzeba poczekać na odrodzenie (bez graczy radiowozy znikają)
     G.debugCruiserClear(); S.sim.reset(); G.debugHeat(0); P.setPlayerPosition(-38, 1.2, -56); await w(300); G.debugCruiserAdd(-38, -30, Math.PI); const cr0 = cc().cars[0];
     const shot = () => { const hd = P.playerBody.position; G.debugShoot('me', [-38, 1.4, -56], [0, (0.9 - 1.4) / 26, 1]); };
     out.shoot = { before: S.ccF.cars[0] ? S.ccF.cars[0].hp : null }; for (let i = 0; i < 8; i++) { S.gunS.me.ammo = 12; S.gunS.me.last = -9; S.gunS.me.reloadAt = -1; G.debugShoot('me', [-38, 1.4, -56], [0, -0.5 / 26, 1]); await w(60); }

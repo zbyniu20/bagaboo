@@ -353,7 +353,7 @@ function bust(b, remote) {
     if (S.busted >= 0) return;
     S.busted = 0; S.busts++; S.flags.busted = true; S.fleet = VL.endDriveBy(S.fleet, 'me'); S.vehs.endFree(); S.vehs.removePass('me'); S.vehs.endPass(false); S.scare.trigger(); releaseAll(); cancelRails(S.sim);
     const lost = S.got;
-    if (!remote) { dropBags('me', b.x, b.y || 0, b.z); if (b.reason !== 'shot') S.sim.heats.me = WL.afterBust(S.sim.heatOf('me')); }
+    if (!remote) { dropBags('me', b.x, b.y || 0, b.z); if (b.reason === 'shot' || b.reason === 'gator') { S.sim.heats.me = WL.newHeat(); S.sim.calmCops(); } else S.sim.heats.me = WL.afterBust(S.sim.heatOf('me')); }   // śmierć (strzał, potrącenie, aligator) zeruje gwiazdki i kończy pościg; areszt zdejmuje jedną gwiazdkę
     S.gunS.me.deadUntil = S.clock + GU.GUN.RESPAWN;   // gość: torby i ciepło po stronie hosta (migawka)
     if (b.reason === 'shot') S.corp.spawn('me', b.x, b.z, { kind: 'player', yaw: b.yaw !== undefined ? b.yaw : DL.fallYaw(b.x, b.z, b.from || S.killer) });   // padasz i leżysz w kałuży krwi
     S.got = remote ? 0 : S.got;
@@ -732,8 +732,8 @@ function netStep(dt, p, speed) {
         for (const id of Object.keys(S.gunS)) { if (id !== 'me' && !ids.has(id)) { delete S.gunS[id]; continue; } const st = S.gunS[id]; if (id !== 'me' && st.deadUntil > 0 && S.clock >= st.deadUntil) GU.revive(st, S.clock); }
         // gracz, który wyszedł z poziomu albo się rozłączył, traci torby (wracają na swoje miejsca)
         for (const b of S.bags) if (b.holder && !ids.has(b.holder)) { b.holder = null; b.got = false; b.g.visible = true; b.x = b.ox; b.y = b.oy; b.z = b.oz; b.g.position.set(b.x, b.y, b.z); }
-        if (speed > 4.3 && !ridingAny(S.sim) && S.sim.activeCops().some(c => Math.hypot(c.bot.x - p.x, c.bot.z - p.z) < 12) && !S.sim.hiddenNow.me) S.sim.addHeat('me', WL.eventHeat('run', dt));
-        for (const g of players.slice(1)) if (g.speed > 4.3 && !S.sim.hiddenNow[g.id] && S.sim.activeCops().some(c => Math.hypot(c.bot.x - g.x, c.bot.z - g.z) < 12)) S.sim.addHeat(g.id, WL.eventHeat('run', dt));
+        if (speed > 4.3 && WL.policeCares(S.sim.starsOf('me'), S.got) && !ridingAny(S.sim) && S.sim.activeCops().some(c => Math.hypot(c.bot.x - p.x, c.bot.z - p.z) < 12) && !S.sim.hiddenNow.me) S.sim.addHeat('me', WL.eventHeat('run', dt));
+        for (const g of players.slice(1)) if (g.speed > 4.3 && WL.policeCares(S.sim.starsOf(g.id), g.carrying) && !S.sim.hiddenNow[g.id] && S.sim.activeCops().some(c => Math.hypot(c.bot.x - g.x, c.bot.z - g.z) < 12)) S.sim.addHeat(g.id, WL.eventHeat('run', dt));
         let seenAny = false, lead = null, maxStars = 0;
         for (const pl of players) { if (pl.busted) continue; const hid = !!S.sim.hiddenNow[pl.id], blocked = AI2.lineBlocked([S.heli.x, S.heli.y, S.heli.z], [pl.x, pl.y + 0.5, pl.z], S.boxes); if (HL.heliSees(S.heli, pl, { hidden: hid, blocked })) { S.sim.extSeen[pl.id] = true; S.sim.addHeat(pl.id, WL.eventHeat('heli', dt)); seenAny = true; } }
         runOverTick(players);
@@ -778,7 +778,7 @@ function hostBust(b) {
     (S.gunS[b.id] || (S.gunS[b.id] = GU.newShooter())).deadUntil = S.clock + GU.GUN.RESPAWN;
     const yaw = b.reason === 'shot' ? (b.yaw !== undefined ? b.yaw : DL.fallYaw(b.x, b.z, null)) : undefined;
     if (yaw !== undefined) S.corp.spawn(b.id, b.x, b.z, { kind: 'player', yaw: yaw });   // gość zabity: ciało w miejscu śmierci także u hosta
-    if (b.reason !== 'shot') S.sim.heats[b.id] = WL.afterBust(S.sim.heatOf(b.id)); { const bm = { k: 'bust', id: b.id, r: b.reason === 'gator' || b.reason === 'shot' ? b.reason : 'cop', x: +b.x.toFixed(2), z: +b.z.toFixed(2) }; if (yaw !== undefined) bm.a = +yaw.toFixed(2); send(bm); }
+    if (b.reason === 'shot' || b.reason === 'gator') { S.sim.heats[b.id] = WL.newHeat(); S.sim.calmCops(); } else S.sim.heats[b.id] = WL.afterBust(S.sim.heatOf(b.id)); { const bm = { k: 'bust', id: b.id, r: b.reason === 'gator' || b.reason === 'shot' ? b.reason : 'cop', x: +b.x.toFixed(2), z: +b.z.toFixed(2) }; if (yaw !== undefined) bm.a = +yaw.toFixed(2); send(bm); }
 }
 const bodyYOf = (g) => GN.bodyY(g.head.y);
 // Wiadomości: host przyjmuje żądania gości (z weryfikacją przez własny widok gracza), gość przyjmuje migawki hosta
@@ -836,6 +836,8 @@ export const debugFinish = (stars) => { if (!S) return false; if (stars !== unde
 export const testState = () => S;   // dla testów
 export const debugCity = () => S ? { chunks: S.chunks.length, visible: S.chunks.filter(c => c.g.visible).length, bags: S.bags.length, got: S.got, moveScale: L.moveScale, cars: S.carCount, buildings: S.buildings.length } : null;
 export const debugSim = () => S ? { stars: S.sim.starsOf('me'), heat: S.sim.heatOf('me').v, cops: S.sim.activeCops().length, modes: S.sim.activeCops().map(c => c.st.mode), busted: S.busted, busts: S.busts, hidden: S.hidden, got: S.got, gators: S.sim.gators.length, rails: S.sim.rails.map(r => r.st.ph), events: S.sim.events.length } : null;
+export function debugBustAs(reason) { if (S) bust({ id: 'me', reason: reason, x: 0, z: 0, yaw: 0 }); }   // test: śmierć albo areszt z podanym powodem
+export function debugCopAt(x, z, dir) { if (!S) return -1; const c = S.sim.cops.find(q => !q.active); if (!c) return -1; S.sim.spawnCop(c, 0); c.bot.x = x; c.bot.z = z; c.bot.dir = dir || 0; return S.sim.cops.indexOf(c); }   // test: policjant w wybranym miejscu
 export function debugHeat(v) { if (S) S.sim.addHeat('me', v); }
 export function debugBust() { if (S) bust({ id: 'me', reason: 'cop', x: 0, z: 0 }); }
 export const debugNet = (msg, from) => { if (S) onNet(msg, from); };   // test: wiadomość jakby przyszła od `from`

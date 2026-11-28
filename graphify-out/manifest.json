@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795876274.591483,
-    "seen": 1795876412.0702612,
-    "ast_hash": "5057522c8cf3aeb923cb7cf8695b7829",
+    "mtime": 1795877718.872621,
+    "seen": 1795877766.009786,
+    "ast_hash": "5a5875a9c70d8e4af6e10f8a77da1fe8",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10818,9 +10818,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1795876327.100008,
-    "seen": 1795876412.0701811,
-    "ast_hash": "4fadf18f64c28ac90208b59215511021",
+    "mtime": 1795877709.956712,
+    "seen": 1795877766.009613,
+    "ast_hash": "cf6080173b7f5f7b38010c7dd62a01c1",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10842,15 +10842,15 @@
     "semantic_hash": ""
   },
   "core/citysim.js": {
-    "mtime": 1795859825.6686916,
-    "seen": 1795860253.5610864,
-    "ast_hash": "3a3fedd76df57d906d1bee9b5189cbb8",
+    "mtime": 1795877658.0035172,
+    "seen": 1795877766.0090647,
+    "ast_hash": "8081511ebb24263f5cc5f5bdea5f8f7c",
     "semantic_hash": ""
   },
   "core/wantedlogic.js": {
-    "mtime": 1795682365.7541263,
-    "seen": 1795683470.6393588,
-    "ast_hash": "b7a7df0d536add17cfabea8c34fc7bcc",
+    "mtime": 1795877658.003019,
+    "seen": 1795877766.0095396,
+    "ast_hash": "b8988ac02c0c5a811e30ac8c960a286e",
     "semantic_hash": ""
   },
   "tests/cops.mjs": {
@@ -11238,9 +11238,9 @@
     "semantic_hash": ""
   },
   "tests/copcars.mjs": {
-    "mtime": 1795876125.034891,
-    "seen": 1795876211.0769424,
-    "ast_hash": "7fc8105736bcf1292c345745f8ae1bfc",
+    "mtime": 1795877621.807748,
+    "seen": 1795877766.0096967,
+    "ast_hash": "018ab71339d7a5cbc659115c437c1598",
     "semantic_hash": ""
   },
   "tests/freecars.mjs": {
@@ -11268,9 +11268,9 @@
     "semantic_hash": ""
   },
   "core/cardamage.js": {
-    "mtime": 1795875991.5579777,
-    "seen": 1795876211.0765557,
-    "ast_hash": "6383b7c1a7b4ead4078f31b4bc26d333",
+    "mtime": 1795876550.828461,
+    "seen": 1795877766.0090506,
+    "ast_hash": "ad5d1c969474f6b1695e7ac3d2bba86a",
     "semantic_hash": ""
   },
   "core/smokefx.js": {
@@ -11279,10 +11279,10 @@
     "ast_hash": "9a5aa75d3c77099be83e455d75284702",
     "semantic_hash": ""
   },
-  "tests/dbgfree.mjs": {
-    "mtime": 1795876378.0809147,
-    "seen": 1795876412.0702152,
-    "ast_hash": "9e8a0458a6094336f60842ed154e54cd",
+  "tests/policecalm.mjs": {
+    "mtime": 1795877709.9569736,
+    "seen": 1795877766.0098248,
+    "ast_hash": "8a2848dbff473f6aea280b158d2c1bd5",
     "semantic_hash": ""
   },
   "package-lock.json": {

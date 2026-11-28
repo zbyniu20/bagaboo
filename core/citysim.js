@@ -117,6 +117,8 @@ export function createCitySim(o) {
         G.cones.instanceMatrix.needsUpdate = true; if (G.cones.instanceColor) G.cones.instanceColor.needsUpdate = true;
     };
     G.reset = () => { for (const c of G.cops) G.despawn(c); };
+    // Koniec pościgu (gracz zginął): policjanci wracają do patrolu, bez celu i bez szukania (resetCopsNear zostawia ich w trybie szukania w tym miejscu)
+    G.calmCops = () => { for (const c of G.activeCops()) { c.st.mode = 'patrol'; c.st.last = null; c.st.lostT = 0; c.st.searchT = 0; c.st.notice = 0; c.st.path = []; c.st.goalNode = -1; } };
     G.resetCopsNear = (x, z, r) => { for (const c of G.activeCops()) if (Math.hypot(c.bot.x - x, c.bot.z - z) < r) { c.st.mode = 'search'; c.st.searchT = 0; c.st.last = { x: x, z: z }; } };
     // Sieć: host wysyła migawkę policjantów, gość (G.puppet = true) tylko ją odtwarza (bez AI, bez łapania, bez ciepła)
     G.copSnap = () => G.cops.map((c, i) => c.active ? [i, +c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +c.bot.dir.toFixed(2), c.st.mode] : null).filter(Boolean);
@@ -141,7 +143,7 @@ function update(G, dt, players, rand) {
     G.clock += dt; const live = players.filter(p => !p.busted), out = { busts: [], seen: {} };
     // zdarzenia hałasu: bieg co 0,5 s, krzyk i inne wpisuje poziom; zdarzenia żyją 0,6 s
     G.evT -= dt; for (const e of G.events) e.t += dt; G.events = G.events.filter(e => e.t < 0.6);
-    if (G.evT <= 0) { G.evT = 0.5; for (const p of live) if (p.speed > RUN_SPEED && !G.hiddenNow[p.id] && p.y < 8) G.addEvent('run', p.x, p.z); }
+    if (G.evT <= 0) { G.evT = 0.5; for (const p of live) if (p.speed > RUN_SPEED && !G.hiddenNow[p.id] && p.y < 8 && WL.policeCares(G.starsOf(p.id), p.carrying)) G.addEvent('run', p.x, p.z); }   // bez gwiazdek i bez torby bieg nie zwabia policji
     for (const p of live) {
         const near = G.hides.some(h => Math.hypot(h.x - p.x, h.z - p.z) < HIDE_R) && p.speed < 0.7 && p.y < 2.6;
         G.hiddenNow[p.id] = near;
@@ -160,6 +162,7 @@ function update(G, dt, players, rand) {
     for (const c of (G.puppet ? [] : G.activeCops())) {
         const b = c.bot; let tgt = null, bd = 1e9;
         for (const p of live) {
+            if (G.starsOf(p.id) < 1) continue;   // gracz bez gwiazdek nie jest celem pościgu: policja go nie ściga ani nie zauważa
             const rules = WL.starRules(G.starsOf(p.id)), blocked = AI.lineBlocked([b.x, 1.5, b.z], [p.x, p.y, p.z], G.boxes);
             if (AI.copSees({ x: b.x, z: b.z, y: b.y, dir: b.dir }, p, { sight: rules.sight * (G.sightMul[p.id] || 1) * G.globalSight, hidden: G.hiddenNow[p.id], blocked: blocked, dark: G.darkZones.reduce((m, z) => Math.hypot(p.x - z.x, p.z - z.z) < z.r ? m * z.mul : m, 1) })) { const d = Math.hypot(p.x - b.x, p.z - b.z); if (d < bd) { bd = d; tgt = p; } }
         }
@@ -174,7 +177,7 @@ function update(G, dt, players, rand) {
         if (c.drop > 0) c.drop -= dt;   // SWAT zjeżdża z helikoptera: model opada z wysokości, a w tym czasie nie łapie
         c.m.group.position.set(b.x, b.y + Math.max(0, c.drop || 0) * 14, b.z); c.m.group.rotation.y = b.dir; c.cone.visible = true; c.cone.material.opacity = dcs.mode === 'chase' ? 0.16 : 0.1;
         if (b.y < -3 || Math.abs(b.x) > 90 || b.z > 80) G.despawn(c);
-        if (!(c.drop > 0.3)) for (const p of live) if (!p.riding && AI.caughtBy({ x: b.x, z: b.z, y: b.y }, p)) { out.busts.push({ id: p.id, reason: 'cop', x: p.x, z: p.z }); G.stat.caught++; G.resetCopsNear(p.x, p.z, 30); break; }
+        if (!(c.drop > 0.3)) for (const p of live) if (!p.riding && G.starsOf(p.id) > 0 && AI.caughtBy({ x: b.x, z: b.z, y: b.y }, p)) { out.busts.push({ id: p.id, reason: 'cop', x: p.x, z: p.z }); G.stat.caught++; G.resetCopsNear(p.x, p.z, 30); break; }
     }
     for (const id in G.extSeen) seenNow[id] = true; G.extSeen = {};   // widziany przez helikopter też odnawia ciepło
     // poziom poszukiwania: widzenie (policja) odnawia heat, kryjówka go obniża
