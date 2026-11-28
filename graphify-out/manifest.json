@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "levels/monster.js": {
-    "mtime": 1795878175.969832,
-    "seen": 1795878388.1960175,
-    "ast_hash": "7e8f684dcb26c64d82ad824bac5b99ed",
+    "mtime": 1795881041.6279194,
+    "seen": 1795881080.8047311,
+    "ast_hash": "e82aa4d3307142a13c173847aed3d1cc",
     "semantic_hash": ""
   },
   "levels/nursery.js": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795878148.159539,
-    "seen": 1795878388.196103,
-    "ast_hash": "9e37ef3f67f2d0d3411981afbd8e8d2b",
+    "mtime": 1795881008.9206212,
+    "seen": 1795881080.8048222,
+    "ast_hash": "fc7e4689112933a0153ea5a30775504c",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10866,9 +10866,9 @@
     "semantic_hash": ""
   },
   "tests/gtanet.mjs": {
-    "mtime": 1795700698.9151404,
-    "seen": 1795709513.1863472,
-    "ast_hash": "805732edfc3fad4f56ccf175d907f589",
+    "mtime": 1795880281.028312,
+    "seen": 1795881080.8047981,
+    "ast_hash": "60486c2f75b289bb47f38983c3bb7777",
     "semantic_hash": ""
   },
   "core/gunlogic.js": {
@@ -11292,21 +11292,21 @@
     "semantic_hash": ""
   },
   "core/mshoplogic.js": {
-    "mtime": 1795878043.8536766,
-    "seen": 1795878388.1958997,
-    "ast_hash": "b2111d210057f8d01ca9ed64c3f3162f",
+    "mtime": 1795880934.347289,
+    "seen": 1795881080.8045776,
+    "ast_hash": "039c02566158fdc7caadd34b5d9abb8f",
     "semantic_hash": ""
   },
   "core/mshopstore.js": {
-    "mtime": 1795878043.8549483,
-    "seen": 1795878388.1959066,
-    "ast_hash": "290fd0bd441cecbf88dae8a0530b76b2",
+    "mtime": 1795880934.3476691,
+    "seen": 1795881080.8045807,
+    "ast_hash": "71c5c58f1d5dc085ba0ea6276a17c99f",
     "semantic_hash": ""
   },
   "tests/mshop.mjs": {
-    "mtime": 1795878175.970236,
-    "seen": 1795878388.1961198,
-    "ast_hash": "5e15197cee26c8f807d89235f2682265",
+    "mtime": 1795881041.6285336,
+    "seen": 1795881080.8048387,
+    "ast_hash": "0e047509e9c04a2686ad45078f945c33",
     "semantic_hash": ""
   },
   "package-lock.json": {
