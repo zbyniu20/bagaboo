@@ -38,6 +38,7 @@ const R = await ev(async () => { try {
     S.sim.reset(); S.sim.heats = {}; G.debugHeat(0); G.debugBlocks && G.debugBlocks([]);
     out.cars = {};
     for (const fc of VL.FREE_CARS) {
+        if (fc.police) continue;   // patrolowe pickupy tylko dla policji: osobny scenariusz niżej
         const q = DR.specOf(fc.kind), pp = VL.parkedPose(fc.id), door = DR.doorPoint(pp, q), o = {};
         const mesh = st().cars.find(c => c[0] === fc.id); o.mesh = !!mesh && Math.abs(mesh[1] - fc.park.x) < 0.2 && Math.abs(mesh[2] - fc.park.z) < 0.2;
         P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(500);
@@ -58,6 +59,13 @@ const R = await ev(async () => { try {
         out.cars[fc.id] = o; G.debugDriveInput(null);
         P.setPlayerPosition(60, 1.2, 0); await w(300);
     }
+    // patrolowy pickup: tylko policjant-gracz w rundzie Policja kontra złodzieje; po końcu rundy traci auto
+    { const pq = DR.specOf('patrol'), pk = VL.parkedPose('patrol1'), pd = DR.doorPoint(pk, pq); out.police = {}; S.sim.reset(); S.sim.heats = {};
+      const touch = async () => { P.setPlayerPosition(pd.x + 0.4, 1.1, pd.z); await w(500); await G.debugGtaTouch(() => [[pd.x, 1.0, pd.z]]); await w(1500); await G.debugGtaTouch(() => []); S.sim.reset(); S.sim.heats = {}; };
+      S.gm = { mode: 'free', phase: 'idle', t: 0, roles: {}, score: {}, delivered: 0, winner: '' }; await touch(); out.police.free = st().driving;
+      S.gm = { mode: 'cops', phase: 'run', t: 900, roles: { me: 'robber' }, score: {}, delivered: 0, winner: '' }; await touch(); out.police.robber = st().driving;
+      S.gm.roles.me = 'cop'; await w(1200); await touch(); out.police.cop = !!(st().driving && st().drive && st().drive.car === 'patrol1');
+      S.gm = Object.assign({}, S.gm, { phase: 'idle', roles: {} }); await until(() => !st().driving, 15000); out.police.after = st().driving; }
     return out;
 } catch (e) { return { err: String(e.stack).slice(0, 600) }; } });
 if (R.err) { console.log(R.err); process.exit(1); }
@@ -68,6 +76,7 @@ for (const id of Object.keys(R.cars)) {
 }
 const m2 = R.cars.moto2;
 ok('moto2: with 20 hp the top speed falls to the damage cap (about 3.7 m/s) without a jerk, the car smokes (one smoke mesh) and the damage stays after getting out', m2 && m2.dmg && m2.dmg.v > 0 && m2.dmg.v <= m2.cap + 0.4 && m2.dmg.hp === 20 && m2.dmg.smoke && m2.dmg.smoke.visible && m2.dmg.smoke.sources >= 1 && m2.dmg.smoke.draw === 1 && m2.hpAfter === 20, m2);
+ok('patrol pickup: nobody steals it outside a round and a thief cannot, a cop can, and when the round ends the driver loses the car', R.police && R.police.free === false && R.police.robber === false && R.police.cop === true && R.police.after === false, R.police);
 ok('no page errors', errors.length === 0, errors);
 await browser.close(); server.close();
 if (fails) { console.log(fails + ' check(s) failed'); process.exit(1); } console.log('freecars: all checks passed');

@@ -1606,5 +1606,17 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
             && /p\.hp = Math\.min\(CD\.cleanHp\(car\.free\.hp\), p\.hp\)/.test(g) && /f\.pass\.map\(q => q \? toNet\(q\) : null\), f\.hp\]/.test(g) && /Object\.assign\(\{\}, e\.pose, \{ hp: e\.hp \}\)/.test(g) && /CD\.cruiserRay\(sh\.o, sh\.d, cruisers\(\)/.test(hs) && /AI2\.lineBlocked\(sh\.o, ch\.e, S\.boxes\)/.test(hs) && hs.indexOf('carHit = ch') < hs.indexOf('const res = carHit ? null : res0')
             && /new THREE\.Points\(geo, mat\)/.test(sm) && (sm.match(/new THREE\.Points\(/g) || []).length === 1 && /S\.smoke\.update\(smokeList\(\), dt\)/.test(g) && /S\.smoke\.dispose\(\)/.test(g);
     })());
+    // --- radiowóz dla gracza-policjanta (FREE_CARS.police) ---
+    check('police pickup: two patrol pickups are marked police-only, have the same numbers as the pickup, stand on the boulevard clear of the other cars and of the mode panel and spawn, and the 3D module builds them with a steady light bar', (() => {
+        const pol = VLd.FREE_CARS.filter(v => v.police), pk = DRt.SPECS.pickup, pt = DRt.SPECS.patrol, v = fs.readFileSync(path.join(ROOT, 'core/vehicles.js'), 'utf8').replace(/\/\/.*$/gm, '');
+        const same = ['L', 'VMAX', 'STEER_MAX', 'R', 'BED_BACK', 'DECK', 'SEATS'].every(k => pk[k] === pt[k]) && JSON.stringify(pk.CIRCLES) === JSON.stringify(pt.CIRCLES) && JSON.stringify(pk.SEAT) === JSON.stringify(pt.SEAT);
+        return pol.length === 2 && pol.every(c => VLd.isPolice(c.id) && c.kind === 'patrol' && c.park.z > CYt.CITY.BLV[0] && c.park.z < 50) && !VLd.isPolice('bank') && !VLd.isPolice('hauler') && !VLd.isPolice('x') && same && Math.hypot(pol[0].park.x - pol[1].park.x, pol[0].park.z - pol[1].park.z) >= 12
+            && /patrol1: patrolGeometry, patrol2: patrolGeometry/.test(v) && /function patrolGeometry\(\)/.test(v) && !/Math\.sin\([^)]*clock/.test(v);
+    })());
+    check('police pickup: wired (the host refuses stealing and boarding for anybody who is not a cop in a running round, the client only toasts, a guard frees the driver and takes passengers off when the round ends or the role changes, and a cop in a moving car does not catch by touch)', (() => {
+        const g = fs.readFileSync(path.join(ROOT, 'levels/scarygta.js'), 'utf8').replace(/\/\/.*$/gm, ''), hf = g.slice(g.indexOf('function hostFree'), g.indexOf('// Gość kierowca') > 0 ? g.indexOf('function sendPose') : undefined), hb = g.slice(g.indexOf('function hostBoard'), g.indexOf('function dismountMe')), pg = g.slice(g.indexOf('function policeCarGuard'), g.indexOf('function cruiserTick'));
+        return /VL\.isPolice\(carId\) && roleOf\(who\) !== 'cop'\) return false/.test(hf) && /VL\.isPolice\(carId\) && roleOf\(who\) !== 'cop'\) return false/.test(hb) && /VL\.isPolice\(carId\) && roleOf\('me'\) !== 'cop'/.test(g.slice(g.indexOf('function requestFree'), g.indexOf('function hostFree'))) && /roleOf\(c\.free\.driver\) !== 'cop'/.test(pg) && /S\.vehs\.endFree\(\)/.test(pg) && /S\.vehs\.releaseDriver\(d\)/.test(pg) && /S\.vehs\.removePass\(p\)/.test(pg)
+            && /cruiserTick\(dt, players, maxStars\); policeCarGuard\(\);/.test(g) && /if \(cp\.riding\) break;/.test(g);
+    })());
 }
 done('logic');

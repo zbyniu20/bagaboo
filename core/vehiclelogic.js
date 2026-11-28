@@ -19,8 +19,12 @@ export const FREE_CARS = [
     { id: 'hauler', name: 'Cargo hauler', kind: 'hauler', park: { x: 41, z: 12, yaw: 0 } },
     { id: 'buggy', name: 'Dune buggy', kind: 'buggy', park: { x: -20, z: 44, yaw: Math.PI / 2 } },
     { id: 'moto', name: 'Night rider', kind: 'moto', park: { x: -41, z: -6, yaw: 0 } },
-    { id: 'moto2', name: 'Grave rider', kind: 'moto', park: { x: 72, z: -30, yaw: Math.PI } }
+    { id: 'moto2', name: 'Grave rider', kind: 'moto', park: { x: 72, z: -30, yaw: Math.PI } },
+    // Patrolowe pickupy TYLKO dla policjantów-graczy w trybie Policja kontra złodzieje (rola `cop` w fazie `run`; host sprawdza rolę przy kradzieży i wsiadaniu, a po końcu rundy zwalnia kierowcę i pasażerów)
+    { id: 'patrol1', name: 'Patrol pickup', kind: 'patrol', police: true, park: { x: -6, z: 46, yaw: 0 } },
+    { id: 'patrol2', name: 'Patrol pickup', kind: 'patrol', police: true, park: { x: 8, z: 46, yaw: 0 } }
 ];
+export const isPolice = (carId) => { const f = FREE_CARS.find(v => v.id === carId); return !!(f && f.police); };
 export const kindOf = (carId) => { const f = FREE_CARS.find(v => v.id === carId); return f ? f.kind : 'pickup'; };
 export const isCar = (carId) => typeof carId === 'string' && (VEHICLES.some(v => v.id === carId) || FREE_CARS.some(v => v.id === carId));
 export const carName = (carId) => { const v = VEHICLES.find(q => q.id === carId) || FREE_CARS.find(q => q.id === carId); return v ? v.name : 'car'; };

@@ -42,8 +42,12 @@ function motoGeometry(col) {
     for (const z of [-0.7, 0.85]) parts.push(wheel(0.4, 0.16, 0, 0.4, z));
     return mergeGeometries(parts);
 }
+// Patrolowy pickup: granatowy pickup z kogutem (czerwono-niebieski, STAŁY, bez migotania) na dachu kabiny
+function patrolGeometry() {
+    const bar = mergeGeometries([box(0.55, 0.16, 0.4, -0.38, 2.03, 1.25, [3.0, 0.2, 0.2]), box(0.55, 0.16, 0.4, 0.38, 2.03, 1.25, [0.2, 0.45, 3.0]), box(1.9, 0.05, 0.1, 0, 1.97, 1.25, [0.05, 0.05, 0.08])]), base = carGeometry([0.05, 0.07, 0.16]), g = mergeGeometries([base, bar]); bar.dispose(); base.dispose(); return g;
+}
 const BODY2 = { hauler: [0.85, 0.45, 0.1], buggy: [0.65, 0.85, 0.15], moto: [0.1, 0.1, 0.12], moto2: [0.5, 0.05, 0.05] };
-const GEO = { hauler: haulerGeometry, buggy: buggyGeometry, moto: motoGeometry, moto2: motoGeometry };
+const GEO = { hauler: haulerGeometry, buggy: buggyGeometry, moto: motoGeometry, moto2: motoGeometry, patrol1: patrolGeometry, patrol2: patrolGeometry };
 function carGeometry(col) {
     const dark = [0.06, 0.06, 0.08], glass = [0.08, 0.14, 0.2], parts = [box(2.0, 0.55, 4.4, 0, 0.65, 0, col), box(1.9, 0.75, 1.5, 0, 1.2, 1.25, col), box(1.7, 0.4, 0.06, 0, 1.3, 2.02, glass), box(1.8, 0.1, 2.3, 0, 0.95, -1.15, dark)];
     for (const sx of [-0.95, 0.95]) parts.push(box(0.08, 0.35, 2.3, sx, 1.1, -1.15, col));

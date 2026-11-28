@@ -452,6 +452,14 @@ function hostShot(id, sh, checked) {
 const cruisers = () => !S || !S.ccF ? [] : (isAuth() ? S.ccF.cars : S.ccSnap);
 // Źródła dymu: dymiące auta graczy (własne i cudze) i radiowozy z migawki albo hosta
 function smokeList() { if (!S || !S.vehs) return []; const out = S.vehs.smokeSources(); for (const c of cruisers()) if (CD.smoking(c.hp)) out.push({ x: c.x + Math.sin(c.yaw) * 1.4, z: c.z + Math.cos(c.yaw) * 1.4, level: CD.smokeLevel(c.hp) }); return out; }
+// Patrolowe pickupy tylko dla policji: gdy runda się skończyła albo rola się zmieniła, kierowca i pasażerowie nie-policjanci tracą auto (host)
+function policeCarGuard() {
+    for (const c of S.vehs.cars) {
+        if (!VL.isPolice(c.id) || !c.free) continue;
+        if (c.free.driver && roleOf(c.free.driver) !== 'cop') { const d = c.free.driver; if (d === 'me') S.vehs.endFree(); S.vehs.releaseDriver(d); }
+        for (let k = 0; k < c.free.pass.length; k++) { const p = c.free.pass[k]; if (p && roleOf(p) !== 'cop') S.vehs.removePass(p); }
+    }
+}
 function cruiserTick(dt, players, maxStars) {
     let lead = null, best = -1; for (const pl of players) { if (pl.busted) continue; const st = S.sim.starsOf(pl.id); if (st > best) { best = st; lead = pl; } }
     const fcar = (id) => S.vehs.freePoseOf(id), L2 = lead && best >= 1 ? { x: lead.x, z: lead.z, v: S.vehs.freeSpeedOf(lead.id), car: inCarNow(lead.id) } : null;
@@ -634,12 +642,14 @@ function runOverPeds(x, z, r, yaw, quiet) {   // przechodnie przed jadącym aute
 }
 function requestFree(carId) {
     if (!S || S.busted >= 0) return;
+    if (VL.isPolice(carId) && roleOf('me') !== 'cop') { if (S.clock - (S.polToast || -9) > 3) { S.polToast = S.clock; toast('Police only. Join a Police vs Thieves round as a cop.', '#7ad0ff'); } return; }   // tylko podpowiedź: host rozstrzyga sam
     if (isAuth()) { camera.getWorldPosition(_p); hostFree('me', carId, { x: _p.x, z: _p.z }); } else send({ k: 'ev', kind: 'drive', car: carId, route: 'drive' });
 }
 // Host (albo solo) zatwierdza kradzież: auto wolne (nie jedzie po szynach, nikt nim nie jeździ), gracz nie jedzie niczym innym, głowa blisko drzwi; start z miejsca parkowania to alarm (+30 ciepła)
 function hostFree(who, carId, head) {
     const car = S.vehs.cars.find(c => c.id === carId); if (!car || !head) return false;
     if (who !== 'me' && (S.bustUntil[who] || 0) > S.clock) return false;
+    if (VL.isPolice(carId) && roleOf(who) !== 'cop') return false;   // patrolowy pickup tylko dla policjanta-gracza w rundzie
     if (S.fleet.some(f => f.id === carId && f.occ) || S.fleet.some(f => f.occ === who) || S.vehs.freeDriver(carId)) return false;
     const pose = car.free ? car.free.pose : VL.parkedPose(carId), door = DRV.doorPoint(pose, car.spec); if (Math.hypot(head.x - door.x, head.z - door.z) > VL.RIDE.START_R) return false;
     const fresh = !car.free || car.free.remote;   // start z miejsca parkowania (albo cudze porzucone auto) to kradzież: alarm
@@ -667,6 +677,7 @@ function requestBoard(carId) {
 function hostBoard(who, carId, head) {
     const car = S.vehs.cars.find(c => c.id === carId); if (!car || !car.free || !head) return false;
     if (who !== 'me' && (S.bustUntil[who] || 0) > S.clock) return false;
+    if (VL.isPolice(carId) && roleOf(who) !== 'cop') return false;   // złodziej nie jedzie z policją
     const fr = car.free, busy = inCarNow(who) || !!S.vehs.passCarOf(who) || (who === 'me' && (S.vehs.driving() || S.busted >= 0));
     const r = DRV.boardCheck({ car: { pose: fr.target || fr.pose, driver: fr.driver, pass: fr.pass, spec: car.spec }, who: who, head: head, busy: busy }); if (!r.ok) return false;
     if (!S.vehs.addPass(carId, who, r.seat)) return false;
@@ -732,6 +743,7 @@ function netStep(dt, p, speed) {
             S.gm = GM.modeStep(S.gm, dt);
             if (S.gm.mode === 'cops') {
                 for (const cp of players.filter(q => roleOf(q.id) === 'cop')) for (const rb of players.filter(q => roleOf(q.id) === 'robber' && !q.busted)) {
+                    if (cp.riding) break;   // policjant w jadącym aucie nie łapie dotykiem (potrąca albo wysiada)
                     if (AI2.caughtBy({ x: cp.x, z: cp.z, y: cp.y }, { x: rb.x, y: rb.y, z: rb.z })) { S.gm = GM.modeEvent(S.gm, { type: 'bust', by: cp.id, id: rb.id }); if (rb.id === 'me') bust({ reason: 'cop', x: rb.x, z: rb.z }); else hostBust({ id: rb.id, reason: 'cop', x: rb.x, z: rb.z }); break; }
                 }
             } else if (S.gm.mode === 'coop') { const mx = Math.max(...players.map(q => S.sim.heatOf(q.id).v)); for (const q of players) S.sim.heats[q.id] = { v: mx, seenT: S.sim.heatOf(q.id).seenT }; }
@@ -739,7 +751,7 @@ function netStep(dt, p, speed) {
         modePhaseToast();
         for (const pl of players) { if (pl.busted) continue; const st = S.sim.starsOf(pl.id); if (st > maxStars || (st === maxStars && !lead)) { maxStars = st; lead = { x: pl.x, z: pl.z }; } }
         { const br = BL.blockStep(S.blocks, dt, { stars: maxStars, lead: lead }); S.blocks = br.st; if (br.placed.length) { S.flags.block = true; } }
-        cruiserTick(dt, players, maxStars);
+        cruiserTick(dt, players, maxStars); policeCarGuard();
         const ev = HL.heliStep(S.heli, dt, { stars: maxStars, lead: maxStars > 0 ? lead : null, seen: seenAny });
         if (ev.spawn) toast('A police helicopter is coming. Get under cover!', '#ff6a6a');
         if (ev.swat) S.flags.swat = true;
@@ -847,6 +859,8 @@ export const debugDismount = () => { if (S) dismountMe(); };
 export const debugVeh = () => S ? { fleet: S.fleet, v: S.vehs.debug(), carCount: S.carCount } : null;
 export const debugDriveInput = (gas, brake, steer) => { if (S) S.dbgIn = gas === null ? null : { gas, brake, steer }; };   // tylko testy: wejście jazdy zamiast VR i klawiszy
 export const debugStartFree = (carId, who) => S ? hostFree(who || 'me', carId, who && who !== 'me' ? null : (camera.getWorldPosition(_p), { x: _p.x, z: _p.z })) : false;
+export const debugRequestFree = (carId) => { if (S) requestFree(carId); };   // test: dotknięcie drzwi kierowcy (prośba o kradzież, host rozstrzyga)
+export const debugRequestBoard = (carId) => { if (S) requestBoard(carId); };   // test: dotknięcie miejsca pasażera
 export const debugCruisers = () => S && S.ccF ? { host: isAuth(), cars: cruisers().map(c => [+c.x.toFixed(2), +c.z.toFixed(2), +c.yaw.toFixed(3), +c.v.toFixed(2)]), fx: S.ccfx.debug(), pins: Object.assign({}, S.ccPins), unloads: S.ccStat.unloads, bustsByPin: S.ccStat.pins, blockers: driveWorld(true).blockers.length } : null;   // dla testów
 export const debugSmoke = () => S && S.smoke ? Object.assign(S.smoke.debug(), { sources: smokeList().length }) : null;
 export const debugCarHp = (id, hp) => S && S.vehs ? (hp === undefined ? S.vehs.hpOf(id) : S.vehs.setHp(id, hp)) : null;

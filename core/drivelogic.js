@@ -19,6 +19,7 @@ export const DRIVE = {
 // Parametry aut (rodzaj -> nadpisania DRIVE): różnią się wolniejszą jazdą, skrętem, rozmiarem i pokładem, ale NIGDY nie są szybsze ani bardziej gwałtowne niż limit komfortu RIDE (prędkość, przyspieszenie, boczne)
 export const SPECS = {
     pickup: { SEAT: [{ back: 1.85, side: -0.3 }] },
+    patrol: { SEAT: [{ back: 1.85, side: -0.3 }] },   // patrolowy pickup policjantów-graczy: te same liczby co pickup
     hauler: { L: 3.6, VMAX: 5.5, STEER_MAX: 0.45, STEER_RATE: 0.9, CIRCLES: [1.9, 0, -1.9], R: 1.15, BED_BACK: 1.5, DOOR: { SIDE: 1.25, FWD: 1.8, R: 0.6 }, DECK: 1.0, SEAT: [{ back: 2.4, side: -0.55 }, { back: 2.4, side: 0.55 }] },
     buggy: { L: 2.2, STEER_MAX: 0.7, STEER_RATE: 1.4, STEER_BACK: 2.2, CIRCLES: [0.95, 0, -0.95], R: 0.9, BED_BACK: 0.7, DOOR: { SIDE: 0.95, FWD: 0.5, R: 0.6 }, RUN_AHEAD: 1.5, DECK: 0.5, SEAT: [{ back: 0.7, side: -0.6 }] },
     moto: { L: 1.6, STEER_MAX: 0.6, STEER_RATE: 1.6, STEER_BACK: 2.4, CIRCLES: [0.7, -0.7], R: 0.55, BED_BACK: 0.3, DOOR: { SIDE: 0.6, FWD: 0.1, R: 0.55 }, RUN_AHEAD: 1.2, RUN_R: 0.8, DECK: 0.45, SEAT: [] }

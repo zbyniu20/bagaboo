@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795876099.8574798,
-    "seen": 1795876211.0770164,
-    "ast_hash": "c83331b53dc50f831f348d4e1f55acfe",
+    "mtime": 1795876274.591483,
+    "seen": 1795876412.0702612,
+    "ast_hash": "5057522c8cf3aeb923cb7cf8695b7829",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10818,9 +10818,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1795876044.444446,
-    "seen": 1795876211.0769088,
-    "ast_hash": "b311d087d5e2b75c8658ebc3771f0969",
+    "mtime": 1795876327.100008,
+    "seen": 1795876412.0701811,
+    "ast_hash": "4fadf18f64c28ac90208b59215511021",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10986,21 +10986,21 @@
     "semantic_hash": ""
   },
   "core/vehiclelogic.js": {
-    "mtime": 1795859945.81572,
-    "seen": 1795860253.5614052,
-    "ast_hash": "3d2050edfa4496fb0e8e2325a7bc2d57",
+    "mtime": 1795876252.1018574,
+    "seen": 1795876412.07013,
+    "ast_hash": "8c921447b8d6d223ef26b5996f0ea883",
     "semantic_hash": ""
   },
   "core/vehicles.js": {
-    "mtime": 1795876024.863995,
-    "seen": 1795876211.0768552,
-    "ast_hash": "de386397230964ef460d6b14dfe2b79b",
+    "mtime": 1795876252.1027231,
+    "seen": 1795876412.0701315,
+    "ast_hash": "bcd39b06e0883154b25273db80872faf",
     "semantic_hash": ""
   },
   "tests/vehicles.mjs": {
-    "mtime": 1795859339.013901,
-    "seen": 1795859768.1904778,
-    "ast_hash": "c3f71f3c2431d66359d82860157e9cc3",
+    "mtime": 1795876274.586742,
+    "seen": 1795876412.0703144,
+    "ast_hash": "872e7f811b8dc16fd52b2a38e3c9fdfa",
     "semantic_hash": ""
   },
   "core/gtaeggfx.js": {
@@ -11136,9 +11136,9 @@
     "semantic_hash": ""
   },
   "tests/twoclients.mjs": {
-    "mtime": 1795768850.0975535,
-    "seen": 1795770957.2857697,
-    "ast_hash": "21ec4fb44987165eb89ecff4ab7c64b1",
+    "mtime": 1795876327.1006224,
+    "seen": 1795876412.070311,
+    "ast_hash": "0b5bd5312c6922c379d4b8a7d163d6c4",
     "semantic_hash": ""
   },
   "core/gtacontracts.js": {
@@ -11208,9 +11208,9 @@
     "semantic_hash": ""
   },
   "core/drivelogic.js": {
-    "mtime": 1795876024.8632727,
-    "seen": 1795876211.0766048,
-    "ast_hash": "9b9dbe3747c011d1d6ac606eec5aceac",
+    "mtime": 1795876252.102305,
+    "seen": 1795876412.0698826,
+    "ast_hash": "19b7ad21711520232b3dd3632e8e7e3c",
     "semantic_hash": ""
   },
   "tests/drive.mjs": {
@@ -11244,9 +11244,9 @@
     "semantic_hash": ""
   },
   "tests/freecars.mjs": {
-    "mtime": 1795876125.0342715,
-    "seen": 1795876211.076953,
-    "ast_hash": "afbeeb1787c4d0c9339afad4a5c8ed55",
+    "mtime": 1795876274.587287,
+    "seen": 1795876412.0702233,
+    "ast_hash": "ab730f82e86424963654eecd5e810b24",
     "semantic_hash": ""
   },
   "tests/runover.mjs": {
@@ -11277,6 +11277,12 @@
     "mtime": 1795876024.8683922,
     "seen": 1795876211.0768294,
     "ast_hash": "9a5aa75d3c77099be83e455d75284702",
+    "semantic_hash": ""
+  },
+  "tests/dbgfree.mjs": {
+    "mtime": 1795876378.0809147,
+    "seen": 1795876412.0702152,
+    "ast_hash": "9e8a0458a6094336f60842ed154e54cd",
     "semantic_hash": ""
   },
   "package-lock.json": {
