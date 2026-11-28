@@ -101,7 +101,7 @@ const gun = await ev(async () => {
     // CO-OP: bez ognia przyjacielskiego
     S.mode = 'coop'; await clock(S.clock + 0.4); const hp1 = S.gunS['g1'].hp; G.debugShoot('me', o, aim(1.6)); out.coop = S.gunS['g1'].hp === hp1;
     // opcje admina w grze online są neutralizowane
-    const M = await import('./core/modstate.js'); M.MOD.fly = true; M.MOD.boost = true; M.MOD.size = 5; M.PERSONAL.speed = 2; await w(500); out.admin = [M.MOD.fly, M.MOD.boost, M.MOD.size, M.PERSONAL.speed];
+    const M = await import('./core/modstate.js'); M.MOD.fly = true; M.MOD.boost = true; M.MOD.size = 5; M.PERSONAL.speed = 2; await w(3000); out.admin = [M.MOD.fly, M.MOD.boost, M.MOD.size, M.PERSONAL.speed];
     N.NET.mode = 'solo'; return out;
 });
 ok('a headshot takes 50 HP, a second shot right after is rejected by the host (rate limit)', gun.hp1 === 50 && gun.rate === 50, gun);

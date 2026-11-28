@@ -86,7 +86,8 @@ export const pauseMenu = new Terminal((t) => {
     { const lv = intensityOf(SETTINGS); t.btn('gore', 780, 430, 180, 52, lv === 'custom' ? 'Horror: custom' : LABELS[lv], () => { applyIntensity(SETTINGS, nextIntensity(lv)); SETTINGS.warned = true; saveSettings(); }, { tone: lv === 'full' ? 'bad' : (lv === 'gentle' ? 'ok' : undefined), size: 22 }); }   // poziom brutalności: gore + jumpscare'y + nawiedzenia naraz (core/intensitylogic.js)
     t.text('Turning, events', 60, 516, 26, AMBER, 'left', true);
     t.btn('snap', 380, 490, 170, 52, SETTINGS.snapTurn ? 'Snap 30°' : 'Smooth', () => { SETTINGS.snapTurn = !SETTINGS.snapTurn; saveSettings(); }, { tone: SETTINGS.snapTurn ? 'ok' : undefined, size: 24 });
-    t.btn('brReset', 565, 490, 200, 52, 'Reset bright.', () => { SETTINGS.brightness = 1; changed(); }, { size: 20 });
+    t.btn('brReset', 565, 490, 95, 52, 'Reset', () => { SETTINGS.brightness = 1; changed(); }, { size: 20 });
+    t.btn('dal', 670, 490, 95, 52, SETTINGS.driveAlign ? 'Car view' : 'Free view', () => { SETTINGS.driveAlign = !SETTINGS.driveAlign; saveSettings(); }, { tone: SETTINGS.driveAlign ? 'ok' : undefined, size: 17 });
     t.btn('lev', 780, 490, 180, 52, SETTINGS.lobbyEvents ? 'Haunt on' : 'Haunt off', () => { SETTINGS.lobbyEvents = !SETTINGS.lobbyEvents; saveSettings(); }, { tone: SETTINGS.lobbyEvents ? 'ok' : undefined, size: 22 });
     // Młotek do ręki w każdej chwili (tylko ekipa: moderatorzy i admini)
     if (isStaffName(SAVE.profile.name)) {

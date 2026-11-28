@@ -15,7 +15,7 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const port = server.address().port;
 const sigPort = 19000 + Math.floor(Math.random() * 900), sig = PeerServer({ port: sigPort, path: '/', host: '127.0.0.1', allow_discovery: false });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-features=WebRtcHideLocalIpsWithMdns', '--allow-loopback-in-peer-connection', '--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-features=WebRtcHideLocalIpsWithMdns', '--allow-loopback-in-peer-connection', '--no-proxy-server', '--no-sandbox'] });
 const SHIM = `;(function(){var P=window.Peer;window.__plog=[];var L=function(m){window.__plog.push(m);};function W(id,o){if(!id)id='guest'+Math.random().toString(36).slice(2,10);var p=new P(id,Object.assign({host:'127.0.0.1',port:${sigPort},path:'/',secure:false,key:'peerjs',config:{iceServers:[]}},o||{}));L('new '+id);p.on('open',function(){L('open '+id);});p.on('error',function(e){L('error '+e.type+' '+e.message);});p.on('disconnected',function(){L('disconnected');});var oc=p.connect.bind(p);p.connect=function(){var c=oc.apply(null,arguments);L('connect '+arguments[0]);if(c&&c.peerConnection){c.peerConnection.oniceconnectionstatechange=function(){L('ice '+c.peerConnection.iceConnectionState);};c.peerConnection.onicegatheringstatechange=function(){L('gather '+c.peerConnection.iceGatheringState);};c.peerConnection.onicecandidate=function(e){L('cand '+(e.candidate?e.candidate.candidate.slice(0,70):'end'));};}return c;};p.on('connection',function(c){L('incoming');if(c.peerConnection){c.peerConnection.oniceconnectionstatechange=function(){L('ice(h) '+c.peerConnection.iceConnectionState);};}});return p;}W.prototype=P.prototype;Object.keys(P).forEach(function(k){W[k]=P[k];});window.Peer=W;})();`;
 const errors = { host: [], guest: [] };
 async function client(name) {
@@ -80,6 +80,34 @@ ok('the host fleet entry names the guest as the rider with the same stop', !!hos
 await H.ev(async (gid) => { const G = await import('./levels/scarygta.js'); const S = G.testState(); S.gm = Object.assign({}, S.gm, { mode: 'cops', phase: 'run', t: 200, roles: { me: 'cop', [gid]: 'robber' }, score: { me: 0, [gid]: 0 }, delivered: 0, winner: '' }); }, gid);
 const mark = await G.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); let d = G.debugCopMarks(); for (let i = 0; i < 40 && d.count < 1; i++) { await w(250); d = G.debugCopMarks(); } return d; });
 ok('the host cop role shows the cap marker above the host avatar at the guest', mark.count === 1 && mark.visible, mark);
+// ----- pasażer: gość kradnie platformę, host wsiada jako pasażer (prawdziwe wiadomości: ev drive, ev board, fd z listą miejsc) -----
+await H.ev(async () => { const G = await import('./levels/scarygta.js'); const S = G.testState(); S.gm = Object.assign({}, S.gm, { mode: 'free', phase: 'idle', t: 0, roles: {} }); });
+const hostPass = await (async () => {
+    const hs = await H.ev(async () => { const P = await import('./core/player.js'), DR = await import('./core/drivelogic.js'), VL = await import('./core/vehiclelogic.js'); const pk = VL.parkedPose('hauler'), q = DR.specOf('hauler'), door = DR.doorPoint(pk, q), seat = DR.seatPos(pk, q, 0); P.setPlayerPosition(seat.x + 0.5, 1.2, seat.z); return { door, seat }; });
+    const gd = await G.ev(async (door) => { const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const S = G.testState(); for (let i = 0; i < 600 && S.busted >= 0; i++) await w(100); P.setPlayerPosition(door.x + 0.4, 1.2, door.z); await w(1500); G.debugRequestFree('hauler'); for (let i = 0; i < 80 && !G.debugDrive().driving; i++) await w(150); return { driving: G.debugDrive().driving, car: G.debugDrive().drive && G.debugDrive().drive.car }; }, hs.door);
+    const hp = await H.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); await w(800); G.debugRequestBoard('hauler'); for (let i = 0; i < 40 && !G.debugDrive().passing; i++) await w(150); return { passing: G.debugDrive().passing, pass: G.debugDrive().pass }; });
+    const gp = await G.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); await w(1200); return G.debugDrive().pass; });
+    return { gd, hp, gp };
+})();
+ok('the guest steals the hauler over the network and the host boards it as a passenger; the guest sees the passenger list from the host snapshot', hostPass.gd.driving && hostPass.gd.car === 'hauler' && hostPass.hp.passing && hostPass.hp.passing.car === 'hauler' && hostPass.gp.some(e => e[0] === 'hauler' && e[1].some(Boolean)), hostPass);
+await G.ev(async () => { const G = await import('./levels/scarygta.js'); G.debugDriveExit(true); await new Promise(r => setTimeout(r, 800)); G.debugDriveExit(false); });
+await H.ev(async () => { const G = await import('./levels/scarygta.js'); G.debugDriveExit(true); await new Promise(r => setTimeout(r, 800)); G.debugDriveExit(false); });
+// ----- potrącanie: host jedzie pickupem w stojącego gościa; gość dostaje wiadomość hit i traci zdrowie z migawki -----
+const runo = await (async () => {
+    const gp = await G.ev(async () => { const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'); const S = G.testState(); S.gunS.me.hp = 100; P.setPlayerPosition(-38, 1.2, -45); return true; });
+    return await H.ev(async () => {
+        const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), VL = await import('./core/vehiclelogic.js'), DR = await import('./core/drivelogic.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const S = G.testState();
+        S.mode = 'ffa'; const pp = VL.parkedPose('bank'), door = DR.doorPoint(pp); P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(800); await G.debugGtaTouch(() => [[door.x, 1.0, door.z]]); await w(1500); await G.debugGtaTouch(() => []);
+        G.debugCarTo(-38, -60, 0); G.debugDriveInput(1, 0, 0); const t0 = Date.now(); let hit = null; while (Date.now() - t0 < 25000 && !hit) { await w(150); S.sim.reset(); hit = G.debugOutbox().filter(q => q.k === 'hit').pop() || null; } G.debugDriveInput(0, 0, 0);
+        return { driving: G.debugDrive().driving, hit };
+    });
+})();
+const runG = await G.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const S = G.testState(); await w(1200); return { hp: S.gunS.me.hp, hurt: S.hurtT }; });
+ok('a pickup driven by the host hits the guest: the host sends "hit" and the guest health drops (over the real connection)', runo.driving && !!runo.hit && runG.hp < 100, { runo, runG });
+// ----- radiowozy i dym: host z 5 gwiazdkami; gość dostaje pc i rysuje te same radiowozy; uszkodzone auto dymi u obu -----
+const cruise = await H.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); G.debugCarHp('bank', 20); const t0 = Date.now(); while (Date.now() - t0 < 40000 && G.debugCruisers().cars.length < 1) { G.debugHeat(100); await w(150); } return { n: G.debugCruisers().cars.length, smoke: G.debugSmoke() }; });
+const cruiseG = await G.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const t0 = Date.now(); while (Date.now() - t0 < 15000 && G.debugCruisers().cars.length < 1) await w(150); await w(500); return { n: G.debugCruisers().cars.length, host: G.debugCruisers().host, fx: G.debugCruisers().fx.n, smoke: G.debugSmoke() }; });
+ok('the guest draws the same cruisers as the host (snapshot pc) and sees the smoke of a damaged car (health from fd)', cruise.n >= 1 && cruiseG.n >= 1 && cruiseG.host === false && cruiseG.fx === cruiseG.n && cruiseG.smoke && cruiseG.smoke.sources >= 1, { cruise, cruiseG });
 console.log('errors', JSON.stringify({ host: errors.host.slice(0, 3), guest: errors.guest.slice(0, 3) }));
 ok('no page errors on either client', errors.host.length === 0 && errors.guest.length === 0, errors);
 console.log(fails ? 'FAILED: ' + fails : 'twoclients: all checks passed');

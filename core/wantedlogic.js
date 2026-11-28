@@ -10,6 +10,8 @@ export const clampHeat = (v) => Math.max(0, Math.min(HEAT.MAX, v));
 export const starsOf = (v) => { let n = 0; for (const t of HEAT.STAR_AT) if (v >= t) n++; return n; };
 export const DIFF_HEAT = { easy: 0.7, normal: 1, nightmare: 1.5 };
 export function addHeat(h, amount, diff) { return { v: clampHeat(h.v + amount * (DIFF_HEAT[diff] || 1)), seenT: h.seenT }; }
+// Czy policja w ogóle reaguje na gracza z taką liczbą gwiazdek (pościg, łapanie, hałas biegu): od pierwszej gwiazdki albo gdy niesie torbę
+export const policeCares = (stars, carrying) => (stars | 0) > 0 || (carrying | 0) > 0;
 export function eventHeat(name, dt) { const e = HEAT.EVENTS[name]; if (e === undefined) return 0; return (name === 'run' || name === 'heli' || name === 'carry') ? e * Math.max(0, dt) : e; }
 // Krok czasu: seen = ktoś cię teraz widzi (policjant, helikopter), hidden = stoisz w kryjówce
 export function heatStep(h, dt, o) {
@@ -17,10 +19,12 @@ export function heatStep(h, dt, o) {
     if (!o.seen) { if (o.hidden && seenT > HEAT.SEEN_GRACE) v -= HEAT.DECAY_HIDDEN * d; else if (seenT > HEAT.FREE_AFTER) v -= HEAT.DECAY_FREE * d; }
     return { v: clampHeat(v), seenT: seenT };
 }
+// Policja pościgowa jedzie ZAWSZE z tą samą prędkością (AI.CHASE * PACE, ok. 5,5 m/s: tyle co szybki bieg gracza), niezależnie od gwiazdek (speedMul = 1); gwiazdki zmieniają liczbę policji, wzrok i czujność.
+// Przy 0 gwiazdek policja NIE goni, nie łapi dotykiem i nie bada hałasu biegu: zwykły bieg w VR (4-6 m/s) to normalny ruch, nie przestępstwo.
 // Reguły policji dla liczby gwiazdek
 export function starRules(stars) {
     const s = Math.max(0, Math.min(5, stars | 0));
-    return { maxCops: [3, 4, 6, 8, 9, 10][s], speedMul: 1 + 0.06 * s, sight: 16 + 2.5 * s, alert: s >= 2, radio: s >= 3 ? 6 : 0, heli: s >= 3 ? (s >= 4 ? 'chase' : 'investigate') : 'patrol', swat: s >= 5 ? 2 : 0, blockades: s >= 4, noticeT: [4, 3, 2.2, 1.6, 1.2, 0.8][s] };
+    return { maxCops: [3, 4, 6, 8, 9, 10][s], speedMul: 1, sight: 16 + 2.5 * s, alert: s >= 2, radio: s >= 3 ? 6 : 0, heli: s >= 3 ? (s >= 4 ? 'chase' : 'investigate') : 'patrol', swat: s >= 5 ? 2 : 0, blockades: s >= 4, noticeT: [4, 3, 2.2, 1.6, 1.2, 0.8][s] };
 }
 // Złapanie (BUSTED): heat spada tak, żeby gwiazdek było o jedną mniej (minimum 0)
 export function afterBust(h) { const n = starsOf(h.v); if (n <= 0) return { v: 0, seenT: 99 }; const to = n - 1; return { v: to === 0 ? 0 : Math.max(0, HEAT.STAR_AT[to - 1] + 1), seenT: 99 }; }
