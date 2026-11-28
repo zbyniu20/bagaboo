@@ -41,8 +41,9 @@ const R = await ev(async () => { try {
     out.buttons = T.terminals ? T.terminals.filter(t => t.buttons && t.buttons.some(b => /^buy/.test(b.id || ''))).length : -1;
     // runda 1: faza play (bot) liczy się RAZ, mimo wielu klatek; po powrocie do lobby i nowej rundzie drugi raz
     E.SAVE.wallet = 5000; ST.buyItem('boots');
-    M.debugPlay(100, 40); await w(2500); out.r1 = { shop: ST.getShop().items, play: M.debugShop() };
-    M.debugEndRound(); await w(400); M.debugPlay(100, 40); await w(2500); out.r2 = { shop: ST.getShop().items };
+    const until = async (f, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return true; await w(150); } return false; };
+    M.debugPlay(100, 40); await until(() => ST.getShop().items.boots === 4); await w(600); out.r1 = { shop: ST.getShop().items, play: M.debugShop() };
+    M.debugEndRound(); await w(400); M.debugPlay(100, 40); await until(() => ST.getShop().items.boots === 3); await w(600); out.r2 = { shop: ST.getShop().items };
     out.radarShown = null; for (let i = 0; i < 40 && !out.radarShown; i++) { await w(250); const d = M.debugShop(); if (d.radar) out.radarShown = d.radar; }
     out.moveScale = M.debugShop().moveScale;
     // bez przedmiotów brak radaru i zwykły ruch
