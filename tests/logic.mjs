@@ -1618,5 +1618,9 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         return /VL\.isPolice\(carId\) && roleOf\(who\) !== 'cop'\) return false/.test(hf) && /VL\.isPolice\(carId\) && roleOf\(who\) !== 'cop'\) return false/.test(hb) && /VL\.isPolice\(carId\) && roleOf\('me'\) !== 'cop'/.test(g.slice(g.indexOf('function requestFree'), g.indexOf('function hostFree'))) && /roleOf\(c\.free\.driver\) !== 'cop'/.test(pg) && /S\.vehs\.endFree\(\)/.test(pg) && /S\.vehs\.releaseDriver\(d\)/.test(pg) && /S\.vehs\.removePass\(p\)/.test(pg)
             && /cruiserTick\(dt, players, maxStars\); policeCarGuard\(\);/.test(g) && /if \(cp\.riding\) break;/.test(g);
     })());
+    check('car damage: every CD.<name> the 3D modules read through "import * as CD" really exists in the module (a missing export is undefined at run time and the car state loses its health)', (() => {
+        const used = new Set(); for (const f of ['core/vehicles.js', 'levels/scarygta.js']) { const src = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\/.*$/gm, ''); for (const m of src.matchAll(/\bCD\.([A-Za-z_]+)/g)) used.add(m[1]); }
+        const missing = [...used].filter(n => !(n in CDm)); return used.size >= 8 && missing.length === 0 && CDm.HP === 100;
+    })());
 }
 done('logic');

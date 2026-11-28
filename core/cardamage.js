@@ -9,6 +9,7 @@
 // Poniżej `CRUISER_SLOW_AT` jadą wolniej, przy 0 są wyłączone (stoją, dymią i po `DISABLED_STAY` s znikają).
 // ==========================================
 export const CD = { HP: 100, IMPACT_MIN: 0.5, PER_MS: 12, SMOKE_AT: 50, FULL_AT: 60, MIN_MUL: 0.3, CRUISER_SHOT: 8, CRUISER_SLOW_AT: 50, CRUISER_MIN_MUL: 0.4, DISABLED_STAY: 15, SPHERE_R: 1.25, SPHERE_Y: 0.9 };
+export const HP = CD.HP;   // `import * as CD` w modułach 3D czyta CD.HP, CD.cleanHp itd. (stała jest też w obiekcie CD)
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const cleanHp = (v) => fin(v) ? clamp(v, 0, CD.HP) : CD.HP;
