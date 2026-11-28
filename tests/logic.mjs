@@ -1243,6 +1243,35 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         return CTt.contractTargets('climb', ctx).length === 2 && CTt.contractTargets('ride', ctx).length === 1 && CTt.contractTargets('twin', ctx).length === 1 && CTt.contractTargets('air', ctx)[0].x === 7 && CTt.contractTargets('cool', ctx).length === 0 && CTt.contractTargets('dark', ctx).length === 0 && CTt.contractTargets('nope', ctx).length === 0 && CTt.contractTargets('twin', many).length === 8 && CTt.contractTargets('twin', null).length === 0 && CTt.contractTargets('climb', { climbs: 'x' }).length === 0
             && /CTm\.contractTargets\(deal\.id, \{ climbs: spots\.climb\.map\(q => \(\{ x: q\.pad\[0\], z: q\.pad\[2\] \}\)\)\.concat\(\[\{ x: C\.CRANE\.x, z: C\.CRANE\.z \}\]\)/.test(g) && /deal: \(\) => \{ const n = CTm\.contractInfo\(getGta\(\), dailyDate\(\)\)\.list\.find\(q => !q\.done\)/.test(sg) && /pickups: \(\) => S\.vehs \? S\.vehs\.cars\.filter\(c => VL\.VEHICLES\.some/.test(sg);
     })());
+    const HSm = await import(url('core/gtaheists.js'));
+    check('heists: the layout is computed from the buildings (three cases in the jewelry store, a counter with a till in the gas station), inside the walls, off the bags, hides and safe houses, and clear of the door corridor', (() => {
+        const sp = HSm.heistSpots(cgB);
+        return HSm.heistProblems(cgB, CY.bagSpots(cgB), CY.hideSpots(), CY.SAFEHOUSES).length === 0 && sp.jewelry.cases.length === 3 && sp.gas.till.y > 1 && HSm.heistProblems([], [], [], []).length >= 2 && HSm.heistProblems(cgB.filter(b => b.name !== 'gas'), [], [], []).some(m => /gas/.test(m)) && HSm.heistSpots(null).jewelry === undefined;
+    })());
+    check('heists: the jewelry job starts on the first case (alarm), needs all three cases within 20 s in any order, fails after the window with a cool-down, and a finished job cools down before it can start again', (() => {
+        const ev = []; let st = HSm.newJob(); const run = (dt, t) => { const r = HSm.jewelStep(st, dt, { touch: t }); st = r.st; if (r.event) ev.push(r.event); };
+        run(0.1, -1); run(0.1, 1); for (let i = 0; i < 10; i++) run(0.5, -1); run(0.1, 0); run(0.1, 2);
+        const first = ev.slice(); st = HSm.newJob(); ev.length = 0; run(0.1, 0); for (let i = 0; i < 45; i++) run(0.5, -1);
+        const second = ev.slice(), cooling = st.ph === 'cool'; for (let i = 0; i < 25; i++) run(0.5, -1);
+        return first.join() === 'start,done' && second.join() === 'start,fail' && cooling && st.ph === 'idle' && HSm.progress('jewelry', { ph: 'run', t: 1, hit: [true, true, false] }) > 0.6 && HSm.progress('jewelry', HSm.newJob()) === 0 && HSm.jewelStep(HSm.newJob(), NaN, { touch: 9 }).event === null;
+    })());
+    check('heists: the gas station job starts with a hand on the till while standing near it (alarm), needs 6 s of staying near, fails when you walk off, and a finished job cools down', (() => {
+        const ev = []; let st = HSm.newJob(); const run = (dt, touch, near) => { const r = HSm.tillStep(st, dt, { touch, near }); st = r.st; if (r.event) ev.push(r.event); };
+        run(0.1, true, false); run(0.1, false, true); const none = ev.length; run(0.1, true, true); for (let i = 0; i < 70; i++) run(0.1, false, true);
+        const ok = ev.slice(); st = HSm.newJob(); ev.length = 0; run(0.1, true, true); for (let i = 0; i < 20; i++) run(0.1, false, true); run(0.1, false, false);
+        return none === 0 && ok.join() === 'start,done' && ev.join() === 'start,fail' && st.ph === 'cool' && HSm.progress('gas', { ph: 'run', t: 3, hit: [] }) === 0.5;
+    })());
+    check('heists: a payout is once per UTC day per heist (150 and 100), a new day starts fresh, unknown ids and bad dates pay nothing, and the saved field keeps only real data', (() => {
+        const g0 = GXm.normalizeGta(null), a = HSm.claimHeist(g0, '2026-11-28', 'jewelry'), b = HSm.claimHeist(a.gta, '2026-11-28', 'jewelry'), c = HSm.claimHeist(a.gta, '2026-11-28', 'gas'), d = HSm.claimHeist(c.gta, '2026-11-29', 'jewelry');
+        const n = HSm.normalizeHeists({ date: '2026-11-28', done: ['gas', 'gas', 'bank', 7, 'jewelry'] }), nd = HSm.normalizeHeists({ date: 'x', done: ['gas'] });
+        const kept = GXm.normalizeGta({ heists: { date: '2026-11-28', done: ['gas'] } }).heists;
+        return a.ok && a.bones === 150 && !b.ok && b.bones === 0 && c.ok && c.bones === 100 && HSm.doneToday(c.gta, '2026-11-28', 'gas') && d.ok && !HSm.doneToday(d.gta, '2026-11-28', 'gas') && !HSm.claimHeist(g0, '2026-11-28', 'bank').ok && !HSm.claimHeist(g0, 'nope', 'gas').ok && n.done.join() === 'gas,jewelry' && nd.done.length === 0 && kept.done.join() === 'gas' && GXm.normalizeGta(null).heists.done.length === 0;
+    })());
+    check('heists: wired (the guest asks the host with ev heist, the host checks the building distance from its own view of the head with a 5 s limit, the payout is blocked by a mutator or a mode round, the files are registered)', (() => {
+        const g = fs.readFileSync(path.join(ROOT, 'levels/scarygta.js'), 'utf8').replace(/\/\/.*$/gm, ''), fx = fs.readFileSync(path.join(ROOT, 'core/gtaheistfx.js'), 'utf8').replace(/\/\/.*$/gm, ''), idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), ts = fs.readFileSync(path.join(ROOT, 'tests/tsconfig.json'), 'utf8');
+        return GNm.cleanRequest({ k: 'ev', kind: 'heist' }, []) && GNm.cleanRequest({ k: 'ev', kind: 'heist' }, []).kind === 'heist' && /else send\(\{ k: 'ev', kind: 'heist' \}\)/.test(g) && /kind === 'heist' && \(S\.alarmAt\[id\] \|\| 0\) <= S\.clock/.test(g) && /near\(\[HS\.centerOf\(q\)\], HS\.HEIST\.ALARM_R\)/.test(g) && /canPay: \(\) => !mutatorActive\(\) && S\.gm\.phase !== 'run'/.test(g) && /S\.heists\.update\(dt, S\.clock\)/.test(g) && /S\.heists\.dispose\(\)/.test(g)
+            && /claimHeist\(gta, today, id\)/.test(fx) && /api\.canPay\(\)/.test(fx) && /"core\/gtaheists\.js", "core\/gtaheistfx\.js"/.test(idx) && /"\.\.\/core\/gtaheists\.js"/.test(ts);
+    })());
     check('contracts: wired (the tick runs every frame with the local data only, the vehicle arrival sets the flag, rewards are blocked under a mutator and during a mode round, the phone shows DEALS and the next contract, nothing goes over the network)', (() => { return /contractTick\(dt, ctx\.body\.position\.y\)/.test(cgSrc) && /onArrive: \(\) => \{[^}]*S\.ctr\.arrived = true/.test(cgSrc) && /!\(f && f\.stop\)\) S\.ctr\.arrived/.test(cgSrc) && /if \(mutatorActive\(\) \|\| \(S\.gm && S\.gm\.phase === 'run'\)\) return;/.test(cgSrc) && /DEALS /.test(cgSrc) && /CTm\.completeContract\(getGta\(\), dailyDate\(\), id\)/.test(cgSrc) && !/send\(\{[^}]*contract/i.test(cgSrc) && /debugContract/.test(cgSrc); })());
     // --- zaproszenia od hosta (core/invitelogic.js, core/invite.js, main.js) ---
     const IVt = await import(url('core/invitelogic.js')), REGt = await import(url('core/registry.js'));

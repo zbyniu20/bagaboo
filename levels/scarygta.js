@@ -34,6 +34,8 @@ import * as HL from '../core/helilogic.js';
 import { createHeli } from '../core/heli.js';
 import { createWeather } from '../core/weather.js';
 import { createGtaProps } from '../core/gtaprops.js';
+import { createGtaHeists } from '../core/gtaheistfx.js';
+import * as HS from '../core/gtaheists.js';
 import { createGtaEggs } from '../core/gtaeggfx.js';
 import { createGtaStunts } from '../core/gtastuntfx.js';
 import { createGtaMystery } from '../core/gtamysteryfx.js';
@@ -172,6 +174,7 @@ export function build() {
         vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id)).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
         eggs: () => secretsInfo()
     } });
+    S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const b = S.buildings.find(q => q.name === id), c = b ? HS.centerOf(b) : null; S.sim.addHeat('me', HS.HEIST.HEAT[id]); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist' }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
     const secApi = { night: () => S.nightPh, storm: () => !!S.wx && S.wx.state === 'storm' };
     S.stunts = createGtaStunts({ buildings: S.buildings }); S.mystery = createGtaMystery({ buildings: S.buildings, api: secApi }); S.enc = createGtaEncounters({ api: secApi });
@@ -313,6 +316,7 @@ export function update(dt, t, ctx) {
     S.scare.update(dt);
     S.weather.update(S.wx, WX.weatherStep(S.wx, dt), dt);
     camera.getWorldDirection(_d); S.gx.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), yaw: Math.atan2(_d.x, _d.z), pitchDown: Math.asin(Math.max(-1, Math.min(1, -_d.y))) });
+    S.heists.update(dt, S.clock);
     S.eggs.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), dx: _d.x, dy: _d.y, dz: _d.z, mic: SFX.voiceSpeaking && SFX.voiceSpeaking() ? 0 : (SFX.micLevel ? SFX.micLevel() : 0) });
     S.bb.update(dt);
     S.life.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dz: _d.z });
@@ -853,6 +857,7 @@ function hostExtra(g, kind, rq) {
     const near = (pts, r) => pts.some(q => Math.hypot(g.head.x - q.x, g.head.z - q.z) < r), id = g.id, bank = S.buildings.find(b => b.name === 'bank'), ps = X.powerSpot();
     if (kind === 'spray' && near(X.SPRAY.SPOTS, X.SPRAY.R + 3) && (S.sprayAt[id] || 0) <= S.clock) { S.sprayAt[id] = S.clock + 60; S.sim.heats[id] = { v: 0, seenT: 99 }; }
     else if (kind === 'alarm' && bank && near([{ x: (bank.x0 + bank.x1) / 2, z: (bank.z0 + bank.z1) / 2 }], 20) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT); }
+    else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const hb = HS.HEIST.IDS.map(n => S.buildings.find(q => q.name === n)).filter(Boolean).find(q => near([HS.centerOf(q)], HS.HEIST.ALARM_R)); if (hb) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.HEIST.HEAT[hb.name]); S.sim.addEvent('alarm', HS.centerOf(hb).x, HS.centerOf(hb).z); } }
     else if (kind === 'dis' && near(C.SAFEHOUSES, X.DISGUISE.R + 3)) { S.disUntil[id] = S.clock + X.DISGUISE.FOR; }
     else if (kind === 'power' && near([ps], 4) && S.powerLeft <= 0 && S.powerCd <= S.clock) { S.powerCd = S.clock + X.POWER.COOLDOWN + X.POWER.DARK_FOR; powerZone(X.POWER.DARK_FOR); S.powerOn = true; applyLights(); }
 }
@@ -907,6 +912,9 @@ export const debugEncStep = (n, dt, c) => { if (!S || !S.enc) return null; for (
 export const debugEncForce = (kind, spot) => { if (S && S.enc) S.enc.force(kind, spot); };
 export const debugEggs = () => S && S.eggs ? S.eggs.debug() : null;
 export const debugEggSpots = () => S && S.eggs ? S.eggs.spots : null;
+export const debugHeists = () => S && S.heists ? S.heists.debug() : null;   // test (tests/heists.mjs)
+export const debugHeistStep = (n, dt) => { if (!S || !S.heists) return null; for (let i = 0; i < n; i++) { S.clock += dt; S.heists.update(dt, S.clock); } return S.heists.debug(); };
+export const debugHeistSpots = () => S && S.heists ? S.heists.spots() : null;
 export const debugEggStep = (n, dt, c) => { if (!S || !S.eggs) return null; for (let i = 0; i < n; i++) S.eggs.update(dt, c); return S.eggs.debug(); };   // test: krokuje jajka deterministycznie z podanym wejściem (x, y, z, speed, dx, dy, dz, mic, stars, ride, night)
 export const debugGtaKey = (k) => { if (S && S.gx && S.gx.press) S.gx.press(k); };
 export const debugHeli = () => S ? { mode: S.heli.mode, y: +S.heli.y.toFixed(1), x: +S.heli.x.toFixed(1), z: +S.heli.z.toFixed(1), eye: S.eyeOnMe, vis: S.heliV.root.visible, lx: +S.heli.lx.toFixed(1), lz: +S.heli.lz.toFixed(1) } : null;
@@ -930,6 +938,7 @@ export function dispose() {
     if (S && S.stunts) S.stunts.dispose();
     if (S && S.mystery) S.mystery.dispose();
     if (S && S.enc) S.enc.dispose();
+    if (S && S.heists) S.heists.dispose();
     if (S && S.eggs) S.eggs.dispose();
     if (S && S.gx) S.gx.dispose();
     if (S && S.vehs) S.vehs.dispose();
