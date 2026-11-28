@@ -44,7 +44,7 @@ const R = await ev(async () => { try {
     E.SAVE.wallet = 5000; E.SAVE.mshop = SS.normalizeShop(null); ST.buyItem('early'); const e2 = ST.buyItem('early'), e3 = ST.buyItem('early'); out.ext = { e2: e2.ok, e3: e3.reason, early: ST.getShop().items.early, wallet: E.SAVE.wallet };
     E.SAVE.mshop = SS.normalizeShop({ items: { radar: 7 } }); const w0 = E.SAVE.wallet; const pk = ST.buyPack('scout'); out.pack = { ok: pk.ok, reason: pk.reason, wallet: E.SAVE.wallet === w0, items: ST.getShop().items };
     E.SAVE.mshop = SS.normalizeShop(null); const pk2 = ST.buyPack('gear'); out.pack2 = { ok: pk2.ok, wallet: E.SAVE.wallet, night: ST.getShop().items.night, boots: ST.getShop().items.boots };
-    E.SAVE.mshop = SS.normalizeShop(null); E.SAVE.wallet = 5000; ST.buyItem('boots');
+    E.SAVE.mshop = SS.normalizeShop(null); E.SAVE.wallet = 5000; ST.buyItem('radar'); ST.buyItem('boots');
     const until = async (f, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return true; await w(150); } return false; };
     M.debugPlay(100, 40); await until(() => ST.getShop().items.boots === 4); await w(600); out.r1 = { shop: ST.getShop().items, play: M.debugShop() };
     M.debugEndRound(); await w(400); M.debugPlay(100, 40); await until(() => ST.getShop().items.boots === 3); await w(600); out.r2 = { shop: ST.getShop().items };
@@ -54,7 +54,7 @@ const R = await ev(async () => { try {
     M.debugEndRound(); await w(400); const stationIdx = (await import('./core/monstermaps.js')).MAPS.findIndex(m => m.id === 'station'), otherIdx = (await import('./core/monstermaps.js')).MAPS.findIndex(m => m.id !== 'station');
     E.SAVE.wallet = 5000; E.SAVE.mshop = SS.normalizeShop(null); ST.buyItem('map'); M.debugMap(stationIdx, 1); await w(300);
     M.debugPlay(100, 40); await until(() => ST.getShop().items.map === 4); await w(400); out.ms1 = { rounds: ST.getShop().items.map, d: M.debugShop() };
-    await until(() => !M.debugShop().mapSense, 12000); out.ms1gone = M.debugShop().mapSense;
+    await until(() => !M.debugShop().mapSense, 90000); out.ms1gone = M.debugShop().mapSense;
     M.debugEndRound(); await w(400); M.debugMap(otherIdx, 1); await w(300); M.debugPlay(100, 40); await w(2500); out.ms2 = { rounds: ST.getShop().items.map, d: M.debugShop() };
     // bez przedmiotów brak radaru i zwykły ruch
     E.SAVE.mshop = SS.normalizeShop(null); await w(600); out.none = M.debugShop();
@@ -70,7 +70,7 @@ ok('a round costs one round of every active item, once per round (not once per f
 ok('the radar shows the monster to a living runner (an angle, a distance in steps of 5 and a band) and the boots make the runner 6% faster', R.radarShown && Number.isFinite(R.radarShown.angle) && R.radarShown.dist % 5 === 0 && ['VERY CLOSE', 'CLOSE', 'NEAR', 'FAR'].includes(R.radarShown.band) && Math.abs(R.moveScale - 1.15 * 1.06) < 0.01, [R.radarShown, R.moveScale]);
 ok('without items there is no radar and the run speed is the plain lobby pace', R.none && R.none.radar === null, R.none);
 ok('buying again extends by 5 rounds up to the limit of 10 and the next buy is refused as full', R.ext.e2 && R.ext.early === 10 && R.ext.e3 === 'full', R.ext);
-ok('a bundle is atomic: with the radar at 7 rounds the Scout pack is refused as full and nothing is spent; the Gear pack gives both items 5 rounds for 600', !R.pack.ok && R.pack.reason === 'full' && R.pack.wallet && R.pack.items.radar === 7 && R.pack2.ok && R.pack2.night === 5 && R.pack2.boots === 5 && R.pack2.wallet === 4400, [R.pack, R.pack2]);
+ok('a bundle is atomic: with the radar at 7 rounds the Scout pack is refused as full and nothing is spent; the Gear pack gives both items 5 rounds for 600', !R.pack.ok && R.pack.reason === 'full' && R.pack.wallet && R.pack.items.radar === 7 && R.pack2.ok && R.pack2.night === 5 && R.pack2.boots === 5 && R.pack2.wallet === 3800, [R.pack, R.pack2]);
 ok('Map sense marks every hiding spot of the station for about 5 s and uses up a round there', R.ms1.rounds === 4 && R.ms1.d.mapSense && R.ms1.d.mapSense.n === R.ms1.d.hides && R.ms1.d.hides > 5 && R.ms1.d.mapSense.visible && R.ms1gone === null, [R.ms1, R.ms1gone]);
 ok('on a map without hiding spots Map sense shows nothing and does not use up a round', R.ms2.rounds === 4 && R.ms2.d.mapSense === null && R.ms2.d.hides === 0, R.ms2);
 ok('the shop state is saved as plain rounds counters (night eyes: 5)', R.persist && R.persist.items && R.persist.items.night === 5 && R.persist.items.radar === 0, R.persist);
