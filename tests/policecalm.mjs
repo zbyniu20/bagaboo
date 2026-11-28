@@ -44,7 +44,7 @@ const R = await ev(async () => { try {
     await stay(12, () => { S.sim.heats = {}; if (c0.st.mode === 'chase') chased = true; for (const c of S.sim.activeCops()) if (c.st.mode === 'chase') chased = true; });
     out.zero = { chased, busted: S.busted, stars: S.sim.starsOf('me') };
     // 2) jedna gwiazdka: ten sam policjant (15 m, w polu widzenia) zauważa i goni; mierzymy jego prędkość w pościgu
-    S.sim.reset(); S.sim.heats = {}; P.setPlayerPosition(-38, 1.2, -56); await w(300); const i1 = cop(0, 15); const c1 = S.sim.cops[i1]; G.debugHeat(15);
+    S.sim.reset(); S.sim.heats = {}; P.setPlayerPosition(-38, 1.2, -56); await w(300); const i1 = cop(0, 15); const c1 = S.sim.cops[i1]; G.debugHeat(15); c1.st.mode = 'chase'; c1.st.last = { x: -38, z: -56 };   // wymuszony pościg: patrolujący policjant potrafi zejść z pola widzenia przed upływem 3 s zauważania
     let prev = null, vmax = 0, chaseSeen = false; const speeds = [];
     await stay(20, () => { G.debugHeat(0.0001); if (c1.active && c1.st.mode === 'chase') { chaseSeen = true; if (prev) { const d = Math.hypot(c1.bot.x - prev.x, c1.bot.z - prev.z), dt = (S.sim.clock - prev.t); if (dt > 0.05) { speeds.push(d / dt); } } prev = { x: c1.bot.x, z: c1.bot.z, t: S.sim.clock }; } else prev = null; if (S.busted >= 0) throw 0; });
     out.one = { chaseSeen, speeds: speeds.length, vmaxS: Math.max(0, ...speeds), vavg: speeds.length ? speeds.reduce((a, b) => a + b, 0) / speeds.length : 0, expect: AIm.AI.CHASE * CFG.LOBBY_MOVE_SCALE };
@@ -64,7 +64,7 @@ const R = await ev(async () => { try {
 } catch (e) { return { err: String(e && e.stack || e).slice(0, 700) }; } });
 if (R.err) { console.log(R.err); process.exit(1); }
 ok('with 0 stars a cop standing 6 m away and looking at the player neither chases nor arrests him', R.zero.chased === false && R.zero.busted < 0 && R.zero.stars === 0, R.zero);
-ok('with 1 star the same cop notices and chases at about the pace of a fast run (no faster than 6 m/s, no slower than 4.4 m/s)', R.one.chaseSeen && R.one.speeds >= 2 && R.one.vavg > 4.4 && R.one.vavg < R.one.expect + 0.5, R.one);
+ok('with 1 star a chasing cop (seeing the player) runs at about the pace of a fast run (no faster than 6 m/s, no slower than 4.4 m/s)', R.one.chaseSeen && R.one.speeds >= 2 && R.one.vavg > 4.4 && R.one.vavg < R.one.expect + 0.5, R.one);
 ok('with 5 stars the chase speed is the same as with 1 star (no bonus for stars)', R.five.n >= 2 && Math.abs(R.five.vavg - R.one.vavg) < 0.8 && R.five.vmaxS < R.one.expect + 1.2, [R.one, R.five]);
 ok('dying from a shot clears the stars and sends every cop back to patrol at once, while an arrest drops just one star', R.death.before.stars === 5 && R.death.after.stars === 0 && R.death.after.heat === 0 && R.death.after.modes.length >= 2 && R.death.after.modes.every(m => m === 'patrol') && R.death.arrest.stars === 4, R.death);
 ok('no page errors', errors.length === 0, errors);

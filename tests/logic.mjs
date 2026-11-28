@@ -1013,7 +1013,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     check('pace: PACE is the lobby movement scale, every level starts from it (clearLevel sets it after the old dispose) and the pure mine module keeps the same value', lobbyScale === 1.15 && /export const PACE = LOBBY_MOVE_SCALE;/.test(cfgSrc) && /L\.moveScale = LOBBY_MOVE_SCALE;/.test(engSrc3) && mineP === lobbyScale);
     const lvSrc = (n) => fs.readFileSync(path.join(ROOT, 'levels/' + n + '.js'), 'utf8');
     check('pace: every level with monsters or noise thresholds scales its speeds by PACE at the definition site', ['catacombs', 'cemetery', 'furas', 'hideseek', 'hospital', 'hotel', 'maze', 'monster', 'room000', 'silence', 'nursery', 'laundry', 'banana', 'well'].every(n => /import \{ PACE \} from '\.\.\/core\/config\.js'/.test(lvSrc(n)) && /\* PACE/.test(lvSrc(n))) && /RUN_SPEED: 3\.8 \* PACE/.test(mnSrc) && /patrol: 1\.7 \* PACE/.test(mnSrc) && /FIGURE = \{ quiet: 1\.3 \* PACE/.test(lvSrc('hotel')) && /GHOST_MAX_CHASE = 4\.2 \* PACE/.test(lvSrc('room000')));
-    check('pace: the capped levels (lava, memory, custom race) get the lobby push but keep their absolute speed caps, gravity and so their monsters are NOT scaled', ['lava', 'memory', 'custom'].every(n => /moveScale: PACE|MOVE_SCALE = PACE/.test(lvSrc(n))) && /MAX_SPEED_XZ = 3\.8/.test(lvSrc('lava')) && /MAX_UP = 4\.0, MAX_SPEED_XZ = 4\.0/.test(lvSrc('memory')) && /maxSpeedXZ: 3\.8/.test(lvSrc('custom')) && !/BEAST_SPEED = 2\.4 \* PACE/.test(lvSrc('memory')) && /\(mon === 'me' \? monsterBoost\(MONSTER_BOOST, S\.t\) : 1\) \* PACE/.test(lvSrc('monster')));
+    check('pace: the capped levels (lava, memory, custom race) get the lobby push but keep their absolute speed caps, gravity and so their monsters are NOT scaled', ['lava', 'memory', 'custom'].every(n => /moveScale: PACE|MOVE_SCALE = PACE/.test(lvSrc(n))) && /MAX_SPEED_XZ = 3\.8/.test(lvSrc('lava')) && /MAX_UP = 4\.0, MAX_SPEED_XZ = 4\.0/.test(lvSrc('memory')) && /maxSpeedXZ: 3\.8/.test(lvSrc('custom')) && !/BEAST_SPEED = 2\.4 \* PACE/.test(lvSrc('memory')) && /\(mon === 'me' \? monsterBoost\(MONSTER_BOOST, S\.t\) : \(mon && !S\.caught\.has\('me'\) \? MSL\.bootsMul\(getShop\(\)\) : 1\)\) \* PACE/.test(lvSrc('monster')));
     check('pace: the ghost of Room 000 is still slower than the fastest chase of a player (both scale), the monster bot stays slightly slower than a fast run and the mine speeds keep their order', (() => { const g = 4.2 * lobbyScale; return g < 7.5 * lobbyScale && 5.4 * lobbyScale < 7.5 * lobbyScale && MN.SPEEDS.patrol < MN.SPEEDS.investigate && MN.SPEEDS.investigate < MN.SPEEDS.chase && MN.SENSE.RUN_SPEED > MN.SPEEDS.chase; })());
     // --- Scary GTA, etap 1 (core/citylayout.js, levels/scarygta.js) ---
     const CY = await import(url('core/citylayout.js')), cgSrc = fs.readFileSync(path.join(ROOT, 'levels/scarygta.js'), 'utf8');
@@ -1641,6 +1641,49 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         const pl = fs.readFileSync(path.join(ROOT, 'core/player.js'), 'utf8').replace(/\/\/.*$/gm, ''), se = fs.readFileSync(path.join(ROOT, 'core/settings.js'), 'utf8');
         const br = pl.slice(pl.indexOf('else if (grounded && !ropeConstraint && !external.move && !handPushing)'), pl.indexOf('const cm = capMul();'));
         return /const glide = !running && renderer\.xr\.isPresenting && SETTINGS\.glide !== false && !L\.noGlide && !L\.noSlide && !MOD\.fly && isUpright\(camera\.position\.y, standRef\)/.test(br) && /glideK\(1 \/ 90\)/.test(br) && /FRICTION_IDLE/.test(br) && /glide: true/.test(se) && /from '\.\/glidelogic\.js'/.test(pl);
+    })());
+    // --- sklep w lobby Become the Monster (core/mshoplogic.js, core/mshopstore.js) ---
+    const MSm = await import(url('core/mshoplogic.js')), MMm = await import(url('core/monstermaps.js'));
+    check('monster shop: four items with prices, each lasting 5 rounds, only known ids survive normalising, garbage and out-of-range counts are cleaned, and the input is not mutated', (() => {
+        const raw = { items: { radar: 9, early: -3, night: 2.7, boots: 'x', ghost: 5 }, junk: 1 }, copy = JSON.stringify(raw), n = MSm.normalizeShop(raw);
+        return MSm.MSHOP.ITEMS.length === 4 && MSm.MSHOP.ROUNDS === 5 && MSm.MSHOP.ITEMS.every(i => i.price > 0 && i.text.length > 10 && i.name.length > 3) && new Set(MSm.MSHOP.ITEMS.map(i => i.id)).size === 4
+            && n.items.radar === 5 && n.items.early === 0 && n.items.night === 2 && n.items.boots === 0 && !('ghost' in n.items) && JSON.stringify(raw) === copy && MSm.normalizeShop(null).items.radar === 0 && MSm.normalizeShop('x').items.night === 0 && Object.keys(MSm.normalizeShop([1]).items).length === 4;
+    })());
+    check('monster shop: buying needs a known item, enough Bagabucks and an expired item (no stacking), sets 5 rounds, and every round played takes one round from every active item and reports the ones that just ran out', (() => {
+        const s0 = MSm.normalizeShop(null), r1 = MSm.canBuy(s0, 100, 'radar'), r2 = MSm.canBuy(s0, 9999, 'radar'), r3 = MSm.canBuy(s0, 9999, 'x'), r4 = MSm.canBuy(s0, NaN, 'radar');
+        const s1 = MSm.buy(s0, 'radar'), r5 = MSm.canBuy(s1, 9999, 'radar'), r6 = MSm.canBuy(s1, 9999, 'early'); let s = MSm.buy(MSm.buy(s0, 'radar'), 'early'); s.items.early = 1; const log = [];
+        for (let i = 0; i < 6; i++) { const c = MSm.consumeRound(s); s = c.shop; log.push(c.expired.join('+') + '|' + c.used.join('+')); }
+        return !r1.ok && r1.reason === 'poor' && r2.ok && r2.price === 500 && r3.reason === 'unknown' && !r4.ok && s1.items.radar === 5 && s0.items.radar === 0 && r5.reason === 'active' && r6.ok && log[0] === 'early|radar+early' && log[1] === '|radar' && log[4] === 'radar|radar' && log[5] === '|' && MSm.consumeRound(MSm.normalizeShop(null)).used.length === 0 && MSm.buy(s0, 'nope').items.radar === 0;
+    })());
+    check('monster shop: a round counts once when the phase becomes play (not twice while it lasts, again next round), and a player who joins in the middle of a round does not pay for it', (() => {
+        let st = MSm.newRound('lobby'), n = 0; for (const ph of ['lobby', 'wait', 'play', 'play', 'play', 'results', 'lobby', 'wait', 'play', 'play']) { const r = MSm.roundStep(st, ph); st = r.st; if (r.count) n++; }
+        let late = MSm.newRound('play'), m = 0; for (const ph of ['play', 'play', 'results', 'lobby', 'wait', 'play']) { const r = MSm.roundStep(late, ph); late = r.st; if (r.count) m++; }
+        return n === 2 && m === 1;
+    })());
+    check('monster shop: the effects are local factors that stay at 1 or 0 without the item (early warning 3 s, night light x1.8, boots x1.06), and none of them touches the rules the host decides (grace, rescue time, catch distance)', (() => {
+        const none = MSm.normalizeShop(null), all = MSm.buy(MSm.buy(MSm.buy(none, 'early'), 'night'), 'boots');
+        const src = fs.readFileSync(path.join(ROOT, 'core/mshoplogic.js'), 'utf8').replace(/\/\/.*$/gm, '');
+        return MSm.earlyLead(none) === 0 && MSm.nightMul(none) === 1 && MSm.bootsMul(none) === 1 && MSm.earlyLead(all) === 3 && MSm.nightMul(all) === 1.8 && MSm.bootsMul(all) === 1.06 && MSm.bootsMul(all) <= 1.1 && !/GRACE|RESCUE|CATCH/.test(src);
+    })());
+    check('monster shop: the radar reads the direction relative to where you look (0 ahead, positive to the right), the distance to 5 m and a coarse band; it refreshes only every 2 s; garbage gives nothing', (() => {
+        const f = { x: 0, z: -1 }, me = { x: 0, z: 0 }, ahead = MSm.radarReading(me, f, { x: 0, z: -12 }), right = MSm.radarReading(me, f, { x: 10, z: 0 }), left = MSm.radarReading(me, f, { x: -10, z: 0 }), back = MSm.radarReading(me, f, { x: 0, z: 40 }), east = MSm.radarReading(me, { x: 1, z: 0 }, { x: 0, z: -10 });
+        let st = MSm.newRadar(), seen = 0; let t = 0; const reads = []; for (let i = 0; i < 100; i++) { t = i * 0.1; const before = st.shown; st = MSm.radarStep(st, t, () => ({ angle: i, dist: 5, band: 'NEAR' })); if (st.shown !== before) seen++; reads.push(st.shown && st.shown.angle); }
+        return Math.abs(ahead.angle) < 1e-9 && ahead.dist === 10 && ahead.band === 'CLOSE' && Math.abs(right.angle - Math.PI / 2) < 1e-9 && Math.abs(left.angle + Math.PI / 2) < 1e-9 && Math.abs(Math.abs(back.angle) - Math.PI) < 1e-9 && back.band === 'FAR' && Math.abs(east.angle + Math.PI / 2) < 1e-9 && MSm.radarReading(me, f, { x: 0, z: -3 }).band === 'VERY CLOSE'
+            && MSm.radarReading(null, f, me) === null && MSm.radarReading(me, f, { x: NaN, z: 0 }) === null && seen >= 4 && seen <= 6 && MSm.radarStep(MSm.newRadar(), NaN, () => ahead).shown === null && MSm.radarReading(me, f, me).dist === 5;
+    })());
+    check('monster shop: the panel stands on the west wall of the lobby clear of the vote pads, the crates, the pillars and the GAMES door, inside the walls, and only in the lobby phase', (() => {
+        const lm = MMm.lobbyMap(), A = lm.A, mid = { x: -13.75, z: 3 }, half = 1.6, y0 = 0.8, y1 = 2.8;   // panel 3,2 m (szerokość wzdłuż z), na wysokości 1,8 m
+        const clear = lm.boxes.every(b => !b.min ? true : !(b.max.x > mid.x - 0.3 && b.min.x < mid.x + 0.3 && b.max.z > mid.z - half && b.min.z < mid.z + half && b.max.y > y0 && b.min.y < y1));
+        const g = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8').replace(/\/\/.*$/gm, '');
+        const crates = [[-12.4, 8, 2, 1.2], [-12.4, -2, 1.2, 2.2]].every(([x, z, w, d]) => !(z + d / 2 > mid.z - half && z - d / 2 < mid.z + half && x + w / 2 > mid.x - 0.3));
+        const pads = lm.pads.every(([x, z]) => Math.abs(x - mid.x) > 5), door = Math.abs(14 - mid.z) > 8;
+        return crates && pads && door && mid.x > -A && mid.x < -A + 1 && /shopBoard\.createMesh\(3\.2, 2\); S\.shop\.position\.set\(-13\.75, 1\.8, 3\)/.test(g) && /S\.shop\.visible = S\.phase === 'lobby'/.test(g) && clear;
+    })());
+    check('monster shop: wired (the round is counted from the phase change and saved at once, the radar only for a living runner and refreshed through radarStep, the early warning shifts only the warning and not the real pulse, the boots touch only the runner, the night light multiplies the round-map ambient, and the store buys with spendBones)', (() => {
+        const g = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8').replace(/\/\/.*$/gm, ''), st = fs.readFileSync(path.join(ROOT, 'core/mshopstore.js'), 'utf8').replace(/\/\/.*$/gm, '');
+        return /MSL\.roundStep\(S\.rstep, S\.phase\)/.test(g) && /if \(rs\.count\) \{ const gone = useRound\(\)/.test(g) && /MSL\.newRound\('lobby'\)/.test(g) && /hasItem\('radar'\)/.test(g) && /MSL\.radarStep\(S\.radar, S\.clock/.test(g) && /pw = lead \? pulseAt\(HUNT\.ROUND - S\.t \+ lead, alive\.length\) : pu/.test(g) && /if \(pw\.warn && S\.pulseWarn !== pw\.n && mon !== 'me'/.test(g) && /if \(pu\.active && S\.pulseN !== pu\.n\)/.test(g)
+            && /\(mon && !S\.caught\.has\('me'\) \? MSL\.bootsMul\(getShop\(\)\) : 1\)/.test(g) && /md\.id === 'lobby' \? 1 : MSL\.nightMul\(getShop\(\)\)/.test(g) && /S\.hemi0 \* ambientMul\(md\)/.test(g) && /S\.hemi0 \* ambientMul\(S\.md\)/.test(g)
+            && /spendBones\(r\.price, itemOf\(id\)\.name\)/.test(st) && /canBuy\(s, SAVE\.wallet, id\)/.test(st) && /saveGame\(\)/.test(st) && /normalizeShop\(SAVE\.mshop\)/.test(st);
     })());
 }
 done('logic');

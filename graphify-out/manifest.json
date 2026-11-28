@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "levels/monster.js": {
-    "mtime": 1795822958.4740539,
-    "seen": 1795824033.7822077,
-    "ast_hash": "289385726586e0800df1b1a2a47c4611",
+    "mtime": 1795878175.969832,
+    "seen": 1795878388.1960175,
+    "ast_hash": "7e8f684dcb26c64d82ad824bac5b99ed",
     "semantic_hash": ""
   },
   "levels/nursery.js": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795860109.8489532,
-    "seen": 1795860253.5619442,
-    "ast_hash": "c55e367d9061028dd3aea935c5b7daca",
+    "mtime": 1795878281.9266958,
+    "seen": 1795878388.196597,
+    "ast_hash": "a180d522cd47ed4d843dece4ebed0955",
     "semantic_hash": ""
   },
   "README.md": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1795877816.3732321,
-    "seen": 1795877939.305068,
-    "ast_hash": "f8b6756fbffca2c2f725b4237a7295d0",
+    "mtime": 1795878082.3017356,
+    "seen": 1795878388.1966093,
+    "ast_hash": "af7a76b3ba909e4b988cc0504e099468",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795877852.0306702,
-    "seen": 1795877939.3047607,
-    "ast_hash": "27da688cafcb9f59439f503ad3243287",
+    "mtime": 1795878148.159539,
+    "seen": 1795878388.196103,
+    "ast_hash": "9e37ef3f67f2d0d3411981afbd8e8d2b",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10050,9 +10050,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1795877816.3737159,
-    "seen": 1795877939.3048253,
-    "ast_hash": "01c7792faeefe6c6dfabf7a60814b832",
+    "mtime": 1795878082.3021123,
+    "seen": 1795878388.1961577,
+    "ast_hash": "b6d9f4921d6c37f2f4b3f915c0ee898a",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -11280,15 +11280,33 @@
     "semantic_hash": ""
   },
   "tests/policecalm.mjs": {
-    "mtime": 1795877709.9569736,
-    "seen": 1795877766.0098248,
-    "ast_hash": "8a2848dbff473f6aea280b158d2c1bd5",
+    "mtime": 1795878196.126322,
+    "seen": 1795878388.19613,
+    "ast_hash": "50f92676c70cbaca137a6edde13267a3",
     "semantic_hash": ""
   },
   "core/glidelogic.js": {
     "mtime": 1795877796.4893026,
     "seen": 1795877939.3043656,
     "ast_hash": "e2ad3c8e16b32527ee1eaa602e009aca",
+    "semantic_hash": ""
+  },
+  "core/mshoplogic.js": {
+    "mtime": 1795878043.8536766,
+    "seen": 1795878388.1958997,
+    "ast_hash": "b2111d210057f8d01ca9ed64c3f3162f",
+    "semantic_hash": ""
+  },
+  "core/mshopstore.js": {
+    "mtime": 1795878043.8549483,
+    "seen": 1795878388.1959066,
+    "ast_hash": "290fd0bd441cecbf88dae8a0530b76b2",
+    "semantic_hash": ""
+  },
+  "tests/mshop.mjs": {
+    "mtime": 1795878175.970236,
+    "seen": 1795878388.1961198,
+    "ast_hash": "5e15197cee26c8f807d89235f2682265",
     "semantic_hash": ""
   },
   "package-lock.json": {

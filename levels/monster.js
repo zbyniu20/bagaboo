@@ -14,7 +14,9 @@ import * as T from '../core/textures.js';
 import { buildMannequin } from '../core/mannequin.js';
 import { loadGlbMonster } from '../core/glbmonster.js';
 import { BOT_KINDS } from '../core/glblogic.js';
-import { levelReward, getLook } from '../core/economy.js';
+import { levelReward, getLook, SAVE, CURRENCY } from '../core/economy.js';
+import * as MSL from '../core/mshoplogic.js';
+import { getShop, buyItem, useRound, hasItem } from '../core/mshopstore.js';
 import { toast, Terminal, AMBER, AMBER_DIM, GOLD, OK_COL } from '../core/terminal.js';
 import { hands, setPlayerPosition } from '../core/player.js';
 import * as N from '../core/network.js';
@@ -49,6 +51,7 @@ export function build() {
     // Wszyscy zaczynają w lobby; mapa ładuje się po głosowaniu (gość: po wiadomości od hosta)
     applyLobby(false);
     S.board = mapBoard.createMesh(6, 3.75); L.root.add(S.board); placeBoard();
+    S.shop = shopBoard.createMesh(3.2, 2); S.shop.position.set(-13.75, 1.8, 3); S.shop.rotation.y = Math.PI / 2; L.root.add(S.shop); S.rstep = MSL.newRound('lobby'); S.radar = MSL.newRadar();   // sklep na zachodniej ścianie lobby (poza polami głosowania i drzwiami GAMES)
     toast('Stand on a pad to vote for a map', GOLD);
     // Znacznik potwora (czerwona poświata i napis nad głową)
     const mc = T.makeCanvas(256, 64), mx = mc.getContext('2d');
@@ -134,7 +137,7 @@ function applyLayout(md, idx, seed, teleport) {
     S.mapGroup = g; S.mapObs = L.obstacles.slice(n.o); S.mapBodies = L.bodies.slice(n.b); S.mapPortals = L.portals.slice(n.p);
     S.md = md; S.map = idx; S.seed = seed; if (!md.pads) S.padLabels = null;
     if (S.hemi0 === undefined) S.hemi0 = lighting.hemi.intensity;   // światło otoczenia z presetu; lobby ma je mocniejsze (md.hemiMul), mapy rund wracają do wartości z presetu
-    if (!S.final) lighting.hemi.intensity = S.hemi0 * (md.hemiMul || 1);
+    if (!S.final) lighting.hemi.intensity = S.hemi0 * ambientMul(md);
     L.spawn = md.entry.slice();
     L.bounds = { minX: -md.A + 0.4, maxX: md.A - 0.4, minZ: -md.A + 0.4, maxZ: md.A - 0.4, maxY: md.H - 0.4 };
     if (S.board) placeBoard();
@@ -187,6 +190,25 @@ const mapBoard = new Terminal((t) => {
     t.text(isAuth() ? 'Host: ends the vote' : 'The host can end the vote', 837, 316, 20, AMBER_DIM, 'center');
     t.text(S.win >= 0 && g.ph === 'launching' ? MAPS[S.opts[S.win]].blurb : 'Vote for one of 3 random maps. Most votes wins, a tie is drawn at random, no votes = a random one of the 3.', 40, 574, 22, GOLD, 'left');
     t.text('The votes are counted from where you stand. The GAMES door takes you back.', 40, 610, 20, AMBER_DIM, 'left');
+    t.scanlines();
+});
+
+// Światło otoczenia mapy: preset razy mnożnik mapy (lobby jasne) razy Night eyes ze sklepu na mapach rund (lokalnie, tylko wygląd)
+const ambientMul = (md) => (md.hemiMul || 1) * (md.id === 'lobby' ? 1 : MSL.nightMul(getShop()));
+// Sklep w lobby: cztery przedmioty ułatwiające uciekinierowi grę, każdy ważny przez 5 rund (core/mshoplogic.js); wszystko lokalne
+const shopBoard = new Terminal((t) => {
+    t.background();
+    if (!S) return;
+    const shop = getShop();
+    t.header('Runner shop', SAVE.wallet + ' ' + CURRENCY + '. Each item lasts ' + MSL.MSHOP.ROUNDS + ' rounds.', AMBER_DIM);
+    MSL.MSHOP.ITEMS.forEach((it, i) => {
+        const y = 140 + i * 112, left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id);
+        t.text(it.name, 40, y + 22, 34, left > 0 ? OK_COL : AMBER, 'left');
+        t.text(it.text, 40, y + 62, 21, AMBER_DIM, 'left');
+        if (left > 0) t.text('ACTIVE: ' + left + (left === 1 ? ' round left' : ' rounds left'), 740, y + 40, 28, OK_COL, 'center');
+        else t.btn('buy' + it.id, 560, y + 4, 420, 76, 'Buy ' + it.price + ' ' + CURRENCY, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' bought for ' + MSL.MSHOP.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : 'Cannot buy', '#ff6a6a'); }, { size: 26, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
+    });
+    t.text('Bought in the lobby, used when the round starts. Only you see and feel the effects.', 40, 604, 19, AMBER_DIM, 'left');
     t.scanlines();
 });
 
@@ -471,6 +493,8 @@ export function debugTear() { return S && S.tearParts ? { parts: S.tearParts.len
 export function debugDismember(code) { if (!S) return false; S.dm = code ? Object.assign(Object.create(null), { [N.myId()]: code }) : Object.create(null); return true; }
 // Haki dla testu w przeglądarce (tests/hunt.mjs): wymuszają rundę z botem na zadanym czasie i podają stan polowania. Nie są używane w grze.
 export function debugPlay(timeLeft, botDx) { if (!S) return false; S.phase = 'play'; S.mon = 'bot'; S.t = timeLeft; S.caught = new Set(); S.dm = Object.create(null); camera.getWorldPosition(_p); S.bot = { x: _p.x + (botDx === undefined ? 40 : botDx), y: 0, z: _p.z, vy: 0, speed: BOT_SPEED, ground: true, stuck: 0, lastD: 99, side: 0 }; return true; }
+export function debugShop() { return S ? { shop: !!S.shop, visible: S.shop ? S.shop.visible : false, radar: S.radar && S.radar.shown ? Object.assign({}, S.radar.shown) : null, round: S.rstep, phase: S.phase, mon: S.mon, moveScale: L.moveScale } : null; }   // tylko testy (tests/mshop.mjs)
+export function debugEndRound() { if (S) { S.phase = 'lobby'; S.mon = null; } }   // tylko testy: powrót do lobby (koniec rundy)
 export function debugHunt() { return S ? { phase: S.phase, final: S.final, pulse: S.pulseActive, fogMul: DREAD.fogMul, fear: S.fear.material.opacity, fearVisible: S.fear.visible, marks: S.marks.length } : null; }
 function syncDismember() {
     const on = !!SETTINGS.gore, seen = new Set();
@@ -597,13 +621,15 @@ export function update(dt, t, ctx) {
     S.auraLight.intensity = mpos && mon !== 'me' ? 5 : 0;
     if (mpos) { S.tag.position.copy(mpos).y += 0.55; S.aura.position.copy(mpos); S.auraLight.position.copy(mpos); }
     setTint(mon === 'me');
-    L.moveScale = (mon === 'me' ? monsterBoost(MONSTER_BOOST, S.t) : 1) * PACE;   // uciekinier ma ruch jak w lobby, potwór jest o MONSTER_BOOST szybszy od niego
+    L.moveScale = (mon === 'me' ? monsterBoost(MONSTER_BOOST, S.t) : (mon && !S.caught.has('me') ? MSL.bootsMul(getShop()) : 1)) * PACE;   // uciekinier ma ruch jak w lobby, potwór jest o MONSTER_BOOST szybszy od niego
     tickHunt(dt, t, mon, mpos, p);
     tickRescueMarks(dt);
     if (mpos && mon !== 'me' && !S.caught.has('me')) { _h.copy(mpos); SFX.heartbeat(Math.max(0, 1 - _h.distanceTo(p) / 12)); }
     if (isSpectating() && (S.phase !== 'play' || !S.caught.has('me'))) stopSpectate();   // koniec rundy albo nowa runda: wracasz tam, gdzie zostałeś złapany
     S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.15; drawHud(); }
     if (S.board) S.board.visible = S.phase === 'lobby';
+    if (S.shop) { S.shop.visible = S.phase === 'lobby'; const ss = SAVE.wallet + ':' + MSL.MSHOP.ITEMS.map(i => MSL.roundsLeft(getShop(), i.id)).join(','); if (ss !== S.shopSig) { S.shopSig = ss; shopBoard.dirty = true; } }
+    { const rs = MSL.roundStep(S.rstep, S.phase); S.rstep = rs.st; if (rs.count) { const gone = useRound(); if (gone.length) toast(gone.join(', ') + (gone.length === 1 ? ' has' : ' have') + ' run out. Buy again in the lobby.', '#ffb030'); } }   // runda liczy się raz, gdy zaczyna się faza play
     drawPadLabels();
     const bs = S.phase + ':' + Math.ceil(S.t) + ':' + S.map + ':' + S.gate.ph + ':' + S.opts.join(',') + ':' + S.votes.join(',') + ':' + S.win; if (bs !== S.boardSig) { S.boardSig = bs; mapBoard.dirty = true; }
 }
@@ -614,14 +640,17 @@ function survivorsAlive() {
 }
 function setFinalLook(on) {
     if (on) { S.hemiBase = lighting.hemi.intensity; S.fogBase = scene.fog.color.clone(); scene.fog.color.lerp(new THREE.Color(0x4a0808), 0.6); DREAD.fogMul = 1.35; }
-    else { if (S.fogBase) { scene.fog.color.copy(S.fogBase); lighting.hemi.intensity = S.hemiBase; S.fogBase = null; } DREAD.fogMul = 1; if (S.md && S.hemi0 !== undefined) lighting.hemi.intensity = S.hemi0 * (S.md.hemiMul || 1); }   // po Final Hunt wraca światło aktualnej sali (lobby jest jaśniejsze)
+    else { if (S.fogBase) { scene.fog.color.copy(S.fogBase); lighting.hemi.intensity = S.hemiBase; S.fogBase = null; } DREAD.fogMul = 1; if (S.md && S.hemi0 !== undefined) lighting.hemi.intensity = S.hemi0 * ambientMul(S.md); }   // po Final Hunt wraca światło aktualnej sali (lobby jest jaśniejsze)
 }
 function tickHunt(dt, t, mon, mpos, p) {
     const playing = S.phase === 'play', alive = playing ? survivorsAlive() : [], pu = playing ? pulseAt(HUNT.ROUND - S.t, alive.length) : { active: false, warn: false, n: -1 }, fin = playing && finalHunt(S.t);
     S.pulseActive = pu.active;
+    // Radar ze sklepu (tylko uciekinier, żywy): odczyt odświeżany co 2 s; ostrzeżenie o pulsie wcześniej (Early warning)
+    if (playing && mon && mon !== 'me' && mpos && !S.caught.has('me') && hasItem('radar')) { camera.getWorldDirection(_h); S.radar = MSL.radarStep(S.radar, S.clock, () => MSL.radarReading({ x: p.x, z: p.z }, { x: _h.x, z: _h.z }, { x: mpos.x, z: mpos.z })); } else if (S.radar.shown) S.radar = MSL.newRadar();
+    const lead = playing && mon !== 'me' ? MSL.earlyLead(getShop()) : 0, pw = lead ? pulseAt(HUNT.ROUND - S.t + lead, alive.length) : pu;
     if (fin !== S.final) { S.final = fin; setFinalLook(fin); if (fin) { toast('FINAL HUNT: the monster is faster!', '#ff3a2a'); SFX.bell && SFX.bell(); } }
     if (S.final && S.fogBase) lighting.hemi.intensity = S.hemiBase * (Math.random() < 0.05 ? 0.25 : 1);   // światło miga
-    if (pu.warn && S.pulseWarn !== pu.n && mon !== 'me' && !S.caught.has('me')) { S.pulseWarn = pu.n; SFX.whisper(); toast('The monster is sniffing the air...', '#ff8a6a'); }
+    if (pw.warn && S.pulseWarn !== pw.n && mon !== 'me' && !S.caught.has('me')) { S.pulseWarn = pw.n; SFX.whisper(); toast('The monster is sniffing the air...', '#ff8a6a'); }
     if (pu.active && S.pulseN !== pu.n) { S.pulseN = pu.n; if (mon === 'me') { toast('You smell them! The survivors glow for a moment.', '#ff4a2a'); SFX.roar(0.35); } else if (!S.caught.has('me')) { toast('The monster senses you!', '#ff3a2a'); buzz('both', 0.8, 300); } }
     // znaczniki uciekinierów (tylko dla potwora-gracza, przez ściany)
     const show = pu.active && mon === 'me', ids = show ? alive.filter(id => id !== 'me') : [];
@@ -658,6 +687,10 @@ function drawHud() {
     x.fillStyle = col; x.fillText(role, 330, 52);
     const total = participants().length;
     x.textAlign = 'right'; x.font = 'bold 26px "Courier New", monospace'; x.fillStyle = '#ffb030'; x.fillText(S.md.name, 1000, 30); x.textAlign = 'left'; x.font = 'bold 32px "Courier New", monospace';
+    if (S.radar && S.radar.shown && S.phase === 'play' && S.mon !== 'me' && !S.caught.has('me')) {   // radar ze sklepu: strzałka względem patrzenia i pasmo odległości
+        const r = S.radar.shown; x.save(); x.translate(690, 100); x.rotate(r.angle); x.fillStyle = r.band === 'VERY CLOSE' ? '#ff4a2a' : '#ffb030'; x.beginPath(); x.moveTo(0, -20); x.lineTo(14, 14); x.lineTo(0, 7); x.lineTo(-14, 14); x.closePath(); x.fill(); x.restore();
+        x.font = 'bold 24px "Courier New", monospace'; x.fillStyle = r.band === 'VERY CLOSE' ? '#ff4a2a' : '#ffb030'; x.fillText(r.band + ' ' + r.dist + ' m', 720, 100); x.font = 'bold 32px "Courier New", monospace';
+    }
     x.fillStyle = '#ffd8d0'; x.fillText(S.phase === 'play' && S.mon !== 'bot' ? 'Caught ' + S.caught.size : (N.NET.mode === 'solo' ? 'Solo vs the mannequin' : 'Players here: ' + total), 330, 110);
     S.hud.update();
 }
