@@ -11,6 +11,7 @@ import { THREE, L } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { playerBody, releaseAll, gripDown, turnRig } from './player.js';
 import { newAlign, alignStep } from './alignlogic.js';
+import * as CD from './cardamage.js';
 import { touching } from './gtaprops.js';
 import * as VL from './vehiclelogic.js';
 import * as DL from './drivelogic.js';
@@ -95,17 +96,18 @@ export function createVehicles(api) {
         // swobodna jazda: kierowca liczy auto lokalnie (bez opóźnienia wejścia), ciało przypięte przy tylnej osi
         if (G.drv) {
             const d = G.drv, car = G.cars.find(c => c.id === d.car), step = Math.min(dt, DL.DRIVE.MAX_DT * 2), n = Math.max(1, Math.ceil(step / DL.DRIVE.MAX_DT));
-            let impact = 0; for (let k = 0; k < n; k++) { const r = DL.driveStep(d.st, api.drive.input(), step / n, api.drive.world(), d.spec); d.st = r.car; impact = Math.max(impact, r.impact); }
+            let impact = 0; for (let k = 0; k < n; k++) { const w = api.drive.world(); w.vmul = CD.speedMul(car && car.free ? car.free.hp : CD.HP); const r = DL.driveStep(d.st, api.drive.input(), step / n, w, d.spec); d.st = r.car; impact = Math.max(impact, r.impact); }
             if (car && car.free) { car.free.pose = { x: d.st.x, z: d.st.z, yaw: d.st.yaw, v: d.st.v }; car.free.idle = 0; }
             const sp = DL.runOverSpot(d.st, d.spec); if (sp && api.drive.onRunOver) { const hit = api.drive.onRunOver(sp.x, sp.z, sp.r, d.st.yaw); if (hit) G.ranOver += hit; }
             if (api.drive.align && api.drive.align()) { const t = alignStep(d.align, d.st.yaw, d.st.v, step, true); if (t) { turnRig(t); G.turns = (G.turns || 0) + 1; } }   // widok kierowcy skacze o 30° za kursem auta (core/alignlogic.js)
+            if (car && car.free) { const dm = CD.impactDamage(impact); if (dm > 0) { const before = car.free.hp; car.free.hp = CD.takeDamage(before, dm); const wt = CD.warnText(before, car.free.hp); if (wt && api.drive.onDamage) api.drive.onDamage(wt, car.free.hp, d.car); } }
             if (impact > 1.0) { G.bumps++; d.impactT = 0.4; if (api.drive.onBump) api.drive.onBump(impact); }
             // ciało: dochodzi do punktu przy tylnej osi; zwykła jazda to różnica rzędu milimetrów, a po uderzeniu (auto stanęło) ciało gładko hamuje zamiast stanąć w jednej klatce
             const tgt = DL.bodyPos(d.st, d.spec), px = d.shown.x + d.vx * step, pz = d.shown.z + d.vz * step, ex = tgt.x - px, ez = tgt.z - pz, big = Math.hypot(ex, ez) > 0.03, al = big ? 1 - Math.exp(-step / 0.18) : 1;
             const nx = px + ex * al, nz = pz + ez * al; d.vx = (nx - d.shown.x) / Math.max(step, 1e-3); d.vz = (nz - d.shown.z) / Math.max(step, 1e-3); d.shown.x = nx; d.shown.z = nz;
             playerBody.position.set(nx, d.spec.DECK + 1.0, nz); playerBody.velocity.set(d.vx, 0, d.vz);
             d.hold = gripDown(0) && gripDown(1) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.DISMOUNT_HOLD || (api.drive.wantExit && api.drive.wantExit())) { G.dismounts++; G.endFree(); }
-            else if (api.drive.onPose && now - G.lastPose > 1 / DL.DRIVE.POSE_RATE) { G.lastPose = now; api.drive.onPose({ car: d.car, x: d.st.x, z: d.st.z, yaw: d.st.yaw, v: d.st.v }); }
+            else if (api.drive.onPose && now - G.lastPose > 1 / DL.DRIVE.POSE_RATE) { G.lastPose = now; api.drive.onPose({ car: d.car, x: d.st.x, z: d.st.z, yaw: d.st.yaw, v: d.st.v, hp: car && car.free ? car.free.hp : CD.HP }); }
         }
         // pasażer: ciało stoi na pokładzie przy swoim miejscu; pozycja z ekstrapolacji ostatniej pozy auta (prędkość i kurs), wygładzona jak u kierowcy (bez 8 Hz piłokształtnej prędkości)
         if (G.pass) {
@@ -134,7 +136,8 @@ export function createVehicles(api) {
     G.beginFree = (carId) => {   // wołane po zatwierdzeniu startu (solo i host od razu, gość po odpowiedzi hosta)
         const car = G.cars.find(c => c.id === carId); if (!car || G.drv || G.ride) return false;
         const pose = car.free ? (car.free.target || car.free.pose) : VL.parkedPose(carId), st = DL.newCar(pose.x, pose.z, pose.yaw), b = DL.bodyPos(st, car.spec);
-        releaseAll(); car.free = { pose: { x: st.x, z: st.z, yaw: st.yaw, v: 0 }, driver: api.myKey, idle: 0, remote: false, pass: new Array(car.spec.SEATS).fill(null) };
+        const hp0 = car.free ? CD.cleanHp(car.free.hp) : CD.HP;   // uszkodzone auto zostaje uszkodzone, dopóki nie wróci na parking (nie ma darmowej naprawy przez wysiadkę i wsiadkę)
+        releaseAll(); car.free = { pose: { x: st.x, z: st.z, yaw: st.yaw, v: 0 }, driver: api.myKey, idle: 0, remote: false, hp: hp0, pass: new Array(car.spec.SEATS).fill(null) };
         G.drv = { car: carId, st: st, spec: car.spec, align: newAlign(st.yaw), shown: { x: b.x, z: b.z }, vx: 0, vz: 0, hold: 0, impactT: 0 }; if (api.drive.onStart) api.drive.onStart(carId); return true;
     };
     G.endFree = () => {   // wysiadasz przy drzwiach kierowcy; auto zostaje, gdzie jest
@@ -152,12 +155,13 @@ export function createVehicles(api) {
     G.setRemote = (carId, driver, pose, pass) => {
         const car = G.cars.find(q => q.id === carId); if (!car || (G.drv && G.drv.car === carId)) return;
         if (!driver && !pose) { if (car.free && car.free.remote) car.free = null; return; }
-        if (!car.free) car.free = { pose: pose ? { x: pose.x, z: pose.z, yaw: pose.yaw, v: pose.v || 0 } : VL.parkedPose(carId), driver: driver, idle: 0, remote: true, target: null, tAt: 0, pass: new Array(car.spec.SEATS).fill(null) };
+        if (!car.free) car.free = { pose: pose ? { x: pose.x, z: pose.z, yaw: pose.yaw, v: pose.v || 0 } : VL.parkedPose(carId), driver: driver, idle: 0, remote: true, target: null, tAt: 0, hp: pose && Number.isFinite(pose.hp) ? CD.cleanHp(pose.hp) : CD.HP, pass: new Array(car.spec.SEATS).fill(null) };
         car.free.remote = true; car.free.driver = driver; car.free.idle = 0; if (pose) { car.free.target = { x: pose.x, z: pose.z, yaw: pose.yaw, v: pose.v || 0 }; car.free.tAt = api.clock(); }
+        if (pose && Number.isFinite(pose.hp)) car.free.hp = CD.cleanHp(pose.hp);
         if (pass) G.setPass(carId, pass); else if (!driver) car.free.pass.fill(null);
     };
     // wszystkie swobodne auta (moje, cudze i porzucone) z ostatnią znaną pozą i kierowcą (host wysyła to w migawce)
-    G.freePoses = () => G.cars.filter(c => c.free).map(c => { const q = c.free.target || c.free.pose; return { car: c.id, x: +q.x.toFixed(2), z: +q.z.toFixed(2), yaw: +q.yaw.toFixed(3), v: +(q.v || 0).toFixed(2), driver: c.free.driver, pass: c.free.pass.slice() }; });
+    G.freePoses = () => G.cars.filter(c => c.free).map(c => { const q = c.free.target || c.free.pose; return { car: c.id, x: +q.x.toFixed(2), z: +q.z.toFixed(2), yaw: +q.yaw.toFixed(3), v: +(q.v || 0).toFixed(2), driver: c.free.driver, pass: c.free.pass.slice(), hp: +CD.cleanHp(c.free.hp).toFixed(1) }; });
     G.freePoseOf = (who) => { const c = G.cars.find(q => q.free && q.free.driver === who); return c ? { x: c.free.pose.x, z: c.free.pose.z, v: (c.free.target || c.free.pose).v || 0 } : null; };   // poza auta, którym jedzie `who` (radiowozy: przyszpilenie)
     G.freeCarOf = (who) => { const c = G.cars.find(q => q.free && q.free.driver === who); return c ? c.id : null; };
     G.freeSpeedOf = (who) => { const c = G.cars.find(q => q.free && (q.free.driver === who || q.free.pass.includes(who))); return c ? Math.abs((c.free.target || c.free.pose).v || 0) : 0; };
@@ -180,9 +184,13 @@ export function createVehicles(api) {
     };
     G.passing = () => !!G.pass;
     G.passInfo = () => G.pass ? { car: G.pass.car, k: G.pass.k, x: +G.pass.shown.x.toFixed(2), z: +G.pass.shown.z.toFixed(2) } : null;
+    // dymiące auta (zdrowie poniżej progu): środki dymu przy masce; dla jednej wspólnej siatki dymu poziomu
+    G.smokeSources = () => G.cars.filter(c => c.free && CD.smoking(c.free.hp)).map(c => { const p = c.free.target || c.free.pose; return { x: p.x + Math.sin(p.yaw) * 1.4, z: p.z + Math.cos(p.yaw) * 1.4, level: CD.smokeLevel(c.free.hp) }; });
+    G.setHp = (carId, hp) => { const c = G.cars.find(q => q.id === carId); if (c && c.free) c.free.hp = CD.cleanHp(hp); };   // tylko testy
+    G.hpOf = (carId) => { const c = G.cars.find(q => q.id === carId); return c && c.free ? c.free.hp : null; };
     G.playerDist = (x, z) => Math.hypot(playerBody.position.x - x, playerBody.position.z - z);   // odległość gracza od punktu (porzucone auto wraca, gdy gracz jest daleko)
     G.riding = () => !!G.ride;
-    G.debug = () => ({ turns: G.turns || 0, passing: G.passInfo(), pass: G.cars.filter(c => c.free && c.free.pass.some(Boolean)).map(c => [c.id, c.free.pass.slice()]), driving: !!G.drv, drive: G.drv ? { car: G.drv.car, x: +G.drv.st.x.toFixed(2), z: +G.drv.st.z.toFixed(2), yaw: +G.drv.st.yaw.toFixed(3), v: +G.drv.st.v.toFixed(2), steer: +G.drv.st.steer.toFixed(3) } : null, bumps: G.bumps, ranOver: G.ranOver, free: G.cars.filter(c => c.free).map(c => [c.id, +c.free.pose.x.toFixed(1), +c.free.pose.z.toFixed(1), c.free.driver, c.free.remote, +(c.free.target || c.free.pose).x.toFixed(2), +(c.free.target || c.free.pose).z.toFixed(2)]), riding: !!G.ride, boards: G.boards, dismounts: G.dismounts, cars: G.cars.map(c => [c.id, +c.m.position.x.toFixed(1), +c.m.position.z.toFixed(1)]), speed: G.ride ? +G.ride.pose.speed.toFixed(2) : 0 });
+    G.debug = () => ({ hps: G.cars.filter(c => c.free).map(c => [c.id, +c.free.hp.toFixed(1)]), turns: G.turns || 0, passing: G.passInfo(), pass: G.cars.filter(c => c.free && c.free.pass.some(Boolean)).map(c => [c.id, c.free.pass.slice()]), driving: !!G.drv, drive: G.drv ? { car: G.drv.car, x: +G.drv.st.x.toFixed(2), z: +G.drv.st.z.toFixed(2), yaw: +G.drv.st.yaw.toFixed(3), v: +G.drv.st.v.toFixed(2), steer: +G.drv.st.steer.toFixed(3) } : null, bumps: G.bumps, ranOver: G.ranOver, free: G.cars.filter(c => c.free).map(c => [c.id, +c.free.pose.x.toFixed(1), +c.free.pose.z.toFixed(1), c.free.driver, c.free.remote, +(c.free.target || c.free.pose).x.toFixed(2), +(c.free.target || c.free.pose).z.toFixed(2)]), riding: !!G.ride, boards: G.boards, dismounts: G.dismounts, cars: G.cars.map(c => [c.id, +c.m.position.x.toFixed(1), +c.m.position.z.toFixed(1)]), speed: G.ride ? +G.ride.pose.speed.toFixed(2) : 0 });
     G.dispose = () => { for (const c of G.cars) c.m.removeFromParent(); for (const g of G.geos) g.dispose(); for (const m of G.mats) m.dispose(); };
     return G;
 }

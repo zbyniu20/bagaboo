@@ -99,7 +99,8 @@ export function driveStep(car, inp, dt, world, spec) {
     else if (i.brake > 0 && i.gas === 0) a = c.v > 0.05 ? -q.BRAKE * i.brake : -q.ACC * i.brake;
     else if (i.gas === 0 && i.brake === 0) a = c.v > 0 ? -q.COAST : (c.v < 0 ? q.COAST : 0);
     let vn = v0 + a * d; if (i.gas === 0 && i.brake === 0 && (v0 > 0) !== (vn > 0)) vn = 0;
-    let lim = speedLimit(c.steer, q), cap = (v0 >= 0 ? lim : Math.min(lim, q.REV_MAX));
+    const vm = fin(w0.vmul) ? clamp(w0.vmul, 0.2, 1) : 1;   // uszkodzone auto (core/cardamage.js): niższy limit prędkości, ale zwalnianie dalej nie ostrzej niż BRAKE (końcowy clamp zostaje przy pełnym VMAX)
+    let lim = Math.min(speedLimit(c.steer, q), q.VMAX * vm), cap = (v0 >= 0 ? lim : Math.min(lim, q.REV_MAX));
     // automatyczne hamowanie przed przeszkodą (uderzenie z pełną prędkością zatrzymałoby ciało gracza w jednej klatce): prędkość taka, żeby zdążyć stanąć z hamowaniem BRAKE
     if (Math.abs(v0) > 0.05 && (w.boxes || w.blockers)) { const look = Math.min(16, v0 * v0 / (2 * q.BRAKE) + 3), free = clearAhead(c, v0 > 0 ? 1 : -1, look, w.boxes || [], w.blockers || [], q); if (free < Infinity) cap = Math.min(cap, Math.sqrt(2 * q.BRAKE * 0.85 * Math.max(0, free - 0.4))); }
     if (Math.abs(vn) > cap) vn = Math.sign(vn) * Math.max(cap, Math.abs(v0) - q.BRAKE * d, 0);   // zwalnia do limitu, ale nie ostrzej niż BRAKE na sekundę
@@ -131,7 +132,7 @@ export function cleanPose(m, spec) {
     if (!m || typeof m !== 'object' || typeof m.car !== 'string' || m.car.length > 24) return null;
     const q = spec || specOf(kindOf(m.car));
     const M = DRIVE.MAX_COORD; if (![m.x, m.z, m.yaw, m.v].every(fin) || Math.abs(m.x) > M || Math.abs(m.z) > M || Math.abs(m.yaw) > 20) return null;
-    return { car: m.car, x: m.x, z: m.z, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), v: clamp(m.v, -q.REV_MAX, q.VMAX) };
+    return { car: m.car, x: m.x, z: m.z, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), v: clamp(m.v, -q.REV_MAX, q.VMAX), hp: fin(m.hp) ? clamp(m.hp, 0, 100) : 100 };
 }
 // Czy nowa poza jest wiarygodna względem poprzedniej po dt sekundach: ruch nie szybszy niż prędkość limitu z zapasem, obrót nie szybszy niż możliwy, auto nie w bryle, w granicach miasta
 export function poseOk(prev, next, dt, world, spec) {
@@ -159,7 +160,7 @@ export function cleanFree(a, known) {
         const p = cleanPose({ car: e[0], x: e[2], z: e[3], yaw: e[4], v: e[5] }); if (!p) continue;
         const drv = typeof e[1] === 'string' ? e[1].replace(/[^\w:.-]/g, '').slice(0, 48) : '';
         const pass = Array.isArray(e[6]) ? e[6].slice(0, 2).map(q => typeof q === 'string' ? (q.replace(/[^\w:.-]/g, '').slice(0, 48) || null) : null) : [];
-        seen.add(e[0]); out.push({ car: p.car, driver: drv || null, pass: pass, pose: { x: p.x, z: p.z, yaw: p.yaw, v: p.v } });
+        seen.add(e[0]); out.push({ car: p.car, driver: drv || null, pass: pass, hp: fin(e[7]) ? clamp(e[7], 0, 100) : 100, pose: { x: p.x, z: p.z, yaw: p.yaw, v: p.v } });
     }
     return out;
 }

@@ -27,6 +27,8 @@ import { safeName } from '../core/netguard.js';
 import * as GU from '../core/gunlogic.js';
 import * as RO from '../core/runoverlogic.js';
 import * as CCl from '../core/copcarlogic.js';
+import * as CD from '../core/cardamage.js';
+import { createSmoke } from '../core/smokefx.js';
 import { createCopCars } from '../core/gtacopcarfx.js';
 import * as HL from '../core/helilogic.js';
 import { createHeli } from '../core/heli.js';
@@ -159,7 +161,7 @@ export function build() {
     S.busted = -1; S.micCd = 0; S.busts = 0; S.runHeatT = 0;
     // dodatki (core/gtaprops.js): kabiny, przebranie, wspinaczki, paczki, manekiny, sejf, prąd, dźwig, telefon; noc (blackout i horda)
     S.gm = GM.newModeState(); S.gmPhase = 'idle'; buildModePanel();
-    S.fleet = VL.newFleet(); S.vehs = createVehicles({ clock: () => S.clock, myKey: 'me', requestStart: requestDrive, onBoard: (car, route) => toast(VL.routeOf(car, route).name + '. Stand still and hold on (both grips to jump off).', '#7ad0ff'), onArrive: () => { toast('You arrived.', '#7ad0ff'); const f = S.fleet && S.fleet.find(q => q.occ === 'me'); if (S.ctr && !(f && f.stop)) S.ctr.arrived = true; }, dismount: dismountMe, drive: { requestFree: requestFree, world: () => driveWorld(true), input: driveInput, align: () => (renderer.xr.isPresenting || !!S.dbgAlign) && SETTINGS.driveAlign, wantExit: () => !!S.dbgExit || (!renderer.xr.isPresenting && driveKeys().exit), onStart: (car) => toast('Driving the ' + VL.carName(car) + '. Right trigger gas, left trigger brake and reverse, left stick steer, both grips get out.', '#7ad0ff'), auth: () => isAuth(), onPose: sendPose, onStop: () => { toast('You got out.', '#7ad0ff'); if (!isAuth()) { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } }, onBump: (imp) => buzz('both', Math.min(0.8, 0.25 + imp * 0.12), 120), onRunOver: runOverPeds, requestBoard: requestBoard, onPassStart: (car) => toast('You are riding on the ' + VL.carName(car) + '. Hold on! Both grips to get off.', '#7ad0ff'), onPassStop: (car, notify) => { if (notify) { if (isAuth()) S.vehs.removePass('me'); else { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } } toast(notify ? 'You got off.' : 'The ride is over.', '#7ad0ff'); } } });
+    S.fleet = VL.newFleet(); S.vehs = createVehicles({ clock: () => S.clock, myKey: 'me', requestStart: requestDrive, onBoard: (car, route) => toast(VL.routeOf(car, route).name + '. Stand still and hold on (both grips to jump off).', '#7ad0ff'), onArrive: () => { toast('You arrived.', '#7ad0ff'); const f = S.fleet && S.fleet.find(q => q.occ === 'me'); if (S.ctr && !(f && f.stop)) S.ctr.arrived = true; }, dismount: dismountMe, drive: { requestFree: requestFree, world: () => driveWorld(true), input: driveInput, align: () => (renderer.xr.isPresenting || !!S.dbgAlign) && SETTINGS.driveAlign, wantExit: () => !!S.dbgExit || (!renderer.xr.isPresenting && driveKeys().exit), onStart: (car) => toast('Driving the ' + VL.carName(car) + '. Right trigger gas, left trigger brake and reverse, left stick steer, both grips get out.', '#7ad0ff'), auth: () => isAuth(), onPose: sendPose, onStop: () => { toast('You got out.', '#7ad0ff'); if (!isAuth()) { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } }, onBump: (imp) => buzz('both', Math.min(0.8, 0.25 + imp * 0.12), 120), onRunOver: runOverPeds, onDamage: (wt, hp) => { toast(wt === 'fail' ? 'Engine failing! Get out or limp away.' : 'The engine is smoking. You are losing power.', '#ff9a4a'); buzz('both', 0.5, 140); }, requestBoard: requestBoard, onPassStart: (car) => toast('You are riding on the ' + VL.carName(car) + '. Hold on! Both grips to get off.', '#7ad0ff'), onPassStop: (car, notify) => { if (notify) { if (isAuth()) S.vehs.removePass('me'); else { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } } toast(notify ? 'You got off.' : 'The ride is over.', '#7ad0ff'); } } });
     S.sim.hearMul = mutatorActive() ? mutFactor('hear') : 1; S.night = X.newNight(); S.nightPh = 'calm'; S.powerOn = false; S.sprayAt = {}; S.alarmAt = {}; S.disUntil = {}; S.powerLeft = 0; S.powerCd = 0; S.disSent = false; S.powerSent = false;
     S.gx = createGtaProps({ buildings: S.buildings, api: {
         stars: () => S.sim.starsOf('me'), seenT: () => S.sim.heatOf('me').seenT,
@@ -173,7 +175,7 @@ export function build() {
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
     const secApi = { night: () => S.nightPh, storm: () => !!S.wx && S.wx.state === 'storm' };
     S.stunts = createGtaStunts({ buildings: S.buildings }); S.mystery = createGtaMystery({ buildings: S.buildings, api: secApi }); S.enc = createGtaEncounters({ api: secApi });
-    S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles } }); S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.ccF = CCl.newFleet(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
+    S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles } }); S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
     S.bb = createGtaBillboards({ buildings: S.buildings, api: { night: () => S.nightPh } });
     S.fdLast = {}; S.fdBad = {}; S.fdSeen = 0; S.fdIgnoreUntil = 0; S.peakStars = 0; S.track = {}; S.bustUntil = {}; S.rideUntil = {}; S.shoutAt = {}; S.netT = 0; S.lastHostMsg = 0; S.snap = null; S.sent = []; S.takeCd = {}; S.rideT = 0; S.gotPrev = 0;
     N.onLevelMsg(onNet);
@@ -321,7 +323,7 @@ export function update(dt, t, ctx) {
     nightTick(dt);
     radioTick(dt); contractTick(dt, ctx.body.position.y);
     for (const f of S.fx) if (f.l.visible) { f.t -= dt; if (f.t <= 0) f.l.visible = false; }
-    S.hurtT = Math.max(0, S.hurtT - dt); S.hitMark.t = Math.max(0, S.hitMark.t - dt); S.corp.update(dt); { const au = isAuth(); S.ccfx.update(au ? S.ccF.cars : S.ccSnap, dt, !au); }
+    S.hurtT = Math.max(0, S.hurtT - dt); S.hitMark.t = Math.max(0, S.hitMark.t - dt); S.corp.update(dt); { const au = isAuth(); S.ccfx.update(au ? S.ccF.cars : S.ccSnap, dt, !au); S.smoke.update(smokeList(), dt); }
     if (S.busted >= 0) { S.busted += dt; netStep(dt, p, 0); S.heliV.update(S.heli, dt); if (S.busted > 4.5) respawn(); S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.3; drawHud(p); } return; }
     L.moveScale = PACE;   // ruch jak w lobby także z torbą (wcześniej ciężar łupu zabierał 8%)
     S.visT -= dt;
@@ -416,11 +418,16 @@ function hostShot(id, sh, checked) {
         for (const g of remotes()) { const gs = S.gunS[g.id] || (S.gunS[g.id] = GU.newShooter()); if (GM.canHurt(S.gm, id, g.id, fr)) targets.push({ id: g.id, kind: 'player', head: g.head, ignore: (S.bustUntil[g.id] || 0) > S.clock || S.clock < gs.protectUntil || S.clock < gs.deadUntil }); }
     }
     S.sim.cops.forEach((c, k) => { if (c.active) targets.push({ id: 'c' + k, kind: 'cop', pos: { x: c.bot.x, z: c.bot.z } }); });
-    const res = GU.resolveShot(sh.o, sh.d, targets, S.boxes, id);
-    const end = res ? res.e : [sh.o[0] + sh.d[0] * 40, sh.o[1] + sh.d[1] * 40, sh.o[2] + sh.d[2] * 40];
+    const res0 = GU.resolveShot(sh.o, sh.d, targets, S.boxes, id);
+    let carHit = null; { const ch = CD.cruiserRay(sh.o, sh.d, cruisers(), CCl.CC.HALF, GU.GUN.RANGE); if (ch && (!res0 || ch.t < res0.t) && !AI2.lineBlocked(sh.o, ch.e, S.boxes)) carHit = ch; }   // radiowóz bliżej niż inny cel i niezasłonięty budynkiem
+    const res = carHit ? null : res0;
+    const end = carHit ? carHit.e : res ? res.e : [sh.o[0] + sh.d[0] * 40, sh.o[1] + sh.d[1] * 40, sh.o[2] + sh.d[2] * 40];
     let kill = false, body = null, landed = false;
     const yawShot = Math.atan2(sh.d[0], sh.d[2]);   // ciało pada w kierunku strzału (od strzelca)
-    if (res && res.kind === 'cop') {
+    if (carHit) {   // strzał w radiowóz: traci zdrowie (taranować się go nie da, auto hamuje przed nim)
+        const cr = S.ccF.cars.find(q => q.id === carHit.id);
+        if (cr) { const was = cr.hp; cr.hp = CD.takeDamage(was, CD.shotDamage()); if (id === 'me') S.hitMark = { t: DL.DMG.HIT_SHOW, text: cr.hp <= 0 ? 'CAR DISABLED' : 'HIT CAR' }; if (was > 0 && cr.hp <= 0) toast('Police car disabled!', '#7fff90'); }
+    } else if (res && res.kind === 'cop') {
         const c = S.sim.cops[+res.id.slice(1)]; c.hp = (c.hp === undefined ? GU.GUN.COP_HP : c.hp) - GU.damageOf(res.zone); landed = true;
         if (c.hp <= 0) { kill = true; body = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +yawShot.toFixed(2)]; S.corp.spawn(res.id, c.bot.x, c.bot.z, { kind: 'cop', yaw: yawShot }); S.sim.despawn(c); S.sim.addHeat(id, WL.eventHeat('kill')); }
     } else if (res) {
@@ -443,6 +450,8 @@ function hostShot(id, sh, checked) {
 }
 // ---------- RADIOWOZY (core/copcarlogic.js, core/gtacopcarfx.js): host (albo solo) liczy jazdę po grafie ulic i przyszpilenie auta gracza, goście rysują migawkę `pc` ----------
 const cruisers = () => !S || !S.ccF ? [] : (isAuth() ? S.ccF.cars : S.ccSnap);
+// Źródła dymu: dymiące auta graczy (własne i cudze) i radiowozy z migawki albo hosta
+function smokeList() { if (!S || !S.vehs) return []; const out = S.vehs.smokeSources(); for (const c of cruisers()) if (CD.smoking(c.hp)) out.push({ x: c.x + Math.sin(c.yaw) * 1.4, z: c.z + Math.cos(c.yaw) * 1.4, level: CD.smokeLevel(c.hp) }); return out; }
 function cruiserTick(dt, players, maxStars) {
     let lead = null, best = -1; for (const pl of players) { if (pl.busted) continue; const st = S.sim.starsOf(pl.id); if (st > best) { best = st; lead = pl; } }
     const fcar = (id) => S.vehs.freePoseOf(id), L2 = lead && best >= 1 ? { x: lead.x, z: lead.z, v: S.vehs.freeSpeedOf(lead.id), car: inCarNow(lead.id) } : null;
@@ -640,7 +649,7 @@ function hostFree(who, carId, head) {
     return true;
 }
 // Gość kierowca wysyła pozę auta (8 Hz); host przyjmuje ją tylko od kierowcy tego auta i tylko, gdy jest wiarygodna (ruch i obrót w granicach, nie w bryle, w mieście, głowa blisko auta)
-function sendPose(p) { if (!isAuth()) send({ k: 'drv', car: p.car, x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +p.yaw.toFixed(3), v: +p.v.toFixed(2) }); }
+function sendPose(p) { if (!isAuth()) send({ k: 'drv', car: p.car, x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +p.yaw.toFixed(3), v: +p.v.toFixed(2), hp: +CD.cleanHp(p.hp).toFixed(1) }); }
 function hostPose(g, msg) {
     const car0 = S.vehs.cars.find(c => c.id === msg.car); if (!car0) return;
     const p = DRV.cleanPose(msg, car0.spec); if (!p) return;
@@ -648,7 +657,7 @@ function hostPose(g, msg) {
     const last = S.fdLast[p.car] || { t: S.clock - 0.125, pose: car.free.target || car.free.pose }, b = DRV.bodyPos(p, car.spec);
     if (Math.hypot(g.head.x - b.x, g.head.z - b.z) > 6) { S.vehs.releaseDriver(g.id); return; }   // głowa gościa nie jest w aucie
     if (!DRV.poseOk(last.pose, p, S.clock - last.t, driveWorld(), car.spec)) { if ((S.fdBad[g.id] = (S.fdBad[g.id] || 0) + 1) > 12) { S.vehs.releaseDriver(g.id); S.fdBad[g.id] = 0; } return; }   // długo niewiarygodna poza: gość przestaje być kierowcą
-    S.fdBad[g.id] = 0; S.fdLast[p.car] = { t: S.clock, pose: p }; S.vehs.setRemote(p.car, g.id, p);
+    S.fdBad[g.id] = 0; p.hp = Math.min(CD.cleanHp(car.free.hp), p.hp); S.fdLast[p.car] = { t: S.clock, pose: p }; S.vehs.setRemote(p.car, g.id, p);   // zdrowie auta nie rośnie w trakcie jazdy: host zapisuje najwyżej tyle, ile miał
 }
 // PASAŻER: dotknięcie wolnego miejsca na aucie z kierowcą; host zatwierdza (pierwsze wolne miejsce, głowa w 3,4 m od niego, auto wolniejsze niż 2 m/s, gracz nie jedzie niczym ani nie jest złapany)
 function requestBoard(carId) {
@@ -749,7 +758,7 @@ function netStep(dt, p, speed) {
 function broadcastState(players) {
     const heats = {}; for (const pl of players) heats[toNet(pl.id)] = [+S.sim.heatOf(pl.id).v.toFixed(1), S.sim.hiddenNow[pl.id] ? 1 : 0];
     const hp = {}; for (const pl of players) hp[toNet(pl.id)] = (S.gunS[pl.id] || (S.gunS[pl.id] = GU.newShooter())).hp;
-    send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(b => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), b.holder ? toNet(b.holder) : null]), heats, hp, m: S.mode, hl: HL.heliSnap(S.heli), pc: CCl.snap(S.ccF), fd: S.vehs.freePoses().map(f => [f.car, f.driver ? toNet(f.driver) : null, f.x, f.z, f.yaw, f.v, f.pass.map(q => q ? toNet(q) : null)]), nt: S.nightPh, rb: S.blocks.nodes, pw: S.powerLeft > 0 ? 1 : 0, gm: modeSnapNet(), veh: VL.fleetSnap(S.fleet.map(c => c.occ ? Object.assign({}, c, { occ: toNet(c.occ) }) : c), S.clock) });
+    send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(b => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), b.holder ? toNet(b.holder) : null]), heats, hp, m: S.mode, hl: HL.heliSnap(S.heli), pc: CCl.snap(S.ccF), fd: S.vehs.freePoses().map(f => [f.car, f.driver ? toNet(f.driver) : null, f.x, f.z, f.yaw, f.v, f.pass.map(q => q ? toNet(q) : null), f.hp]), nt: S.nightPh, rb: S.blocks.nodes, pw: S.powerLeft > 0 ? 1 : 0, gm: modeSnapNet(), veh: VL.fleetSnap(S.fleet.map(c => c.occ ? Object.assign({}, c, { occ: toNet(c.occ) }) : c), S.clock) });
 }
 function hostBust(b) {
     const g = guestOf(b.id); if (!g || (S.bustUntil[b.id] || 0) > S.clock) return;
@@ -785,7 +794,7 @@ function onNet(msg, from) {
         { const ms = GM.cleanModeSnap(msg.gm), map = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [fromNet(k), v])); S.gm = Object.assign(ms, { roles: map(ms.roles), score: map(ms.score), winner: ms.winner === N.myId() ? 'me' : ms.winner }); modePhaseToast(); }
         {   // swobodne auta od hosta: cudze interpolujemy, a gdy host uznał MNIE za kierowcę, zaczynam jechać (wejście potwierdza host); gdy host przestał mnie wymieniać, wysiadam
             const fd = DRV.cleanFree(msg.fd, VL.isCar), seen = new Set();
-            for (const e of fd) { seen.add(e.car); const drv = e.driver ? fromNet(e.driver) : null, pas = (e.pass || []).map(q => q ? fromNet(q) : null); if (drv === 'me') { if (S.vehs.driving()) { S.fdSeen = S.clock; S.vehs.setPass(e.car, pas); } else if (S.clock >= S.fdIgnoreUntil && S.vehs.beginFree(e.car)) S.fdSeen = S.clock; } else { S.vehs.setRemote(e.car, drv, e.pose, pas); if (pas.includes('me') && !S.vehs.passing() && !S.vehs.driving() && S.clock >= S.fdIgnoreUntil) S.vehs.beginPass(e.car); } }
+            for (const e of fd) { seen.add(e.car); const drv = e.driver ? fromNet(e.driver) : null, pas = (e.pass || []).map(q => q ? fromNet(q) : null); if (drv === 'me') { if (S.vehs.driving()) { S.fdSeen = S.clock; S.vehs.setPass(e.car, pas); } else if (S.clock >= S.fdIgnoreUntil && S.vehs.beginFree(e.car)) S.fdSeen = S.clock; } else { S.vehs.setRemote(e.car, drv, Object.assign({}, e.pose, { hp: e.hp }), pas); if (pas.includes('me') && !S.vehs.passing() && !S.vehs.driving() && S.clock >= S.fdIgnoreUntil) S.vehs.beginPass(e.car); } }
             S.vehs.clearRemoteExcept(seen); if (S.vehs.driving() && S.clock - S.fdSeen > 1.2) S.vehs.endFree();
         }
         { const veh = VL.cleanVehicles(msg.veh); S.fleet = VL.newFleet().map(c => { const e = veh.find(q => q.car === c.id); return e ? { id: c.id, occ: fromNet(e.occ), route: e.route, t0: S.clock - e.age, stop: e.stop } : c; }); { const nb = BL.cleanBlocks(msg.rb); if (BL.newNodes(S.rbSeen ? S.blocks.nodes : null, nb).length) S.flags.block = true; S.rbSeen = true; S.blocks = { nodes: nb, quiet: 0 }; } }
@@ -839,6 +848,9 @@ export const debugVeh = () => S ? { fleet: S.fleet, v: S.vehs.debug(), carCount:
 export const debugDriveInput = (gas, brake, steer) => { if (S) S.dbgIn = gas === null ? null : { gas, brake, steer }; };   // tylko testy: wejście jazdy zamiast VR i klawiszy
 export const debugStartFree = (carId, who) => S ? hostFree(who || 'me', carId, who && who !== 'me' ? null : (camera.getWorldPosition(_p), { x: _p.x, z: _p.z })) : false;
 export const debugCruisers = () => S && S.ccF ? { host: isAuth(), cars: cruisers().map(c => [+c.x.toFixed(2), +c.z.toFixed(2), +c.yaw.toFixed(3), +c.v.toFixed(2)]), fx: S.ccfx.debug(), pins: Object.assign({}, S.ccPins), unloads: S.ccStat.unloads, bustsByPin: S.ccStat.pins, blockers: driveWorld(true).blockers.length } : null;   // dla testów
+export const debugSmoke = () => S && S.smoke ? Object.assign(S.smoke.debug(), { sources: smokeList().length }) : null;
+export const debugCarHp = (id, hp) => S && S.vehs ? (hp === undefined ? S.vehs.hpOf(id) : S.vehs.setHp(id, hp)) : null;
+export const debugCruiserHp = (i, hp) => { if (S && S.ccF && S.ccF.cars[i]) S.ccF.cars[i].hp = hp; };
 export const debugCruiserClear = () => { if (S && S.ccF) { S.ccF.cars.length = 0; S.ccPins = {}; } };
 export const debugCruiserAdd = (x, z, yaw) => { if (S && S.ccF) { const c = CCl.newCar(S.ccF.nextId++, 0); c.x = x; c.z = z; c.yaw = yaw || 0; S.ccF.cars.push(c); } };
 export const debugCarTo = (x, z, yaw) => !!S && S.vehs.teleport(x, z, yaw);
@@ -894,6 +906,7 @@ export function dispose() {
     if (S && S.life) S.life.dispose();
     if (S && S.rbfx) S.rbfx.dispose();
     if (S && S.ccfx) S.ccfx.dispose();
+    if (S && S.smoke) S.smoke.dispose();
     if (S && S.cmark) S.cmark.dispose();
     if (S && S.corp) S.corp.dispose();
     N.clearDeadAvatars();

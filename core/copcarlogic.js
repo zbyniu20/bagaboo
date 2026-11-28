@@ -7,6 +7,7 @@
 // Radiowóz stoi przed przeszkodą (inny radiowóz, auto gracza) zamiast przez nią przejeżdżać, dojeżdża na STOP_GAP do auta gracza.
 // ==========================================
 import { streetGraph, nearestNode, findPath } from './cityai.js';
+import { CD, cruiserMul, cleanHp } from './cardamage.js';
 export const CC = { V: 6.0, ACC: 2.5, BRAKE: 4, ALAT: 3, L: 2.8, STEER_MAX: 0.6, LOOK: 8, STOP_GAP: 3.8, FOLLOW_GAP: 6, R: 1.1, HALF: 1.25, SPAWN_MIN: 70, SPAWN_MAX: 135, MAX: 3, WANT: { 4: 1, 5: 2 }, WANT_MIN_STARS: 4, KEEP_STARS: 3, LEAVE_T: 14, LEAVE_DIST: 80, LEAVE_MAX: 40, SPAWN_CD: 8, REPATH: 1.2, DIRECT: 18, ARRIVE_FOOT: 9, UNLOAD_N: 2, UNLOAD_CD: 25, PIN_R: 5.6, PIN_V: 1.2, PIN_T: 2, MAX_COORD: 400, MAX_DT: 0.1 };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -16,7 +17,7 @@ export const wantCars = (stars) => CC.WANT[stars] || (stars > 5 ? CC.WANT[5] : 0
 export const newFleet = () => ({ cars: [], leaveT: 0, spawnCd: 0, nextId: 1 });
 export function newCar(id, node, toward) {
     const n = graph().nodes[node], tw = toward || n; let yaw = Math.atan2(tw.x - n.x, tw.z - n.z); if (!fin(yaw) || (tw.x === n.x && tw.z === n.z)) yaw = 0;
-    return { id: id, x: n.x, z: n.z, yaw: yaw, v: 0, path: [], pi: 0, goal: -1, repath: 0, unloadCd: 0, leave: false, leaveT: 0, age: 0 };
+    return { id: id, x: n.x, z: n.z, yaw: yaw, v: 0, path: [], pi: 0, goal: -1, repath: 0, unloadCd: 0, leave: false, leaveT: 0, age: 0, hp: CD.HP, deadT: 0 };
 }
 const ahead = (c, o) => { const dx = o.x - c.x, dz = o.z - c.z, f = dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw), s = Math.abs(dx * Math.cos(c.yaw) - dz * Math.sin(c.yaw)); return { f: f, s: s, d: Math.hypot(dx, dz) }; };
 // Krok jednego radiowozu. o = { target: {x,z,v,car}|null, obstacles: [{x,z,r}], clear(x1,z1,x2,z2) -> bool (czy linia wolna od budynków), leaving: bool }. Zwraca { unload: bool }
@@ -38,6 +39,7 @@ export function carStep(c, dt, o) {
     // sterowanie: kierunek do punktu, skręt ograniczony przyspieszeniem bocznym, prędkość zwalniana przy dużym błędzie kursu
     let alpha = 0; if (goalPt) { alpha = wrap(Math.atan2(goalPt.x - c.x, goalPt.z - c.z) - c.yaw); vt = Math.min(vt, CC.V * (1 - 0.65 * clamp(Math.abs(alpha) / 1.3, 0, 1))); } else vt = 0;
     for (const ob of (o.obstacles || [])) { const a = ahead(c, ob); if (a.f > 0 && a.s < ob.r + CC.R + 0.6 && a.f < CC.STOP_GAP + ob.r + c.v * 0.9) { vt = a.f < CC.STOP_GAP + ob.r ? 0 : Math.min(vt, Math.max(0, (a.f - CC.STOP_GAP - ob.r) * 1.4)); } }
+    vt = Math.min(vt, CC.V * cruiserMul(c.hp)); if (c.hp <= 0) unload = false;   // uszkodzony radiowóz jedzie wolniej, wyłączony stoi (core/cardamage.js)
     const dv = vt > c.v ? CC.ACC * d : -CC.BRAKE * d; c.v = clamp(Math.abs(vt - c.v) < Math.abs(dv) ? vt : c.v + dv, 0, CC.V);
     if (goalPt && c.v > 0.05) { const maxRate = Math.min(CC.ALAT / Math.max(c.v, 1), c.v * Math.tan(CC.STEER_MAX) / CC.L); c.yaw = wrap(c.yaw + clamp(alpha * 3, -maxRate, maxRate) * d); }
     else if (goalPt && c.v <= 0.05 && Math.abs(alpha) > 0.5 && vt > 0) c.v = 0.3;   // stoi bokiem do celu: ruszy bardzo wolno i się obróci
@@ -56,11 +58,12 @@ export function fleetStep(F, dt, o) {
     for (const c of F.cars) {
         if (leaving) c.leave = true;
         if (c.leave) c.leaveT += d;
+        if (c.hp <= 0) c.deadT += d;
         const r = carStep(c, d, { target: o.lead, obstacles: o.obstaclesFor ? o.obstaclesFor(c) : [], clear: o.clear, leaving: c.leave });
         if (r.unload) res.unloads.push({ x: c.x, z: c.z, tx: o.lead.x, tz: o.lead.z, n: CC.UNLOAD_N });
     }
     const before = F.cars.length;
-    F.cars = F.cars.filter(c => !(c.leave && (players.length === 0 || players.every(p => Math.hypot(c.x - p.x, c.z - p.z) > CC.LEAVE_DIST) || c.leaveT > CC.LEAVE_MAX)));
+    F.cars = F.cars.filter(c => !(c.hp <= 0 && c.deadT > CD.DISABLED_STAY) && !(c.leave && (players.length === 0 || players.every(p => Math.hypot(c.x - p.x, c.z - p.z) > CC.LEAVE_DIST) || c.leaveT > CC.LEAVE_MAX)));
     res.removed = before - F.cars.length; return res;
 }
 // BUSTED w aucie: auto gracza stoi (wolniej niż PIN_V) w zasięgu PIN_R radiowozu przez PIN_T s. pins: mapa id -> sekundy (mutowana); players: [{ id, x, z, inCar, speed }]
@@ -76,10 +79,10 @@ export function pinStep(pins, dt, cars, players) {
 // Okręgi do kolizji z autem gracza (przód i tył radiowozu)
 export const blockersOf = (cars) => { const out = []; for (const c of cars) for (const o of [CC.HALF, -CC.HALF]) out.push({ x: c.x + Math.sin(c.yaw) * o, z: c.z + Math.cos(c.yaw) * o, r: CC.R }); return out; };
 // Migawka dla gości i jej czyszczenie
-export const snap = (F) => F.cars.map(c => [+c.x.toFixed(2), +c.z.toFixed(2), +c.yaw.toFixed(3), +c.v.toFixed(2)]);
+export const snap = (F) => F.cars.map(c => [+c.x.toFixed(2), +c.z.toFixed(2), +c.yaw.toFixed(3), +c.v.toFixed(2), +cleanHp(c.hp).toFixed(1)]);
 export function cleanCruisers(a) {
     if (!Array.isArray(a)) return [];
-    const out = []; for (const e of a.slice(0, 4)) { if (!Array.isArray(e) || e.length < 4 || !e.slice(0, 4).every(fin) || Math.abs(e[0]) > CC.MAX_COORD || Math.abs(e[1]) > CC.MAX_COORD || Math.abs(e[2]) > 20) continue; out.push({ x: e[0], z: e[1], yaw: wrap(e[2]), v: clamp(e[3], 0, CC.V) }); }
+    const out = []; for (const e of a.slice(0, 4)) { if (!Array.isArray(e) || e.length < 4 || !e.slice(0, 4).every(fin) || Math.abs(e[0]) > CC.MAX_COORD || Math.abs(e[1]) > CC.MAX_COORD || Math.abs(e[2]) > 20) continue; out.push({ x: e[0], z: e[1], yaw: wrap(e[2]), v: clamp(e[3], 0, CC.V), hp: cleanHp(e[4]) }); }
     return out;
 }
 export function copCarProblems() {

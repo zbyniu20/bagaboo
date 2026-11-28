@@ -30,6 +30,7 @@ const ev = (fn, arg) => page.evaluate(fn, arg);
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('scarygta'); });
 await page.waitForTimeout(6000);
 
+const out0 = (x) => !!x;
 const R = await ev(async () => { try {
     const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), VL = await import('./core/vehiclelogic.js'), DR = await import('./core/drivelogic.js'), N = await import('./core/network.js'), E = await import('./core/engine.js');
     const S = G.testState(), w = (ms) => new Promise(r => setTimeout(r, ms)), st = () => G.debugDrive(), out = {}, cc = () => G.debugCruisers();
@@ -51,6 +52,11 @@ const R = await ev(async () => { try {
     G.debugCruiserClear(); G.debugHeat(100); G.debugCruiserAdd(st().drive.x + 4.2, st().drive.z, 0); const bs0 = S.busted;
     await until(() => S.busted >= 0 || !st().driving, 12000, true); out.pin = { busted: S.busted >= 0, stillDriving: st().driving };
     G.debugCruiserClear();
+    // 4b) strzały w radiowóz: traci zdrowie, wolniejszy, wyłączony przy 0, dymi; host liczy trafienie przez hostShot
+    G.debugCruiserClear(); S.sim.reset(); G.debugHeat(0); P.setPlayerPosition(-38, 1.2, -56); await w(300); G.debugCruiserAdd(-38, -30, Math.PI); const cr0 = cc().cars[0];
+    const shot = () => { const hd = P.playerBody.position; G.debugShoot('me', [-38, 1.4, -56], [0, (0.9 - 1.4) / 26, 1]); };
+    out.shoot = { before: S.ccF.cars[0] ? S.ccF.cars[0].hp : null }; for (let i = 0; i < 8; i++) { S.gunS.me.ammo = 12; S.gunS.me.last = -9; S.gunS.me.reloadAt = -1; G.debugShoot('me', [-38, 1.4, -56], [0, -0.5 / 26, 1]); await w(60); }
+    out.shoot.after = S.ccF.cars[0] ? S.ccF.cars[0].hp : null; G.debugCruiserHp(0, 0); await w(400); out.shoot.smoke = G.debugSmoke(); out.shoot.mark = S.hitMark.text;
     // 5) strona gościa: radiowozy z migawki hosta (śmieci odrzucone), interpolacja i blockers
     for (let i = 0; i < 300 && S.busted >= 0; i++) await w(100);
     S.sim.reset(); S.sim.heats = {}; G.debugHeat(0);
@@ -67,6 +73,7 @@ ok('cruisers never go faster than 6 m/s and keep their distance from each other'
 ok('a cruiser reaches the player on foot and unloads cops (once per cooldown)', R.unload.after > R.unload.before, R.unload);
 ok('a stolen car standing next to a cruiser for 2 s ends in BUSTED and the drive ends', R.driving && R.pin.busted && !R.pin.stillDriving, R.pin);
 ok('a guest draws the cruisers of the host snapshot only (garbage dropped), updates the count and removes them when the host list is empty', R.guest.n === 2 && R.guest.fx === 2 && R.guest.host === false && R.guest.blockers === 4 && R.guest2.n === 1 && R.guest2.fx === 1 && R.guest3.n === 0 && R.guest3.fx === 0, [R.guest, R.guest2, R.guest3]);
+ok('shots hit a cruiser (8 hp each), a disabled one smokes in the one shared smoke mesh', out0(R.shoot) && R.shoot.before === 100 && R.shoot.after < 100 && R.shoot.smoke && R.shoot.smoke.visible && R.shoot.smoke.sources >= 1 && /CAR/.test(R.shoot.mark || ''), R.shoot);
 ok('no page errors', errors.length === 0, errors);
 await browser.close(); server.close();
 if (fails) { console.log(fails + ' check(s) failed'); process.exit(1); } console.log('copcars: all checks passed');

@@ -48,8 +48,13 @@ const R = await ev(async () => { try {
             G.debugDriveInput(1, 0, 0); let vmax = 0; await until(() => { const d = st().drive; if (!d) return true; vmax = Math.max(vmax, d.v); return d.v >= q.VMAX - 0.15 || st().bumps > 0; }, 25000);
             for (let i = 0; i < 15 && st().drive; i++) { vmax = Math.max(vmax, st().drive.v); await w(100); } o.vmax = vmax; o.limit = q.VMAX; o.still = !!st().drive;
             S.dbgAlign = true; G.debugDriveInput(1, 0, 1); await until(() => !st().drive || st().turns > 0, 25000); o.turns = st().turns; S.dbgAlign = false;
+            if (fc.id === 'moto2') {   // uszkodzenia: spadek mocy, dym, uszkodzenia zostają po wysiadce
+                G.debugCarHp('moto2', 20); G.debugDriveInput(1, 0, 0); await until(() => !st().drive || st().drive.v < 4.1, 40000);
+                o.dmg = { v: st().drive ? st().drive.v : -1, hp: G.debugCarHp('moto2'), smoke: G.debugSmoke() }; o.cap = 7 * (0.3 + 0.7 * 20 / 60);
+            }
             G.debugDriveInput(0, 0, 0); G.debugDriveExit(true); await w(700); G.debugDriveExit(false); o.out = !st().driving;
         }
+        if (fc.id === 'moto2') { o.hpAfter = G.debugCarHp('moto2'); }
         out.cars[fc.id] = o; G.debugDriveInput(null);
         P.setPlayerPosition(60, 1.2, 0); await w(300);
     }
@@ -61,6 +66,8 @@ for (const id of Object.keys(R.cars)) {
     ok(id + ': the mesh stands on its parking spot, a hand on the driver door steals it (alarm heat), the body is carried at the spec deck height and at the rear axis', o.mesh && o.driving && o.heat >= 25 && o.body && o.body.dist < 0.3 && Math.abs(o.body.y - (o.body.deck + 1.0)) < 0.2, o);
     ok(id + ': full gas never exceeds the speed limit of that car, a long turn makes the driver view snap (30 degree steps) and getting out works', o.still && o.vmax > 2 && o.vmax <= o.limit + 0.05 && o.out === true && o.turns > 0, o);
 }
+const m2 = R.cars.moto2;
+ok('moto2: with 20 hp the top speed falls to the damage cap (about 3.7 m/s) without a jerk, the car smokes (one smoke mesh) and the damage stays after getting out', m2 && m2.dmg && m2.dmg.v > 0 && m2.dmg.v <= m2.cap + 0.4 && m2.dmg.hp === 20 && m2.dmg.smoke && m2.dmg.smoke.visible && m2.dmg.smoke.sources >= 1 && m2.dmg.smoke.draw === 1 && m2.hpAfter === 20, m2);
 ok('no page errors', errors.length === 0, errors);
 await browser.close(); server.close();
 if (fails) { console.log(fails + ' check(s) failed'); process.exit(1); } console.log('freecars: all checks passed');
