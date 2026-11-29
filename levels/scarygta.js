@@ -364,11 +364,18 @@ function bust(b, remote) {
     if (S.busted >= 0) return;
     S.busted = 0; S.busts++; S.flags.busted = true; S.fleet = VL.endDriveBy(S.fleet, 'me'); S.vehs.endFree(); S.vehs.removePass('me'); S.vehs.endPass(false); S.scare.trigger(); releaseAll(); cancelRails(S.sim);
     const lost = S.got;
-    if (!remote) { dropBags('me', b.x, b.y || 0, b.z); if (b.reason === 'shot' || b.reason === 'gator') { S.sim.heats.me = WL.newHeat(); S.sim.calmCops(); } else S.sim.heats.me = WL.afterBust(S.sim.heatOf('me')); }   // śmierć (strzał, potrącenie, aligator) zeruje gwiazdki i kończy pościg; areszt zdejmuje jedną gwiazdkę
+    const death = b.reason === 'shot' || b.reason === 'gator';   // ŚMIERĆ (strzał, potrącenie, aligator) resetuje wszystko: gwiazdki, pościg, torby wracają na swoje miejsca i licznik 5 gwiazdek; areszt przez policję zdejmuje jedną gwiazdkę, a torby wypadają
+    if (death) S.peakStars = 0;
+    if (!remote) { if (death) { resetBags('me'); S.sim.heats.me = WL.newHeat(); S.sim.calmCops(); } else { dropBags('me', b.x, b.y || 0, b.z); S.sim.heats.me = WL.afterBust(S.sim.heatOf('me')); } }
     S.gunS.me.deadUntil = S.clock + GU.GUN.RESPAWN;   // gość: torby i ciepło po stronie hosta (migawka)
     if (b.reason === 'shot') S.corp.spawn('me', b.x, b.z, { kind: 'player', yaw: b.yaw !== undefined ? b.yaw : DL.fallYaw(b.x, b.z, b.from || S.killer) });   // padasz i leżysz w kałuży krwi
     S.got = remote ? 0 : S.got;
     toast(b.reason === 'gator' ? 'A gator got you!' : (b.reason === 'shot' ? 'You were SHOT! Respawning...' : 'BUSTED!') + (lost ? ' You dropped ' + lost + ' bag' + (lost === 1 ? '' : 's') + ' here.' : ''), '#ff3a3a');
+}
+// Śmierć: torby nosiciela wracają na swoje stałe miejsca (nie leżą w miejscu zgonu)
+function resetBags(who) {
+    for (const g of S.bags) if (g.holder === who) { g.holder = null; g.got = false; g.g.visible = true; g.x = g.ox; g.y = g.oy; g.z = g.oz; g.g.position.set(g.x, g.y, g.z); }
+    S.got = S.bags.filter(q => q.holder === 'me').length;
 }
 // Torby nosiciela wypadają w miejscu złapania (albo wracają na swoje miejsce, gdy gracz był na dachu)
 function dropBags(who, x, y, z) {
@@ -380,11 +387,9 @@ function dropBags(who, x, y, z) {
     S.got = S.bags.filter(q => q.holder === 'me').length;
 }
 function respawn() {
-    const p = playerBodyPos(); let best = null, bd = 1e9;
-    for (const sf of C.SAFEHOUSES) { const d = Math.hypot(sf.x - p.x, sf.z - p.z); const copNear = S.sim.activeCops().some(c => Math.hypot(c.bot.x - sf.x, c.bot.z - sf.z) < 25), killerNear = S.killer && Math.hypot(S.killer.x - sf.x, S.killer.z - sf.z) < 40; if (!copNear && !killerNear && d < bd) { bd = d; best = sf; } }
+    const p = playerBodyPos(), cops = S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), best = WL.pickSafehouse(C.SAFEHOUSES, p, cops, S.killer) || C.SAFEHOUSES[0];   // najbliższa CZYSTA kryjówka, a gdy żadna nie jest, najdalsza od policji i zabójcy
     GU.revive(S.gunS.me, S.clock); S.killer = null;
-    if (!best) best = C.SAFEHOUSES[0];
-    setPlayerPosition(best.x, 1.1, best.z); S.busted = -1; S.sim.resetCopsNear(p.x, p.z, 40); toast('You got away to safe house ' + best.id + '. Lie low.', '#9ad0ff');
+    setPlayerPosition(best.x, 1.1, best.z); S.busted = -1; S.sim.resetCopsNear(p.x, p.z, 40); S.sim.resetCopsNear(best.x, best.z, 30); toast('You got away to safe house ' + best.id + '. Lie low.', '#9ad0ff');
 }
 let _bp = { x: 0, z: 0 }; const playerBodyPos = () => _bp;
 // ---------- BROŃ (etap 3b): pistolet w prawej dłoni, strzał spustem (na komputerze lewy przycisk), chwyt wstrzymuje strzał; trafienia liczy host ----------
@@ -809,7 +814,7 @@ function broadcastState(players) {
 }
 function hostBust(b) {
     const g = guestOf(b.id); if (!g || (S.bustUntil[b.id] || 0) > S.clock) return;
-    S.fleet = VL.endDriveBy(S.fleet, b.id); S.vehs.releaseDriver(b.id); S.vehs.removePass(b.id); S.bustUntil[b.id] = S.clock + GN.GN.BUST_PROTECT; dropBags(b.id, b.x, bodyYOf(g), b.z);
+    S.fleet = VL.endDriveBy(S.fleet, b.id); S.vehs.releaseDriver(b.id); S.vehs.removePass(b.id); S.bustUntil[b.id] = S.clock + GN.GN.BUST_PROTECT; if (b.reason === 'shot' || b.reason === 'gator') resetBags(b.id); else dropBags(b.id, b.x, bodyYOf(g), b.z);
     (S.gunS[b.id] || (S.gunS[b.id] = GU.newShooter())).deadUntil = S.clock + GU.GUN.RESPAWN;
     const yaw = b.reason === 'shot' ? (b.yaw !== undefined ? b.yaw : DL.fallYaw(b.x, b.z, null)) : undefined;
     if (yaw !== undefined) S.corp.spawn(b.id, b.x, b.z, { kind: 'player', yaw: yaw });   // gość zabity: ciało w miejscu śmierci także u hosta

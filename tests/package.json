@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "fast": "node registry.mjs && node static.mjs && node levelpack.mjs && node rounds.mjs && node logic.mjs && node modes/generatorlogic.mjs",
+    "fast": "node registry.mjs && node static.mjs && node levelpack.mjs && node rounds.mjs && node logic.mjs",
     "registry": "node registry.mjs",
     "static": "node static.mjs",
     "levelpack": "node levelpack.mjs",

@@ -1,7 +1,7 @@
 // ==========================================
 // SCARY GTA: POTRĄCANIE GRACZY I POLICJANTÓW AUTEM (czysta logika, bez THREE i sieci; testy: tests/logic.mjs (blok "potrącanie"), w przeglądarce tests/runover.mjs).
 // Rozstrzyga WYŁĄCZNIE host (albo solo) z własnego widoku: pozy swobodnych aut (core/drivelogic.js) i głów graczy. Auto jadące do przodu szybciej niż `MIN_V` zadaje obrażenia procentowe zależne od prędkości
-// (wolny dotyk to 12%, pełne 7 m/s to 60%, więc dwa trafienia przy dużej prędkości zabijają). Tor auta jest PRZEMIATANY od poprzedniej pozy do obecnej (przy niskim FPS auto nie przeskakuje nad graczem),
+// (wolny dotyk to 12%, pełne 10 m/s (`DRIVE.VMAX`) to 60%, więc dwa trafienia przy pełnej prędkości zabijają). Tor auta jest PRZEMIATANY od poprzedniej pozy do obecnej (przy niskim FPS auto nie przeskakuje nad graczem),
 // każda para kierowca-ofiara ma odnowienie `COOLDOWN` (powolne toczenie nie bije w każdej klatce), a ofiary w pojeździe (kierowca, pasażer, jazda po szynach), niżej niż dach (głowa powyżej `HEAD_MAX`),
 // martwe, chronione po odrodzeniu i sam kierowca są pomijani. Czy kierowca WOLNO skrzywdzić ofiarę (CO-OP nie, tryb policja-złodzieje tylko między drużynami, FFA tak), mówi `canHurt` od wołającego
 // (GM.canHurt). Ofiary nie są popychane (komfort VR): tylko czerwony błysk, wibracja i obrażenia. Policjanci (AI) też są ofiarami (kind 'cop'), bez sprawdzania reguł trybu.

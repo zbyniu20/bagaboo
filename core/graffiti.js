@@ -10,7 +10,7 @@
 // DOBA: o 3:00 UTC ściana blaknie do białej; Galeria wygasa co tydzień. Host (i solo) zapisuje ścianę dnia i Galerię w localStorage.
 // KONKURS: co 25-40 min przy co najmniej 2 osobach: temat, 2 min rysowania (każdy w swojej kolumnie, reszta ściany czysta), 20 s głosowania
 //   na polach przed ścianą (głosy z pozycji głów liczy host, własne pole się nie liczy), nagroda dla zwycięzcy, plakat do Galerii. Potem wraca ściana sprzed konkursu.
-//   Wyłączany razem z wydarzeniami lobby (SETTINGS.lobbyEvents) i nie startuje podczas Nocnej Zmiany.
+//   Wyłączany razem z wydarzeniami lobby (SETTINGS.lobbyEvents).
 // ==========================================
 import { THREE, L, camera } from './engine.js';
 import { HAUNT, nextIn, pickKind, grafAlpha } from './hauntlogic.js';
@@ -39,7 +39,7 @@ const newContest = (first) => ({ ph: 'idle', t: nextContestIn(first, Math.random
 export function buildGraffiti() {
     G = {
         wall: emptyWall(), day: dayKey(Date.now()), week: weekKey(Date.now()), gallery: [], color: 3, brush: 0, cell: null, lastPaint: '', vrLast: ['', ''], out: [], buckets: {},
-        clock: 0, snapT: 1, deltaT: 0, saveT: SAVE_EVERY, dayT: 1, snapNow: false, saveDirty: false, galleryDirty: false, sprayT: -9, noticeT: -9, dim: 1,
+        clock: 0, snapT: 1, deltaT: 0, saveT: SAVE_EVERY, dayT: 1, snapNow: false, saveDirty: false, galleryDirty: false, sprayT: -9, noticeT: -9,
         priv: emptyWall(), mode: 'private',   // domyślnie własny ekran: nikt inny nie przeszkodzi w rysowaniu, wspólna ściana to świadomy wybór
          privDirty: false, posterAt: -99, posterBy: {}, voteBy: {}, voted: {}, contest: newContest(true), saved: null, ctT: 0, ctNow: false, lastGc: 0, sec: -1, padSig: '', term: null, gterm: null
     };
@@ -102,7 +102,7 @@ function tickHaunt(dt, o) {
     }
     h.next -= dt; if (h.next > 0) return;
     camera.getWorldPosition(_hv);
-    const ok = o.enabled !== false && o.night === 'calm' && G.contest.ph === 'idle' && !G.cell && Math.hypot(_hv.x - POS.x, _hv.z - POS.z) < HAUNT.GRAF.MAX_PLAYER_DIST;
+    const ok = o.enabled !== false && G.contest.ph === 'idle' && !G.cell && Math.hypot(_hv.x - POS.x, _hv.z - POS.z) < HAUNT.GRAF.MAX_PLAYER_DIST;
     if (!ok) { h.next = 10; return; }
     h.kind = pickKind(HAUNT.GRAF.KINDS.length, Math.random, h.kind); h.len = nextIn(HAUNT.GRAF.LEN, Math.random); h.t = 0; drawHaunt(HAUNT.GRAF.KINDS[h.kind]);
     SFX.whisper({ x: POS.x - 1, y: POS.y, z: POS.z });
@@ -378,7 +378,7 @@ function restoreWall() { if (G.saved) { G.wall = G.saved; G.saved = null; } G.te
 function contestHost(dt, o) {
     const ids = participants('lobby'), heads = {}, k = G.contest;
     for (const id of ids) { const h = headOf(id); if (h) heads[id] = { x: h.x, z: h.z }; }
-    const r = contestStep({ ph: k.ph, t: k.t }, dt, { enabled: o.enabled, present: ids.length, blocked: o.night !== 'calm', ready: k.ph === 'draw' && Object.keys(k.slots).length > 0 && Object.keys(k.slots).every(id => k.ready[id]) }, Math.random);
+    const r = contestStep({ ph: k.ph, t: k.t }, dt, { enabled: o.enabled, present: ids.length, blocked: false, ready: k.ph === 'draw' && Object.keys(k.slots).length > 0 && Object.keys(k.slots).every(id => k.ready[id]) }, Math.random);
     k.ph = r.ph; k.t = r.t;
     if (k.ph === 'vote') k.counts = countVotes(heads, k.slots);
     if (!r.event) return;
@@ -418,13 +418,11 @@ function guestContest(st) {
 }
 
 // ---------- co klatkę ----------
-// o: { dim (jasność lobby 0..1), night (faza Nocnej Zmiany), enabled (wydarzenia lobby włączone) }
+// o: { enabled (wydarzenia lobby włączone) }
 export function updateGraffiti(dt, auth, o) {
     if (!G) return;
-    o = o || { dim: 1, night: 'calm', enabled: true };
+    o = o || { enabled: true };
     G.clock += dt;
-    const dim = Math.max(0.12, o.dim);
-    if (dim !== G.dim) { G.dim = dim; for (const t of [G.term, G.gterm]) if (t.mesh) t.mesh.material.color.setScalar(dim); }
     const t = G.term, p = t.pointer, c = p && cellAt(p.x - AREA.x, p.y - AREA.y, AREA.w, AREA.h), key = c ? c[0] + ',' + c[1] : '';
     if ((G.cell ? G.cell[0] + ',' + G.cell[1] : '') !== key) { G.cell = c || null; t.dirty = true; }
     if (c && isMouseDown() && key !== G.lastPaint) { G.lastPaint = key; paintAt(c[0], c[1]); }

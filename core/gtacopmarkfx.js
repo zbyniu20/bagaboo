@@ -36,7 +36,7 @@ export function createGtaCopMarks(o) {
     }
     // ----- mundur: kamizelka na tułowiu (macierz świata tułowia, więc pochylenie i skala idą razem z awatarem) -----
     const V = CM.VEST, vparts = [];
-    { const sp = new THREE.SphereGeometry(1, 18, 12); sp.scale(V.R[0], V.R[1], V.R[2]); sp.translate(V.CENTER[0], V.CENTER[1], V.CENTER[2]); vparts.push(paint(sp, 0.06, 0.09, 0.2)); }
+    vparts.push(box(V.R[0] * 2, V.R[1] * 2, V.R[2] * 2, V.CENTER[0], V.CENTER[1], V.CENTER[2], [0.06, 0.09, 0.2]));   // tułów awatara jest prostopadłościanem (Gorilla Tag), więc kamizelka też
     vparts.push(box(0.05, 0.06, 0.02, V.BADGE[0], V.BADGE[1], V.BADGE[2], [1.8, 1.4, 0.3]));   // złota odznaka z przodu (-Z)
     for (const sx of [-1, 1]) vparts.push(box(0.08, 0.02, 0.11, sx * V.EPAULET_X, 0.2, 0, [0.9, 0.9, 0.95]));   // naramienniki
     const vg = mergeGeometries(vparts); for (const g of vparts) g.dispose();

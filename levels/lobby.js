@@ -11,11 +11,10 @@ import * as M from '../core/murals.js';
 import { computer, shop, board, dailyBoard } from '../core/ui.js';
 import { machine, attachGorillaMachine, detachGorillaMachine, updateGorillaMachine } from '../core/gorillamachine.js';
 import { track } from '../core/economy.js';
-import { buildLobbyPlay, updateLobbyPlay, disposeLobbyPlay, lobbyDim, debugLobbyPlay } from '../core/lobbyplay.js';
+import { buildLobbyPlay, updateLobbyPlay, disposeLobbyPlay } from '../core/lobbyplay.js';
 import { SETTINGS } from '../core/settings.js';
 import * as SFX from '../core/audio.js';
 import { HAUNT, nextIn, manStep, poseVariant } from '../core/hauntlogic.js';
-import { buildBestiary, updateBestiary, disposeBestiary } from '../core/bestiary.js';   // galeria potworów (dwa rzędy witryn i panel)
 import { buildNightChest, updateNightChest, disposeNightChest } from '../core/nightchest.js';   // skrzynia z codzienną nagrodą
 import { buildSecrets, updateSecrets, disposeSecrets } from '../core/secrets.js';   // ukryte złote czaszki
 import { buildEggs, updateEggs, disposeEggs } from '../core/eggs.js';   // easter eggi
@@ -46,7 +45,7 @@ export function build() {
     const root = L.root;
     buildLobbyPlay();   // Nocna Zmiana (core/lobbyplay.js)
     buildPetNest(0, -12.6);   // Stworek: podest z jajem przy północnej ścianie
-    buildBestiary(-6, 7.8); buildNightChest(1.5, 8.0); buildSecrets(); buildEggs();   // bestiariusz, skrzynia nocna i sekrety (core/bestiary.js, nightchest.js, secrets.js)
+    buildNightChest(1.5, 8.0); buildSecrets(); buildEggs();   // skrzynia nocna i sekrety (core/nightchest.js, secrets.js); bestiariusz stoi teraz w sali Levels
 
     for (const f of LP.flickers) {
         const l = new THREE.PointLight(f[3], f[4], f[5], 2); l.position.set(f[0], f[1], f[2]); root.add(l);
@@ -575,7 +574,7 @@ function createEyeball(id, x, y, z) {
 // ---------- ANIMACJE CO KLATKĘ ----------
 export function update(dt, t, ctx) {
     if (!fx) return;
-    const dimF = lobbyDim() * annexDim();   // Nocna Zmiana ściemnia światła lobby
+    const dimF = annexDim();   // słowo BAGABOO na stole ouija na chwilę ściemnia światła lobby
     for (const f of fx.flickers) {
         let v;
         if (f.subtle) {
@@ -611,12 +610,11 @@ export function update(dt, t, ctx) {
     updateMannequins(dt);
     updateLobbyPlay(dt, t, ctx);
     updatePetNest(dt, t, ctx);
-    updateBestiary(dt, t); updateNightChest(dt, t); updateSecrets(dt, t); updateEggs(dt, t, SFX.micLevel()); updateAnnex(dt, t); updateAnnexPlay(dt, t); updateAnnexZip(dt, t); updateAnnexGallery(dt, t); updateAnnexSlide(dt, t); updateDeepSkulls(dt, t); updateAnnexStatues(dt, t); updateAnnexRoom(dt, t); updateAnnexGate(dt); updateAnnexRadio(dt, t); updateAnnexTunnel(dt, t);
+    updateNightChest(dt, t); updateSecrets(dt, t); updateEggs(dt, t, SFX.micLevel()); updateAnnex(dt, t); updateAnnexPlay(dt, t); updateAnnexZip(dt, t); updateAnnexGallery(dt, t); updateAnnexSlide(dt, t); updateDeepSkulls(dt, t); updateAnnexStatues(dt, t); updateAnnexRoom(dt, t); updateAnnexGate(dt); updateAnnexRadio(dt, t); updateAnnexTunnel(dt, t);
     // Zadanie dzienne: stanie na szczycie spiralnych schodów
     const p = ctx.pos;
     if (p.y > 15.4 && Math.hypot(p.x + 7, p.z + 7) < 2.2) track('top');
 }
 
 // Po wyjściu z lobby zwykła prędkość (inne poziomy ustawiają własną)
-export function debug(cmd) { return debugLobbyPlay(cmd); }   // dla testów
-export function dispose() { L.moveScale = 1; detachGorillaMachine(); disposeLobbyPlay(); disposePetNest(); disposeBestiary(); disposeNightChest(); disposeSecrets(); disposeEggs(); disposeAnnex(); disposeAnnexPlay(); disposeAnnexZip(); disposeAnnexGallery(); disposeAnnexSlide(); disposeDeepSkulls(); disposeAnnexStatues(); disposeAnnexRoom(); disposeAnnexGate(); disposeAnnexRadio(); disposeAnnexTunnel(); }
+export function dispose() { L.moveScale = 1; detachGorillaMachine(); disposeLobbyPlay(); disposePetNest(); disposeNightChest(); disposeSecrets(); disposeEggs(); disposeAnnex(); disposeAnnexPlay(); disposeAnnexZip(); disposeAnnexGallery(); disposeAnnexSlide(); disposeDeepSkulls(); disposeAnnexStatues(); disposeAnnexRoom(); disposeAnnexGate(); disposeAnnexRadio(); disposeAnnexTunnel(); }

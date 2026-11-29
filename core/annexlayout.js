@@ -27,7 +27,7 @@ export const ZONES = [
 export const zoneById = (id) => ZONES.find(z => z.id === id) || null;
 
 // Stół spirytystyczny (okrągły blat, promień 1,1 m; plansza 1 m promienia) i organy (półkole klawiszy wokół środka, wymiary w core/organlogic.js)
-export const OUIJA_AT = { x: -10.5, z: 43.5, tableR: 1.1, topY: 0.9, standR: 0.8 };
+export const OUIJA_AT = { x: -10.5, z: 43.5, tableR: 1.1, topY: 0.55, standR: 0.8, panelY: 1.35, panelDz: 1.25 };   // niski stół (0,55 m: dłonie goryla są nisko, a gracz widzi planszę z góry); napis wisi ZA stołem (panelDz), przodem do gracza od strony tunelu
 export const ORGAN_AT = { x: 10, z: 47 };
 
 // Pokój w dalekiej ścianie (grubość ściany z 50 do 55): wnęka 4,6 x 4,6 m i 3,3 m wysokości z panelem 0,4 m od strony aneksu (core/annexroom.js). Pozycje obiektów wewnątrz: SAFE_AT, KEYPAD_AT.

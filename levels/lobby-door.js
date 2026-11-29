@@ -33,7 +33,7 @@ export const ARRIVAL_HOME = [13.2, 1.2, HOME_Z];         // ...i z Mojego Pokoju
 const MIRROR = { x: -14.93, z: 2.75, w: 1.6, h: 2.3 };   // lustro na zachodniej ścianie, obok sklepu
 const MIRROR_LAYER = 5;                          // warstwa widoczna tylko w lustrze (twoja głowa i tułów)
 const ENV = LP.envIntensity;
-let mirror = null, me = null, lookHooked = false;
+let mirror = null, me = null, lookHooked = false, mirTick = 0, mirDone = -1;   // mirTick: numer klatki (rośnie w update), mirDone: klatka, w której odbicie już narysowano
 const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 
 // Wołane przed budową lobby: manekiny nie staną przed drzwiami ani przed lustrem
@@ -78,7 +78,7 @@ function buildMirror() {
     add(new THREE.BoxGeometry(b, H, 0.08), W / 2 + b / 2, y0 + H / 2);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ color: 0x1a1c1e, metalness: 0.9, roughness: 0.15 }));
     back.position.set(0, y0 + H / 2, 0.02); g.add(back);
-    mirror = new Reflector(new THREE.PlaneGeometry(W, H), { textureWidth: GFX.mirror, textureHeight: Math.round(GFX.mirror * 1.44), color: 0xb0b0b0, clipBias: 0.003 });
+    mirror = new Reflector(new THREE.PlaneGeometry(W, H), { textureWidth: GFX.mirror, textureHeight: Math.round(GFX.mirror * 1.44), color: 0xb0b0b0, clipBias: 0.003, multisample: 0 });
     mirror.position.set(0, y0 + H / 2, 0.03); g.add(mirror);
     // Warstwa lustra (twoja postać) musi być włączona na kamerze odbicia. Od three.js r16x Reflector nie ma już mirror.camera: kamera odbicia to klon kamery renderu,
     // tworzony przy pierwszym użyciu (getReflectionCamera), więc włączamy warstwę na każdym takim klonie (także na starszych wersjach: mirror.camera).
@@ -86,7 +86,12 @@ function buildMirror() {
     if (mirror.getReflectionCamera) { const grc = mirror.getReflectionCamera; mirror.getReflectionCamera = function (cam) { const rc = grc.call(this, cam); rc.layers.enable(MIRROR_LAYER); return rc; }; }
     // Twoje prawdziwe dłonie znikają tylko na czas renderu lustra (zamiast nich widać kopie, które potrafią wykonywać emotki)
     const mirrorRender = mirror.onBeforeRender;
-    mirror.onBeforeRender = function () {
+    // KOSZT lustra: Reflector rysuje CAŁĄ scenę jeszcze raz, a w VR (ArrayCamera) osobno dla każdego oka i z MSAA 4x, więc lustro mocno laggowało. Teraz: bez MSAA, jedno odbicie na klatkę (drugie oko używa
+    // tej samej tekstury: różnica to kilka centymetrów rozstawu oczu przy lustrze oddalonym o metry) i w VR odświeżane co drugą klatkę (w pozostałych klatkach zostaje poprzednie odbicie z jego macierzą).
+    mirror.onBeforeRender = function (renderer) {
+        if (mirDone === mirTick) return;
+        if (renderer && renderer.xr && renderer.xr.isPresenting && (mirTick & 1)) return;
+        mirDone = mirTick;
         const hv = [hands.L && hands.L.visible, hands.R && hands.R.visible];
         if (hands.L) hands.L.visible = false; if (hands.R) hands.R.visible = false;
         try { mirrorRender.apply(this, arguments); }
@@ -229,6 +234,7 @@ export function update(dt, t, ctx) {
     if (!mirror) return;
     camera.getWorldPosition(_p); camera.getWorldQuaternion(_q);
     // Lustro liczy odbicie tylko, gdy stoisz blisko i przed nim (oszczędza wydajność)
+    mirTick++;
     mirror.visible = _p.x > MIRROR.x + 0.2 && Math.hypot(_p.x - MIRROR.x, _p.z - MIRROR.z) < 8;
     if (me && mirror.visible) {
         me.head.position.copy(_p); me.head.quaternion.copy(_q);

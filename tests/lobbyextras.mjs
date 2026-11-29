@@ -33,13 +33,16 @@ const ev = (fn, arg) => page.evaluate(fn, arg);
 const shot = async (name, x, y, z, yaw) => { if (!SP) return; await ev(async ([x, y, z, yaw]) => { const PL = await import('./core/player.js'), D = await import('./core/desktop.js'); PL.setPlayerPosition(x, y, z); D.setDesktopFacing(yaw); }, [x, y, z, yaw]); await page.waitForTimeout(1200); await page.screenshot({ path: SP + '/lobbyx_' + name + '.png', timeout: 120000 }); };
 
 const start = await ev(async () => { const B = await import('./core/bestiary.js'), C = await import('./core/nightchest.js'), S = await import('./core/secrets.js'); return { b: B.debugBestiary(), c: C.debugNightChest(), s: S.debugSecrets() }; });
-ok('the lobby builds 13 showcases, a ready chest and 7 hidden skulls', start.b && start.b.cases === 13 && start.b.seen === 0 && start.c && start.c.ready === true && start.c.lid === 0 && start.s && start.s.visible.length === 7, start);
+ok('the lobby builds a ready chest and 7 hidden skulls and NO bestiary any more (it lives in the Levels hall)', start.b === null && start.c && start.c.ready === true && start.c.lid === 0 && start.s && start.s.visible.length === 7, start);
+// Bestiariusz stoi teraz w sali Levels: wchodzimy tam na czas jego testów i wracamy do lobby
+await ev(async () => { const M = await import('./main.js'); await M.loadLevel('levels'); });
+await page.waitForTimeout(4000);
+const hall = await ev(async () => (await import('./core/bestiary.js')).debugBestiary());
+ok('the Levels hall builds 13 showcases', hall && hall.cases === 13 && hall.seen === 0, hall);
 const hts = await ev(async () => (await import('./core/bestiary.js')).debugFigureHeights());
 ok('every figurine fits inside its glass case (about 0.85 m tall)', hts.length === 13 && hts.every(h => h > 0.3 && h < 1.05), hts);
-await shot('gallery', -6, 1.2, 12, 0);
-await shot('gallery_close', -9.3, 1.5, 6.2, -Math.PI / 2);
-await shot('chest', 1.5, 1.2, 12, 0);
-await shot('chest_close', 1.5, 1.3, 10.2, 0);
+await shot('gallery', 5.5, 1.2, 5.6, Math.PI);
+await shot('gallery_close', 1.2, 1.5, 0.5, -Math.PI / 2);
 
 // Bestiariusz: odkrycie zapisuje się, wybór witryny działa
 const best = await ev(async () => {
@@ -50,7 +53,12 @@ const best = await ev(async () => {
 ok('meeting a monster is saved once and a showcase can be selected', best.first === true && best.again === false && best.sel === 5 && best.seen === 1 && /"mannequin":1/.test(best.saved), best);
 const tick = await ev(async () => { const B = await import('./core/bestiary.js'); let n = 0; for (let i = 0; i < 30; i++) B.bestiaryTick('hospital', 1); return B.debugBestiary().seen; });
 ok('25 s on a level reveals its monster through the clock', tick === 2, tick);
-await shot('gallery2', -6, 1.2, 12, 0);
+await shot('gallery2', 5.5, 1.2, 5.6, Math.PI);
+// Wracamy do lobby: skrzynia i czaszki
+await ev(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); });
+await page.waitForTimeout(4000);
+await shot('chest', 1.5, 1.2, 12, 0);
+await shot('chest_close', 1.5, 1.3, 10.2, 0);
 
 // Skrzynia: jedno otwarcie dziennie, nagroda trafia do zapisu
 const chest = await ev(async () => {
@@ -84,10 +92,12 @@ ok('an easter egg pays once and is counted', egg.a === true && egg.b === false &
 
 // Po ponownym wejściu do lobby: zapis działa (znaleziona czaszka nie wraca, skrzynia zamknięta, potwór odkryty)
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('levels'); });
-await page.waitForTimeout(1500);
+await page.waitForTimeout(3000);
+const hall2 = await ev(async () => { const B = await import('./core/bestiary.js'); return B.debugBestiary(); });
+ok('the Levels hall remembers the monsters met', hall2 && hall2.cases === 13 && hall2.seen === 2, hall2);
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); });
 await page.waitForTimeout(4000);
 const again = await ev(async () => { const B = await import('./core/bestiary.js'), C = await import('./core/nightchest.js'), S = await import('./core/secrets.js'), G = await import('./core/eggs.js'); return { b: B.debugBestiary(), c: C.debugNightChest(), s: S.debugSecrets(), e: G.debugEggs() }; });
-ok('after leaving and coming back everything is remembered (and nothing leaks into other levels)', again.b && again.b.cases === 13 && again.b.seen === 2 && again.c.ready === false && again.c.lid < -1.5 && again.s.visible.length === 6 && again.e && again.e.count === 2, again);
+ok('after leaving and coming back everything is remembered (and nothing leaks into other levels: the bestiary is gone from the lobby)', again.b === null && again.c.ready === false && again.c.lid < -1.5 && again.s.visible.length === 6 && again.e && again.e.count === 2, again);
 ok('no page errors', errors.length === 0, errors);
 console.log(fails ? 'FAILED: ' + fails : 'lobbyextras: all checks passed'); await browser.close(); server.close(); process.exit(fails ? 1 : 0);

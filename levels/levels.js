@@ -17,6 +17,7 @@ import { IS_QUEST } from '../core/device.js';
 import { CARDS } from '../core/levelcards.js';
 import { MUTATORS, MUT_LEVELS, mutatorChoice, setMutatorChoice, nextMutator } from '../core/mutators.js';
 import { ARRIVAL_LEVELS } from './lobby-door.js';
+import { buildBestiary, updateBestiary, disposeBestiary } from '../core/bestiary.js';   // galeria potworów (dwa rzędy witryn i panel): stoi we wschodniej połowie sali, z dala od terminali i czerwonego chodnika
 import { gateOpen } from '../core/gtastore.js';   // Scary GTA jest zamknięte, dopóki brama w aneksie lobby nie zostanie otwarta (core/gtagate.js)
 
 const W = 10, D = 7, H = 6;   // sala 20 x 14 m, terminal na północnej ścianie
@@ -46,6 +47,7 @@ const LV = [
 ];
 // Stanowiska terminala: x, z, obrót ekranu (rotY=0: patrzy na +z, czyli z północnej ściany do wnętrza; pi/2: z zachodniej ściany; -pi/2: ze wschodniej)
 const STATIONS = [-8, -4, 0, 4, 8].map(x => ({ x: x, z: -5.0, rotY: 0 }));   // pięć komputerów w rzędzie (jak w lobby), gracze stoją od strony południowej
+export const BEST_AT = [5.5, 0.5];   // środek bestiariusza: witryny od x 1,6 do 9,4 (granica ruchu 9,7), rzędy z = -1,4 i 2,4 (terminale stoją na z = -5, spawn i drzwi LOBBY na x = 0)
 const WORDS = ['', 'FAINT', 'LOW', 'HIGH', 'SEVERE', 'LETHAL'];
 
 // Stan wyboru przeżywa przejścia między poziomami (zapamiętujemy ostatnio wybrany poziom)
@@ -217,6 +219,7 @@ export function build() {
     for (const f of ['24px VT323', '24px "IM Fell English SC"', 'italic 24px "IM Fell English"']) { try { document.fonts.load(f).then(() => { if (term) term.dirty = true; if (S) S.wallDirty = true; }); } catch (e) { /* bez czcionek: Courier */ } }
     buildWarnings();
     buildDoor({ x: 0, z: D - 0.03, rotY: Math.PI, label: 'LOBBY', color: '#ffd27a', wood: 0x4a3a30, portal: { target: 'lobby', spawn: ARRIVAL_LEVELS, onEnter: () => toast('Back to the lobby') } });
+    buildBestiary(BEST_AT[0], BEST_AT[1]);
     // Migoczące świece i lampy
     for (const [x, z] of [[-8, 4], [8, 4], [-8, -1], [8, -1], [-5, 2], [5, 2]]) {
         const l = new THREE.PointLight(0xffa060, 12, 11, 1.6); l.position.set(x, 3.6, z); L.root.add(l); S.lights.push({ l: l, base: 12, ph: Math.random() * 9 });
@@ -258,7 +261,7 @@ function buildWarnings() {
 }
 export function update(dt, t, ctx) {
     if (!S) return;
-    S.ctx = ctx; S.scare.update(dt);
+    S.ctx = ctx; S.scare.update(dt); updateBestiary(dt, t);
     for (const l of S.lights) l.l.intensity = l.base * (0.75 + 0.25 * Math.sin(t * 9 + l.ph) * Math.sin(t * 4.3 + l.ph));
     S.glow.intensity = 18 * (0.7 + 0.3 * Math.sin(t * 6.1) * Math.sin(t * 2.3));
     // Postać w szkle podchodzi co 12 s; na końcu jednorazowe zaciemnienie, potem się cofa
@@ -267,6 +270,6 @@ export function update(dt, t, ctx) {
     if (S.redraw <= 0) { S.redraw = IS_QUEST ? 0.4 : 0.2; if (term) term.dirty = true; }
     if (S.wallDirty) { S.wallDirty = false; drawWall(); }   // ekrany na ścianie rysujemy tylko po zmianie wyboru
 }
-export function dispose() { if (S) S.scare.dispose(); S = null; }
+export function dispose() { disposeBestiary(); if (S) S.scare.dispose(); S = null; }
 export const debug = () => S ? { screens: term && term.meshes ? term.meshes.length : 0, visitors: visitorsHere('levels'), sel: TS.sel, dread: S.dread, knocks: TS.knock, leaving: S.leaving, buttons: term ? term.buttons.map(b => b.id) : [], levels: LV.map(l => l.target || null) } : null;   // dla testów
 export const _press = (id) => { const b = term && term.buttons.find(x => x.id === id); if (b) b.action(); return !!b; };   // dla testów

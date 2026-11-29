@@ -1,17 +1,17 @@
-# Graph Report - bagaboo  (2026-11-28)
+# Graph Report - bagaboo  (2026-11-29)
 
 ## Corpus Check
-- 652 files · ~1,590,830 words
+- 650 files · ~1,587,242 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 100 file(s) not represented in the graph (top: .css 84, .glb 13, (none) 3)
 
 ## Summary
-- 8391 nodes · 22032 edges · 301 communities (277 shown, 24 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 608 edges (avg confidence: 0.85)
+- 8341 nodes · 22036 edges · 297 communities (271 shown, 26 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 632 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cb56d717`
+- Built from commit: `607a9c45`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,7 @@
 - economy.js
 - textures.js
 - silence.js
-- audio.js
+- toast
 - gtaextras.js
 - pet.js
 - banana.js
@@ -28,36 +28,36 @@
 - lib
 - mine.js
 - Monster
-- well.js
+- catacombs.js
 - engine.js
 - invite.js
-- cemetery.js
+- player.js
 - auth.js
 - glb.mjs
-- gtadamage.mjs
+- smoke.mjs
 - home.js
-- laundry.js
-- build
+- toast
+- G
 - common.py
-- room000.js
-- bestiarylogic.js
+- lobby-door.js
+- dodgeball.js
 - room000.js
 - scenes/lib.js
 - changed.mjs
 - avatar.js
 - photos.mjs
 - consistency.mjs
-- xrperf.js
+- interiors.mjs
 - dotted-globe/effect.js
 - vehiclelogic.js
 - icons.mjs
 - print3d.js
-- nursery.js
+- maze.js
 - memory.js
-- smoke.mjs
+- bestiary.js
 - lightbake.js
-- config.js
-- toast
+- hammer.js
+- hospital.js
 - hotel.js
 - build.js
 - playwright
@@ -65,12 +65,12 @@
 - start.mjs
 - copy-lint.mjs
 - photo.js
-- engine.js
+- levels.js
 - gtacrowd.js
 - Docs: Accounts & Rules
-- graffitiround.js
+- staff.js
 - copcars.mjs
-- saveGame
+- nightchest.js
 - update
 - gate.mjs
 - drivelogic.js
@@ -79,7 +79,7 @@
 - moments.mjs
 - petstore.js
 - duotone-grade/effect.js
-- dodgeball.js
+- citylayout.js
 - steps
 - loop
 - ui/ui.js
@@ -88,10 +88,10 @@
 - shader
 - gtaeggs.js
 - perf.mjs
-- ref_path
+- monster.mjs
 - gradient-mesh/effect.js
-- levels.js
-- engine.js
+- games.js
+- laundry.js
 - core/kit.js
 - split-reveal/object.js
 - kit.js
@@ -100,10 +100,10 @@
 - cardamage.js
 - lobby.mjs
 - monstermaps.js
-- modmenu.js
+- pause.js
 - moments/lib.js
 - _demo/shoot.mjs
-- maze.js
+- hauntlogic.js
 - rng
 - scripts/shoot.mjs
 - backgrounds/check.mjs
@@ -119,14 +119,14 @@
 - motion.js
 - Cards
 - norm
-- hideseek.js
+- annexgate.js
 - Objects and prints (`assets/objects`)
 - soft-light-bars/effect.js
 - photoGL
-- pause.js
+- static.mjs
 - film-light-leak/effect.js
-- updateAnnexPlay
-- lobbyplay.js
+- ouijalogic.js
+- onGraffitiMsg
 - still
 - deal.mjs
 - Copy registers
@@ -141,7 +141,7 @@
 - damagelogic.js
 - ./core/player.js
 - layout.js
-- petmodel.js
+- homelogic.js
 - fx-feature-card/component.js
 - .render
 - orb-sphere/effect.js
@@ -161,7 +161,7 @@
 - Layout: one section per screen, equal edges, heroes, type
 - Photographs
 - tasteskill 2.5
-- workshoplogic.js
+- workshop.js
 - painterly-landscape/effect.js
 - Objects (`assets/objects/print-*`)
 - init
@@ -170,33 +170,33 @@
 - Effects usage
 - Features
 - Monster
-- addCrispBlock
+- furas.js
 - blender/README.md
 - scarygta.js
-- heists.mjs
+- ./levels/scarygta.js
 - Photo prints
 - _scenes/auto.js
 - Diagrams
 - sections-library.md
 - Sections for a kind of content
 - Photographs, rooms, services and people
-- room000.mjs
-- petnest.js
+- gtaheists.js
+- haunt.mjs
 - withLoop
 - compilerOptions
 - print-globe/object.js
 - Copy tells
 - Icons
-- logic.mjs
+- cosmetics.js
 - _print-core/auto.js
 - Scene objects (`assets/objects/<id>`, runtime in `_scenes`)
 - Backgrounds
 - The finish gate
 - Page plans
-- citysim.js
-- gtaheists.js
+- room000.mjs
+- gtamystery.js
 - kit.mjs
-- update
+- draw
 - props.js
 - picture-develops/moment.js
 - Price and questions
@@ -214,106 +214,102 @@
 - word-highlight/moment.js
 - { color, normalizePalette, readPalette, GLSL_LIB }
 - gtadj.js
-- cosmetics.js
-- hauntlogic.js
+- gtalife.mjs
+- hauntedui.js
 - glbmonster.js
 - gtasecrets.mjs
 - shots.mjs
 - vehicles.js
-- G
-- smoke-dist.mjs
+- clamp
+- modmenu.js
 - staffhaunt.mjs
 - gtaencounters.js
-- gtamodes.js
-- trainingdummy.js
+- netStep
+- logic.mjs
 - L
 - annexgallery.js
-- heightlogic.js
+- cityai.js
 - gtastunts.js
 - monster.js
-- petlogic.js
-- drawGallery
-- static.mjs
+- xrperf.js
+- visuals.js
+- gtagate.mjs
 - line-engraving/effect.js
-- hostShot
+- headOf
 - gtanet.js
 - dust.js
 - mshoplogic.js
 - prism-dispersion/effect.js
 - spectate.js
 - humanoid_clips
-- gtacopmarkfx.js
+- props.mjs
 - presence.js
 - runWidth
 - decallogic.js
 - hide.mjs
-- clamp
-- props/README.md
 - animateFaces
+- props/README.md
+- bakeDraw
 - sleep
 - block
 - tutorial.mjs
 - terminal.js
-- lava.js
-- gtacontracts.js
-- silk-folds/effect.js
+- levelkit.js
 - artlogic.js
-- sendLevelMsg
-- workshop.js
+- silk-folds/effect.js
+- ref_fs
+- graffitiround.js
+- lobbylogic.js
 - acoustics.js
 - ./core/engine.js
 - tutorial.js
 - .skin
-- pElbow
+- drawScreen
 - mutators.js
-- gtagate.mjs
-- visuals.js
+- shafts.js
+- pace.mjs
 - stationmap.js
-- custom.js
+- shotgun.mjs
 - shared.js
 - gtaprops.js
 - citybudget.mjs
-- pace.mjs
+- lighting
 - make-posters.mjs
-- copcarlogic.js
-- shafts.js
-- think
-- huntlogic.js
-- gtalife.mjs
+- shafts.mjs
+- mine.mjs
+- annexplay.js
+- well.js
+- Product render (`assets/objects/product-render`)
 - ./core/player.js
 - fx-dither-object/component.js
-- gtaroadblockfx.js
+- tickHunt
 - CITY
-- monsterskins.js
+- gtadamage.mjs
 - main.js
-- Nowe pomysły (burza mózgów)
-- scripts
-- createHeli
-- runoverlogic.js
-- build
-- shafts.mjs
 - refsOf
-- radiologic.js
-- gtacopcarfx.js
 - dotOf
+- createHeli
 - applyFlags
 - browserChecks
 - staticChecks
 - opt
+- getDiff
 - runSweep
 - shaderLint
+- update
+- normalise
 
 ## God Nodes (most connected - your core abstractions)
-1. `toast()` - 316 edges
+1. `toast()` - 312 edges
 2. `lib()` - 148 edges
-3. `makeCanvas()` - 121 edges
-4. `mkRng()` - 100 edges
-5. `addCrispBlock()` - 100 edges
-6. `buzz()` - 100 edges
-7. `toTex()` - 99 edges
-8. `L` - 91 edges
-9. `buildDoor()` - 79 edges
-10. `playwright` - 76 edges
+3. `makeCanvas()` - 116 edges
+4. `addCrispBlock()` - 100 edges
+5. `mkRng()` - 98 edges
+6. `buzz()` - 98 edges
+7. `toTex()` - 96 edges
+8. `L` - 90 edges
+9. `build()` - 89 edges
+10. `buildDoor()` - 79 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `7. Wspólny pokój ekipy` --references--> `normalizeHome()`  [INFERRED]
@@ -335,111 +331,107 @@
 - **Identity verification chain** — claude_bagaboo_api, claude_reserved_nicks, claude_host_proof [EXTRACTED 1.00]
 - **Page boot: importmap loader, libs, and lobby UI start the game** — index_files, index_libs, index_auth_screen, index_menu_stage [INFERRED 0.75]
 
-## Communities (301 total, 24 thin omitted)
+## Communities (297 total, 26 thin omitted)
 
 ### Community 0 - "network.js"
 Cohesion: 0.04
-Nodes (98): getAudioContext(), randomNonce(), canPunish(), isModMenuUser(), SESSION, updateHammer(), answerCall(), attachMic() (+90 more)
+Nodes (96): getAudioContext(), giftsLeft(), emoteState(), containBall(), answerCall(), attachMic(), audioEls, banList() (+88 more)
 
 ### Community 1 - "economy.js"
-Cohesion: 0.03
-Nodes (146): activeRoleTags(), ACTIVITY, bumpStat(), buyItem(), capped(), checkCompletionist(), checkCounters(), checkStatAchievements() (+138 more)
+Cohesion: 0.05
+Nodes (90): enableDesktop(), activeRoleTags(), ACTIVITY, buyItem(), capped(), checkCounters(), claimLoginReward(), confirmGift() (+82 more)
 
 ### Community 2 - "textures.js"
-Cohesion: 0.05
-Nodes (100): buildAnnexGallery(), ghostTexture(), boardTexture(), buildAnnexPlay(), textTexture(), buildBadge(), burntTexture(), eyeTexture() (+92 more)
+Cohesion: 0.04
+Nodes (128): ghostTexture(), buildBadge(), burntTexture(), eyeTexture(), faceTexture(), furColor(), furMat(), furTexture() (+120 more)
 
 ### Community 3 - "silence.js"
-Cohesion: 0.06
-Nodes (75): attachMic(), buildHatRaw(), LIGHT_PRESETS, addBody(), addConstraint(), place(), seg(), V3() (+67 more)
+Cohesion: 0.07
+Nodes (70): attachMic(), buildHatRaw(), rewardActivity(), place(), seg(), V3(), addDoorPortal(), buildArm() (+62 more)
 
-### Community 4 - "audio.js"
-Cohesion: 0.03
-Nodes (150): occludedFilter(), occludedGain(), _af, _ap, app, aroundPlayer(), DEFS, _dp (+142 more)
+### Community 4 - "toast"
+Cohesion: 0.04
+Nodes (130): occludedFilter(), occludedGain(), _af, _ap, app, appFigure(), aroundPlayer(), DEFS (+122 more)
 
 ### Community 5 - "gtaextras.js"
-Cohesion: 0.07
-Nodes (42): STREET_H(), blockRect(), scaffoldBox(), newContracts(), normalizeContracts(), BAG_IDS, clamp(), climbSpots() (+34 more)
+Cohesion: 0.08
+Nodes (32): BAG_IDS, clamp(), DAILY, dailyHeist(), DISGUISE, disguiseStep(), dtOf(), fin() (+24 more)
 
 ### Community 6 - "pet.js"
-Cohesion: 0.10
-Nodes (37): hideSpot(), petFear(), buildPet(), carryStep(), _dir, disposePet(), _f, flatForward() (+29 more)
+Cohesion: 0.08
+Nodes (45): squeak(), HAUNT_STATE, hideSpot(), petFear(), buildPet(), carryStep(), _dir, disposePet() (+37 more)
 
 ### Community 7 - "banana.js"
-Cohesion: 0.12
-Nodes (32): hostState(), isHostId(), applyEvent(), BASES, botThink(), broadcast(), build(), buildArena() (+24 more)
+Cohesion: 0.13
+Nodes (30): applyEvent(), BASES, botThink(), broadcast(), build(), buildArena(), buildBanana(), carrying() (+22 more)
 
 ### Community 8 - "audio3d.mjs"
-Cohesion: 0.05
-Nodes (31): d, DEPS, errors, HERE, MIME, ROOT, server, st() (+23 more)
+Cohesion: 0.07
+Nodes (24): d, DEPS, errors, HERE, MIME, ROOT, server, st() (+16 more)
 
 ### Community 9 - "lib"
 Cohesion: 0.06
 Nodes (135): lib(), add(), arrive(), audit(), backdrop(), barRoot(), beneath(), bordered() (+127 more)
 
 ### Community 10 - "mine.js"
-Cohesion: 0.06
-Nodes (52): ADJ, BATTERY, batteryAdd(), batteryStep(), DIFF_MUL, edgeKind(), EDGES, farthestNode() (+44 more)
+Cohesion: 0.05
+Nodes (58): setDread(), addInstancedBlocks(), addStoryProps(), ADJ, BATTERY, batteryAdd(), batteryStep(), DIFF_MUL (+50 more)
 
 ### Community 11 - "Monster"
 Cohesion: 0.15
 Nodes (7): ellipsoid(), frustum(), Monster, blind(), butler(), mannequin(), threadman()
 
-### Community 12 - "well.js"
+### Community 12 - "catacombs.js"
 Cohesion: 0.10
-Nodes (38): scaleBoxUVs(), world, makeOozeMaterial(), applyPull(), broadcast(), build(), buildGrate(), buildHatch() (+30 more)
+Nodes (27): createGridMaze(), buildDoor(), animate(), BONES, build(), buildDecor(), buildGate(), buildKeys() (+19 more)
 
 ### Community 13 - "engine.js"
-Cohesion: 0.06
-Nodes (48): poseHand(), DIVE, diveStep(), fin(), newDive(), containBall(), playerRig, fin() (+40 more)
+Cohesion: 0.04
+Nodes (98): buildAnnexShell(), disposeAnnex(), disposeAnnexGallery(), disposeAnnexGate(), disposeAnnexPlay(), disposeAnnexRadio(), disposeAnnexRoom(), updateAnnexRoom() (+90 more)
 
 ### Community 14 - "invite.js"
 Cohesion: 0.14
 Nodes (22): answer(), _d, debugAnswer(), finish(), INV, mesh, _p, panel (+14 more)
 
-### Community 15 - "cemetery.js"
-Cohesion: 0.10
-Nodes (21): takeRespawn(), AISLES_X, AISLES_Z, animate(), buildRelics(), CRYPTS, DIGGER_STARTS, DORMANT (+13 more)
+### Community 15 - "player.js"
+Cohesion: 0.05
+Nodes (51): cross, DESKTOP, help, keyHooks, keys, _o, onDesktopKey(), _q (+43 more)
 
 ### Community 16 - "auth.js"
-Cohesion: 0.10
-Nodes (35): account(), accountsOn(), API_URL, b64uToBytes(), call(), errorText(), finish(), isLoggedIn() (+27 more)
+Cohesion: 0.11
+Nodes (29): account(), accountsOn(), API_URL, b64uToBytes(), call(), finish(), isLoggedIn(), listeners (+21 more)
 
 ### Community 17 - "glb.mjs"
 Cohesion: 0.04
-Nodes (47): DEPS, errors, errs, fresh(), HERE, hit(), MIME, ROOT (+39 more)
+Nodes (46): DEPS, errors, errs, fresh(), HERE, hit(), MIME, ROOT (+38 more)
 
-### Community 18 - "gtadamage.mjs"
-Cohesion: 0.05
-Nodes (28): DEPS, errors, HERE, MIME, ROOT, server, ./core/botkit.js, ./core/intensitylogic.js (+20 more)
+### Community 18 - "smoke.mjs"
+Cohesion: 0.08
+Nodes (22): ./core/emotes.js, ./core/gorillamachine.js, ./core/highfive.js, ./core/leveldata.js, ./core/ui.js, ./core/voicehub.js, ./core/workshopstore.js, ./core/xrperf.js (+14 more)
 
 ### Community 19 - "home.js"
-Cohesion: 0.10
-Nodes (44): ACHIEVEMENTS, acceptVisit(), buy(), canBuy(), cleanOwner(), cleanSlots(), cupsFor(), emptyHome() (+36 more)
+Cohesion: 0.12
+Nodes (27): ACHIEVEMENTS, FURNITURE, ROOM, SLOTS, achievementCount(), getHome(), placeFurniture(), box() (+19 more)
 
-### Community 20 - "laundry.js"
-Cohesion: 0.08
-Nodes (44): checkTick(), favorite(), hideStep(), MEMORY, newMemory(), wait(), bag(), build() (+36 more)
-
-### Community 21 - "build"
-Cohesion: 0.08
-Nodes (39): modeFor(), createSmoke(), add(), applyLights(), boxGeo(), build(), buildBags(), buildFx() (+31 more)
+### Community 20 - "toast"
+Cohesion: 0.06
+Nodes (74): debugGalleryGold(), startGold(), bell(), fuse(), award(), buzz(), updateHighFive(), releaseAll() (+66 more)
 
 ### Community 22 - "common.py"
 Cohesion: 0.09
 Nodes (10): add_mesh(), flesh_material(), fur_object(), metaball(), shade_smooth(), stage(), tufts(), _basis() (+2 more)
 
-### Community 23 - "room000.js"
-Cohesion: 0.15
-Nodes (20): AVOID_R, buildPlan(), cellPoint(), cellProps(), cellX(), cellYaw(), cellZ(), corners() (+12 more)
+### Community 23 - "lobby-door.js"
+Cohesion: 0.08
+Nodes (28): buildHat(), placeArm(), poseHand(), ULTIMATE_SCALE, checkCompletionist(), unlockItem(), poseRemoteHands(), ARRIVAL (+20 more)
 
-### Community 24 - "bestiarylogic.js"
-Cohesion: 0.13
-Nodes (29): bestiaryTick(), buildBestiary(), debugBestiary(), debugSelectBeast(), discoverBeast(), draw(), ensureYou(), getBestiary() (+21 more)
+### Community 24 - "dodgeball.js"
+Cohesion: 0.04
+Nodes (129): levelReward(), pruneDaily(), recordScore(), recordTime(), sendContest(), drawInstructions(), introSeen(), panelBg() (+121 more)
 
 ### Community 25 - "room000.js"
-Cohesion: 0.09
-Nodes (31): addMarks(), animate(), buildDecor(), buildHangers(), buildItems(), DOORS, drawHud(), fmt() (+23 more)
+Cohesion: 0.05
+Nodes (78): AVOID_R, buildPlan(), cellPoint(), cellProps(), cellX(), cellYaw(), cellZ(), clearLine() (+70 more)
 
 ### Community 26 - "scenes/lib.js"
 Cohesion: 0.07
@@ -451,7 +443,7 @@ Nodes (11): args, files, gameFiles, info, lines, ROOT, stat, strict (+3 more)
 
 ### Community 28 - "avatar.js"
 Cohesion: 0.05
-Nodes (83): addFurShells(), addRoleTag(), addScaryFace(), addWound(), animateFace(), applyGrime(), ARM_GEO, BADGES (+75 more)
+Nodes (79): addFurShells(), addRoleTag(), addScaryFace(), animateFace(), applyGrime(), ARM_GEO, BADGES, badgeTex (+71 more)
 
 ### Community 29 - "photos.mjs"
 Cohesion: 0.06
@@ -461,17 +453,17 @@ Nodes (69): ALIAS, argv, byId, cmdPath(), craftFits(), craftOf(), CRAFTS, credit
 Cohesion: 0.03
 Nodes (56): argv, asJson, AUDIENCE, BANNED, BUSY_EDGE, BUSY_RNG, CATEGORY, CHECKS (+48 more)
 
-### Community 31 - "xrperf.js"
-Cohesion: 0.18
-Nodes (17): BASE, desktopPerfInfo(), resetDesktopPerf(), st, updateDesktopPerf(), clampFrame(), DESKTOP_STEPS, desktopRatio() (+9 more)
+### Community 31 - "interiors.mjs"
+Cohesion: 0.08
+Nodes (20): ./core/cityai.js, ./core/citylayout.js, ./core/config.js, ./core/interiorlogic.js, DEPS, errors, ev(), HERE (+12 more)
 
 ### Community 32 - "dotted-globe/effect.js"
 Cohesion: 0.07
 Nodes (61): at(), L(), mount(), params, tones(), uniforms(), CITIES, earthSampler() (+53 more)
 
 ### Community 33 - "vehiclelogic.js"
-Cohesion: 0.09
-Nodes (44): nearestNode(), SPRAY, blockStep(), candidates(), cleanBlocks(), countFor(), fin(), graph() (+36 more)
+Cohesion: 0.07
+Nodes (57): nearestNode(), SAFEHOUSES, SPRAY, blockStep(), candidates(), cleanBlocks(), countFor(), fin() (+49 more)
 
 ### Community 34 - "icons.mjs"
 Cohesion: 0.08
@@ -479,43 +471,43 @@ Nodes (54): ALIAS, argv, CACHE, checkCmd(), clean(), colours(), contentBox(), fe
 
 ### Community 35 - "print3d.js"
 Cohesion: 0.05
-Nodes (39): EFFECT_LABEL, PAPERS, acquire(), atlas, CELL, colMajor(), COMMON_PARAMS, config (+31 more)
+Nodes (42): EFFECT_LABEL, PAPERS, acquire(), atlas, CELL, colMajor(), COMMON_PARAMS, config (+34 more)
 
-### Community 36 - "nursery.js"
-Cohesion: 0.10
-Nodes (24): animate(), buildDolls(), buildKeys(), caught(), COOLDOWN, DOLL_START, drawHud(), EXIT_CELL (+16 more)
+### Community 36 - "maze.js"
+Cohesion: 0.06
+Nodes (67): createBot(), createCitySim(), DIFF_COPS, paint(), _w, WATER, PACE, scaleBoxUVs() (+59 more)
 
 ### Community 37 - "memory.js"
-Cohesion: 0.14
-Nodes (21): build(), buildBeast(), buildBurnFx(), buildCave(), buildDecor(), buildLava(), buildTrack(), _c (+13 more)
+Cohesion: 0.07
+Nodes (42): isDaily(), swapRoot(), makeLavaMaterial(), createGhost(), NOOP, readAll(), ARRIVAL_FROM_LAVA, build() (+34 more)
 
-### Community 38 - "smoke.mjs"
-Cohesion: 0.05
-Nodes (38): ./core/emotes.js, ./core/gorillamachine.js, ./core/graffiti.js, ./core/highfive.js, ./core/leveldata.js, ./core/petmodel.js, ./core/registry.js, ./core/ui.js (+30 more)
+### Community 38 - "bestiary.js"
+Cohesion: 0.13
+Nodes (29): bestiaryTick(), buildBestiary(), debugBestiary(), debugSelectBeast(), discoverBeast(), draw(), ensureYou(), getBestiary() (+21 more)
 
 ### Community 39 - "lightbake.js"
 Cohesion: 0.18
 Nodes (20): BAKE, bakeScale(), bakeVertex(), blocked(), boxVerts(), cellFor(), cullBoxes(), falloff() (+12 more)
 
-### Community 40 - "config.js"
-Cohesion: 0.12
-Nodes (39): ADMIN_NAMES, BANS_CLEARED, COADMIN_NAMES, FEATURES, FURAS_NAMES, isAdminName(), isCoAdminName(), isFurasName() (+31 more)
+### Community 40 - "hammer.js"
+Cohesion: 0.09
+Nodes (47): buildHammer(), ADMIN_NAMES, BANS_CLEARED, canPunish(), COADMIN_NAMES, FURAS_NAMES, isAdminName(), isCoAdminName() (+39 more)
 
-### Community 41 - "toast"
-Cohesion: 0.08
-Nodes (57): clampScore(), elapsedSince(), nearTarget(), num(), pastFinishLine(), TOL, validHead(), onLevelMsg() (+49 more)
+### Community 41 - "hospital.js"
+Cohesion: 0.09
+Nodes (27): animate(), bfsFrom(), build(), buildCards(), buildGate(), buildGrid(), buildRooms(), buildShell() (+19 more)
 
 ### Community 42 - "hotel.js"
-Cohesion: 0.06
-Nodes (74): heardVoice(), fuse(), heartbeat(), roar(), stinger(), stepBot(), buzz(), VOICE (+66 more)
+Cohesion: 0.04
+Nodes (80): heardVoice(), stepBot(), diffOf(), lighting, createEvents(), near(), KINDS, _p (+72 more)
 
 ### Community 43 - "build.js"
-Cohesion: 0.07
-Nodes (51): add(), AXES, axisAngle(), axisOf(), build(), BUILTIN, checkSpec(), colorOf() (+43 more)
+Cohesion: 0.08
+Nodes (50): add(), AXES, axisAngle(), axisOf(), build(), BUILTIN, checkSpec(), colorOf() (+42 more)
 
 ### Community 44 - "playwright"
 Cohesion: 0.06
-Nodes (32): peer, playwright, typescript, ./core/cityai.js, ./core/config.js, devDependencies, cannon-es@0.20.0, peer@^1.0.2 (+24 more)
+Nodes (35): peer, playwright, typescript, devDependencies, cannon-es@0.20.0, peer@^1.0.2, peerjs@1.5.2, playwright@^1.45.0 (+27 more)
 
 ### Community 45 - "fx.js"
 Cohesion: 0.07
@@ -533,41 +525,41 @@ Nodes (47): APART, args, attrOf(), BLOCK, brandsOf(), CAST, CAST_CO, clip() (+39
 Cohesion: 0.06
 Nodes (43): FLAT, inks(), mount(), params, analyse(), analyses, BASE, bestSrc() (+35 more)
 
-### Community 49 - "engine.js"
-Cohesion: 0.04
-Nodes (82): disposeAnnex(), disposeAnnexGallery(), disposeAnnexGate(), annexDim(), debugAnnexDim(), disposeAnnexPlay(), buildAnnexRadio(), disposeAnnexRadio() (+74 more)
+### Community 49 - "levels.js"
+Cohesion: 0.09
+Nodes (22): disposeBestiary(), DIFF_ORDER, DIFFS, visitorsHere(), CARDS, AR, ARRIVAL_FROM_CATACOMBS, ARRIVAL_FROM_HOTEL (+14 more)
 
 ### Community 50 - "gtacrowd.js"
 Cohesion: 0.11
-Nodes (33): streetGraph(), carBright(), carLines(), carStep(), clipSegment(), dtOf(), fin(), hauntedCar() (+25 more)
+Nodes (34): lineBlocked(), segmentHitsBox(), carBright(), carLines(), carStep(), clipSegment(), dtOf(), fin() (+26 more)
 
 ### Community 51 - "Docs: Accounts & Rules"
 Cohesion: 0.11
 Nodes (19): Player accounts and host identity verification, bagaboo-api account server (Cloudflare Worker + D1), Games salon modes (MODES in levels/games.js, buildDoors, return portal to games), hostAuth / hostProof handshake, Level and mode cards (core/levelcards.js), Levels room listing (LV list in levels/levels.js, EXIT door), New level procedure (levels/ file, core/registry.js entry, FILES in index.html), RESERVED_NICKS staff nicknames (+11 more)
 
-### Community 52 - "graffitiround.js"
+### Community 52 - "staff.js"
 Cohesion: 0.13
-Nodes (26): addPoster(), contestHost(), load(), loadPrivate(), newContest(), restoreWall(), decodeRle(), decodeWall() (+18 more)
+Nodes (21): HAUNT, STAFF, disposeTrainingDummy(), updateTrainingDummy(), box(), buildHaunt(), debugStaff(), dispose() (+13 more)
 
 ### Community 53 - "copcars.mjs"
 Cohesion: 0.03
 Nodes (54): DEPS, errors, HERE, MIME, ROOT, server, T0, ./core/drivelogic.js (+46 more)
 
-### Community 54 - "saveGame"
-Cohesion: 0.04
-Nodes (117): _c, _w, wordEffect(), buildAnnexRoom(), debugRoom(), debugVault(), debugVaultCode(), draw() (+109 more)
+### Community 54 - "nightchest.js"
+Cohesion: 0.06
+Nodes (74): afterOpen(), canOpen(), CHEST, normalizeChest(), rollReward(), span(), streakAfter(), tierWeights() (+66 more)
 
 ### Community 55 - "update"
-Cohesion: 0.16
-Nodes (16): buildMonsterSkin(), roundStep(), setAvatarHidden(), setSpectatorCheck(), isSpectating(), clearMapSense(), dispose(), drawPadLabels() (+8 more)
+Cohesion: 0.18
+Nodes (14): buildMonsterSkin(), roundStep(), setAvatarHidden(), setSpectatorCheck(), isSpectating(), clearMapSense(), dispose(), drawPadLabels() (+6 more)
 
 ### Community 56 - "gate.mjs"
 Cohesion: 0.05
 Nodes (37): args, base, children, dot, FAMILY, files, fp, gateDir (+29 more)
 
 ### Community 57 - "drivelogic.js"
-Cohesion: 0.21
-Nodes (23): BOARD, boardCheck(), circles(), clamp(), cleanFree(), cleanInput(), cleanPose(), clearAhead() (+15 more)
+Cohesion: 0.10
+Nodes (43): CC, blendPose(), BOARD, boardCheck(), bodyPos(), CAR, circles(), clamp() (+35 more)
 
 ### Community 58 - "bake.mjs"
 Cohesion: 0.07
@@ -579,19 +571,19 @@ Nodes (32): ALG, b64u(), canCreate(), changePin(), cleared(), createKey(), enc()
 
 ### Community 60 - "moments.mjs"
 Cohesion: 0.09
-Nodes (35): auditPage(), buildIndex(), cmdCheck(), cmdGallery(), cmdList(), cmdPick(), cmdServe(), cmdSheet() (+27 more)
+Nodes (34): auditPage(), buildIndex(), cmdCheck(), cmdGallery(), cmdList(), cmdPick(), cmdServe(), cmdSheet() (+26 more)
 
 ### Community 61 - "petstore.js"
-Cohesion: 0.18
-Nodes (25): petPage(), canPat(), colorChoices(), cycleColor(), cycleSpecies(), moodLabel(), renamePet(), toggleNameStyle() (+17 more)
+Cohesion: 0.08
+Nodes (66): petPage(), hatchBegin(), reactFeed(), reactPat(), canFeed(), canHatch(), canPat(), CARRY (+58 more)
 
 ### Community 62 - "duotone-grade/effect.js"
 Cohesion: 0.13
 Nodes (36): calmMax(), clamp01(), coverScale(), finish(), guard(), hueDist(), isMuddy(), isViolet() (+28 more)
 
-### Community 63 - "dodgeball.js"
-Cohesion: 0.09
-Nodes (52): drawInstructions(), introSeen(), panelBg(), fromNet(), isAuthority(), _p, participants(), toNet() (+44 more)
+### Community 63 - "citylayout.js"
+Cohesion: 0.18
+Nodes (19): STREET_H(), blockRect(), buildCity(), chunkCenter(), chunkId(), cityChunks(), cityProblems(), lotRect() (+11 more)
 
 ### Community 64 - "steps"
 Cohesion: 0.12
@@ -602,12 +594,12 @@ Cohesion: 0.09
 Nodes (19): init(), words(), init(), init(), init(), init(), init(), init() (+11 more)
 
 ### Community 66 - "ui/ui.js"
-Cohesion: 0.09
-Nodes (37): addPause(), AGAIN, bakeDpr(), bakeDraw(), bakeOne(), bakeQueue, BASE, boxes (+29 more)
+Cohesion: 0.10
+Nodes (27): addPause(), AGAIN, bakeQueue, BASE, boxes, boxOf(), cache, css (+19 more)
 
 ### Community 67 - "vrmenu.js"
-Cohesion: 0.22
-Nodes (14): isReservedNick(), COLORS, drawKeyboard(), field(), KEYS, label(), menu, pageBtn() (+6 more)
+Cohesion: 0.16
+Nodes (18): renderer, scene, captureEnvironment(), cubeLuminance(), referenceLuminance(), COLORS, drawKeyboard(), field() (+10 more)
 
 ### Community 68 - "bag"
 Cohesion: 0.17
@@ -619,31 +611,31 @@ Nodes (51): mount(), params, tones(), uniforms(), mount(), params, tones(), unif
 
 ### Community 70 - "gtaeggs.js"
 Cohesion: 0.11
-Nodes (27): CRANE, knockStep(), shoutStep(), update(), ease(), ALL_BONUS, dtOf(), EGG_BONES (+19 more)
+Nodes (27): CRANE, INTERIORS, knockStep(), shoutStep(), award(), update(), ease(), ALL_BONUS (+19 more)
 
 ### Community 71 - "perf.mjs"
 Cohesion: 0.08
 Nodes (31): analyse(), args, B, child, count(), cpuSnap(), die(), exited (+23 more)
 
-### Community 72 - "ref_path"
-Cohesion: 0.03
-Nodes (45): DEPS, errors, HERE, MIME, ROOT, server, defs, HERE (+37 more)
+### Community 72 - "monster.mjs"
+Cohesion: 0.07
+Nodes (20): defs, HERE, num(), range(), ROOT, check(), done(), door (+12 more)
 
 ### Community 73 - "gradient-mesh/effect.js"
 Cohesion: 0.33
 Nodes (9): ADD, at(), DEAL, L(), mount(), params, sat(), tones() (+1 more)
 
-### Community 74 - "levels.js"
-Cohesion: 0.04
-Nodes (78): IS_QUEST, DIFF_ORDER, DIFFS, addComputers(), AMB, AMBD, BEAT, BLOOD (+70 more)
+### Community 74 - "games.js"
+Cohesion: 0.09
+Nodes (26): drawEcg(), drawEye(), AR, ARRIVAL_FROM_BANANA, ARRIVAL_FROM_DODGEBALL, ARRIVAL_FROM_LASTTILE, ARRIVAL_FROM_MONSTER, ARRIVAL_FROM_REDLIGHT (+18 more)
 
-### Community 75 - "engine.js"
-Cohesion: 0.03
-Nodes (84): createAvatar(), placeArm(), ULTIMATE_SCALE, boxAt(), buildComputerDesk(), buildMachineTerminal(), LP, _e (+76 more)
+### Community 75 - "laundry.js"
+Cohesion: 0.07
+Nodes (49): addCrispBlock(), addShaderEdges(), checkTick(), favorite(), hideStep(), MEMORY, newMemory(), wait() (+41 more)
 
 ### Community 76 - "core/kit.js"
-Cohesion: 0.24
-Nodes (13): addLevelKit(), kitInfo, baseId(), FAMILY_KIT, KIT, KIT_LIMITS, KIT_MAX, KIT_SKIP (+5 more)
+Cohesion: 0.21
+Nodes (15): familyName(), addLevelKit(), kitInfo, baseId(), FAMILY_KIT, KIT, KIT_LIMITS, KIT_MAX (+7 more)
 
 ### Community 77 - "split-reveal/object.js"
 Cohesion: 0.18
@@ -655,27 +647,27 @@ Nodes (28): demo(), esc(), q, creditsLine(), photoCredit(), demo(), esc(), PALET
 
 ### Community 79 - "range.js"
 Cohesion: 0.13
-Nodes (27): LOBBY_MOVE_SCALE, nameOfPlayer(), BOOTHS, build(), buildGun(), buildRoom(), clearTargets(), _d (+19 more)
+Nodes (27): safeName(), ARRIVAL_FROM_RANGE, BOOTHS, build(), buildGun(), clearTargets(), _d, drawBoard() (+19 more)
 
 ### Community 80 - "diagram.js"
-Cohesion: 0.09
-Nodes (27): api, auto(), CAPS, cleanName(), fallbackList(), h(), iconCache, iconMeta (+19 more)
+Cohesion: 0.10
+Nodes (30): api, CAPS, cleanName(), h(), iconCache, iconMeta, iconSource(), inkify() (+22 more)
 
 ### Community 81 - "cardamage.js"
-Cohesion: 0.20
-Nodes (14): CD, clamp(), cleanHp(), cruiserRay(), fin(), HP, impactDamage(), smokeLevel() (+6 more)
+Cohesion: 0.13
+Nodes (32): CD, clamp(), cleanHp(), cruiserMul(), cruiserRay(), fin(), HP, impactDamage() (+24 more)
 
 ### Community 82 - "lobby.mjs"
 Cohesion: 0.07
-Nodes (20): AMB, CAT, CEM, FUR, GRF, HOM, HTL, IN (+12 more)
+Nodes (21): generate(), AMB, CAT, CEM, FUR, GRF, HOM, HTL (+13 more)
 
 ### Community 83 - "monstermaps.js"
 Cohesion: 0.19
 Nodes (24): aisles(), box(), carnival(), free(), gbox(), GEN, HEDGE, hedge() (+16 more)
 
-### Community 84 - "modmenu.js"
-Cohesion: 0.13
-Nodes (25): bPressed(), buildXray(), closeMenu(), _d, draw(), ensureMenu(), nameTexture(), openMenu() (+17 more)
+### Community 84 - "pause.js"
+Cohesion: 0.11
+Nodes (29): applyVolumes(), CATALOG, equipItem(), applyBrightness(), applyIntensity(), DESCRIPTIONS, intensityOf(), LABELS (+21 more)
 
 ### Community 85 - "moments/lib.js"
 Cohesion: 0.08
@@ -685,9 +677,9 @@ Nodes (22): clamp(), ease, inCard(), phone(), reduced(), scrub(), still(), still
 Cohesion: 0.12
 Nodes (31): argv, buildIndex(), chrome(), cmdMake(), cmdProbe(), cmdShoot(), COSTS, decodePNG() (+23 more)
 
-### Community 87 - "maze.js"
-Cohesion: 0.07
-Nodes (59): appFigure(), createBot(), createCitySim(), DIFF_COPS, onDock(), paint(), ridingAny(), _w (+51 more)
+### Community 87 - "hauntlogic.js"
+Cohesion: 0.20
+Nodes (21): tickHaunt(), eyesDistance(), grafAlpha(), manStep(), nextIn(), num(), pickKind(), poseVariant() (+13 more)
 
 ### Community 88 - "rng"
 Cohesion: 0.16
@@ -702,16 +694,16 @@ Cohesion: 0.08
 Nodes (21): allIds, args, boxIds, by, child, defaultProfile(), fails, guard (+13 more)
 
 ### Community 91 - "mountPrint"
-Cohesion: 0.14
-Nodes (31): ease(), finishProgram(), hexRgb(), injectStyles(), isDarkPaper(), mountPrint(), adapt(), advance() (+23 more)
+Cohesion: 0.18
+Nodes (26): isDarkPaper(), mountPrint(), adapt(), advance(), applyNarrow(), ensureGlyphs(), fit(), frameEmpty() (+18 more)
 
 ### Community 92 - "effects.mjs"
 Cohesion: 0.07
-Nodes (47): clashes(), dealable(), filterEffects(), fitsKind(), kindOf(), KINDS, parseSlot(), pick() (+39 more)
+Nodes (48): clashes(), dealable(), filterEffects(), fitsKind(), kindOf(), KINDS, parseSlot(), pick() (+40 more)
 
 ### Community 93 - "graffiti.js"
-Cohesion: 0.10
-Nodes (45): apply(), AREA, buildGraffiti(), buildHaunt(), buildPads(), canClear(), clearWall(), debugGrafHaunt() (+37 more)
+Cohesion: 0.12
+Nodes (32): isMouseDown(), addPoster(), AREA, castVote(), contestHost(), debugGrafHaunt(), disposeGraffiti(), drawHaunt() (+24 more)
 
 ### Community 94 - "system.js"
 Cohesion: 0.14
@@ -724,10 +716,6 @@ Nodes (25): DARK, deal(), FLAT_TYPES, HERE, OWN_LOUD, random(), roleOf(), strHas
 ### Community 96 - "color"
 Cohesion: 0.19
 Nodes (22): makeLayer(), mount(), calmAt(), colours(), count(), draw(), drawGrid(), drawPulse() (+14 more)
-
-### Community 97 - "Diagram"
-Cohesion: 0.17
-Nodes (3): Diagram, kindOther(), normalise()
 
 ### Community 98 - "mount"
 Cohesion: 0.15
@@ -742,20 +730,20 @@ Cohesion: 0.19
 Nodes (19): boxOf(), counts(), enter(), enterSteps(), fontsIn(), hostOf(), init(), jump() (+11 more)
 
 ### Community 101 - "Cards"
-Cohesion: 0.11
-Nodes (20): fetchText(), link(), load(), loadAll(), plan(), script(), start(), startAll() (+12 more)
+Cohesion: 0.14
+Nodes (14): loadAll(), plan(), startAll(), Cards, Edges and fades, Effects that are not backgrounds, Grounds, Motion (+6 more)
 
 ### Community 102 - "norm"
 Cohesion: 0.15
 Nodes (18): addressMod, areaMod, basicsMod, CDP, copyChecks(), copyTerms(), holds(), holdsAny() (+10 more)
 
-### Community 103 - "hideseek.js"
-Cohesion: 0.12
-Nodes (30): myId(), BOT, botSees(), botThink(), broadcast(), catchPlayer(), drawHud(), fmt() (+22 more)
+### Community 103 - "annexgate.js"
+Cohesion: 0.11
+Nodes (26): buildAnnexGate(), debugGate(), debugGateKey(), draw(), enter(), press(), refreshLamps(), updateAnnexGate() (+18 more)
 
 ### Community 104 - "Objects and prints (`assets/objects`)"
-Cohesion: 0.17
-Nodes (11): GPU cost, Limits, Mount, Mount, Never, Objects and prints (`assets/objects`), Posters, Product renders (+3 more)
+Cohesion: 0.33
+Nodes (5): GPU cost, Mount, Never, Objects and prints (`assets/objects`), When to use one
 
 ### Community 105 - "soft-light-bars/effect.js"
 Cohesion: 0.24
@@ -765,21 +753,21 @@ Nodes (19): alpha(), banned(), blendsClean(), companion(), darkLight(), fallback
 Cohesion: 0.20
 Nodes (18): mount(), params, makeTexture(), photoGL(), adapt(), bindTextures(), draw(), finish() (+10 more)
 
-### Community 107 - "pause.js"
-Cohesion: 0.09
-Nodes (31): applyVolumes(), applyBrightness(), applyIntensity(), DESCRIPTIONS, intensityOf(), LABELS, LEVELS, needsWarning() (+23 more)
+### Community 107 - "static.mjs"
+Cohesion: 0.11
+Nodes (19): avSrc, code(), EXP, exportsOf(), files, gameIds, gamesSrc, graph (+11 more)
 
 ### Community 108 - "film-light-leak/effect.js"
 Cohesion: 0.50
 Nodes (7): guard(), isWarm(), mount(), params, pickEdge(), tones(), uniforms()
 
-### Community 109 - "updateAnnexPlay"
-Cohesion: 0.09
-Nodes (29): debugOrganKey(), debugOuijaPick(), drawText(), pickKey(), playKey(), updateAnnexPlay(), canPlay(), keyPositions() (+21 more)
+### Community 109 - "ouijalogic.js"
+Cohesion: 0.14
+Nodes (6): ghostPath(), keyById(), KEYS, OUIJA, REPLIES, startGhost()
 
-### Community 110 - "lobbyplay.js"
-Cohesion: 0.06
-Nodes (47): applyLighting(), A, canCatch(), clamp01(), GATE_Z, gateOpen(), GENS, hearRadius() (+39 more)
+### Community 110 - "onGraffitiMsg"
+Cohesion: 0.16
+Nodes (19): apply(), load(), loadPrivate(), notice(), onGraffitiMsg(), onWallClick(), paintAt(), setMode() (+11 more)
 
 ### Community 111 - "still"
 Cohesion: 0.20
@@ -803,15 +791,15 @@ Nodes (15): el(), mountProduct(), clearInner(), done(), layout(), measureStill()
 
 ### Community 116 - "annexlayout.js"
 Cohesion: 0.07
-Nodes (38): buildAnnex(), buildAnnexShell(), debugAnnex(), draw(), getAnnex(), near(), updateAnnex(), _w (+30 more)
+Nodes (48): buildAnnex(), debugAnnex(), draw(), getAnnex(), near(), updateAnnex(), _w, ANNEX (+40 more)
 
 ### Community 117 - "product-render/auto.js"
 Cohesion: 0.19
 Nodes (15): apply(), ATTRS, cache, claimed, json(), mountAll(), optsOf(), placeOf() (+7 more)
 
 ### Community 118 - "gtamystery.js"
-Cohesion: 0.07
-Nodes (60): alleyCenter(), bagSpots(), buildCity(), chunkCenter(), chunkId(), cityChunks(), cityProblems(), cityWithInteriors() (+52 more)
+Cohesion: 0.16
+Nodes (23): bagSpots(), cityWithInteriors(), hollowBoxes(), RAILS, ADS, BB, billboardProblems(), billboardSpots() (+15 more)
 
 ### Community 119 - "stage"
 Cohesion: 0.33
@@ -826,8 +814,8 @@ Cohesion: 0.14
 Nodes (13): Access, Base, Cards, lists and forms, Colour, Footer, Forms, Head, Motion (+5 more)
 
 ### Community 122 - "damagelogic.js"
-Cohesion: 0.17
-Nodes (20): addCorpse(), clamp(), corpseState(), damagePct(), damageProblems(), DMG, fallYaw(), fin() (+12 more)
+Cohesion: 0.15
+Nodes (24): addCorpse(), clamp(), corpseState(), damageColor(), damagePct(), damageProblems(), DMG, fallYaw() (+16 more)
 
 ### Community 123 - "./core/player.js"
 Cohesion: 0.05
@@ -837,17 +825,17 @@ Nodes (43): DEPS, errors, ev(), HERE, MIME, ROOT, server, shot() (+35 more)
 Cohesion: 0.37
 Nodes (12): collage(), film(), init(), letters(), liveWord(), lockLines(), other(), phone() (+4 more)
 
-### Community 125 - "petmodel.js"
-Cohesion: 0.22
-Nodes (11): PET, createPetModel(), emit(), stepParts(), update(), drawFace(), drawScaryFace(), EYES (+3 more)
+### Community 125 - "homelogic.js"
+Cohesion: 0.25
+Nodes (17): acceptVisit(), buy(), canBuy(), cleanOwner(), cleanSlots(), cupsFor(), emptyHome(), fmtRecord() (+9 more)
 
 ### Community 126 - "fx-feature-card/component.js"
 Cohesion: 0.26
 Nodes (10): demo(), grainGround(), groundPalette(), GROUNDS, init(), lum(), ok(), read() (+2 more)
 
 ### Community 127 - ".render"
-Cohesion: 0.32
-Nodes (4): clamp(), ease(), spread(), unease()
+Cohesion: 0.24
+Nodes (7): clamp(), ease(), spread(), unease(), init(), done(), reset()
 
 ### Community 128 - "orb-sphere/effect.js"
 Cohesion: 0.38
@@ -866,8 +854,8 @@ Cohesion: 0.17
 Nodes (11): A photograph with copy (`fx-photo`), Cost: light enough for a laptop's integrated GPU, Effects beyond backgrounds, Feature cards with inset panels (`fx-feature-card`), Objects in dither (`fx-dither-object`), Picking the effect, Street map of the place (`fx-map`), The techniques (`components/shared.js`) (+3 more)
 
 ### Community 132 - "onNet"
-Cohesion: 0.15
-Nodes (26): cleanFx(), cleanHit(), cleanHp(), cleanShells(), cleanShot(), damageFor(), damageOf(), fin() (+18 more)
+Cohesion: 0.07
+Nodes (67): cancelRails(), ridingAny(), updateRails(), snap(), hitText(), modeSnap(), newTrack(), cleanFx() (+59 more)
 
 ### Community 133 - "murals.js"
 Cohesion: 0.33
@@ -899,7 +887,7 @@ Nodes (7): aim(), fits(), mount(), params, tones(), uniforms(), warm()
 
 ### Community 140 - ".pause"
 Cohesion: 0.11
-Nodes (15): Adding an effect, Commands, Effects, Mount, Random pick, The list, Behaviour and limits, Materials (+7 more)
+Nodes (17): auto(), fallbackList(), mount(), presets(), Adding an effect, Commands, Effects, Mount (+9 more)
 
 ### Community 142 - "Layout: one section per screen, equal edges, heroes, type"
 Cohesion: 0.20
@@ -913,9 +901,9 @@ Nodes (9): A product without photographs (PH-04), Credits and words (PH-38, CO-2
 Cohesion: 0.20
 Nodes (9): 1. The kind of business decides everything, 2. The page plan by kind, 3. What serves which page, 4. The run, 5. Checklist, 6. Never, House rules, References (+1 more)
 
-### Community 145 - "workshoplogic.js"
-Cohesion: 0.18
-Nodes (24): blockError(), canGo(), centre(), copy(), covers(), decodeMap(), encodeMap(), eraseAt() (+16 more)
+### Community 145 - "workshop.js"
+Cohesion: 0.05
+Nodes (72): atFinish(), blockError(), canGo(), centre(), copy(), covers(), decodeMap(), demoMap() (+64 more)
 
 ### Community 146 - "painterly-landscape/effect.js"
 Cohesion: 0.42
@@ -926,8 +914,8 @@ Cohesion: 0.22
 Nodes (8): glslProblems(), A new object, Do and don't, It always shows a picture, Light on a laptop GPU, Objects (`assets/objects/print-*`), Posters, Put one on a page
 
 ### Community 148 - "init"
-Cohesion: 0.18
-Nodes (5): init(), init(), reset(), init(), POINTER_SVG
+Cohesion: 0.22
+Nodes (3): init(), init(), POINTER_SVG
 
 ### Community 149 - "Copy"
 Cohesion: 0.22
@@ -949,21 +937,21 @@ Nodes (9): app-frame, bento, chapter, Features, features-2x2, product-statement,
 Cohesion: 0.16
 Nodes (20): box(), cloth_cone(), tube(), doll(), face(), finish(), furas(), ghost() (+12 more)
 
-### Community 154 - "addCrispBlock"
-Cohesion: 0.03
-Nodes (125): setDread(), purr(), diffOf(), addCrispBlock(), addInstancedBlocks(), addShaderEdges(), createEvents(), swapRoot() (+117 more)
+### Community 154 - "furas.js"
+Cohesion: 0.07
+Nodes (45): addBot(), ADJ, animateFuras(), blob(), build(), buildDecor(), buildDividers(), buildFish() (+37 more)
 
 ### Community 155 - "blender/README.md"
 Cohesion: 0.50
 Nodes (3): Modele awatara w Blenderze (skrypty), Potwory (modele GLB do gry), Rekwizyty (zestaw do poziomów)
 
 ### Community 156 - "scarygta.js"
-Cohesion: 0.03
-Nodes (25): driveKeys(), stickX(), ARROWS, bagToast(), _bp, buildModePanel(), _d, debugFinish() (+17 more)
+Cohesion: 0.02
+Nodes (82): blockersOf(), newFleet(), driveKeys(), createGtaCopMarks(), cleanNight(), nightStep(), powerSpot(), modeFor() (+74 more)
 
-### Community 157 - "heists.mjs"
-Cohesion: 0.07
-Nodes (21): DEPS, errors, HERE, MIME, ROOT, server, ./core/gtaheists.js, ./core/gtastore.js (+13 more)
+### Community 157 - "./levels/scarygta.js"
+Cohesion: 0.04
+Nodes (55): DEPS, errors, HERE, MIME, ROOT, server, DEPS, errors (+47 more)
 
 ### Community 158 - "Photo prints"
 Cohesion: 0.25
@@ -989,13 +977,13 @@ Nodes (8): booking-form, calendar-frame, client-slots, integrations-grid, menu-i
 Cohesion: 0.25
 Nodes (8): line-up, peek-list, people-row, photo-band, photo-pair, Photographs, rooms, services and people, rooms-list, services-list
 
-### Community 164 - "room000.mjs"
-Cohesion: 0.12
-Nodes (14): blocks, cellOf(), cover, diags, dist, doors, grid, plan (+6 more)
+### Community 164 - "gtaheists.js"
+Cohesion: 0.23
+Nodes (14): update(), centerOf(), claimHeist(), doneToday(), fin(), HEIST, heistProblems(), heistSpots() (+6 more)
 
-### Community 165 - "petnest.js"
-Cohesion: 0.20
-Nodes (17): hatchBegin(), reactFeed(), reactPat(), bar(), buildPetNest(), doFeed(), doHatch(), doPat() (+9 more)
+### Community 165 - "haunt.mjs"
+Cohesion: 0.12
+Nodes (16): ./core/graffiti.js, ./core/petmodel.js, ./core/registry.js, DEPS, errors, gh(), HERE, hh() (+8 more)
 
 ### Community 166 - "withLoop"
 Cohesion: 0.20
@@ -1013,9 +1001,9 @@ Nodes (6): Copy tells, First generation: the old tells (mostly avoided now; stil
 Cohesion: 0.29
 Nodes (6): Commands, How they sit, Icons, The violet rule (a judgement, stated), Where they come from, Which one
 
-### Community 171 - "logic.mjs"
-Cohesion: 0.08
-Nodes (17): b64u(), bad, forge(), gfx, html, ids, keys, lines (+9 more)
+### Community 171 - "cosmetics.js"
+Cohesion: 0.17
+Nodes (20): at(), BLOOD(), BLOOD_DARK, cache, CUTE, dark(), EXTRA_BADGES, EXTRA_SKINS (+12 more)
 
 ### Community 172 - "_print-core/auto.js"
 Cohesion: 0.47
@@ -1037,21 +1025,21 @@ Nodes (5): Arm it, As a hook, The finish gate, The manual gate, What it does
 Cohesion: 0.33
 Nodes (6): Gaming, Page plans, Place, Product, Service, Software
 
-### Community 177 - "citysim.js"
-Cohesion: 0.06
-Nodes (33): AI, caughtBy(), copDecide(), copHears(), copSees(), findPath(), lineBlocked(), newCop() (+25 more)
+### Community 177 - "room000.mjs"
+Cohesion: 0.12
+Nodes (14): blocks, cellOf(), cover, diags, dist, doors, grid, plan (+6 more)
 
-### Community 178 - "gtaheists.js"
-Cohesion: 0.22
-Nodes (12): centerOf(), claimHeist(), doneToday(), fin(), HEIST, heistProblems(), heistSpots(), jewelStep() (+4 more)
+### Community 178 - "gtamystery.js"
+Cohesion: 0.11
+Nodes (29): alleyCenter(), BOOTH_LINES, boothResult(), canDo(), caseLine(), CLUES, codeLen(), CODES (+21 more)
 
 ### Community 179 - "kit.mjs"
 Cohesion: 0.14
 Nodes (13): ./core/kit.js, DEPS, errors, HERE, HUBS, lv, MIME, probe() (+5 more)
 
-### Community 180 - "update"
-Cohesion: 0.12
-Nodes (23): updateRails(), revive(), arrowTo(), cruisers(), debugCruisers(), debugDriveWorld(), debugSmoke(), drawHud() (+15 more)
+### Community 180 - "draw"
+Cohesion: 0.16
+Nodes (15): canClear(), clearWall(), draw(), drawColumns(), drawGallery(), guestContest(), isPrivate(), mmss() (+7 more)
 
 ### Community 181 - "props.js"
 Cohesion: 0.27
@@ -1094,24 +1082,24 @@ Cohesion: 0.14
 Nodes (10): mirror_union(), run(), capsule(), ell(), Grid, smax(), smin(), sub() (+2 more)
 
 ### Community 193 - "lobbygames.js"
-Cohesion: 0.17
-Nodes (21): acceptLobbyGames(), BOARD, buildLobbyGames(), drawBoard(), lobbyGamesNet(), updateLobbyGames(), addHoop(), addTarget() (+13 more)
+Cohesion: 0.14
+Nodes (27): acceptLobbyGames(), BOARD, buildLobbyGames(), disposeLobbyGames(), drawBoard(), lobbyGamesNet(), updateLobbyGames(), broadcast() (+19 more)
 
 ### Community 202 - "music.js"
-Cohesion: 0.23
-Nodes (11): hooks, threatLevel(), ensureBus(), LEVEL_THEME, mtof(), note(), SCALES, scheduleStep() (+3 more)
+Cohesion: 0.21
+Nodes (12): hooks, threatLevel(), ensureBus(), LEVEL_THEME, mtof(), note(), SCALES, scheduleStep() (+4 more)
 
 ### Community 212 - "gtadj.js"
-Cohesion: 0.21
-Nodes (12): allLines(), DJ, djProblems(), djStep(), dtOf(), ESC, escalationStep(), escalationTarget() (+4 more)
+Cohesion: 0.19
+Nodes (14): allLines(), DJ, djProblems(), djStep(), dtOf(), ESC, escalationStep(), escalationTarget() (+6 more)
 
-### Community 213 - "cosmetics.js"
-Cohesion: 0.15
-Nodes (22): buildHat(), at(), BLOOD(), BLOOD_DARK, cache, CUTE, dark(), EXTRA_BADGES (+14 more)
+### Community 213 - "gtalife.mjs"
+Cohesion: 0.16
+Nodes (12): ./core/gtabillboards.js, DEPS, errors, ev(), G(), HERE, info(), lstep() (+4 more)
 
-### Community 214 - "hauntlogic.js"
-Cohesion: 0.10
-Nodes (43): MOD_NAMES, tickHaunt(), eyesDistance(), grafAlpha(), HAUNT, manStep(), nextIn(), num() (+35 more)
+### Community 214 - "hauntedui.js"
+Cohesion: 0.14
+Nodes (13): IS_QUEST, AMB, AMBD, BEAT, BLOOD, BONE, ITAL, makeDread() (+5 more)
 
 ### Community 215 - "glbmonster.js"
 Cohesion: 0.09
@@ -1123,127 +1111,127 @@ Nodes (28): ./core/gtaencounters.js, DEPS, dn, errors, estep(), ev(), G(), HERE 
 
 ### Community 217 - "shots.mjs"
 Cohesion: 0.03
-Nodes (62): errs, EXTRA, HERE, MIME, ROOT, server, views, blobs (+54 more)
+Nodes (79): errs, EXTRA, HERE, MIME, ROOT, server, views, DEPS (+71 more)
 
 ### Community 218 - "vehicles.js"
-Cohesion: 0.22
-Nodes (17): ALIGN, alignStep(), fin(), newAlign(), wrap(), BODY, BODY2, box() (+9 more)
-
-### Community 219 - "G"
-Cohesion: 0.08
-Nodes (5): bodyPos(), doorPoint(), newCar(), turnRig(), G
-
-### Community 220 - "smoke-dist.mjs"
 Cohesion: 0.17
-Nodes (9): cdn, DIST, errors, failures, HERE, LEVELS, MIME, ROOT (+1 more)
+Nodes (21): ALIGN, alignStep(), fin(), newAlign(), wrap(), turnRig(), handlePoints(), parkedPose() (+13 more)
+
+### Community 219 - "clamp"
+Cohesion: 0.19
+Nodes (20): clamp(), cssHex(), filmicInv(), filmicJs(), fromOklab(), gam22(), groundPalette(), hexRgb() (+12 more)
+
+### Community 220 - "modmenu.js"
+Cohesion: 0.12
+Nodes (27): isModMenuUser(), bPressed(), buildXray(), closeMenu(), _d, draw(), ensureMenu(), nameTexture() (+19 more)
 
 ### Community 221 - "staffhaunt.mjs"
 Cohesion: 0.06
 Nodes (28): ./core/invite.js, ./core/invitelogic.js, ./core/monstermaps.js, ./core/mshoplogic.js, ./core/mshopstore.js, ./core/terminal.js, DEPS, errors (+20 more)
 
 ### Community 222 - "gtaencounters.js"
-Cohesion: 0.13
-Nodes (24): ROLES, SAFEHOUSES, dtOf(), ENC, encProblems(), fin(), hitchSpots(), hitchStep() (+16 more)
-
-### Community 223 - "gtamodes.js"
 Cohesion: 0.14
-Nodes (17): add(), assignRoles(), canHurt(), canStart(), cleanModeId(), cleanModeSnap(), fin(), finishByTime() (+9 more)
+Nodes (24): hideSpots(), ROLES, dtOf(), ENC, encProblems(), fin(), hitchSpots(), hitchStep() (+16 more)
 
-### Community 224 - "trainingdummy.js"
-Cohesion: 0.18
-Nodes (15): buildHammer(), CROP, drawFace(), GOOBY_EYES, GOOBY_IMAGE, goobyTexture(), scareUp(), triggerGooby() (+7 more)
+### Community 223 - "netStep"
+Cohesion: 0.14
+Nodes (22): add(), assignRoles(), canHurt(), canStart(), cleanModeId(), cleanModeSnap(), fin(), finishByTime() (+14 more)
+
+### Community 224 - "logic.mjs"
+Cohesion: 0.08
+Nodes (17): b64u(), bad, forge(), gfx, html, ids, keys, lines (+9 more)
 
 ### Community 225 - "L"
 Cohesion: 0.14
 Nodes (22): CEIL_SKULL, LANDING, LEVER, PLAT_S, SECRET_HOLDS, SLIDE, slideLength(), slideProblems() (+14 more)
 
 ### Community 226 - "annexgallery.js"
-Cohesion: 0.15
-Nodes (17): debugAnnexGallery(), debugGalleryGold(), draw(), endGold(), getGallery(), onHit(), RACK, startGold() (+9 more)
+Cohesion: 0.14
+Nodes (18): buildAnnexGallery(), debugAnnexGallery(), draw(), endGold(), getGallery(), onHit(), RACK, updateAnnexGallery() (+10 more)
 
-### Community 227 - "heightlogic.js"
-Cohesion: 0.27
-Nodes (10): fbm(), HEIGHT, heightField(), noise(), normalsFromHeight(), sample(), smooth(), SURFACES (+2 more)
+### Community 227 - "cityai.js"
+Cohesion: 0.06
+Nodes (32): AI, caughtBy(), copDecide(), copHears(), copSees(), findPath(), newCop(), NOISE_R (+24 more)
 
 ### Community 228 - "gtastunts.js"
-Cohesion: 0.15
-Nodes (20): update(), DEFS, dtOf(), fin(), gapOf(), inFrom(), inRect(), inTo() (+12 more)
+Cohesion: 0.16
+Nodes (19): DEFS, dtOf(), fin(), gapOf(), inFrom(), inRect(), inTo(), isStunt() (+11 more)
 
 ### Community 229 - "monster.js"
 Cohesion: 0.05
-Nodes (76): catchOutcome(), cleanDismember(), dismemberText(), DM, DM_CODES, GRACE, MAX_ENTRIES, pickDismember() (+68 more)
+Nodes (63): catchOutcome(), cleanDismember(), dismemberText(), DM, DM_CODES, GRACE, MAX_ENTRIES, pickDismember() (+55 more)
 
-### Community 230 - "petlogic.js"
-Cohesion: 0.20
-Nodes (23): canFeed(), canHatch(), clamp(), dayOf(), feed(), feedsLeft(), hatch(), hours() (+15 more)
+### Community 230 - "xrperf.js"
+Cohesion: 0.18
+Nodes (17): BASE, desktopPerfInfo(), resetDesktopPerf(), st, updateDesktopPerf(), clampFrame(), DESKTOP_STEPS, desktopRatio() (+9 more)
 
-### Community 231 - "drawGallery"
-Cohesion: 0.21
-Nodes (7): castVote(), drawGallery(), nameOf(), voteFor(), galleryRank(), galleryVote(), safeName()
+### Community 231 - "visuals.js"
+Cohesion: 0.17
+Nodes (19): LIQUID_TIME, addDetail(), addHalos(), buildEnvironment(), buildFlashBeam(), buildMist(), buildMotes(), _cam (+11 more)
 
-### Community 232 - "static.mjs"
-Cohesion: 0.11
-Nodes (19): avSrc, code(), EXP, exportsOf(), files, gameIds, gamesSrc, graph (+11 more)
+### Community 232 - "gtagate.mjs"
+Cohesion: 0.19
+Nodes (11): ./core/annexgate.js, ./core/annexlayout.js, DEPS, errors, ev(), gate(), HERE, key() (+3 more)
 
 ### Community 233 - "line-engraving/effect.js"
 Cohesion: 0.32
 Nodes (12): resolveParams(), clamp(), f1(), fallback(), holdStill(), inkOf(), layout(), lin() (+4 more)
 
-### Community 234 - "hostShot"
-Cohesion: 0.13
-Nodes (28): cancelRails(), feedLine(), friendlyFire(), hurt(), newShooter(), applyRunHit(), bodyYOf(), broadcastState() (+20 more)
+### Community 234 - "headOf"
+Cohesion: 0.16
+Nodes (18): canMark(), cleanFallen(), nearestRescuer(), newFallen(), RESCUE, rescueStep(), secondsLeft(), debugRescue() (+10 more)
 
 ### Community 235 - "gtanet.js"
 Cohesion: 0.22
-Nodes (19): bodyY(), clamp(), cleanBags(), cleanBust(), cleanCops(), cleanHeats(), cleanHeli(), cleanIds() (+11 more)
+Nodes (20): bodyY(), clamp(), cleanBags(), cleanBust(), cleanCops(), cleanHeats(), cleanHeli(), cleanIds() (+12 more)
 
 ### Community 236 - "dust.js"
 Cohesion: 0.32
 Nodes (10): build(), _c, disposeDust(), softSprite(), updateDust(), advance(), driftStep(), DUST (+2 more)
 
 ### Community 237 - "mshoplogic.js"
-Cohesion: 0.20
-Nodes (27): bootsMul(), bundleFull(), bundleOf(), buy(), buyBundle(), canBuy(), canBuyBundle(), consumeRound() (+19 more)
+Cohesion: 0.18
+Nodes (29): spendBones(), bootsMul(), bundleFull(), bundleOf(), buy(), buyBundle(), canBuy(), canBuyBundle() (+21 more)
 
 ### Community 238 - "prism-dispersion/effect.js"
 Cohesion: 0.50
 Nodes (7): hd(), layout(), mount(), params, spectrumCentre(), tones(), uniforms()
 
 ### Community 239 - "spectate.js"
-Cohesion: 0.18
-Nodes (17): boxes(), spectateNext(), ST, startSpectate(), stopSpectate(), updateSpectate(), CAM, cameraSpot() (+9 more)
+Cohesion: 0.27
+Nodes (12): boxes(), spectateNext(), ST, stopSpectate(), updateSpectate(), CAM, cameraSpot(), clipSpot() (+4 more)
 
 ### Community 240 - "humanoid_clips"
 Cohesion: 0.29
 Nodes (9): humanoid_clips(), attack(), gait(), fn(), idle(), legs(), listen(), scream() (+1 more)
 
-### Community 241 - "gtacopmarkfx.js"
-Cohesion: 0.23
-Nodes (8): BEAM, MARK, markedIds(), VEST, box(), createGtaCopMarks(), paint(), remoteAvatars
+### Community 241 - "props.mjs"
+Cohesion: 0.18
+Nodes (10): ./core/props.js, DEPS, e2, errors, HERE, LEVELS, MIME, probe() (+2 more)
 
 ### Community 242 - "presence.js"
-Cohesion: 0.38
-Nodes (11): apply(), cleanup(), connectClient(), getInfo(), members, onChange(), retry(), sendHello() (+3 more)
+Cohesion: 0.33
+Nodes (12): apply(), cleanup(), connectClient(), getInfo(), members, onChange(), PRESENCE, retry() (+4 more)
 
 ### Community 243 - "runWidth"
 Cohesion: 0.12
 Nodes (21): auditFindings(), clusterLooks(), extrasFindings(), groupLike(), groupSame(), invertedLook(), isLocal(), lookName() (+13 more)
 
 ### Community 244 - "decallogic.js"
-Cohesion: 0.18
-Nodes (20): familyName(), baseId(), cellUV(), DECAL_SKIP, decalCount(), decalEnabled(), DECALS, decalSet() (+12 more)
+Cohesion: 0.19
+Nodes (18): baseId(), cellUV(), DECAL_SKIP, decalCount(), decalEnabled(), DECALS, decalSet(), FAMILY_DECALS (+10 more)
 
 ### Community 245 - "hide.mjs"
 Cohesion: 0.15
 Nodes (12): DEPS, errors, g1, HERE, hf(), lf(), MIME, ROOT (+4 more)
 
-### Community 246 - "clamp"
-Cohesion: 0.21
-Nodes (18): clamp(), cssHex(), filmicInv(), filmicJs(), fromOklab(), gam22(), groundPalette(), lightness() (+10 more)
+### Community 246 - "animateFaces"
+Cohesion: 0.18
+Nodes (20): addWound(), clearWounds(), lostHead(), lostLeft(), lostRight(), animateFaces(), applyDismember(), clearDebris() (+12 more)
 
-### Community 248 - "animateFaces"
-Cohesion: 0.19
-Nodes (19): clearWounds(), lostHead(), lostLeft(), lostRight(), animateFaces(), applyDismember(), clearDebris(), clearDismember() (+11 more)
+### Community 248 - "bakeDraw"
+Cohesion: 0.18
+Nodes (16): bakeDpr(), bakeDraw(), bakeOne(), grounds(), groundSpec(), liveOn(), mountAt(), nextBake() (+8 more)
 
 ### Community 249 - "sleep"
 Cohesion: 0.22
@@ -1254,72 +1242,72 @@ Cohesion: 0.21
 Nodes (14): allow(), applyWaivers(), block(), errorReason(), guard, killTree(), readJson(), readLedger() (+6 more)
 
 ### Community 251 - "tutorial.mjs"
-Cohesion: 0.05
-Nodes (33): destroy(), DEPS, errors, errs, HERE, MIME, ROOT, server (+25 more)
+Cohesion: 0.07
+Nodes (26): destroy(), DEPS, errors, errs, HERE, MIME, ROOT, server (+18 more)
 
 ### Community 252 - "terminal.js"
-Cohesion: 0.05
-Nodes (56): debugRadio(), draw(), tune(), updateAnnexRadio(), _w, beep(), CATALOG, close() (+48 more)
+Cohesion: 0.03
+Nodes (91): buildAnnexRadio(), debugRadio(), draw(), tune(), updateAnnexRadio(), _w, LOBBY_MOVE_SCALE, bumpStat() (+83 more)
 
-### Community 253 - "lava.js"
-Cohesion: 0.16
-Nodes (19): GROUP, physicsMat, makeLavaMaterial(), build(), buildCourse(), buildHall(), buildLava(), buildMannequins() (+11 more)
+### Community 253 - "levelkit.js"
+Cohesion: 0.07
+Nodes (46): dreadScared(), TAGS, CROP, drawFace(), GOOBY_EYES, GOOBY_IMAGE, goobyTexture(), scareUp() (+38 more)
 
-### Community 254 - "gtacontracts.js"
-Cohesion: 0.22
-Nodes (13): completeContract(), contractInfo(), contractProblems(), CONTRACTS, contractsFor(), contractStep(), contractTargets(), CT (+5 more)
+### Community 254 - "artlogic.js"
+Cohesion: 0.24
+Nodes (9): FAMILIES, FAMILY_OF, familyFor(), gradeColor(), lerp(), mixHex(), TILE, tileStrength() (+1 more)
 
 ### Community 255 - "silk-folds/effect.js"
 Cohesion: 0.52
 Nodes (6): cool(), mount(), params, sheenTurn(), tones(), uniforms()
 
-### Community 256 - "artlogic.js"
+### Community 256 - "ref_fs"
+Cohesion: 0.05
+Nodes (28): BUDGET, DEPS, errors, HERE, LEVELS, MIME, ROOT, server (+20 more)
+
+### Community 257 - "graffitiround.js"
+Cohesion: 0.14
+Nodes (21): buildGraffiti(), buildHaunt(), mount(), newContest(), dayKey(), decodeRle(), emptyWall(), cleanContest() (+13 more)
+
+### Community 258 - "lobbylogic.js"
 Cohesion: 0.24
-Nodes (9): FAMILIES, FAMILY_OF, familyFor(), gradeColor(), lerp(), mixHex(), TILE, tileStrength() (+1 more)
-
-### Community 257 - "sendLevelMsg"
-Cohesion: 0.22
-Nodes (14): isMouseDown(), disposeGraffiti(), flush(), save(), saveGallery(), savePoster(), savePrivate(), sendContest() (+6 more)
-
-### Community 258 - "workshop.js"
-Cohesion: 0.13
-Nodes (25): emptyMap(), LIM, currentMap(), mapIn(), persist(), saveMap(), selectSlot(), SLOTS (+17 more)
+Nodes (11): countVotes(), GATE, gateStep(), num(), padOf(), winnerOf(), inLobby(), isAuth() (+3 more)
 
 ### Community 259 - "acoustics.js"
 Cohesion: 0.21
 Nodes (18): AC, blendRoom(), blockCount(), DIRS, freeDistances(), occlusionFor(), rayBox(), roomFromRays() (+10 more)
 
 ### Community 260 - "./core/engine.js"
-Cohesion: 0.03
-Nodes (69): DEPS, errors, HERE, LEVELS, MIME, ROOT, run(), server (+61 more)
+Cohesion: 0.04
+Nodes (46): DEPS, errors, HERE, LEVELS, MIME, ROOT, run(), server (+38 more)
 
 ### Community 261 - "tutorial.js"
 Cohesion: 0.21
 Nodes (17): autoStartTutorial(), debugTutorial(), enterStep(), finish(), metrics(), nextStep(), skipTutorial(), ST (+9 more)
 
-### Community 263 - "pElbow"
-Cohesion: 0.62
-Nodes (7): joint(), outline(), P(), pCurve(), pElbow(), pLine(), r1()
+### Community 263 - "drawScreen"
+Cohesion: 0.25
+Nodes (11): update(), drawCard(), drawGlass(), mmss(), sp(), tx(), nextMutator(), setMutatorChoice() (+3 more)
 
 ### Community 264 - "mutators.js"
-Cohesion: 0.14
-Nodes (13): ACTIVE, beginRun(), choice, MOOD_W, MOODS, MUT_LEVELS, MUT_ORDER, mutatorAllowed() (+5 more)
+Cohesion: 0.16
+Nodes (11): ACTIVE, beginRun(), choice, MOOD_W, MOODS, MUT_LEVELS, MUT_ORDER, mutatorAllowed() (+3 more)
 
-### Community 265 - "gtagate.mjs"
-Cohesion: 0.19
-Nodes (11): ./core/annexgate.js, ./core/annexlayout.js, DEPS, errors, ev(), gate(), HERE, key() (+3 more)
+### Community 265 - "shafts.js"
+Cohesion: 0.21
+Nodes (9): BAKE_U, GRAPHICS_DEFAULTS, saved, SETTINGS_VER, pickShafts(), SHAFT, shaftsEnabled(), buildShafts() (+1 more)
 
-### Community 266 - "visuals.js"
-Cohesion: 0.17
-Nodes (19): LIQUID_TIME, addDetail(), addHalos(), buildEnvironment(), buildFlashBeam(), buildMist(), buildMotes(), _cam (+11 more)
+### Community 266 - "pace.mjs"
+Cohesion: 0.18
+Nodes (8): DEPS, errors, HERE, ids, MIME, out, ROOT, server
 
 ### Community 267 - "stationmap.js"
 Cohesion: 0.28
 Nodes (11): gb(), mk(), mover(), PLAT, reachFrom(), segs(), ST, stationLayout() (+3 more)
 
-### Community 268 - "custom.js"
-Cohesion: 0.10
-Nodes (21): PACE, accept(), acceptors, LEVEL_DATA, MAX_BYTES, payload(), providers, register() (+13 more)
+### Community 268 - "shotgun.mjs"
+Cohesion: 0.20
+Nodes (7): ./core/gunlogic.js, DEPS, errors, HERE, MIME, ROOT, server
 
 ### Community 269 - "shared.js"
 Cohesion: 0.16
@@ -1327,143 +1315,127 @@ Nodes (14): grab(), inkPalette(), mqHover, mqReduce, nextFrame(), pendingStills,
 
 ### Community 270 - "gtaprops.js"
 Cohesion: 0.06
-Nodes (74): buildAnnexGate(), debugGate(), debugGateKey(), draw(), enter(), press(), refreshLamps(), updateAnnexGate() (+66 more)
+Nodes (67): climbStep(), addBones(), SAVE, unlockAchievement(), completeContract(), contractInfo(), contractProblems(), CONTRACTS (+59 more)
 
 ### Community 271 - "citybudget.mjs"
 Cohesion: 0.17
 Nodes (11): DEPS, errors, ev(), HERE, measure(), MIME, out, ROOT (+3 more)
 
-### Community 272 - "pace.mjs"
-Cohesion: 0.18
-Nodes (8): DEPS, errors, HERE, ids, MIME, out, ROOT, server
+### Community 272 - "lighting"
+Cohesion: 0.21
+Nodes (10): DREAD, between(), flashLevel(), newWeather(), nextState(), weatherStep(), WX, createWeather() (+2 more)
 
 ### Community 273 - "make-posters.mjs"
 Cohesion: 0.11
 Nodes (14): args, child, guard, here, kill(), MIME, opt(), portFile (+6 more)
 
-### Community 274 - "copcarlogic.js"
-Cohesion: 0.30
-Nodes (13): cruiserMul(), ahead(), carStep(), clamp(), cleanCruisers(), copCarProblems(), fin(), fleetStep() (+5 more)
+### Community 274 - "shafts.mjs"
+Cohesion: 0.20
+Nodes (8): ./core/shafts.js, DEPS, errors, HERE, LEVELS, MIME, ROOT, server
 
-### Community 275 - "shafts.js"
-Cohesion: 0.39
-Nodes (6): BAKE_U, pickShafts(), SHAFT, shaftsEnabled(), buildShafts(), shaftInfo
+### Community 275 - "mine.mjs"
+Cohesion: 0.20
+Nodes (7): ./levels/mine.js, DEPS, errors, HERE, MIME, ROOT, server
 
-### Community 276 - "think"
-Cohesion: 0.21
-Nodes (16): clearLine(), decoySpot(), distField(), doorSpots(), isOpen(), isOpenCell(), placeOnWall(), stepToward() (+8 more)
+### Community 276 - "annexplay.js"
+Cohesion: 0.06
+Nodes (56): annexDim(), boardTexture(), buildAnnexPlay(), _c, debugAnnexDim(), debugOrganKey(), debugOuijaPick(), drawText() (+48 more)
 
-### Community 277 - "huntlogic.js"
-Cohesion: 0.36
-Nodes (9): botBoost(), fearLevel(), finalHunt(), HUNT, monsterBoost(), num(), pulseAt(), newRadar() (+1 more)
+### Community 277 - "well.js"
+Cohesion: 0.10
+Nodes (39): LIGHT_PRESETS, cameraPanel(), signTexture(), makeOozeMaterial(), applyPull(), build(), buildGrate(), buildHatch() (+31 more)
 
-### Community 278 - "gtalife.mjs"
-Cohesion: 0.16
-Nodes (12): ./core/gtabillboards.js, DEPS, errors, ev(), G(), HERE, info(), lstep() (+4 more)
+### Community 278 - "Product render (`assets/objects/product-render`)"
+Cohesion: 0.22
+Nodes (8): Behaviour and limits, Materials, Motion, Parts, Product render (`assets/objects/product-render`), Scenes and props: the product loaded or in use, Stills and posters: run this after every change to a spec, The spec
 
 ### Community 279 - "./core/player.js"
-Cohesion: 0.02
-Nodes (121): DEPS, errors, ev(), HERE, info(), MIME, ROOT, server (+113 more)
+Cohesion: 0.03
+Nodes (76): DEPS, errors, ev(), HERE, info(), MIME, ROOT, server (+68 more)
 
 ### Community 280 - "fx-dither-object/component.js"
 Cohesion: 0.33
 Nodes (8): DRAW, drawing(), init(), objectEffect(), OBJECTS, SCHEMA, tones(), fx
 
-### Community 281 - "gtaroadblockfx.js"
-Cohesion: 0.38
-Nodes (6): box(), createGtaRoadblocks(), DARK, paint(), RED, WHITE
+### Community 281 - "tickHunt"
+Cohesion: 0.36
+Nodes (9): botBoost(), fearLevel(), finalHunt(), HUNT, monsterBoost(), num(), pulseAt(), newRadar() (+1 more)
 
 ### Community 282 - "CITY"
-Cohesion: 0.24
-Nodes (6): CITY, clampMag(), HELI, heliStep(), heliWants(), toward()
+Cohesion: 0.31
+Nodes (7): CITY, clampMag(), HELI, heliStep(), heliWants(), newHeli(), toward()
 
-### Community 283 - "monsterskins.js"
-Cohesion: 0.37
-Nodes (12): ball(), blind(), box(), cyl(), glowEye(), lavaBeast(), lavaTex(), mannequin() (+4 more)
+### Community 283 - "gtadamage.mjs"
+Cohesion: 0.05
+Nodes (27): DEPS, errors, HERE, MIME, ROOT, server, ./core/haptics.js, ./core/intensitylogic.js (+19 more)
 
 ### Community 284 - "main.js"
-Cohesion: 0.03
-Nodes (62): updateListener(), GFX, box, c, errors, mesh, origError, tx (+54 more)
+Cohesion: 0.04
+Nodes (69): updateListener(), errorText(), LIGHT_MODE, box, c, errors, mesh, origError (+61 more)
 
-### Community 285 - "Nowe pomysły (burza mózgów)"
-Cohesion: 0.17
-Nodes (11): 1. Warsztat 2.0: publikacja map i społeczność (ZAPAMIĘTANE, robimy jako pierwszy), 2. Run Roguelike (co-op przez Levels), 3. Wyzwanie Dnia i Duchy, 4. Potwór gracza (asymetryczny tryb 1 kontra ekipa), 5. Potwór słyszy głos, 6. Sezony i wydarzenia czasowe, 7. Wspólny pokój ekipy, 8. Kontrakty dnia (+3 more)
+### Community 285 - "refsOf"
+Cohesion: 0.22
+Nodes (9): attrs(), cssRefs(), jsRefs(), kindOf(), local(), metas(), refsOf(), stripRef() (+1 more)
 
-### Community 286 - "scripts"
-Cohesion: 0.17
-Nodes (12): scripts, changed, check, fast, levelpack, logic, registry, rounds (+4 more)
+### Community 286 - "dotOf"
+Cohesion: 0.47
+Nodes (6): activeIn(), below(), dotOf(), findProject(), lastTouch(), unarmedPage()
 
 ### Community 287 - "createHeli"
 Cohesion: 0.33
 Nodes (3): createHeli(), H, paint()
 
-### Community 288 - "runoverlogic.js"
-Cohesion: 0.38
-Nodes (9): DRIVE, runOverSpot(), clamp(), fin(), RUN, runDamage(), runOverStep(), sweepHit() (+1 more)
-
-### Community 289 - "build"
-Cohesion: 0.27
-Nodes (10): lightSpots(), wallBlocks(), build(), buildDecoys(), buildGate(), buildGhost(), buildLights(), buildShell() (+2 more)
-
-### Community 290 - "shafts.mjs"
-Cohesion: 0.20
-Nodes (8): ./core/shafts.js, DEPS, errors, HERE, LEVELS, MIME, ROOT, server
-
-### Community 291 - "refsOf"
-Cohesion: 0.22
-Nodes (9): attrs(), cssRefs(), jsRefs(), kindOf(), local(), metas(), refsOf(), stripRef() (+1 more)
-
-### Community 293 - "gtacopcarfx.js"
-Cohesion: 0.52
-Nodes (6): CC, blendPose(), box(), createCopCars(), update(), paint()
-
-### Community 294 - "dotOf"
-Cohesion: 0.47
-Nodes (6): activeIn(), below(), dotOf(), findProject(), lastTouch(), unarmedPage()
-
-### Community 295 - "applyFlags"
+### Community 288 - "applyFlags"
 Cohesion: 0.40
 Nodes (6): applyFlags(), fileAt(), findPage(), isUrl(), kindArg(), slash()
 
-### Community 296 - "browserChecks"
+### Community 289 - "browserChecks"
 Cohesion: 0.40
 Nodes (6): browserChecks(), copyChecks(), errLine(), left(), parseJson(), rmProfile()
 
-### Community 297 - "staticChecks"
+### Community 290 - "staticChecks"
 Cohesion: 0.40
 Nodes (6): codeOnly(), hashOf(), kitIndex(), kitTwin(), norm(), staticChecks()
 
-### Community 298 - "opt"
+### Community 291 - "opt"
 Cohesion: 0.33
 Nodes (6): freshProfile(), inProject(), opt(), profileBase(), roundsArg(), str()
 
-### Community 299 - "runSweep"
+### Community 292 - "getDiff"
+Cohesion: 0.60
+Nodes (5): dailyKey(), getDiff(), recordKey(), topTimes(), recordsFor()
+
+### Community 293 - "runSweep"
 Cohesion: 0.67
 Nodes (4): bySev(), clean(), lostFindings(), runSweep()
 
-### Community 300 - "shaderLint"
+### Community 294 - "shaderLint"
 Cohesion: 0.50
 Nodes (4): glslIn(), isGLSL(), lintGLSL(), shaderLint()
 
+### Community 295 - "update"
+Cohesion: 0.67
+Nodes (3): stepDread(), update(), update()
+
 ## Knowledge Gaps
-- **64 isolated node(s):** `./core/gunlogic.js`, `./core/annexradio.js`, `./core/annexroom.js`, `./core/annexslide.js`, `./core/annexstatues.js` (+59 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2955 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **64 isolated node(s):** `./core/annexradio.js`, `./core/annexroom.js`, `./core/annexslide.js`, `./core/annexstatues.js`, `./core/annextunnel.js` (+59 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2916 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `f()` connect `build.js` to `ref_path`, `static.mjs`, `custom.js`, `copy-lint.mjs`, `gate.mjs`, `changed.mjs`, `ref_node_fs`?**
-  _High betweenness centrality (0.334) - this node is a cross-community bridge._
+- **Why does `S()` connect `dodgeball.js` to `lobbygames.js`, `maze.js`, `shots.mjs`, `perf.mjs`, `update`, `drawScreen`, `games.js`, `hotel.js`, `catacombs.js`, `toast`, `well.js`, `scripts/shoot.mjs`, `room000.js`?**
+  _High betweenness centrality (0.201) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `lib()` (e.g. with `arrive()` and `audit()`) actually correct?**
   _`lib()` has 51 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `./core/gunlogic.js`, `./core/annexradio.js`, `./core/annexroom.js` to the rest of the system?**
+- **What connects `./core/annexradio.js`, `./core/annexroom.js`, `./core/annexslide.js` to the rest of the system?**
   _64 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `network.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.03996723996723997 - nodes in this community are weakly interconnected._
-- **Why does `mode` connect `custom.js` to `build.js`?**
-  _High betweenness centrality (0.261) - this node is a cross-community bridge._
+  _Cohesion score 0.040152301834544823 - nodes in this community are weakly interconnected._
+- **Why does `f()` connect `build.js` to `ref_fs`, `static.mjs`, `copy-lint.mjs`, `workshop.js`, `gate.mjs`, `changed.mjs`, `ref_node_fs`?**
+  _High betweenness centrality (0.162) - this node is a cross-community bridge._
 - **Should `economy.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.03487858719646799 - nodes in this community are weakly interconnected._
-- **Why does `toast()` connect `economy.js` to `network.js`, `sendLevelMsg`, `textures.js`, `silence.js`, `audio.js`, `tutorial.js`, `pet.js`, `banana.js`, `onNet`, `workshop.js`, `mine.js`, `well.js`, `gtaprops.js`, `cemetery.js`, `invite.js`, `home.js`, `laundry.js`, `huntlogic.js`, `build`, `bestiarylogic.js`, `room000.js`, `addCrispBlock`, `scarygta.js`, `main.js`, `build`, `nursery.js`, `memory.js`, `config.js`, `toast`, `hotel.js`, `engine.js`, `graffitiround.js`, `update`, `saveGame`, `update`, `dodgeball.js`, `lobbygames.js`, `levels.js`, `engine.js`, `range.js`, `modmenu.js`, `hauntlogic.js`, `maze.js`, `graffiti.js`, `gtaencounters.js`, `trainingdummy.js`, `annexgallery.js`, `monster.js`, `drawGallery`, `hideseek.js`, `hostShot`, `mshoplogic.js`, `lobbyplay.js`, `spectate.js`, `annexlayout.js`, `terminal.js`, `lava.js`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _Cohesion score 0.05016722408026756 - nodes in this community are weakly interconnected._
+- **Why does `toast()` connect `toast` to `network.js`, `economy.js`, `textures.js`, `silence.js`, `toast`, `gtaextras.js`, `pet.js`, `tutorial.js`, `banana.js`, `onNet`, `mine.js`, `catacombs.js`, `engine.js`, `gtaprops.js`, `invite.js`, `workshop.js`, `home.js`, `annexplay.js`, `well.js`, `lobby-door.js`, `dodgeball.js`, `tickHunt`, `furas.js`, `room000.js`, `scarygta.js`, `main.js`, `vehiclelogic.js`, `gtaheists.js`, `memory.js`, `bestiary.js`, `maze.js`, `hammer.js`, `hospital.js`, `hotel.js`, `levels.js`, `gtamystery.js`, `draw`, `staff.js`, `nightchest.js`, `update`, `lobbygames.js`, `games.js`, `laundry.js`, `range.js`, `cardamage.js`, `modmenu.js`, `graffiti.js`, `gtaencounters.js`, `netStep`, `annexgallery.js`, `monster.js`, `annexgate.js`, `headOf`, `mshoplogic.js`, `onGraffitiMsg`, `annexlayout.js`, `terminal.js`, `levelkit.js`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._

@@ -122,7 +122,7 @@ function furMat(look, shade) {
 function faceMat(look) {
     const k = SKINS[look.skin];
     if (k && k.metal && k.face) return new THREE.MeshStandardMaterial({ color: k.face, metalness: 0.9, roughness: 0.3, envMapIntensity: Math.max(0.8, ENV) });
-    return sssify(new THREE.MeshPhysicalMaterial({ color: k && k.face ? k.face : 0x2a2422, roughness: 0.62, normalMap: normalFor(tex.skin, 2), normalScale: new THREE.Vector2(0.8, 0.8), clearcoat: 0.12, clearcoatRoughness: 0.5, envMapIntensity: Math.max(0.6, ENV) }), 0.1);
+    return sssify(new THREE.MeshPhysicalMaterial({ color: k && k.face ? k.face : 0xd6b8a0, roughness: 0.62, normalMap: normalFor(tex.skin, 2), normalScale: new THREE.Vector2(0.8, 0.8), clearcoat: 0.12, clearcoatRoughness: 0.5, envMapIntensity: Math.max(0.6, ENV) }), 0.1);
 }
 function skinMaterial(look) { const m = skinMaterialRaw(look); return SCARY && look.gloves && look.gloves !== 'none' ? grim(m, false) : m; }
 function skinMaterialRaw(look) {
@@ -431,7 +431,8 @@ function tuftGeo(px, py, pz, nx, ny, nz, len, r) {
 }
 // Elipsoida jako geometria (do scalania w jedną siatkę): promienie rx,ry,rz, środek x,y,z
 const ellGeo = (rx, ry, rz, x, y, z, rotX) => { const g = new THREE.SphereGeometry(1, 20, 14); g.scale(rx, ry, rz); if (rotX) g.rotateX(rotX); g.translate(x, y, z); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
-const ellMesh = (geos, mat) => { const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = true; m.receiveShadow = true; return m; };
+const rbGeo = (w, h, d, r, x, y, z) => { const g = new RoundedBoxGeometry(w, h, d, 3, r); g.translate(x, y, z); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
+const ellMesh = (geos, mat) => { const m = new THREE.Mesh(mergeGeometries(geos.map(g => g.index ? g.toNonIndexed() : g)), mat); m.castShadow = true; m.receiveShadow = true; return m; };
 // Therian: uszy królika (futro w kolorze skórki, różowe wnętrze), kołyszą się i drgają
 function buildBunnyEars(look) {
     const g = new THREE.Group(), fur = new THREE.MeshStandardMaterial({ color: furColor(look), roughness: 0.95 }), pink = new THREE.MeshStandardMaterial({ color: 0xf0a0b8, roughness: 0.9 });
@@ -463,75 +464,70 @@ function buildCarrot(earsGroup) {
 }
 // Straszniejszy goryl (styl Gorilla Tag, niski poligon): szeroki grymas z kłami, gniewne powieki, blizny, krew; w createHead i na tułowiu kolce i rysy pazurów
 const SCARY = true;
+const CHEST_Z = -0.146;   // płaszczyzna wygolonego pola na piersi (przód klatki to z = -0.14)
+const FACE_Z = -0.133;   // płaszczyzna pola twarzy (wygolonego prostokąta w futrze) przed czołem kwadratowej czaszki (czoło głowy to z = -0.13)
 const BONE = () => new THREE.MeshStandardMaterial({ color: 0xd9d0b4, roughness: 0.5 });
 function toothGeo(x, y, z, len, r, up) { const g = new THREE.ConeGeometry(r, len, 5, 1); g.translate(0, len / 2, 0); if (!up) g.rotateX(Math.PI); g.translate(x, y, z); return g; }
 function addScaryFace(head, mouth, k) {
     const f = head.userData.face, bone = BONE(), dark = new THREE.MeshStandardMaterial({ color: 0x120a08, roughness: 0.9 });
     f.wide = 1.55; mouth.material = new THREE.MeshBasicMaterial({ color: 0x2c0404 });
-    const zAt = (x) => -0.153 + 0.03 * Math.min(1, (x / 0.062) ** 2) - 0.003;   // wzdłuż krzywizny pyska
+    const zAt = () => FACE_Z - 0.003;   // twarz jest płaska: wszystkie rysy twarzy wychodzą z jednej płaszczyzny FACE_Z
     const upG = [], loG = [];
     for (let i = 0; i < 11; i++) {
         const x = (i - 5) * 0.0105, big = Math.abs(i - 5) === 3, len = big ? 0.026 : (Math.abs(i - 5) === 5 ? 0.008 : 0.013), r = big ? 0.0056 : 0.0044;
-        upG.push(toothGeo(x, -0.081, zAt(x), len, r, false));
-        if (i % 2 === 0 || big) loG.push(toothGeo(x * 0.9, 0, zAt(x * 0.9) + 0.004, big ? 0.02 : 0.011, big ? 0.005 : 0.004, true));
+        upG.push(toothGeo(x, -0.081, zAt(), len, r, false));
+        if (i % 2 === 0 || big) loG.push(toothGeo(x * 0.9, 0, zAt() + 0.004, big ? 0.02 : 0.011, big ? 0.005 : 0.004, true));
     }
     head.add(ellMesh(upG, bone));
     const jaw = new THREE.Group(); jaw.position.y = -0.0894; jaw.add(ellMesh(loG, bone)); head.add(jaw); f.jaw = jaw;
     const spit = new THREE.MeshPhysicalMaterial({ color: 0xd8f0e8, transparent: true, opacity: 0.55, roughness: 0.05, clearcoat: 1, depthWrite: false }); f.drool = [];   // ślina z dolnej szczęki (rośnie przy ryku)
-    for (const x of [-0.022, 0.006, 0.026]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.0013, 0.0007, 0.05, 5), spit); d.geometry.translate(0, -0.025, 0); d.position.set(x, 0.004, zAt(x) + 0.006); d.scale.y = 0.001; d.visible = false; jaw.add(d); f.drool.push(d); }
+    for (const x of [-0.022, 0.006, 0.026]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.0013, 0.0007, 0.05, 5), spit); d.geometry.translate(0, -0.025, 0); d.position.set(x, 0.004, zAt() + 0.006); d.scale.y = 0.001; d.visible = false; jaw.add(d); f.drool.push(d); }
     for (const s of [-1, 1]) {   // gniewne powieki nad oczami (wewnętrzny koniec niżej), ciemne wory
         const lid = meshAt(new THREE.SphereGeometry(1, 12, 8), dark, s * 0.045, 0.044, -0.138); lid.scale.set(0.034, 0.012, 0.018); lid.rotation.z = s * 0.5; head.add(lid);
         const bag = meshAt(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: 0x1a0c0c, roughness: 1 }), s * 0.045, -0.006, -0.138); bag.scale.set(0.03, 0.007, 0.014); head.add(bag);
     }
     const red = new THREE.MeshStandardMaterial({ color: 0x8a0f0f, roughness: 0.5, emissive: 0x300000 }), pale = new THREE.MeshStandardMaterial({ color: 0x6a4a44, roughness: 0.7 });
-    const slash = (x, y, rot, len, mat) => { const m = meshAt(new THREE.BoxGeometry(len, 0.004, 0.006), mat, x, y, -0.132); m.rotation.z = rot; head.add(m); };
+    const slash = (x, y, rot, len, mat) => { const m = meshAt(new THREE.BoxGeometry(len, 0.004, 0.006), mat, x, y, FACE_Z - 0.002); m.rotation.z = rot; head.add(m); };
     for (let i = 0; i < 3; i++) {   // trzy krzywe ślady pazurów (rurki) na policzku
-        const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.07 + i * 0.008, 0.004 - i * 0.004, zAt(-0.06) + 0.012), new THREE.Vector3(-0.056 + i * 0.008, -0.018 - i * 0.006, zAt(-0.05) + 0.008), new THREE.Vector3(-0.036 + i * 0.008, -0.04 - i * 0.008, zAt(-0.036) + 0.012));
+        const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.07 + i * 0.008, 0.004 - i * 0.004, zAt() - 0.001), new THREE.Vector3(-0.056 + i * 0.008, -0.018 - i * 0.006, zAt() - 0.001), new THREE.Vector3(-0.036 + i * 0.008, -0.04 - i * 0.008, zAt() - 0.001));
         head.add(new THREE.Mesh(new THREE.TubeGeometry(c, 8, 0.0017, 5), red));
     }
     const gum = new THREE.MeshStandardMaterial({ color: 0x5a0c18, roughness: 0.4 });   // dziąsła, nozdrza i fałdy policzków
     head.add(ellMesh([ellGeo(0.046, 0.0028, 0.008, 0, -0.0795, zAt(0) + 0.003)], gum));
     for (const s of [-1, 1]) {
-        const fold = meshAt(new THREE.SphereGeometry(1, 10, 6), dark, s * 0.056, -0.062, -0.143); fold.scale.set(0.0035, 0.015, 0.006); fold.rotation.z = s * 0.45; head.add(fold);
-        const flare = meshAt(new THREE.SphereGeometry(1, 10, 8), dark, s * 0.02, -0.052, -0.168); flare.scale.set(0.011, 0.007, 0.006); flare.rotation.z = -s * 0.5; head.add(flare); (f.nostrils = f.nostrils || []).push(flare);
+        const fold = meshAt(new THREE.SphereGeometry(1, 10, 6), dark, s * 0.056, -0.062, FACE_Z - 0.003); fold.scale.set(0.0035, 0.015, 0.006); fold.rotation.z = s * 0.45; head.add(fold);
     }
     for (const s of [-1, 1]) { const ridge = meshAt(new THREE.SphereGeometry(1, 12, 8), dark, s * 0.045, 0.036, -0.14); ridge.scale.set(0.04, 0.008, 0.016); ridge.rotation.z = s * 0.35; head.add(ridge); }   // mocniejszy łuk brwiowy   // trzy ślady pazurów na policzku
     for (let i = 0; i < 5; i++) slash(0.05 + (i % 2) * 0.004, 0.058 - i * 0.012, 1.57, 0.012, pale);   // szwy na czole: poprzeczne ściegi
     slash(0.052, 0.03, 1.57, 0.07, pale);
-    for (const x of [-0.03, 0.004, 0.034]) { const d = meshAt(new THREE.CylinderGeometry(0.0022, 0.0009, 0.014 + Math.abs(x) * 0.3, 5), red, x, -0.1, zAt(x) - 0.003); head.add(d); }   // krew spływająca z pyska
+    for (const x of [-0.03, 0.004, 0.034]) { const d = meshAt(new THREE.CylinderGeometry(0.0022, 0.0009, 0.014 + Math.abs(x) * 0.3, 5), red, x, -0.1, zAt() - 0.003); head.add(d); }   // krew spływająca z pyska
 }
 export function createHead(look, withName) {
     const head = new THREE.Group(), fur = furMat(look), face = faceMat(look), k = SKINS[look.skin] || {};
     const maskId = (k.catMask && (!look.mask || look.mask === 'none')) ? 'furascat' : look.mask;   // skórki z catMask (Furas, Furasek) mają własną maskę kota (inna założona maska ma pierwszeństwo)
     const masked = maskId && maskId !== 'none';
-    // Czaszka goryla: owalna z kopułą (grzebieniem) na czubku, wydatnymi policzkami i uszami: jedna siatka futra
-    const skullGeos = [ellGeo(0.135, 0.138, 0.13, 0, 0.005, 0), ellGeo(0.05, 0.04, 0.095, 0, 0.097, 0.03), ellGeo(0.045, 0.055, 0.055, -0.095, -0.045, -0.055), ellGeo(0.045, 0.055, 0.055, 0.095, -0.045, -0.055),
-        ellGeo(0.02, 0.036, 0.03, -0.138, 0.0, -0.01), ellGeo(0.02, 0.036, 0.03, 0.138, 0.0, -0.01)];
-    if (!look.hat || look.hat === 'none') for (let i = 0; i < 6; i++) { const z = -0.03 + i * 0.03, y = 0.097 + 0.04 * Math.sqrt(Math.max(0, 1 - ((z - 0.03) / 0.095) ** 2)); skullGeos.push(tuftGeo(0, y - 0.004, z, 0, 1, 0.45 + i * 0.12, 0.02, 0.013)); }   // grzebień z kępek
-    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) skullGeos.push(tuftGeo(sx * 0.13, -0.02 - i * 0.035, -0.03, sx, -0.25 * i, 0.25, 0.02, 0.012));   // baczki
-    skullGeos.forEach(g => bakeShade(g, (x, y, z) => 0.8 + 0.3 * smooth(-0.13, 0.1, y) - 0.12 * smooth(0.06, 0.12, Math.abs(x)) * (y < 0 ? 1 : 0.3)));   // pod brodą i po bokach ciemniej, czubek jaśniejszy
+    // Czaszka jak w Gorilla Tag: KWADRATOWA głowa (zaokrąglony sześcian) w futrze, bez uszu, grzebienia i nosa; jedna siatka futra
+    const skull = bakeShade(new RoundedBoxGeometry(0.27, 0.27, 0.26, 4, 0.045), (x, y, z) => 0.85 + 0.2 * smooth(-0.13, 0.13, y) - 0.1 * smooth(0.08, 0.135, Math.abs(x)));
     fur.vertexColors = true;
-    head.add(ellMesh(skullGeos, fur));
-    // Twarz bez futra: lekko wypukła płyta z pyskiem; nad nią ciężka kość brwiowa
-    const faceM = face.clone(), muzzleM = face.clone(); faceM.map = faceTexture('face'); muzzleM.map = faceTexture('muzzle');
-    head.add(ellMesh([ellGeo(0.098, 0.088, 0.04, 0, -0.02, -0.1)], faceM));
-    if (!masked) head.add(ellMesh([ellGeo(0.058, 0.038, 0.035, 0, -0.07, -0.118)], muzzleM));
-    const brow = ellMesh([ellGeo(0.108, SCARY ? 0.034 : 0.03, 0.045, 0, 0, -0.103)], fur); brow.position.y = SCARY ? 0.05 : 0.058;   // geometria w zerze: animateFace ustawia position.y (wcześniej wysokość liczyła się podwójnie i brew unosiła się nad głową)
+    head.add(ellMesh([skull], fur));
+    // Twarz: wygolony prostokąt (oczy, nos, policzki, czoło) lekko przed futrem; nad nią płaski pas brwi
+    const faceM = face.clone(); faceM.map = faceTexture('face');
+    head.add(ellMesh([rbGeo(0.2, 0.2, 0.012, 0.005, 0, -0.012, FACE_Z + 0.006)], faceM));
+    const brow = ellMesh([ellGeo(0.06, 0.008, 0.006, 0, 0, FACE_Z)], fur); brow.position.y = SCARY ? 0.05 : 0.058;   // geometria w zerze: animateFace ustawia position.y (wcześniej wysokość liczyła się podwójnie i brew unosiła się nad głową)
     head.add(brow);
     head.userData.face = { brow: brow, browY: SCARY ? 0.05 : 0.058, mouth: null, eyes: [], level: 0, blinkT: 2 + Math.random() * 3, blink: 0 };
     if (!masked) {
         const dark = new THREE.MeshBasicMaterial({ color: 0x0a0605 });
-        head.add(ellMesh([ellGeo(0.011, 0.007, 0.006, -0.019, -0.062, -0.151), ellGeo(0.011, 0.007, 0.006, 0.019, -0.062, -0.151)], dark));   // nozdrza
         // Oczodoły: ciemne zagłębienia, w których siedzą oczy (głębia twarzy)
-        head.add(ellMesh([ellGeo(0.03, 0.026, 0.02, -0.045, 0.02, -0.126), ellGeo(0.03, 0.026, 0.02, 0.045, 0.02, -0.126)], new THREE.MeshStandardMaterial({ color: 0x120a08, roughness: 1 })));
+        head.add(ellMesh([ellGeo(0.03, 0.026, 0.008, -0.045, 0.02, FACE_Z), ellGeo(0.03, 0.026, 0.008, 0.045, 0.02, FACE_Z)], new THREE.MeshStandardMaterial({ color: 0x120a08, roughness: 1 })));
         // Usta: ciemny owal, który otwiera się w rytm głosu (rozmowa przez mikrofon)
-        const mouth = meshAt(new THREE.SphereGeometry(0.035, 14, 8), new THREE.MeshBasicMaterial({ color: 0x1a0606 }), 0, -0.085, -0.145);
+        const mouth = meshAt(new THREE.SphereGeometry(0.035, 14, 8), new THREE.MeshBasicMaterial({ color: 0x1a0606 }), 0, -0.085, FACE_Z - 0.003);
         mouth.scale.set(1, 0.12, 0.35); head.add(mouth); head.userData.face.mouth = mouth;
         if (SCARY) addScaryFace(head, mouth, k);
         const eyeMat = k.glowEyes ? new THREE.MeshBasicMaterial({ color: 0xff1a0a }) : SCARY ? new THREE.MeshStandardMaterial({ map: tex.eyeBloodshot, roughness: 0.15, emissive: 0x2a0000 }) : new THREE.MeshPhysicalMaterial({ map: eyeTexture(), color: 0xffffff, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2, reflectivity: 0.9 });
         const spark = new THREE.MeshBasicMaterial({ color: 0xfff4e8 });
         for (const s of [-1, 1]) {
-            const e = meshAt(new THREE.SphereGeometry(0.0165, 16, 12), eyeMat, s * 0.045, 0.02, -0.136); head.add(e); head.userData.face.eyes.push(e);
+            const e = meshAt(new THREE.SphereGeometry(0.0165, 16, 12), eyeMat, s * 0.045, 0.02, FACE_Z - 0.003); head.add(e); head.userData.face.eyes.push(e);
             if (SCARY && !k.glowEyes) e.rotation.y = Math.PI;   // przekrwione oko: tekstura patrzy w +Z, głowa w -Z
             if (false) { const pu = meshAt(new THREE.SphereGeometry(0.01, 8, 8), new THREE.MeshBasicMaterial({ color: 0x120000 }), 0, 0, -0.015); pu.scale.set(0.3, 1.2, 0.5); e.add(pu); }   // szczelinowa źrenica
             else if (!k.glowEyes) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 6), spark); c.position.set(-0.0055, 0.0062, -0.0135); e.add(c); }   // odblask: oko wygląda na żywe
@@ -598,29 +594,21 @@ export function buildBadge(id) {
 // Tułów: zwykła sylwetka (nie gruba, nie chuda), cały w futrze, z łysym plackiem na brzuchu (środek = 0.35 m pod głową)
 export function createGorillaTorso(look) {
     const g = new THREE.Group(), fur = furMat(look), face = faceMat(look), k = SKINS[look.skin] || {};
-    // Beczkowata klatka piersiowa, brzuch, kaptur mięśni karku i potężne barki: jedna siatka futra (oddycha, patrz onBeforeRender w createAvatar)
-    const bodyGeos = [ellGeo(0.225, 0.25, 0.145, 0, -0.03, 0), ellGeo(0.19, 0.15, 0.14, 0, -0.2, 0), ellGeo(0.17, 0.075, 0.11, 0, 0.19, 0.02),
-        ellGeo(0.095, 0.095, 0.095, -0.215, 0.14, 0), ellGeo(0.095, 0.095, 0.095, 0.215, 0.14, 0)];
-    // Grzywa: kępki sierści na karku, barkach i plecach (sylwetka nie jest gładką bryłą)
-    for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 2.2; bodyGeos.push(tuftGeo(Math.sin(a) * 0.17, 0.235 + Math.cos(a) * 0.02, 0.03, Math.sin(a) * 0.6, 1, 0.5, 0.024, 0.016)); }
-    for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) { const a = 0.4 + i * 0.5; bodyGeos.push(tuftGeo(sx * (0.215 + Math.sin(a) * 0.08), 0.14 + Math.cos(a) * 0.08, 0, sx * Math.sin(a), Math.cos(a), 0.2, 0.022, 0.016)); }
-    for (let i = 0; i < 12; i++) { const a = (i / 11 - 0.5) * 2.4; for (const dy of [0.2, 0.12]) bodyGeos.push(tuftGeo(Math.sin(a) * 0.2, dy, 0.1 + Math.cos(a) * 0.03, Math.sin(a) * 0.5, 0.9, 0.7, 0.04, 0.018)); }   // grzywa na barkach i łopatkach
-    for (let i = 0; i < 6; i++) bodyGeos.push(tuftGeo(0, 0.26 - i * 0.07, 0.14, 0, 0.5, 1, 0.045 - i * 0.003, 0.018));   // grzbiet
-    for (let i = 0; i < 8; i++) { const a = (i / 7 - 0.5) * 2.0; bodyGeos.push(tuftGeo(Math.sin(a) * 0.19, -0.08 - (i % 3) * 0.06, 0.12, Math.sin(a) * 0.5, -0.2, 1, 0.022, 0.016)); }   // plecy
-    // Cieniowanie: pachy i dół brzucha ciemniejsze, barki i kark jaśniejsze (głębia futra)
-    bodyGeos.forEach(gm => bakeShade(gm, (x, y, z) => 0.78 + 0.32 * smooth(-0.3, 0.22, y) - 0.18 * smooth(0.12, 0.2, Math.abs(x)) * (1 - smooth(0.05, 0.18, y)) + 0.05 * (z < 0 ? 1 : 0)));
+    // Tułów jak w Gorilla Tag: prostokątna klatka piersiowa i brzuch z zaokrąglonych prostopadłościanów i kwadratowe barki, bez grzywy i kolców (oddycha, patrz onBeforeRender w createAvatar)
+    const rb = (w, h, d, r, x, y, z) => new RoundedBoxGeometry(w, h, d, 3, r).translate(x, y, z);
+    const bodyGeos = [rb(0.45, 0.5, 0.28, 0.05, 0, -0.03, 0), rb(0.38, 0.2, 0.27, 0.05, 0, -0.24, 0), rb(0.19, 0.19, 0.19, 0.04, -0.215, 0.14, 0), rb(0.19, 0.19, 0.19, 0.04, 0.215, 0.14, 0)];
+    // Cieniowanie: pachy i dół brzucha ciemniejsze, barki jaśniejsze
+    bodyGeos.forEach(gm => bakeShade(gm, (x, y, z) => 0.8 + 0.28 * smooth(-0.3, 0.22, y) - 0.15 * smooth(0.12, 0.2, Math.abs(x)) * (1 - smooth(0.05, 0.18, y))));
     fur.vertexColors = true;
     g.userData.chest = ellMesh(bodyGeos, fur);
     g.add(g.userData.chest);
     addFurShells(g.userData.chest, look);
-    // Łysy placek na piersi (dwa mięśnie piersiowe) i brzuchu
-    g.add(ellMesh([ellGeo(0.08, 0.075, 0.026, -0.064, -0.02, -0.123), ellGeo(0.08, 0.075, 0.026, 0.064, -0.02, -0.123), ellGeo(0.05, 0.03, 0.02, -0.04, -0.125, -0.126), ellGeo(0.05, 0.03, 0.02, 0.04, -0.125, -0.126), ellGeo(0.06, 0.03, 0.02, -0.04, -0.19, -0.126), ellGeo(0.06, 0.03, 0.02, 0.04, -0.19, -0.126), ellGeo(0.06, 0.03, 0.018, -0.04, -0.25, -0.12), ellGeo(0.06, 0.03, 0.018, 0.04, -0.25, -0.12)], face));   // piersiowe, kratka brzucha
-    for (const sx of [-1, 1]) { const cb = meshAt(new THREE.SphereGeometry(1, 10, 6), new THREE.MeshStandardMaterial({ color: 0x120a08, roughness: 1 }), sx * 0.07, 0.1, -0.13); cb.scale.set(0.07, 0.007, 0.012); cb.rotation.z = -sx * 0.18; g.add(cb); }   // obojczyki
-    g.add(meshAt(new THREE.BoxGeometry(0.006, 0.2, 0.006), new THREE.MeshStandardMaterial({ color: 0x120a08, roughness: 1 }), 0, -0.1, -0.15));   // rowek mostka
-    g.add(ellMesh([ellGeo(0.1, 0.045, 0.05, -0.1, 0.17, -0.05), ellGeo(0.1, 0.045, 0.05, 0.1, 0.17, -0.05)], fur));   // mięśnie czworoboczne
+    // Wygolone pole na piersi i brzuchu (prostokąt wpuszczony w futro) z delikatnym reliefem mięśni
+    g.add(ellMesh([rbGeo(0.3, 0.42, 0.012, 0.005, 0, -0.09, CHEST_Z + 0.006), ellGeo(0.075, 0.07, 0.01, -0.066, -0.02, CHEST_Z), ellGeo(0.075, 0.07, 0.01, 0.066, -0.02, CHEST_Z), ellGeo(0.05, 0.028, 0.008, -0.04, -0.125, CHEST_Z), ellGeo(0.05, 0.028, 0.008, 0.04, -0.125, CHEST_Z), ellGeo(0.055, 0.028, 0.008, -0.04, -0.19, CHEST_Z), ellGeo(0.055, 0.028, 0.008, 0.04, -0.19, CHEST_Z)], face));
+    g.add(meshAt(new THREE.BoxGeometry(0.006, 0.2, 0.004), new THREE.MeshStandardMaterial({ color: 0x120a08, roughness: 1 }), 0, -0.1, CHEST_Z - 0.003));   // rowek mostka
     if (k.back) g.add(meshAt(ellGeo(0.17, 0.17, 0.02, 0, -0.02, 0.138), new THREE.MeshStandardMaterial({ map: furTexture(), color: k.back, roughness: 0.9 }), 0, 0, 0));
     const badge = buildBadge(look.badge);
-    if (badge) { badge.position.set(0.11, 0.09, -0.112); g.add(badge); }
+    if (badge) { badge.position.set(0.11, 0.09, CHEST_Z - 0.004); g.add(badge); }
     if (k.cape) {
         const cape = meshAt(new THREE.BoxGeometry(0.5, 0.62, 0.02), new THREE.MeshStandardMaterial({ color: 0x9a0a10, roughness: 0.7, side: THREE.DoubleSide }), 0, -0.14, 0.17);
         cape.rotation.x = 0.12; g.add(cape);
@@ -645,13 +633,9 @@ export function createGorillaTorso(look) {
         for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; tg.add(meshAt(new THREE.SphereGeometry(0.025, 8, 6), white, Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.03)); }
         g.add(tg); g.userData.tail = tg;
     }
-    if (SCARY) {   // kościane kolce na barkach i grzbiecie oraz ślady pazurów na piersi
-        const sp = [];
-        for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const a = 0.5 + i * 0.5; sp.push(toothGeo(0, 0, 0, 0.05 - i * 0.01, 0.014, true).rotateZ(-sx * (0.9 - i * 0.5)).translate(sx * (0.215 + Math.sin(a) * 0.085), 0.145 + Math.cos(a) * 0.085, 0.01)); }
-        for (let i = 0; i < 4; i++) sp.push(toothGeo(0, 0, 0, 0.045, 0.013, true).rotateX(Math.PI / 2 + 0.2).translate(0, 0.14 - i * 0.075, 0.15 + (i % 2) * 0.01));
-        g.add(ellMesh(sp, BONE()));
+    if (SCARY) {   // ślady pazurów na piersi
         const red = new THREE.MeshStandardMaterial({ color: 0x701010, roughness: 0.6 });
-        for (let i = 0; i < 3; i++) { const m = meshAt(new THREE.BoxGeometry(0.1, 0.006, 0.004), red, -0.05 + i * 0.014, 0.02 - i * 0.026, -0.149); m.rotation.z = 0.7; g.add(m); }
+        for (let i = 0; i < 3; i++) { const m = meshAt(new THREE.BoxGeometry(0.1, 0.006, 0.004), red, -0.05 + i * 0.014, 0.02 - i * 0.026, CHEST_Z - 0.003); m.rotation.z = 0.7; g.add(m); }
     }
     return g;
 }
@@ -839,7 +823,7 @@ export function addWound(av, seed) {
     const g = av.torso, list = g.userData.wounds || (g.userData.wounds = []), spec = addWoundList(list.map(w => w.spec), seed);
     while (list.length >= spec.length) { const old = list.shift(); g.remove(old.mesh); old.mesh.geometry.dispose(); }
     const sp = spec[spec.length - 1], m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), woundMat);
-    m.scale.set(sp.w, sp.w * 0.4, 0.004); m.position.set(sp.x, sp.y, -0.145 + 0.02 * Math.min(1, Math.abs(sp.x) / 0.14)); m.rotation.z = sp.rot; g.add(m);
+    m.scale.set(sp.w, sp.w * 0.4, 0.004); m.position.set(sp.x, sp.y, CHEST_Z - 0.004); m.rotation.z = sp.rot; g.add(m);
     list.push({ spec: sp, mesh: m });
 }
 export function clearWounds(av) { const g = av && av.torso; if (!g || !g.userData.wounds) return; for (const w of g.userData.wounds) { g.remove(w.mesh); w.mesh.geometry.dispose(); } g.userData.wounds = []; }

@@ -29,3 +29,16 @@ export function starRules(stars) {
 // Złapanie (BUSTED): heat spada tak, żeby gwiazdek było o jedną mniej (minimum 0)
 export function afterBust(h) { const n = starsOf(h.v); if (n <= 0) return { v: 0, seenT: 99 }; const to = n - 1; return { v: to === 0 ? 0 : Math.max(0, HEAT.STAR_AT[to - 1] + 1), seenT: 99 }; }
 export const heatBar = (h) => h.v / HEAT.MAX;
+// Odrodzenie po śmierci w BEZPIECZNYM miejscu: z listy kryjówek bierze najbliższą graczowi (`from`), która jest "czysta" (policjant dalej niż COP_CLEAR m, zabójca dalej niż KILLER_CLEAR m);
+// gdy żadna nie jest czysta, bierze tę, która jest najdalej od zagrożeń (zamiast pierwszej z listy, która mogła stać tuż przy policji). cops/killer: [{x, z}] / {x, z} | null.
+export const SPAWN_CLEAR = { COP: 25, KILLER: 40 };
+export function pickSafehouse(houses, from, cops, killer) {
+    const list = (Array.isArray(houses) ? houses : []).filter(h => h && Number.isFinite(h.x) && Number.isFinite(h.z)); if (!list.length) return null;
+    const cs = (Array.isArray(cops) ? cops : []).filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.z)), f = from && Number.isFinite(from.x) && Number.isFinite(from.z) ? from : { x: 0, z: 0 };
+    const danger = (h) => Math.min(cs.reduce((m, c) => Math.min(m, Math.hypot(c.x - h.x, c.z - h.z)), Infinity) / SPAWN_CLEAR.COP, killer && Number.isFinite(killer.x) && Number.isFinite(killer.z) ? Math.hypot(killer.x - h.x, killer.z - h.z) / SPAWN_CLEAR.KILLER : Infinity);
+    let best = null, bd = Infinity;
+    for (const h of list) if (danger(h) >= 1) { const d = Math.hypot(h.x - f.x, h.z - f.z); if (d < bd) { bd = d; best = h; } }
+    if (best) return best;
+    let bs = -1; for (const h of list) { const sc = danger(h); if (sc > bs) { bs = sc; best = h; } }
+    return best;
+}

@@ -4,7 +4,7 @@
 // (stożek, odległość, kryjówka, hałas) i maszyna stanów: patrol -> badanie hałasu -> pościg -> szukanie -> patrol. Ruch w poziomie wykonuje stepBot (core/botkit.js).
 // ==========================================
 import { CITY, blockRect } from './citylayout.js';
-export const AI = { WALK: 2.0, INVESTIGATE: 3.4, CHASE: 4.8, FOV_COS: 0.35, CLOSE: 4, LOSE_T: 4.5, SEARCH_T: 9, CATCH: 1.15, CATCH_DY: 2.2, ROOF_Y: 3.2 };
+export const AI = { WALK: 2.0, INVESTIGATE: 3.4, CHASE: 4.2, FOV_COS: 0.35, CLOSE: 4, LOSE_T: 4.5, SEARCH_T: 9, CATCH: 1.15, CATCH_DY: 2.2, ROOF_Y: 3.2 };
 export const NOISE_R = { run: 12, shout: 20, glass: 18, alarm: 26, shot: 42 };   // promień słyszenia zdarzenia (m)
 // ----- graf ulic: linie ulic i skrzyżowania -----
 const vx = () => [0, 1, 2].map(i => blockRect(i, 0).x1 + CITY.STREET / 2);

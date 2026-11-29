@@ -55,7 +55,6 @@
     "../core/workshoplogic.js",
     "../core/graffitilogic.js",
     "../core/graffitiround.js",
-    "../core/generatorlogic.js",
     "../core/netguard.js",
     "../core/modstate.js",
     "../core/config.js",

@@ -1,12 +1,12 @@
 // ==========================================
 // NAWIEDZONE LOBBY I MÓJ POKÓJ: czysta logika (bez THREE i sieci; testy: tests/modes/lobby.mjs). Czas zawsze jako argument, losowość jako rand().
-// Pięć drobnych "zdarzeń grozy", wszystkie tylko wizualne i lokalne (nic nie idzie przez sieć, nic nie zmienia nagród ani zapisu) i wyłączane razem z Nocną Zmianą (SETTINGS.lobbyEvents):
+// Pięć drobnych "zdarzeń grozy", wszystkie tylko wizualne i lokalne (nic nie idzie przez sieć, nic nie zmienia nagród ani zapisu) i wyłączane przyciskiem Haunt w menu pauzy (SETTINGS.lobbyEvents):
 //   1) manekiny w lobby, gdy na nie nie patrzysz, zmieniają pozę albo robią ciche kroki w twoją stronę (manStep, poseVariant);
 //   2) na Ścianie Graffiti na kilka sekund pojawia się "nie nasz" rysunek (GRAF.KINDS);
-//   3) stworek wyczuwa potwora Nocnej Zmiany: drży, chowa się za graczem i patrzy w jego stronę (petFear);
+//   3) stworek wyczuwa chwilowy strach (stół ouija w aneksie, HAUNT_STATE.scare): drży, chowa się za graczem i patrzy w jego stronę (petFear);
 //   4) Mój Pokój: meble przesuwają się same, światła mrugają, na ścianie pojawia się napis, puchary i posąg patrzą na gracza (HOME.KINDS);
-//   5) dźwięk lobby: komunikat z głośnika, śmiech dziecka i trzaski świateł przed Nocną Zmianą (core/audio.js, ambience.js).
-// HAUNT_STATE to jedyny stan współdzielony: lobbyplay.js wpisuje fazę nocy i pozycję potwora, a pet.js i lobby.js je czytają.
+//   5) dźwięk lobby: komunikat z głośnika i śmiech dziecka (core/audio.js, ambience.js).
+// HAUNT_STATE to jedyny stan współdzielony: annexplay.js wpisuje chwilowy strach (scare), a pet.js go czyta. (Nocna Zmiana z potworem i bezpiecznikami została usunięta.)
 // ==========================================
 export const HAUNT = {
     MAN: { EVERY: [9, 18], STEP: 0.45, DRIFT: 3.2, MIN_DIST: 2.4, MAX_DIST: 11, SEP: 2.2, BOUND: 13, STEP_CHANCE: 0.45 },
@@ -14,7 +14,7 @@ export const HAUNT = {
     HOME: { EVERY: [18, 40], KINDS: ['shift', 'lights', 'writing', 'cups', 'statue'] },
     PET: { RANGE: 14, NEAR: 4 }
 };
-export const HAUNT_STATE = { night: 'calm', monster: null, scare: null };   // scare: { x, z, until (s), pet } chwilowy strach stworka (stół ouija w aneksie); osobne pole, bo lobbyplay.js co klatkę nadpisuje monster   // monster: { x, z } tylko w fazie 'night'
+export const HAUNT_STATE = { scare: null };   // scare: { x, z, until (s), pet } chwilowy strach stworka (stół ouija w aneksie)
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const pt = (p) => !!p && num(p.x) && num(p.z);
 export const nextIn = (range, rand) => range[0] + rand() * (range[1] - range[0]);
