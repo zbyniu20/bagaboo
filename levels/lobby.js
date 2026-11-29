@@ -11,7 +11,7 @@ import * as M from '../core/murals.js';
 import { computer, shop, board, dailyBoard } from '../core/ui.js';
 import { machine, attachGorillaMachine, detachGorillaMachine, updateGorillaMachine } from '../core/gorillamachine.js';
 import { track } from '../core/economy.js';
-import { buildLobbyPlay, updateLobbyPlay, disposeLobbyPlay, lobbyDim, debugLobbyPlay } from '../core/lobbyplay.js';
+import { buildLobbyPlay, updateLobbyPlay, disposeLobbyPlay } from '../core/lobbyplay.js';
 import { SETTINGS } from '../core/settings.js';
 import * as SFX from '../core/audio.js';
 import { HAUNT, nextIn, manStep, poseVariant } from '../core/hauntlogic.js';
@@ -574,7 +574,7 @@ function createEyeball(id, x, y, z) {
 // ---------- ANIMACJE CO KLATKĘ ----------
 export function update(dt, t, ctx) {
     if (!fx) return;
-    const dimF = lobbyDim() * annexDim();   // Nocna Zmiana ściemnia światła lobby
+    const dimF = annexDim();   // słowo BAGABOO na stole ouija na chwilę ściemnia światła lobby
     for (const f of fx.flickers) {
         let v;
         if (f.subtle) {
@@ -617,5 +617,4 @@ export function update(dt, t, ctx) {
 }
 
 // Po wyjściu z lobby zwykła prędkość (inne poziomy ustawiają własną)
-export function debug(cmd) { return debugLobbyPlay(cmd); }   // dla testów
 export function dispose() { L.moveScale = 1; detachGorillaMachine(); disposeLobbyPlay(); disposePetNest(); disposeNightChest(); disposeSecrets(); disposeEggs(); disposeAnnex(); disposeAnnexPlay(); disposeAnnexZip(); disposeAnnexGallery(); disposeAnnexSlide(); disposeDeepSkulls(); disposeAnnexStatues(); disposeAnnexRoom(); disposeAnnexGate(); disposeAnnexRadio(); disposeAnnexTunnel(); }

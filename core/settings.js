@@ -15,7 +15,7 @@ export const SETTINGS = Object.assign({
     effects: 1.0,      // efekty dźwiękowe 0..1
     scare: 1.0,        // głośność jumpscare'ów 0..1
     gore: true,        // Become the Monster: pokazuj urwane ręce i głowy złapanych graczy (domyślnie włączone, wyłącza się w menu pauzy)
-    lobbyEvents: true,  // Nocna Zmiana w lobby (wydarzenie co kilkanaście minut)
+    lobbyEvents: true,  // nawiedzenia w lobby i salach (przycisk Haunt; wcześniej także Nocna Zmiana, usunięta)
     vignette: true,    // przyciemnianie brzegów przy szybkim ruchu (komfort)
     haptics: true,     // wibracje kontrolerów
     jumpscares: true,  // nagłe straszenie na poziomach (poziom brutalności, core/intensitylogic.js); false = brak jumpscare'ów u tego gracza

@@ -305,23 +305,8 @@ const modeSim = await run(`
         const lstep = (n, fn) => { for (let i = 0; i < n; i++) { if (fn) fn(i); m.update(0.1, T += 0.1, lctx); } };
         m = await load('lobby'); let d = m.debug();
         if (!d) bad.push('lobby: no debug state');   // Brama Wspólna została usunięta: głosowanie na mapę jest w trybie Become the Monster (SMOKE_ONLY=monster)
-        // Nocna Zmiana
-        went = null; m = await load('lobby'); putHead(0, 0); m.debug('stun');
-        const w0 = E.SAVE.nightshiftWins || 0, base = ENG.lighting.hemi.intensity;
-        m.debug('night'); lstep(3, () => putHead(0, 0)); d = m.debug();
-        if (d.night !== 'warn') bad.push('lobby: the night did not start with a warning (' + d.night + ')');
-        lstep(240, () => putHead(0, 0));   // zapowiedź trwa 20 s
-        d = m.debug(); if (d.night !== 'night' || !d.light || !(d.dim < 0.2)) bad.push('lobby: no blackout after the warning ' + JSON.stringify(d));
-        if (!(ENG.lighting.hemi.intensity !== base || d.light)) bad.push('lobby: the lighting did not change for the night');
-        m.debug('stun'); lstep(95, () => putHead(-10, -10)); d = m.debug();   // 9,5 s przy pierwszym bezpieczniku (naprawa ok. 8 s)
-        if (!(d.fuse[0] >= 1) || d.fuse[1] > 0) bad.push('lobby: standing at fuse box 1 did not repair only that one ' + JSON.stringify(d.fuse));
-        m.debug('fuses'); lstep(3, () => putHead(-10, -10)); d = m.debug();
-        if (d.night !== 'result' || d.light) bad.push('lobby: repairing all fuse boxes did not end the night with the light back ' + JSON.stringify(d));
-        if ((E.SAVE.nightshiftWins || 0) !== w0 + 1) bad.push('lobby: the helper did not get the Night Shift reward (wins ' + w0 + ' -> ' + (E.SAVE.nightshiftWins || 0) + ')');
-        lstep(100, () => putHead(0, 0)); d = m.debug(); if (d.night !== 'calm' || d.hud || !(d.dim > 0.99)) bad.push('lobby: the lobby did not return to normal after the night ' + JSON.stringify(d));
-        // wyłączone wydarzenia: nic się nie zaczyna
-        const SET = await import('./core/settings.js'); SET.SETTINGS.lobbyEvents = false; m = await load('lobby'); m.debug('night'); lstep(30, () => putHead(0, 0));
-        if (m.debug().night === 'warn' || m.debug().night === 'night') bad.push('lobby: the night started although events are switched off'); SET.SETTINGS.lobbyEvents = true;
+        // (Nocna Zmiana została usunięta z lobby po uwagach graczy: laggowała)
+        if (m.debug) bad.push('lobby: the debug hook of the removed Night Shift is still exported');
     }
     // Warsztat: budowa toru w edytorze (siatka), CHECK, SAVE, TEST zabiera do Custom Race; wyścig na tej mapie nie daje rekordu ani nagrody
     {
