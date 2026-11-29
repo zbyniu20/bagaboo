@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "core/avatar.js": {
-    "mtime": 1795771092.4814427,
-    "seen": 1795771110.1741302,
-    "ast_hash": "56ceb176a6e03824eb332e34e1eaa5cf",
+    "mtime": 1795974722.4727492,
+    "seen": 1795974896.7781289,
+    "ast_hash": "c9669f6a1ada37c273c0fc939a4999f2",
     "semantic_hash": ""
   },
   "core/botkit.js": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795974320.4684002,
-    "seen": 1795974335.5453868,
-    "ast_hash": "b84c0d1eed3f4b2b080dcdcb94fb2668",
+    "mtime": 1795974849.49002,
+    "seen": 1795974896.7792056,
+    "ast_hash": "e1807e00d6f29a228c754871f994ac5b",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795974286.0158114,
-    "seen": 1795974335.5449474,
-    "ast_hash": "5497104f3a64f3637685b46d74d3de0d",
+    "mtime": 1795974609.5194283,
+    "seen": 1795974896.778775,
+    "ast_hash": "e9be4bac889dc95133a6ed0c6b94c232",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -11118,9 +11118,9 @@
     "semantic_hash": ""
   },
   "core/gtacopmarkfx.js": {
-    "mtime": 1795811181.7771637,
-    "seen": 1795811846.5176659,
-    "ast_hash": "87ecc90e53c4c30d107e98e1d67364cd",
+    "mtime": 1795974609.513067,
+    "seen": 1795974896.778273,
+    "ast_hash": "99a923074778a616ff41cc07703d89f9",
     "semantic_hash": ""
   },
   "tests/twoclients.mjs": {
