@@ -52,7 +52,7 @@ export function buildAnnexPlay(flickers) {
     const lens = new THREE.Mesh(geo(new THREE.CircleGeometry(0.025, 16)), mat(new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.6 }))); lens.rotation.x = -Math.PI / 2; lens.position.y = 0.024; pl.add(lens);
     addStaticBody(OA.x, OA.topY / 2, OA.z, new CANNON.Box(new CANNON.Vec3(0.95, OA.topY / 2, 0.95)), tg, false);
     const tx = textTexture(); G.tt = tx; G.texs.push(tx.t);
-    const panel = new THREE.Mesh(geo(new THREE.PlaneGeometry(1.8, 0.45)), mat(new THREE.MeshBasicMaterial({ map: tx.t, transparent: true, toneMapped: false, depthWrite: false }))); panel.position.set(OA.x, 2.0, OA.z); root.add(panel); G.panel = panel;
+    const panel = new THREE.Mesh(geo(new THREE.PlaneGeometry(1.8, 0.45)), mat(new THREE.MeshBasicMaterial({ map: tx.t, transparent: true, toneMapped: false, depthWrite: false }))); panel.position.set(OA.x, OA.panelY, OA.z + OA.panelDz); panel.rotation.y = Math.PI; root.add(panel);   // przodem do gracza (od strony tunelu, czyli na północ), nie nad planszą G.panel = panel;
     const ol = new THREE.PointLight(0x6a50ff, 7, 7, 2); ol.position.set(OA.x, 2.4, OA.z); root.add(ol); flickers.push({ l: ol, base: 7, ph: Math.random() * 100, subtle: true });
     // --- Nawiedzone organy ---
     const labG = geo(new THREE.PlaneGeometry(0.17, 0.17)), pos = G2.keyPositions(AO.x, AO.z), keyG = geo(new THREE.BoxGeometry(0.2, 0.07, 0.34)), poleG = geo(new THREE.CylinderGeometry(0.03, 0.03, 1, 6));

@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795888222.1825485,
-    "seen": 1795888294.7685955,
-    "ast_hash": "064fc8376fd72e0419ad95838637aaad",
+    "mtime": 1795973293.5758173,
+    "seen": 1795973311.316742,
+    "ast_hash": "92690ef680996abf0df3f2c6d1bc96f0",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795889567.1876924,
-    "seen": 1795889624.6586158,
-    "ast_hash": "2396b489aa21cbc787c2afec12748166",
+    "mtime": 1795973262.3658853,
+    "seen": 1795973311.3162146,
+    "ast_hash": "092f5b5a8df15d98f96e922fb8998197",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10680,9 +10680,9 @@
     "semantic_hash": ""
   },
   "core/annexlayout.js": {
-    "mtime": 1795711642.7526813,
-    "seen": 1795713411.9908562,
-    "ast_hash": "8ba4456087414853114c8be94edd1d49",
+    "mtime": 1795973254.6950126,
+    "seen": 1795973311.3153212,
+    "ast_hash": "f2aa2a0ccd48b2807d6d4edf949cfcd1",
     "semantic_hash": ""
   },
   "core/climblogic.js": {
@@ -10698,9 +10698,9 @@
     "semantic_hash": ""
   },
   "core/annexplay.js": {
-    "mtime": 1795648477.4385657,
-    "seen": 1795649224.765557,
-    "ast_hash": "cc97e744b6fd95aa6bf0b0f9f43bea94",
+    "mtime": 1795973254.6954064,
+    "seen": 1795973311.3153248,
+    "ast_hash": "d2bada23bc7d94de807af6615c0f8823",
     "semantic_hash": ""
   },
   "core/organlogic.js": {
