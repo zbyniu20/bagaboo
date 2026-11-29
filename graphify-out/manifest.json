@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795973640.472209,
-    "seen": 1795973688.3152177,
-    "ast_hash": "71b0b3efb60cbd008321bc5958337e3b",
+    "mtime": 1795973824.200292,
+    "seen": 1795973838.0632405,
+    "ast_hash": "121a22678aaffad75ae9c9937e01a6a4",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795973621.9685757,
-    "seen": 1795973688.3146079,
-    "ast_hash": "daa37ec4af3817a80b7af188acdfa3c6",
+    "mtime": 1795973791.3448975,
+    "seen": 1795973838.0629475,
+    "ast_hash": "b16b3296bb99ad58d8a531e394567949",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10818,9 +10818,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1795889582.2760723,
-    "seen": 1795889624.6585329,
-    "ast_hash": "9ba2d305c148bba32843a34221d0f462",
+    "mtime": 1795973736.2045887,
+    "seen": 1795973838.062855,
+    "ast_hash": "1d44d9852446d1d8013400e79c532df6",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10848,9 +10848,9 @@
     "semantic_hash": ""
   },
   "core/wantedlogic.js": {
-    "mtime": 1795877658.003019,
-    "seen": 1795877766.0095396,
-    "ast_hash": "b8988ac02c0c5a811e30ac8c960a286e",
+    "mtime": 1795973736.2033825,
+    "seen": 1795973838.0627987,
+    "ast_hash": "65e46997645f0e53935edbc62cef39f8",
     "semantic_hash": ""
   },
   "tests/cops.mjs": {
