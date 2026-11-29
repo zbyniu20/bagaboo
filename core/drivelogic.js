@@ -9,20 +9,23 @@
 // Testy: tests/logic.mjs (blok "jazda"), w przeglądarce tests/drive.mjs.
 // ==========================================
 import { RIDE, kindOf } from './vehiclelogic.js';
+// Limity JAZDY SWOBODNEJ skradzionym autem (kierowca steruje sam, więc to inne limity niż w scenariuszowych przejazdach po szynach, RIDE, gdzie pasażer stoi na pace): prędkość 10 m/s, przyspieszenie 3,5, hamowanie 5, przyspieszenie boczne 4,5 m/s^2.
+// Szybciej i zwrotniej niż wcześniej (7 / 2 / 3 / 2), bo auto było ociężałe; nie sprawdzano komfortu w VR przy tych liczbach. Żadne auto z SPECS nie przekracza tych limitów (test).
+export const CAR = { VMAX: 10, REV_MAX: 3.5, ACC: 3.5, BRAKE: 5, ALAT: 4.5 };
 export const DRIVE = {
-    L: 2.8, VMAX: RIDE.VMAX, REV_MAX: 2.5, ACC: RIDE.ACC, BRAKE: 3.0, COAST: 1.0, ALAT: RIDE.ALAT,
-    STEER_MAX: 0.55, STEER_RATE: 1.1, STEER_BACK: 1.8, MAX_DT: 0.05,
+    L: 2.8, VMAX: CAR.VMAX, REV_MAX: CAR.REV_MAX, ACC: CAR.ACC, BRAKE: CAR.BRAKE, COAST: 1.3, ALAT: CAR.ALAT,
+    STEER_MAX: 0.62, STEER_RATE: 2.0, STEER_BACK: 3.0, MAX_DT: 0.05,
     CIRCLES: [1.35, 0, -1.35], R: 1.08, BOUNCE: 0.25, SCRAPE: 0.9, MARGIN: 1.6,
     BED_BACK: 1.1, DOOR: { SIDE: 1.1, FWD: 1.2, R: 0.6 }, RUN_V: 2.2, RUN_R: 1.15, RUN_AHEAD: 1.9,
     RETURN_AFTER: 45, FAR: 40, MAX_COORD: 400, POSE_RATE: 8, POSE_SLACK: 1.5
 };
-// Parametry aut (rodzaj -> nadpisania DRIVE): różnią się wolniejszą jazdą, skrętem, rozmiarem i pokładem, ale NIGDY nie są szybsze ani bardziej gwałtowne niż limit komfortu RIDE (prędkość, przyspieszenie, boczne)
+// Parametry aut (rodzaj -> nadpisania DRIVE): różnią się wolniejszą jazdą, skrętem, rozmiarem i pokładem, ale NIGDY nie są szybsze ani bardziej gwałtowne niż limity jazdy swobodnej CAR (prędkość, przyspieszenie, boczne)
 export const SPECS = {
     pickup: { SEAT: [{ back: 1.85, side: -0.3 }] },
     patrol: { SEAT: [{ back: 1.85, side: -0.3 }] },   // patrolowy pickup policjantów-graczy: te same liczby co pickup
-    hauler: { L: 3.6, VMAX: 5.5, STEER_MAX: 0.45, STEER_RATE: 0.9, CIRCLES: [1.9, 0, -1.9], R: 1.15, BED_BACK: 1.5, DOOR: { SIDE: 1.25, FWD: 1.8, R: 0.6 }, DECK: 1.0, SEAT: [{ back: 2.4, side: -0.55 }, { back: 2.4, side: 0.55 }] },
-    buggy: { L: 2.2, STEER_MAX: 0.7, STEER_RATE: 1.4, STEER_BACK: 2.2, CIRCLES: [0.95, 0, -0.95], R: 0.9, BED_BACK: 0.7, DOOR: { SIDE: 0.95, FWD: 0.5, R: 0.6 }, RUN_AHEAD: 1.5, DECK: 0.5, SEAT: [{ back: 0.7, side: -0.6 }] },
-    moto: { L: 1.6, STEER_MAX: 0.6, STEER_RATE: 1.6, STEER_BACK: 2.4, CIRCLES: [0.7, -0.7], R: 0.55, BED_BACK: 0.3, DOOR: { SIDE: 0.6, FWD: 0.1, R: 0.55 }, RUN_AHEAD: 1.2, RUN_R: 0.8, DECK: 0.45, SEAT: [] }
+    hauler: { L: 3.6, VMAX: 7.5, STEER_MAX: 0.5, STEER_RATE: 1.4, CIRCLES: [1.9, 0, -1.9], R: 1.15, BED_BACK: 1.5, DOOR: { SIDE: 1.25, FWD: 1.8, R: 0.6 }, DECK: 1.0, SEAT: [{ back: 2.4, side: -0.55 }, { back: 2.4, side: 0.55 }] },
+    buggy: { L: 2.2, STEER_MAX: 0.75, STEER_RATE: 2.4, STEER_BACK: 3.4, CIRCLES: [0.95, 0, -0.95], R: 0.9, BED_BACK: 0.7, DOOR: { SIDE: 0.95, FWD: 0.5, R: 0.6 }, RUN_AHEAD: 1.5, DECK: 0.5, SEAT: [{ back: 0.7, side: -0.6 }] },
+    moto: { L: 1.6, STEER_MAX: 0.65, STEER_RATE: 2.6, STEER_BACK: 3.6, CIRCLES: [0.7, -0.7], R: 0.55, BED_BACK: 0.3, DOOR: { SIDE: 0.6, FWD: 0.1, R: 0.55 }, RUN_AHEAD: 1.2, RUN_R: 0.8, DECK: 0.45, SEAT: [] }
 };
 for (const k of Object.keys(SPECS)) { SPECS[k] = Object.assign({}, DRIVE, { DECK: RIDE.BED_Y, SEAT: [] }, SPECS[k]); SPECS[k].SEATS = SPECS[k].SEAT.length; }
 export const specOf = (kind) => SPECS[kind] || SPECS.pickup;
@@ -103,7 +106,7 @@ export function driveStep(car, inp, dt, world, spec) {
     const vm = fin(w0.vmul) ? clamp(w0.vmul, 0.2, 1) : 1;   // uszkodzone auto (core/cardamage.js): niższy limit prędkości, ale zwalnianie dalej nie ostrzej niż BRAKE (końcowy clamp zostaje przy pełnym VMAX)
     let lim = Math.min(speedLimit(c.steer, q), q.VMAX * vm), cap = (v0 >= 0 ? lim : Math.min(lim, q.REV_MAX));
     // automatyczne hamowanie przed przeszkodą (uderzenie z pełną prędkością zatrzymałoby ciało gracza w jednej klatce): prędkość taka, żeby zdążyć stanąć z hamowaniem BRAKE
-    if (Math.abs(v0) > 0.05 && (w.boxes || w.blockers)) { const look = Math.min(16, v0 * v0 / (2 * q.BRAKE) + 3), free = clearAhead(c, v0 > 0 ? 1 : -1, look, w.boxes || [], w.blockers || [], q); if (free < Infinity) cap = Math.min(cap, Math.sqrt(2 * q.BRAKE * 0.85 * Math.max(0, free - 0.4))); }
+    if (Math.abs(v0) > 0.05 && (w.boxes || w.blockers)) { const look = Math.min(16, v0 * v0 / (2 * q.BRAKE) + 3), free = clearAhead(c, v0 > 0 ? 1 : -1, look, w.boxes || [], w.blockers || [], q); if (free < Infinity) cap = Math.min(cap, Math.sqrt(2 * q.BRAKE * 0.78 * Math.max(0, free - 0.55))); }
     if (Math.abs(vn) > cap) vn = Math.sign(vn) * Math.max(cap, Math.abs(v0) - q.BRAKE * d, 0);   // zwalnia do limitu, ale nie ostrzej niż BRAKE na sekundę
     c.v = clamp(vn, -q.REV_MAX, q.VMAX);
     // ruch po łuku (model rowerowy; skręt w prawo zmniejsza yaw)

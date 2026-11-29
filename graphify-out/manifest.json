@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795973450.2231143,
-    "seen": 1795973495.6994474,
-    "ast_hash": "f27e9e9d8f67033a47b8e8f4af2e7130",
+    "mtime": 1795973640.472209,
+    "seen": 1795973688.3152177,
+    "ast_hash": "71b0b3efb60cbd008321bc5958337e3b",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795973417.0515122,
-    "seen": 1795973495.6991434,
-    "ast_hash": "36220d74ca3a34e238434cdb91070812",
+    "mtime": 1795973621.9685757,
+    "seen": 1795973688.3146079,
+    "ast_hash": "daa37ec4af3817a80b7af188acdfa3c6",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10836,9 +10836,9 @@
     "semantic_hash": ""
   },
   "core/cityai.js": {
-    "mtime": 1795720717.1365135,
-    "seen": 1795721695.5544236,
-    "ast_hash": "0256d394b1ffeb287e4b014c2321ff3b",
+    "mtime": 1795973535.8937595,
+    "seen": 1795973688.3137999,
+    "ast_hash": "4fbe12788ea881e7435f7d9797003480",
     "semantic_hash": ""
   },
   "core/citysim.js": {
@@ -11208,9 +11208,9 @@
     "semantic_hash": ""
   },
   "core/drivelogic.js": {
-    "mtime": 1795876252.102305,
-    "seen": 1795876412.0698826,
-    "ast_hash": "19b7ad21711520232b3dd3632e8e7e3c",
+    "mtime": 1795973566.7728965,
+    "seen": 1795973688.3138752,
+    "ast_hash": "3665bf29c69ad3afe5fdf16ba4a6ce94",
     "semantic_hash": ""
   },
   "tests/drive.mjs": {
@@ -11220,9 +11220,9 @@
     "semantic_hash": ""
   },
   "core/copcarlogic.js": {
-    "mtime": 1795876024.8644032,
-    "seen": 1795876211.0765748,
-    "ast_hash": "a95ea3181fdfcaf6d3a4792e4d1ccbd8",
+    "mtime": 1795973535.8939955,
+    "seen": 1795973688.3138287,
+    "ast_hash": "2e4552b99e71bb080bb889043fedf60c",
     "semantic_hash": ""
   },
   "core/gtacopcarfx.js": {
@@ -11232,9 +11232,9 @@
     "semantic_hash": ""
   },
   "core/runoverlogic.js": {
-    "mtime": 1795859119.5266562,
-    "seen": 1795859768.1900318,
-    "ast_hash": "4b2050fd842a8ad61d96697adfce803b",
+    "mtime": 1795973621.9699712,
+    "seen": 1795973688.3142438,
+    "ast_hash": "8667e85933c827a0fe7fee3b23f97c3f",
     "semantic_hash": ""
   },
   "tests/copcars.mjs": {
@@ -11268,9 +11268,9 @@
     "semantic_hash": ""
   },
   "core/cardamage.js": {
-    "mtime": 1795876550.828461,
-    "seen": 1795877766.0090506,
-    "ast_hash": "ad5d1c969474f6b1695e7ac3d2bba86a",
+    "mtime": 1795973621.9693575,
+    "seen": 1795973688.3137927,
+    "ast_hash": "27fac05cd49d444b958ae5e21f7cd23f",
     "semantic_hash": ""
   },
   "core/smokefx.js": {

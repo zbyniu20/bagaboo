@@ -1,7 +1,7 @@
 // ==========================================
 // SCARY GTA: USZKODZENIA AUT I RADIOWOZÓW (czysta logika, bez THREE; testy: tests/logic.mjs (blok "car damage"), w przeglądarce tests/freecars.mjs i tests/copcars.mjs).
 // AUTO GRACZA ma zdrowie 0-100 (`hp`). Kierowca liczy je u siebie z uderzeń (`impact` z `driveStep`; auto-hamowanie sprawia, że uderzenia są małe, dlatego próg to 0,5 m/s, a nie 1,0 jak w odruchu "bump"):
-// 12 pkt na każdy m/s ponad próg (zmierzone fuzzem po mieście: 2-4 uderzenia na minutę chaotycznej jazdy, mediana 0,7 m/s, najmocniejsze 3,5 m/s, czyli do ok. 36 pkt naraz). Poniżej `SMOKE_AT` auto dymi,
+// 12 pkt na każdy m/s ponad próg (zmierzone fuzzem po mieście: 2-4 uderzenia na minutę chaotycznej jazdy, mediana 0,7 m/s, najmocniejsze ok. 4,2 m/s przy limicie jazdy 10 m/s, czyli do ok. 45 pkt naraz). Poniżej `SMOKE_AT` auto dymi,
 // a poniżej `FULL_AT` traci prędkość maksymalną (mnożnik `speedMul` od 1 do `MIN_MUL`, nigdy do zera: nie ma zablokowania, gracz może wysiąść). Mnożnik zmienia TYLKO limit w `driveStep` (core/drivelogic.js: `world.vmul`),
 // który zwalnia auto hamowaniem nie ostrzejszym niż BRAKE, więc utrata mocy w pełnej prędkości nie jest nagłym szarpnięciem (test to mierzy). Zdrowie rośnie tylko przez powrót auta na parking.
 // Kierowca-gość wysyła `hp` w pozie, a host przyjmuje najwyżej tyle, ile miał zapisane (zdrowie nie rośnie w trakcie jazdy), i rozsyła je w migawce `fd`.
