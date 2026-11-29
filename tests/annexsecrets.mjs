@@ -113,15 +113,19 @@ const gold = await ev(async () => {
     return { s0, s1: G.debugAnnexGallery().score, found: K.getDeep().found.includes('gold'), hits: G.debugAnnexGallery().hits };
 });
 ok('three quick hits wake a golden ghost, hitting it adds 90 points and awards the secret', gold.found === true && gold.s1 - gold.s0 >= 120, gold);
+await ev(async () => { const M = await import('./main.js'); await M.loadLevel('levels'); });   // bestiariusz stoi w sali Levels
+await page.waitForTimeout(3500);
 const you = await ev(async () => {
     const B = await import('./core/bestiary.js'), L = await import('./core/bestiarylogic.js'), K = await import('./core/deep.js'), PL = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms));
     const before = B.debugYou(); for (const b of L.BEASTS) B.discoverBeast(b.id); await w(600);
     const built = B.debugYou(), cases = B.debugBestiary().cases;
-    PL.setPlayerPosition(-9.5, 1.3, 7.2); for (let i = 0; i < 40 && !K.getDeep().found.includes('you'); i++) await w(250);
+    const yy = B.debugYou(); PL.setPlayerPosition(yy.x, 1.3, yy.z + 1.2); for (let i = 0; i < 40 && !K.getDeep().found.includes('you'); i++) await w(250);
     return { before, built, cases, found: K.getDeep().found.includes('you') };
 });
 ok('after meeting all 13 monsters the YOU case appears next to the row (the 13 beast cases stay 13) and standing in front of it awards the secret', you.before === null && you.built && you.cases === 13 && you.found === true, you);
-await shot('you', -8, 1.6, 9.5, 0);
+await shot('you', 4.5, 1.6, 2.5, Math.PI);
+await ev(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); });
+await page.waitForTimeout(4000);
 const mouse = await ev(async () => {
     const G = await import('./core/eggs.js'), K = await import('./core/deep.js'), E = await import('./core/engine.js'), PL = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms));
     G.debugFindEgg('mouse'); PL.setPlayerPosition(-14.4, 0.3, -8.5); await w(400);

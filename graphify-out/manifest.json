@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "levels/levels.js": {
-    "mtime": 1795711651.653638,
-    "seen": 1795713411.991117,
-    "ast_hash": "fea772418ce473e4918ccedc18c9c3c5",
+    "mtime": 1795973368.888075,
+    "seen": 1795973495.6990395,
+    "ast_hash": "24d052db9bf98c384ea392b5953cff5a",
     "semantic_hash": ""
   },
   "levels/lobby-door.js": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "levels/lobby.js": {
-    "mtime": 1795711642.753489,
-    "seen": 1795713411.991119,
-    "ast_hash": "87d6233305a70620461b1e267bbbea6b",
+    "mtime": 1795973368.8873756,
+    "seen": 1795973495.6990438,
+    "ast_hash": "22342fd1c8d965393d012726bc569df7",
     "semantic_hash": ""
   },
   "levels/maze.js": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795973293.5758173,
-    "seen": 1795973311.316742,
-    "ast_hash": "92690ef680996abf0df3f2c6d1bc96f0",
+    "mtime": 1795973450.2231143,
+    "seen": 1795973495.6994474,
+    "ast_hash": "f27e9e9d8f67033a47b8e8f4af2e7130",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795973262.3658853,
-    "seen": 1795973311.3162146,
-    "ast_hash": "092f5b5a8df15d98f96e922fb8998197",
+    "mtime": 1795973417.0515122,
+    "seen": 1795973495.6991434,
+    "ast_hash": "36220d74ca3a34e238434cdb91070812",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10656,9 +10656,9 @@
     "semantic_hash": ""
   },
   "tests/lobbyextras.mjs": {
-    "mtime": 1795692941.7009368,
-    "seen": 1795696096.3067603,
-    "ast_hash": "d4eb9cba3d8d4dc6df59a1317abe91de",
+    "mtime": 1795973441.0251973,
+    "seen": 1795973495.699142,
+    "ast_hash": "e133c71e7bc255e38a2b96e614a302b9",
     "semantic_hash": ""
   },
   "core/egglogic.js": {
@@ -10770,9 +10770,9 @@
     "semantic_hash": ""
   },
   "tests/annexsecrets.mjs": {
-    "mtime": 1795701603.1011734,
-    "seen": 1795709513.1862817,
-    "ast_hash": "a2ea99084209ac9164c691646492bf94",
+    "mtime": 1795973450.1974847,
+    "seen": 1795973495.6990736,
+    "ast_hash": "3227440908c8a7d228dc389a4db726f6",
     "semantic_hash": ""
   },
   "core/annexstatues.js": {
