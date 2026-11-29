@@ -230,8 +230,8 @@ function buildHatRaw(id) {
     const g = new THREE.Group();
     if (id === 'cap') {
         const c = mat({ color: 0x6a1a14 });
-        const dome = meshAt(new THREE.SphereGeometry(0.137, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), c, 0, 0.03, 0); dome.scale.y = 0.8; g.add(dome);
-        g.add(meshAt(new THREE.BoxGeometry(0.19, 0.012, 0.12), c, 0, 0.035, -0.16));
+        g.add(meshAt(new RoundedBoxGeometry(0.29, 0.1, 0.28, 3, 0.04), c, 0, 0.115, 0));   // kwadratowa głowa: kopuła to zaokrąglony sześcian
+        g.add(meshAt(new THREE.BoxGeometry(0.19, 0.012, 0.12), c, 0, 0.075, -0.17));
     } else if (id === 'ushanka') {
         // Uszatka: futrzana czapa z podwiniętym daszkiem z przodu i nausznikami opadającymi po bokach
         const fur = new THREE.MeshStandardMaterial({ map: furTexture(), color: 0x6a5040, roughness: 0.95 });
@@ -245,8 +245,8 @@ function buildHatRaw(id) {
         }
     } else if (id === 'beanie') {
         const k = mat({ color: 0x2d4a3a, roughness: 0.95, bumpMap: tex.plaster, bumpScale: 2 });
-        const dome = meshAt(new THREE.SphereGeometry(0.142, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), k, 0, 0.03, 0); dome.scale.y = 1.05; g.add(dome);
-        g.add(meshAt(new THREE.CylinderGeometry(0.146, 0.146, 0.045, 20), k, 0, 0.04, 0));
+        g.add(meshAt(new RoundedBoxGeometry(0.29, 0.13, 0.285, 3, 0.045), k, 0, 0.12, 0));   // kwadratowa głowa: czapka też jest zaokrąglonym sześcianem
+        g.add(meshAt(new RoundedBoxGeometry(0.3, 0.05, 0.295, 3, 0.02), k, 0, 0.075, 0));
         g.add(meshAt(new THREE.SphereGeometry(0.035, 12, 8), mat({ color: 0xc8b89a, roughness: 1 }), 0, 0.19, 0));
     } else if (id === 'tophat') {
         const b = mat({ color: 0x0d0d0f, roughness: 0.8 });
@@ -533,7 +533,8 @@ export function createHead(look, withName) {
             else if (!k.glowEyes) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 6), spark); c.position.set(-0.0055, 0.0062, -0.0135); e.add(c); }   // odblask: oko wygląda na żywe
         }
     }
-    head.add(buildMask(maskId)); head.add(buildHat(look.hat)); head.add(buildGlasses(look.glasses));
+    const mk = buildMask(maskId); if (maskId === 'hockey') mk.scale.set(1.12, 1.06, 1); else if (maskId !== 'robot') mk.scale.set(1.3, 1.22, 1);   // owalne maski są szersze, żeby przykryć rogi kwadratowej głowy
+    head.add(mk); head.add(buildHat(look.hat)); head.add(buildGlasses(look.glasses));
     if (k.bunnyEars || k.carrot) {   // Therian: uszy królika (znikają pod czapką) i marchewka w pysku, którą postać gryzie
         const ears = k.bunnyEars && (!look.hat || look.hat === 'none') ? buildBunnyEars(look) : null; if (ears) head.add(ears);
         if (k.carrot) head.add(buildCarrot(ears));
