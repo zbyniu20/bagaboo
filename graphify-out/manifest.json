@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "levels/lobby-door.js": {
-    "mtime": 1795641865.1435657,
-    "seen": 1795643342.423022,
-    "ast_hash": "c217567749557c21300b67678bbf1cd1",
+    "mtime": 1795974286.0112839,
+    "seen": 1795974335.544811,
+    "ast_hash": "79bed194e99023179764f05c64088c9e",
     "semantic_hash": ""
   },
   "levels/lobby.js": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795973982.803297,
-    "seen": 1795974074.4947004,
-    "ast_hash": "b54d29f8289f84f2aabfdac8be818973",
+    "mtime": 1795974320.4684002,
+    "seen": 1795974335.5453868,
+    "ast_hash": "b84c0d1eed3f4b2b080dcdcb94fb2668",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1795973957.2216923,
-    "seen": 1795974074.4941394,
-    "ast_hash": "8cef453bac038723006f355ced7be5dc",
+    "mtime": 1795974286.0158114,
+    "seen": 1795974335.5449474,
+    "ast_hash": "5497104f3a64f3637685b46d74d3de0d",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10686,9 +10686,9 @@
     "semantic_hash": ""
   },
   "core/annexplay.js": {
-    "mtime": 1795973254.6954064,
-    "seen": 1795973311.3153248,
-    "ast_hash": "d2bada23bc7d94de807af6615c0f8823",
+    "mtime": 1795974197.8701696,
+    "seen": 1795974335.544322,
+    "ast_hash": "0d3f5f4532284334f11434d0d79c882b",
     "semantic_hash": ""
   },
   "core/organlogic.js": {
