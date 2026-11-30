@@ -1,7 +1,7 @@
-# Graph Report - bagaboo  (2026-11-29)
+# Graph Report - bagaboo  (2026-11-30)
 
 ## Corpus Check
-- 650 files · ~1,587,242 words
+- 650 files · ~1,587,308 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 100 file(s) not represented in the graph (top: .css 84, .glb 13, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `607a9c45`
+- Built from commit: `bda0facd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1426,7 +1426,7 @@ Nodes (3): stepDread(), update(), update()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `S()` connect `dodgeball.js` to `lobbygames.js`, `maze.js`, `shots.mjs`, `perf.mjs`, `update`, `drawScreen`, `games.js`, `hotel.js`, `catacombs.js`, `toast`, `well.js`, `scripts/shoot.mjs`, `room000.js`?**
-  _High betweenness centrality (0.201) - this node is a cross-community bridge._
+  _High betweenness centrality (0.214) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `lib()` (e.g. with `arrive()` and `audit()`) actually correct?**
   _`lib()` has 51 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./core/annexradio.js`, `./core/annexroom.js`, `./core/annexslide.js` to the rest of the system?**
@@ -1434,8 +1434,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `network.js` be split into smaller, more focused modules?**
   _Cohesion score 0.040152301834544823 - nodes in this community are weakly interconnected._
 - **Why does `f()` connect `build.js` to `ref_fs`, `static.mjs`, `copy-lint.mjs`, `workshop.js`, `gate.mjs`, `changed.mjs`, `ref_node_fs`?**
-  _High betweenness centrality (0.162) - this node is a cross-community bridge._
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
 - **Should `economy.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05016722408026756 - nodes in this community are weakly interconnected._
 - **Why does `toast()` connect `toast` to `network.js`, `economy.js`, `textures.js`, `silence.js`, `toast`, `gtaextras.js`, `pet.js`, `tutorial.js`, `banana.js`, `onNet`, `mine.js`, `catacombs.js`, `engine.js`, `gtaprops.js`, `invite.js`, `workshop.js`, `home.js`, `annexplay.js`, `well.js`, `lobby-door.js`, `dodgeball.js`, `tickHunt`, `furas.js`, `room000.js`, `scarygta.js`, `main.js`, `vehiclelogic.js`, `gtaheists.js`, `memory.js`, `bestiary.js`, `maze.js`, `hammer.js`, `hospital.js`, `hotel.js`, `levels.js`, `gtamystery.js`, `draw`, `staff.js`, `nightchest.js`, `update`, `lobbygames.js`, `games.js`, `laundry.js`, `range.js`, `cardamage.js`, `modmenu.js`, `graffiti.js`, `gtaencounters.js`, `netStep`, `annexgallery.js`, `monster.js`, `annexgate.js`, `headOf`, `mshoplogic.js`, `onGraffitiMsg`, `annexlayout.js`, `terminal.js`, `levelkit.js`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+  _High betweenness centrality (0.118) - this node is a cross-community bridge._
