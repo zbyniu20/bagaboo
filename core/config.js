@@ -123,6 +123,12 @@ LIGHT_PRESETS.mine = {   // kopalnia: ciemna jaskinia z ciepłymi lampami i zimn
     sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.15,
     flashlight: { color: 0xfff0d0, intensity: 85, distance: 26, angle: 0.5, penumbra: 0.7, decay: 2 }
 };
+LIGHT_PRESETS.biolab = {   // LAB: opuszczone laboratorium, zimny półmrok, czerwone światła alarmowe
+    background: 0x020405, fogColor: 0x061014, fogDensity: 0.03, exposure: 1.5,
+    hemiSky: 0x7a9aa8, hemiGround: 0x1c2428, hemiIntensity: 1.5,
+    sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.15,
+    flashlight: { color: 0xe8f4ff, intensity: 85, distance: 24, angle: 0.5, penumbra: 0.7, decay: 2 }
+};
 LIGHT_PRESETS.room000 = {   // Room 000: opuszczone więzienie, prawie zupełna ciemność, zimna mgła i bardzo słaba latarka
     background: 0x010101, fogColor: 0x030304, fogDensity: 0.07, exposure: 1.15,
     hemiSky: 0x504860, hemiGround: 0x141218, hemiIntensity: 0.45,

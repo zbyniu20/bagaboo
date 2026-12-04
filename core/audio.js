@@ -323,6 +323,41 @@ export function bang(pos) {
     const ng = ctx.createGain(); env(ng, t0, 0.5, 0.003, 0.4);
     n.connect(hp); hp.connect(ng); ng.connect(dst); n.start(t0);
 }
+// Wybuch granatu: niski huk z opadającym tonem, trzask szumu i długi pogłos (jedna ścieżka przestrzenna, stała liczba węzłów)
+export function boom(pos) {
+    if (!ctx) return;
+    hapticAt('knock', 1, pos, 30, 3.0);
+    const t0 = ctx.currentTime, dst = outAt(pos), o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(95, t0); o.frequency.exponentialRampToValueAtTime(28, t0 + 0.9); env(g, t0, 1.0, 0.004, 1.1); o.connect(g); g.connect(dst); o.start(t0); o.stop(t0 + 1.2);
+    const n = ctx.createBufferSource(); n.buffer = noiseBuffer(1.4); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(5000, t0); lp.frequency.exponentialRampToValueAtTime(300, t0 + 1.2);
+    const ng = ctx.createGain(); env(ng, t0, 0.9, 0.003, 1.2); n.connect(lp); lp.connect(ng); ng.connect(dst); n.start(t0);
+}
+// Głuche uderzenie pięścią w ciało (krótki spadek tonu i stłumiony szum)
+export function thud(pos) {
+    if (!ctx) return;
+    hapticAt('knock', 1, pos, 6, 0.5);
+    const t0 = ctx.currentTime, dst = outAt(pos), o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.18); env(g, t0, 0.8, 0.004, 0.22); o.connect(g); g.connect(dst); o.start(t0); o.stop(t0 + 0.3);
+    const n = ctx.createBufferSource(); n.buffer = noiseBuffer(0.2); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+    const ng = ctx.createGain(); env(ng, t0, 0.35, 0.002, 0.12); n.connect(lp); lp.connect(ng); ng.connect(dst); n.start(t0);
+}
+// Wybita szyba: ostry trzask (szum wysokich), dźwięczny pisk szkła i seria odłamków sypiących się o ziemię (jedna cała przestrzenna ścieżka, stała liczba węzłów)
+export function glass(pos) {
+    if (!ctx) return;
+    hapticAt('knock', 1, pos, 12, 1.0);
+    const t0 = ctx.currentTime, dst = outAt(pos);
+    const n = ctx.createBufferSource(); n.buffer = noiseBuffer(0.7);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
+    const ng = ctx.createGain(); env(ng, t0, 0.9, 0.002, 0.45); n.connect(hp); hp.connect(ng); ng.connect(dst); n.start(t0);
+    for (let i = 0; i < 4; i++) {   // dźwięczenie: cztery krótkie, wysokie tony
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = 3200 + Math.random() * 2800;
+        env(g, t0 + i * 0.012, 0.18, 0.002, 0.25 + Math.random() * 0.2); o.connect(g); g.connect(dst); o.start(t0 + i * 0.012); o.stop(t0 + 0.7);
+    }
+    const sh = ctx.createBufferSource(); sh.buffer = noiseBuffer(1.1);   // odłamki: szum z szybko drgającym pasmem
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
+    for (let i = 0; i < 10; i++) bp.frequency.setValueAtTime(3000 + Math.random() * 4000, t0 + 0.08 + i * 0.07);
+    const sg = ctx.createGain(); env(sg, t0 + 0.08, 0.35, 0.01, 0.9); sh.connect(bp); bp.connect(sg); sg.connect(dst); sh.start(t0 + 0.08);
+}
 // Skrzypienie metalu
 export function creak(vol, pos) {
     if (!ctx) return;

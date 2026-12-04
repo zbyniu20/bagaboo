@@ -14,7 +14,8 @@ import * as SFX from './audio.js';
 import * as X from './gtaextras.js';
 import * as C from './citylayout.js';
 import { climbStep, formatTime } from './climblogic.js';
-import { getGta, setGta } from './gtastore.js';
+import { getGta, setGta, earnBucks } from './gtastore.js';
+import { PAYOUT } from './ammulogic.js';
 import * as CTm from './gtacontracts.js';
 
 const _w = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -22,7 +23,7 @@ let probe = null;
 export const debugTouchProbe = (fn) => { probe = fn; };
 const paint = (g, r, gr, b) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gr; a[i * 3 + 2] = b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const box = (w, h, d, x, y, z, c) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c[0], c[1], c[2]);
-const handPoints = () => { if (probe) return probe(); const out = []; for (const h of [hands.L, hands.R]) { if (!h) continue; h.getWorldPosition(_w); out.push([_w.x, _w.y, _w.z]); } return out; };
+export const handPoints = () => { if (probe) return probe(); const out = []; for (const h of [hands.L, hands.R]) { if (!h) continue; h.getWorldPosition(_w); out.push([_w.x, _w.y, _w.z]); } return out; };
 export const touching = (x, y, z, r) => handPoints().some(p => Math.hypot(p[0] - x, p[1] - y, p[2] - z) < r);
 
 // o: { buildings, api }; api: { stars, seenT, clearHeat, addHeat, setSight, setPower(on), bags() -> [{id,x,z,got}], cops() -> [{x,z}], heli() -> {x,z}|null }
@@ -65,7 +66,7 @@ export function createGtaProps(o) {
     const enter = () => {
         const today = dailyDate(), gta = getGta(), res = X.gtaVaultCheck(gta, G.typed, today), lk = X.lockStep(G.lock, res, performance.now() / 1000);
         G.lock = lk.lock; G.vt.dirty = true;
-        if (res === 'ok') { setGta(Object.assign({}, gta, { vault: today })); addBones(X.GVAULT.BONES, 'Bank vault'); api.addHeat(X.GVAULT.HEAT); G.msg = 'OPEN! +' + X.GVAULT.BONES; toast('The bank vault opens: +' + X.GVAULT.BONES + ' Bagabucks. The alarm is ringing!', '#ffd27a'); SFX.bell && SFX.bell(); G.vaultOpened = (G.vaultOpened || 0) + 1; }
+        if (res === 'ok') { setGta(Object.assign({}, gta, { vault: today })); addBones(X.GVAULT.BONES, 'Bank vault'); earnBucks(PAYOUT.vault); api.addHeat(X.GVAULT.HEAT); G.msg = 'OPEN! +' + X.GVAULT.BONES; toast('The bank vault opens: +' + X.GVAULT.BONES + ' Bagabucks. The alarm is ringing!', '#ffd27a'); SFX.bell && SFX.bell(); G.vaultOpened = (G.vaultOpened || 0) + 1; }
         else if (res === 'done') G.msg = 'Already emptied today.';
         else { G.msg = lk.locked ? 'Too many tries. Alarm!' : 'Wrong code.'; if (lk.locked) api.addHeat(X.GVAULT.HEAT); SFX.beep && SFX.beep(150, 0.06, 0.3); }
         G.typed = '';

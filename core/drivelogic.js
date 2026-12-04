@@ -16,18 +16,29 @@ export const DRIVE = {
     L: 2.8, VMAX: CAR.VMAX, REV_MAX: CAR.REV_MAX, ACC: CAR.ACC, BRAKE: CAR.BRAKE, COAST: 1.3, ALAT: CAR.ALAT,
     STEER_MAX: 0.62, STEER_RATE: 2.0, STEER_BACK: 3.0, MAX_DT: 0.05,
     CIRCLES: [1.35, 0, -1.35], R: 1.08, BOUNCE: 0.25, SCRAPE: 0.9, MARGIN: 1.6,
-    BED_BACK: 1.1, DOOR: { SIDE: 1.1, FWD: 1.2, R: 0.6 }, RUN_V: 2.2, RUN_R: 1.15, RUN_AHEAD: 1.9,
+    BED_BACK: 1.1, DOOR: { SIDE: 1.1, FWD: 0.55, R: 0.6 }, DRIVER: { fwd: 0.55, side: 0.42, eye: 1.47 }, RUN_V: 2.2, RUN_R: 1.15, RUN_AHEAD: 1.9,
     RETURN_AFTER: 45, FAR: 40, MAX_COORD: 400, POSE_RATE: 8, POSE_SLACK: 1.5
 };
-// Parametry aut (rodzaj -> nadpisania DRIVE): różnią się wolniejszą jazdą, skrętem, rozmiarem i pokładem, ale NIGDY nie są szybsze ani bardziej gwałtowne niż limity jazdy swobodnej CAR (prędkość, przyspieszenie, boczne)
+// Kabina auta (jedno źródło dla modelu 3D w core/vehicles.js i dla testów): w to wchodzi gracz i SIEDZI (oczy na wysokości `DRIVER.eye` nad ziemią, `floor` + ok. 0,8 m), nad głową jest dach (`roof`).
+// w = szerokość, floor/roof/belt = podłoga kabiny, dach i dolna krawędź okna (m nad ziemią), z0..z1 = zakres kabiny wzdłuż auta (z>0 to przód), rear = tył (bed: paka, trunk: bagażnik, van: ładownia, deck: platforma, open: odkryty), front/back = końce auta.
+const cab = (w, floor, roof, z0, z1, belt, rear, front, back) => ({ w: w, floor: floor, roof: roof, z0: z0, z1: z1, belt: belt, rear: rear, front: front, back: back });
+// Parametry aut (rodzaj -> nadpisania DRIVE): różnią się wolniejszą jazdą, skrętem, rozmiarem i kabiną, ale NIGDY nie są szybsze ani bardziej gwałtowne niż limity jazdy swobodnej CAR (prędkość, przyspieszenie, boczne)
+// DRIVER: gdzie siedzi kierowca względem środka auta (fwd do przodu, side w lewo) i wysokość oczu; SEAT: miejsca pasażerów (back do tyłu, ujemne = przed środkiem; side w lewo, ujemne = po prawej); OPEN: auto bez szyb (buggy, motocykl), nie trzeba nic wybijać.
 export const SPECS = {
-    pickup: { SEAT: [{ back: 1.85, side: -0.3 }] },
-    patrol: { SEAT: [{ back: 1.85, side: -0.3 }] },   // patrolowy pickup policjantów-graczy: te same liczby co pickup
-    hauler: { L: 3.6, VMAX: 7.5, STEER_MAX: 0.5, STEER_RATE: 1.4, CIRCLES: [1.9, 0, -1.9], R: 1.15, BED_BACK: 1.5, DOOR: { SIDE: 1.25, FWD: 1.8, R: 0.6 }, DECK: 1.0, SEAT: [{ back: 2.4, side: -0.55 }, { back: 2.4, side: 0.55 }] },
-    buggy: { L: 2.2, STEER_MAX: 0.75, STEER_RATE: 2.4, STEER_BACK: 3.4, CIRCLES: [0.95, 0, -0.95], R: 0.9, BED_BACK: 0.7, DOOR: { SIDE: 0.95, FWD: 0.5, R: 0.6 }, RUN_AHEAD: 1.5, DECK: 0.5, SEAT: [{ back: 0.7, side: -0.6 }] },
-    moto: { L: 1.6, STEER_MAX: 0.65, STEER_RATE: 2.6, STEER_BACK: 3.6, CIRCLES: [0.7, -0.7], R: 0.55, BED_BACK: 0.3, DOOR: { SIDE: 0.6, FWD: 0.1, R: 0.55 }, RUN_AHEAD: 1.2, RUN_R: 0.8, DECK: 0.45, SEAT: [] }
+    pickup: { CAB: cab(1.9, 0.65, 1.78, -0.2, 1.2, 1.15, 'bed', 2.2, -2.2), DRIVER: { fwd: 0.55, side: 0.42, eye: 1.47 }, DOOR: { SIDE: 1.1, FWD: 0.55, R: 0.6 }, SEAT: [{ back: -0.55, side: -0.42 }] },
+    patrol: { CAB: cab(1.9, 0.65, 1.78, -0.2, 1.2, 1.15, 'bed', 2.2, -2.2), DRIVER: { fwd: 0.55, side: 0.42, eye: 1.47 }, DOOR: { SIDE: 1.1, FWD: 0.55, R: 0.6 }, SEAT: [{ back: -0.55, side: -0.42 }] },   // patrolowy pickup policjantów-graczy: te same liczby co pickup
+    hauler: { L: 3.6, VMAX: 7.5, STEER_MAX: 0.5, STEER_RATE: 1.4, CIRCLES: [1.9, 0, -1.9], R: 1.15, BED_BACK: 1.5, DOOR: { SIDE: 1.25, FWD: 2.2, R: 0.6 }, DECK: 1.0, CAB: cab(2.1, 0.75, 2.15, 1.45, 3.15, 1.4, 'deck', 3.15, -3.1), DRIVER: { fwd: 2.2, side: 0.55, eye: 1.55 }, SEAT: [{ back: -2.2, side: -0.55 }, { back: -2.2, side: 0 }] },
+    buggy: { L: 2.2, STEER_MAX: 0.75, STEER_RATE: 2.4, STEER_BACK: 3.4, CIRCLES: [0.95, 0, -0.95], R: 0.9, BED_BACK: 0.7, DOOR: { SIDE: 0.95, FWD: 0.15, R: 0.6 }, RUN_AHEAD: 1.5, DECK: 0.5, OPEN: true, DRIVER: { fwd: 0.15, side: 0.3, eye: 1.4 }, SEAT: [{ back: -0.15, side: -0.3 }] },
+    moto: { L: 1.6, STEER_MAX: 0.65, STEER_RATE: 2.6, STEER_BACK: 3.6, CIRCLES: [0.7, -0.7], R: 0.55, BED_BACK: 0.3, DOOR: { SIDE: 0.6, FWD: -0.1, R: 0.55 }, RUN_AHEAD: 1.2, RUN_R: 0.8, DECK: 0.45, OPEN: true, DRIVER: { fwd: -0.1, side: 0, eye: 1.55 }, SEAT: [] },
+    sedan: { L: 2.7, STEER_MAX: 0.66, STEER_RATE: 2.1, CIRCLES: [1.3, 0, -1.3], R: 1.0, BED_BACK: 0.9, DOOR: { SIDE: 1.05, FWD: 0.3, R: 0.6 }, DECK: 0.9, CAB: cab(1.8, 0.5, 1.58, -0.7, 0.9, 1.0, 'trunk', 2.1, -2.1), DRIVER: { fwd: 0.3, side: 0.4, eye: 1.3 }, SEAT: [{ back: -0.3, side: -0.4 }, { back: 0.4, side: 0.4 }, { back: 0.4, side: -0.4 }] },
+    sport: { L: 2.5, STEER_MAX: 0.7, STEER_RATE: 2.3, STEER_BACK: 3.2, CIRCLES: [1.2, 0, -1.2], R: 0.95, BED_BACK: 0.7, DOOR: { SIDE: 1.05, FWD: 0.25, R: 0.6 }, DECK: 0.7, CAB: cab(1.8, 0.38, 1.3, -0.3, 0.85, 0.8, 'trunk', 2.0, -1.95), DRIVER: { fwd: 0.25, side: 0.4, eye: 1.15 }, SEAT: [{ back: -0.25, side: -0.4 }] },
+    van: { L: 3.0, VMAX: 8.5, STEER_MAX: 0.55, STEER_RATE: 1.7, CIRCLES: [1.5, 0, -1.5], R: 1.1, BED_BACK: 1.0, DOOR: { SIDE: 1.1, FWD: 1.0, R: 0.6 }, DECK: 1.0, CAB: cab(1.9, 0.6, 1.98, 0.3, 1.6, 1.25, 'van', 2.4, -2.4), DRIVER: { fwd: 1.0, side: 0.42, eye: 1.42 }, SEAT: [{ back: -1.0, side: -0.42 }] },
+    jeep: { L: 2.4, STEER_MAX: 0.7, STEER_RATE: 2.2, STEER_BACK: 3.2, CIRCLES: [1.1, 0, -1.1], R: 1.0, BED_BACK: 0.8, DOOR: { SIDE: 1.05, FWD: 0.4, R: 0.6 }, DECK: 1.0, CAB: cab(1.8, 0.62, 1.95, -0.9, 0.9, 1.2, 'open', 1.9, -1.9), DRIVER: { fwd: 0.4, side: 0.4, eye: 1.42 }, SEAT: [{ back: -0.4, side: -0.4 }, { back: 0.5, side: 0.4 }, { back: 0.5, side: -0.4 }] }
 };
-for (const k of Object.keys(SPECS)) { SPECS[k] = Object.assign({}, DRIVE, { DECK: RIDE.BED_Y, SEAT: [] }, SPECS[k]); SPECS[k].SEATS = SPECS[k].SEAT.length; }
+for (const k of Object.keys(SPECS)) {
+    SPECS[k] = Object.assign({}, DRIVE, { DECK: RIDE.BED_Y, SEAT: [] }, SPECS[k]); SPECS[k].SEATS = SPECS[k].SEAT.length;
+    const c = SPECS[k].CAB; SPECS[k].WINDOW = c && !SPECS[k].OPEN ? { y: Math.round((c.belt + c.roof) / 2 * 100) / 100 } : null;   // środek okna kierowcy (to je wybija się dłonią)
+}
 export const specOf = (kind) => SPECS[kind] || SPECS.pickup;
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -46,10 +57,20 @@ export const steerLimit = (v, sp) => { const q = sp || DRIVE, a = Math.abs(v); r
 export const forward = (yaw) => ({ x: Math.sin(yaw), z: Math.cos(yaw) });
 const lateral = (yaw) => ({ x: Math.cos(yaw), z: -Math.sin(yaw) });   // w stronę lewej ręki kierowcy (jak wektor `s` klamek w vehiclelogic.js)
 export const circles = (car, sp) => { const q = sp || DRIVE, f = forward(car.yaw); return q.CIRCLES.map(d => ({ x: car.x + f.x * d, z: car.z + f.z * d, r: q.R })); };
-// Ciało gracza: przy tylnej osi (przesunięte do tyłu od środka auta)
-export const bodyPos = (car, sp) => { const q = sp || DRIVE, f = forward(car.yaw); return { x: car.x - f.x * q.BED_BACK, z: car.z - f.z * q.BED_BACK }; };
+// Ciało gracza: na fotelu kierowcy (DRIVER: do przodu i w lewo od środka auta); wysokość oczu to DRIVER.eye (core/vehicles.js sadza gracza tak, żeby jego głowa była tam)
+export const bodyPos = (car, sp) => { const q = sp || DRIVE, f = forward(car.yaw), s = lateral(car.yaw), d = q.DRIVER || DRIVE.DRIVER; return { x: car.x + f.x * d.fwd + s.x * d.side, z: car.z + f.z * d.fwd + s.z * d.side }; };
+// Wysokość oczu na fotelu (m nad ziemią), wspólna dla kierowcy i pasażerów
+export const eyeOf = (sp) => ((sp || DRIVE).DRIVER || DRIVE.DRIVER).eye;
 // Drzwi kierowcy (lewa strona, przy kabinie): dotknięcie dłonią zabiera gracza za kierownicę
 export const doorPoint = (car, sp) => { const q = sp || DRIVE, f = forward(car.yaw), s = lateral(car.yaw); return { x: car.x + s.x * q.DOOR.SIDE + f.x * q.DOOR.FWD, z: car.z + s.z * q.DOOR.SIDE + f.z * q.DOOR.FWD }; };
+// SZYBA KIEROWCY: zanim ktoś wsiądzie do skradzionego auta, musi wybić szybę (dłoń szybsza niż SMASH.SPEED w SMASH.R od środka okna; na komputerze klawisz H blisko okna). Auta odkryte (OPEN: buggy, motocykl) nie mają szyby.
+export const SMASH = { R: 0.65, SPEED: 1.8, DESK_R: 2.0 };
+export const needsSmash = (sp) => !!(sp && sp.WINDOW && !sp.OPEN);
+export const windowPoint = (car, sp) => { const q = sp || DRIVE, d = doorPoint(car, q); return { x: d.x, y: q.WINDOW ? q.WINDOW.y : 1.3, z: d.z }; };
+// Czy dłoń h ({ p:[x,y,z], speed }) trafia w okno auta: szybkie uderzenie blisko środka okna
+export const smashHit = (h, car, sp) => { if (!needsSmash(sp) || !h || !Array.isArray(h.p) || !fin(h.speed) || h.speed < SMASH.SPEED) return false; const w = windowPoint(car, sp); return Math.hypot(h.p[0] - w.x, h.p[1] - w.y, h.p[2] - w.z) <= SMASH.R; };
+// Wsiadanie przez okno: dłoń w otworze (na wysokości okna) w zasięgu drzwi; wolno dopiero po wybiciu szyby (albo w aucie odkrytym)
+export const reachIn = (h, car, sp) => { if (!h || !Array.isArray(h.p)) return false; const w = windowPoint(car, sp); return Math.hypot(h.p[0] - w.x, h.p[1] - (w.y - 0.25), h.p[2] - w.z) <= ((sp || DRIVE).DOOR.R + 0.1); };
 // PASAŻER: miejsca na pokładzie za kierowcą (SPEC.SEAT: odległość do tyłu od środka auta i przesunięcie w bok, ujemne = po prawej kierowcy); dotknięcie miejsca dłonią wsadza gracza (host sprawdza `boardCheck`)
 export const BOARD = { R: 3.4, V: 2, TOUCH_R: 0.7, MAX_AGE: 0.35 };
 export const seatPos = (car, sp, k) => { const q = sp || DRIVE, st = q.SEAT && q.SEAT[k]; if (!st) return null; const f = forward(car.yaw), s = lateral(car.yaw); return { x: car.x - f.x * st.back + s.x * st.side, z: car.z - f.z * st.back + s.z * st.side }; };
@@ -159,11 +180,11 @@ export function blendPose(cur, target, dt) {
 export function cleanFree(a, known) {
     if (!Array.isArray(a)) return [];
     const has = typeof known === 'function' ? known : (known instanceof Set ? (id) => known.has(id) : (id) => Array.isArray(known) && known.includes(id)), out = [], seen = new Set();
-    for (const e of a.slice(0, 12)) {
+    for (const e of a.slice(0, 24)) {
         if (!Array.isArray(e) || typeof e[0] !== 'string' || !has(e[0]) || seen.has(e[0])) continue;
         const p = cleanPose({ car: e[0], x: e[2], z: e[3], yaw: e[4], v: e[5] }); if (!p) continue;
         const drv = typeof e[1] === 'string' ? e[1].replace(/[^\w:.-]/g, '').slice(0, 48) : '';
-        const pass = Array.isArray(e[6]) ? e[6].slice(0, 2).map(q => typeof q === 'string' ? (q.replace(/[^\w:.-]/g, '').slice(0, 48) || null) : null) : [];
+        const pass = Array.isArray(e[6]) ? e[6].slice(0, 4).map(q => typeof q === 'string' ? (q.replace(/[^\w:.-]/g, '').slice(0, 48) || null) : null) : [];
         seen.add(e[0]); out.push({ car: p.car, driver: drv || null, pass: pass, hp: fin(e[7]) ? clamp(e[7], 0, 100) : 100, pose: { x: p.x, z: p.z, yaw: p.yaw, v: p.v } });
     }
     return out;

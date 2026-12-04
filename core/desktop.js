@@ -57,10 +57,10 @@ window.addEventListener('mousemove', (e) => {
 });
 
 const _o = new THREE.Vector3(), _q = new THREE.Quaternion();
-// Sterowanie autem z klawiatury (Scary GTA, swobodna jazda): W albo strzałka w górę = gaz, S albo w dół = hamulec i wsteczny, A i D albo strzałki = skręt, X = wysiądź
+// Sterowanie autem z klawiatury (Scary GTA, swobodna jazda): W albo strzałka w górę = gaz, S albo w dół = hamulec i wsteczny, A i D albo strzałki = skręt, X = wysiądź, H = uderzenie pięścią (przechodnie, szyba auta), G = rzut granatem
 export function driveKeys() {
     const g = keys.KeyW || keys.ArrowUp, b = keys.KeyS || keys.ArrowDown, l = keys.KeyA || keys.ArrowLeft, r = keys.KeyD || keys.ArrowRight;
-    return { gas: g ? 1 : 0, brake: b ? 1 : 0, steer: (r ? 1 : 0) - (l ? 1 : 0), exit: !!keys.KeyX };
+    return { gas: g ? 1 : 0, brake: b ? 1 : 0, steer: (r ? 1 : 0) - (l ? 1 : 0), exit: !!keys.KeyX, hit: !!keys.KeyH, grenade: !!keys.KeyG };
 }
 export function updateDesktop(dt) {
     const on = DESKTOP.enabled && !renderer.xr.isPresenting;

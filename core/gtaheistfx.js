@@ -8,7 +8,8 @@ import { THREE, L } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toast } from './terminal.js';
 import { addBones, dailyDate } from './economy.js';
-import { getGta, setGta } from './gtastore.js';
+import { getGta, setGta, earnBucks } from './gtastore.js';
+import { PAYOUT } from './ammulogic.js';
 import { touching } from './gtaprops.js';
 import * as H from './gtaheists.js';
 
@@ -33,7 +34,7 @@ export function createGtaHeists(o) {
             const gta = getGta(), today = dailyDate();
             if (!api.canPay()) { toast('Job done, but no payout during a mutator or a mode round', '#ffd27a'); return; }
             const r = H.claimHeist(gta, today, id);
-            if (r.ok) { setGta(r.gta); addBones(r.bones, H.HEIST.NAME[id] + ' job'); toast(H.HEIST.NAME[id] + ' robbed! +' + r.bones, '#9aff60'); } else toast('Already robbed today', '#ffd27a');
+            if (r.ok) { setGta(r.gta); addBones(r.bones, H.HEIST.NAME[id] + ' job'); earnBucks(id === 'jewelry' ? PAYOUT.jewel : PAYOUT.gas); toast(H.HEIST.NAME[id] + ' robbed! +' + r.bones, '#9aff60'); } else toast('Already robbed today', '#ffd27a');
         }
     }
     function update(dt, clock) {

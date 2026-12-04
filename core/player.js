@@ -11,7 +11,7 @@ import { buzz } from './haptics.js';
 import { MOD, BOOST_MULT, FLY_SPEED, PERSONAL, capMul } from './modstate.js';   // BagaBooModMenu: boost, fly, noclip i size (domyślnie wyłączone)
 import { SPEC } from './spectatelogic.js';
 import { TUT } from './tutoriallogic.js';
-import { newDive, diveStep } from './divelogic.js';
+import { newDive, diveStep, slideSpeed, slideVy } from './divelogic.js';
 import { glideK, GLIDE, isUpright } from './glidelogic.js';
 
 const radius = 0.35, gorillaStanceOffset = 0.35;   // widok wyżej, bo długie ręce goryla i tak sięgają podłogi
@@ -28,8 +28,7 @@ const ARM_SCALE = 1.55, SHOULDER_DROP = 0.25;
 const SLIDE_CROUCH = 0.4;     // przykucnięcie: głowa o tyle niżej niż zwykle (m) = pozycja do ślizgu (działa dla niskich i wysokich graczy)
 const SLIDE_MIN_SPEED = 2.2;  // minimalna prędkość, żeby zacząć ślizg (m/s)
 const SLIDE_STOP_SPEED = 0.7; // poniżej tej prędkości ślizg się kończy
-const SLIDE_BOOST = 1.2;      // przyspieszenie na wejściu w ślizg
-const SLIDE_DRAG = 0.35;      // hamowanie w ślizgu (ułamek prędkości na sekundę)
+const SLIDE_BOOST = 1.1;      // przyspieszenie na wejściu w ślizg
 const SLIDE_PADDLE = 0.25;    // ile ruchu dłoni po podłodze dodaje się w ślizgu
 const MIN_JUMP_SPEED = 0.3;   // wolniejsze ruchy nie wyrzucają gracza
 const VEL_HISTORY = 3;        // z ilu ostatnich klatek liczona jest prędkość wyrzutu
@@ -57,6 +56,9 @@ export function buildHands(look) {
     hands.L = createRealHand(true, look); hands.R = createRealHand(false, look);
     scene.add(hands.L); scene.add(hands.R);
 }
+// Wysokość ciała (środka kuli), przy której oczy gracza są na wysokości `eyeY` nad podłogą: siedzenie w aucie zamiast stania na pokładzie (ten sam wzór co obserwator w updatePlayer).
+// W VR kamera jest śledzona fizycznie, więc to przesuwa całą platformę w dół; gracz siedzi, jeśli i fizycznie się ugnie, a jeśli stoi, to jego głowa i tak jest na tej wysokości względem fotela.
+export function seatBodyY(eyeY) { return eyeY - camera.position.y * MOD.size + radius + gorillaStanceOffset * MOD.size; }
 export function setPlayerPosition(x, y, z) {
     playerBody.position.set(x, y, z); playerBody.velocity.set(0, 0, 0);
     prevLocal[0].set(0, 0, 0); prevLocal[1].set(0, 0, 0);
@@ -86,7 +88,7 @@ function updateSlide(p, v) {
         }
     } else {
         slideAir = grounded ? 0 : slideAir + 1 / 90;
-        if (head > standRef - SLIDE_CROUCH + 0.12 || sp < SLIDE_STOP_SPEED || slideAir > 0.35) sliding = false;
+        if (head > standRef - SLIDE_CROUCH + 0.12 || sp < SLIDE_STOP_SPEED || slideAir > 0.2) sliding = false;
         else if (simTime - slideBuzz > 0.15) { slideBuzz = simTime; buzz('both', 0.12 + Math.min(0.3, sp * 0.04), 60); }   // drżenie podłogi pod brzuchem
     }
     playerRig.userData.sliding = sliding;   // inni gracze widzą, że leżysz na brzuchu
@@ -199,7 +201,7 @@ world.addEventListener('postStep', () => {
     grounded = false;
     for (const o of L.obstacles) if (sphereVsBox(p.x, p.y, p.z, radius + 0.03, o.box3) && hit.ny > 0.5) { grounded = true; break; }
     updateSlide(p, v);
-    if (sliding) { const k = Math.exp(-SLIDE_DRAG / 90); v.x *= k; v.z *= k; }   // ślizg: prawie bez tarcia
+    if (sliding) { const sp0 = Math.hypot(v.x, v.z), sp1 = slideSpeed(sp0, 1 / 90); if (sp0 > 1e-6) { const k = sp1 / sp0; v.x *= k; v.z *= k; } v.y = slideVy(v.y); }   // ślizg: tarcie o podłogę (core/divelogic.js) i brak wybicia w górę
     else if (grounded && !ropeConstraint && !external.move && !handPushing) {   // dłoń na powierzchni steruje ruchem sama, bez tarcia
         const running = simTime - lastPushTime < MOMENTUM_TIME;
         const glide = !running && renderer.xr.isPresenting && SETTINGS.glide !== false && !L.noGlide && !L.noSlide && !MOD.fly && isUpright(camera.position.y, standRef);   // wyprostowany: delikatny poślizg (core/glidelogic.js), kucanie i dłoń na powierzchni bez zmian

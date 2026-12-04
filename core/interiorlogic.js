@@ -5,7 +5,7 @@
 // Testy: tests/logic.mjs (blok "wnętrza"), w przeglądarce tests/interiors.mjs.
 // ==========================================
 import { CITY, INTERIORS, hollowBoxes, cityWithInteriors, buildCity, bagSpots, hideSpots, SAFEHOUSES, RAILS } from './citylayout.js';
-export const LIGHT = { casino: [0xff4adf, 14, 13], motel: [0xff8a50, 9, 10], shop: [0xffd890, 11, 12], warehouse: [0xc8e0ff, 11, 15] };   // kolor, moc, zasięg światła w środku (jedno na wnętrze, tworzone przy budowie)
+export const LIGHT = { casino: [0xff4adf, 14, 13], motel: [0xff8a50, 9, 10], shop: [0xffd890, 11, 12], warehouse: [0xc8e0ff, 11, 15], ammu: [0xff7a3a, 12, 13] };   // kolor, moc, zasięg światła w środku (jedno na wnętrze, tworzone przy budowie)
 // Ramka lokalna: rect(u0, u1, v0, v1) -> prostokąt świata; D = głębokość wnętrza, W = szerokość
 export function frame(b, door) {
     const t = CITY.WALL_T, x0 = b.x0 + t, x1 = b.x1 - t, z0 = b.z0 + t, z1 = b.z1 - t, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, ns = door === 'N' || door === 'S';
@@ -34,6 +34,11 @@ export function furniture(b) {
         put(1.5, 6.5, -3.6, -2.6, 0, 2.0, [0.5, 0.35, 0.2], true); put(1.5, 6.5, 2.6, 3.6, 0, 2.0, [0.5, 0.35, 0.2], true);   // regały
         put(7.0, 7.9, -3.0, 1.5, 0, 1.1, [0.55, 0.45, 0.3], true);                                              // lada
         put(8.0, 8.6, 3.2, 4.2, 0, 1.2, [0.3, 0.32, 0.36], true);                                              // sejf na zapleczu
+    } else if (it.kind === 'ammu') {
+        put(0, D, -H, H, 0, 0.03, [0.18, 0.18, 0.2], false);                                                     // betonowa podłoga
+        for (const s of [-1, 1]) { const v0 = s < 0 ? -H + 0.1 : H - 0.6, v1 = s < 0 ? -H + 0.6 : H - 0.1; put(1.4, 6.0, v0, v1, 0, 2.2, [0.28, 0.18, 0.1], true); }   // regały z bronią przy bocznych ścianach
+        put(D - 1.6, D - 0.9, -2.8, 2.8, 0, 1.1, [0.22, 0.22, 0.28], true);                                      // lada (za nią tablica ze sprzedażą)
+        put(2.4, 3.6, -1.8, -0.6, 0, 0.9, [0.45, 0.4, 0.15], true);                                              // skrzynia z amunicją
     } else if (it.kind === 'warehouse') {
         put(0, D, -H, H, 0, 0.03, [0.3, 0.3, 0.3], false);
         put(2.0, 3.5, -4.3, -2.8, 0, 1.5, [0.55, 0.38, 0.18], true); put(2.0, 3.5, -4.3, -2.8, 1.5, 3.0, [0.5, 0.35, 0.16], true);   // stos skrzyń (do wspinania)
@@ -54,7 +59,7 @@ export function interiorProblems() {
     const bags = bagSpots(B), hides = hideSpots(), railPts = RAILS.flatMap(r => [r.A, r.B]);
     for (const b of ins) {
         const it = INTERIORS[b.id], k = +b.id.split(',')[2], outer = k === 0 ? ['N', 'W'] : k === 1 ? ['N', 'E'] : k === 2 ? ['S', 'W'] : ['S', 'E'];
-        if (b.name || b.hollow.door !== it.door) bad.push(b.id + ': bad interior record');
+        if ((b.name && b.name !== 'ammu') || b.hollow.door !== it.door) bad.push(b.id + ': bad interior record');
         if (!outer.includes(it.door)) bad.push(b.id + ': the door faces an alley, not a street');
         const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, out = it.door === 'N' ? { x: cx, z: b.z0 - 2 } : it.door === 'S' ? { x: cx, z: b.z1 + 2 } : it.door === 'W' ? { x: b.x0 - 2, z: cz } : { x: b.x1 + 2, z: cz };
         if (out.x < CITY.X0 + 6 || out.x > CITY.X1 - 6 || out.z < CITY.Z0 + 6 || out.z > CITY.Z1 - 6) bad.push(b.id + ': the door opens at the map edge');

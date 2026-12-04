@@ -9,7 +9,7 @@
 // ==========================================
 import { THREE, L } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { playerBody, releaseAll, gripDown, turnRig } from './player.js';
+import { playerBody, releaseAll, gripDown, turnRig, seatBodyY } from './player.js';
 import { newAlign, alignStep } from './alignlogic.js';
 import * as CD from './cardamage.js';
 import { touching } from './gtaprops.js';
@@ -46,8 +46,28 @@ function motoGeometry(col) {
 function patrolGeometry() {
     const bar = mergeGeometries([box(0.55, 0.16, 0.4, -0.38, 2.03, 1.25, [3.0, 0.2, 0.2]), box(0.55, 0.16, 0.4, 0.38, 2.03, 1.25, [0.2, 0.45, 3.0]), box(1.9, 0.05, 0.1, 0, 1.97, 1.25, [0.05, 0.05, 0.08])]), base = carGeometry([0.05, 0.07, 0.16]), g = mergeGeometries([base, bar]); bar.dispose(); base.dispose(); return g;
 }
-const BODY2 = { hauler: [0.85, 0.45, 0.1], buggy: [0.65, 0.85, 0.15], moto: [0.1, 0.1, 0.12], moto2: [0.5, 0.05, 0.05] };
+// Auto z kabiny (SPEC.CAB jest jedynym źródłem wymiarów: ten sam kształt, w którym siedzi gracz): podwozie, maska, tył (bagażnik, ładownia albo odkryty), słupki, dach i szkło. Lewy bok kabiny zostaje otwarty: tam jest wybijana szyba kierowcy (osobna tafla).
+function cabGeometry(kind, col) {
+    const q = DL.SPECS[kind], c = q.CAB, hw = c.w / 2, dark = [0.06, 0.06, 0.08], glass = [0.08, 0.14, 0.2], tr = c.floor + 0.02, hood = Math.max(0.2, c.belt - c.floor - 0.12), parts = [];
+    parts.push(box(c.w, 0.28, c.front - c.back, 0, c.floor - 0.14, (c.front + c.back) / 2, dark));   // podwozie
+    parts.push(box(c.w, c.belt - c.floor, c.z1 - c.z0, 0, (c.floor + c.belt) / 2, (c.z0 + c.z1) / 2, col));   // dolna część kabiny
+    parts.push(box(c.w, hood, c.front - c.z1, 0, tr + hood / 2, (c.z1 + c.front) / 2, col));   // maska
+    if (c.rear === 'van') parts.push(box(c.w, c.roof - c.floor, c.z0 - c.back, 0, (c.floor + c.roof) / 2, (c.z0 + c.back) / 2, col));
+    else if (c.rear === 'open') { parts.push(box(c.w, 0.3, c.z0 - c.back, 0, tr + 0.15, (c.z0 + c.back) / 2, col)); parts.push(box(c.w, 0.06, 0.06, 0, c.roof, c.z0 + 0.05, dark), box(0.06, 0.06, c.z1 - c.z0, hw - 0.04, c.roof, (c.z0 + c.z1) / 2, dark), box(0.06, 0.06, c.z1 - c.z0, -hw + 0.04, c.roof, (c.z0 + c.z1) / 2, dark)); }
+    else parts.push(box(c.w, hood, c.z0 - c.back, 0, tr + hood / 2, (c.z0 + c.back) / 2, col));   // bagażnik
+    if (c.rear !== 'open') parts.push(box(c.w, 0.08, c.z1 - c.z0, 0, c.roof, (c.z0 + c.z1) / 2, col));   // dach
+    else parts.push(box(c.w, 0.06, 0.06, 0, c.roof, c.z1, dark));
+    for (const sx of [-1, 1]) for (const z of [c.z0, c.z1]) parts.push(box(0.07, c.roof - c.belt, 0.07, sx * (hw - 0.04), (c.belt + c.roof) / 2, z, col));   // słupki
+    parts.push(box(c.w - 0.14, c.roof - c.belt - 0.1, 0.05, 0, (c.belt + c.roof) / 2, c.z1, glass));   // przednia szyba
+    if (c.rear !== 'open') parts.push(box(c.w - 0.14, c.roof - c.belt - 0.1, 0.05, 0, (c.belt + c.roof) / 2, c.z0, glass));   // tylna szyba
+    if (c.rear !== 'open') parts.push(box(0.05, c.roof - c.belt - 0.1, c.z1 - c.z0 - 0.12, -(hw - 0.04), (c.belt + c.roof) / 2, (c.z0 + c.z1) / 2, glass));   // prawy bok: szkło (lewy: wybijana szyba)
+    const ws = q.CIRCLES[0], we = q.CIRCLES[q.CIRCLES.length - 1];
+    for (const sx of [-1, 1]) { parts.push(box(0.3, 0.14, 0.06, sx * (hw - 0.35), tr + hood * 0.6, c.front, [3, 3, 2.2])); parts.push(box(0.3, 0.12, 0.06, sx * (hw - 0.3), tr + hood * 0.6, c.back, [2.4, 0.2, 0.2])); for (const z of [ws, we]) parts.push(wheel(0.38, 0.26, sx * (hw - 0.02), 0.38, z)); }
+    return mergeGeometries(parts);
+}
+const BODY2 = { hauler: [0.85, 0.45, 0.1], buggy: [0.65, 0.85, 0.15], moto: [0.1, 0.1, 0.12], moto2: [0.5, 0.05, 0.05], sedan1: [0.7, 0.7, 0.72], sedan2: [0.15, 0.3, 0.6], sedan3: [0.55, 0.12, 0.12], sport1: [0.95, 0.75, 0.05], sport2: [0.05, 0.85, 0.75], van1: [0.85, 0.85, 0.8], jeep1: [0.2, 0.4, 0.2], jeep2: [0.55, 0.45, 0.25] };
 const GEO = { hauler: haulerGeometry, buggy: buggyGeometry, moto: motoGeometry, moto2: motoGeometry, patrol1: patrolGeometry, patrol2: patrolGeometry };
+for (const f of VL.FREE_CARS) if (!GEO[f.id] && DL.SPECS[f.kind] && DL.SPECS[f.kind].CAB && f.kind !== 'pickup' && f.kind !== 'hauler' && f.kind !== 'patrol') GEO[f.id] = (col) => cabGeometry(f.kind, col);
 function carGeometry(col) {
     const dark = [0.06, 0.06, 0.08], glass = [0.08, 0.14, 0.2], parts = [box(2.0, 0.55, 4.4, 0, 0.65, 0, col), box(1.9, 0.75, 1.5, 0, 1.2, 1.25, col), box(1.7, 0.4, 0.06, 0, 1.3, 2.02, glass), box(1.8, 0.1, 2.3, 0, 0.95, -1.15, dark)];
     for (const sx of [-0.95, 0.95]) parts.push(box(0.08, 0.35, 2.3, sx, 1.1, -1.15, col));
@@ -60,19 +80,33 @@ function carGeometry(col) {
 export function createVehicles(api) {
     const G = { geos: [], mats: [], cars: [], ride: null, drv: null, pass: null, lastReq: -9, hold: 0, arrived: false, boards: 0, dismounts: 0, bumps: 0, ranOver: 0, lastPose: 0 };
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.5 }); G.mats.push(mat);
+    // SZYBA: cienka tafla w oknie kierowcy każdego auta z kabiną (OPEN: buggy i motocykl jej nie mają); wybita pięścią znika, a odłamki lecą z jednej instancjonowanej siatki (+1 wywołanie rysowania)
+    const paneGeo = new THREE.PlaneGeometry(0.85, 0.42); paneGeo.rotateY(Math.PI / 2); G.geos.push(paneGeo);
+    const paneMat = new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false }); G.mats.push(paneMat);
+    const addPane = (car) => { if (!DL.needsSmash(car.spec)) return; const q = car.spec, p = new THREE.Mesh(paneGeo, paneMat); p.position.set(q.DOOR.SIDE - 0.2, q.WINDOW.y, q.DOOR.FWD); car.m.add(p); car.pane = p; car.broken = false; };
+    const SH_N = 28, shardGeo = new THREE.BoxGeometry(0.05, 0.05, 0.012); G.geos.push(shardGeo);
+    const shardMat = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.7, roughness: 0.1, metalness: 0.3 }); G.mats.push(shardMat);
+    const shards = new THREE.InstancedMesh(shardGeo, shardMat, SH_N); shards.frustumCulled = false; shards.count = 0; L.root.add(shards); G.shards = { mesh: shards, list: [] };
+    const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _sc = new THREE.Vector3(1, 1, 1);
+    G.burst = (x, y, z) => { const sl = G.shards.list; for (let i = 0; i < SH_N && sl.length < SH_N; i++) sl.push({ x: x, y: y + (Math.random() - 0.5) * 0.3, z: z, vx: (Math.random() - 0.5) * 2.4, vy: 0.6 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 2.4, rx: Math.random() * 6, ry: Math.random() * 6, t: 0 }); };
+    const stepShards = (dt) => {
+        const sl = G.shards.list; for (let i = sl.length - 1; i >= 0; i--) { const q = sl[i]; q.t += dt; q.vy -= 9.8 * dt; q.x += q.vx * dt; q.y = Math.max(0.03, q.y + q.vy * dt); q.z += q.vz * dt; q.rx += dt * 5; if (q.y <= 0.03) { q.vy = 0; q.vx *= 0.8; q.vz *= 0.8; } if (q.t > 2.2) sl.splice(i, 1); }
+        for (let i = 0; i < sl.length; i++) { const q = sl[i]; _e.set(q.rx, q.ry, 0); _q.setFromEuler(_e); _p.set(q.x, q.y, q.z); _m4.compose(_p, _q, _sc); shards.setMatrixAt(i, _m4); } shards.count = sl.length; shards.instanceMatrix.needsUpdate = true;
+    };
     for (const v of VL.VEHICLES) {
         const g = carGeometry(BODY[v.id] || [0.5, 0.5, 0.5]); G.geos.push(g);
         const m = new THREE.Mesh(g, mat); const pp = VL.parkedPose(v.id); m.position.set(pp.x, 0, pp.z); m.rotation.y = pp.yaw; L.root.add(m);
-        G.cars.push({ id: v.id, m: m, handles: VL.handlePoints(v.id), yaw: pp.yaw, free: null, spec: DL.specOf('pickup') });
+        const c0 = { id: v.id, m: m, handles: VL.handlePoints(v.id), yaw: pp.yaw, free: null, spec: DL.specOf('pickup') }; G.cars.push(c0); addPane(c0);
     }
     for (const v of VL.FREE_CARS) {   // auta tylko do swobodnej jazdy: bez klamek jazdy po szynach
         const g = GEO[v.id](BODY2[v.id]); G.geos.push(g);
         const m = new THREE.Mesh(g, mat); m.position.set(v.park.x, 0, v.park.z); m.rotation.y = v.park.yaw; L.root.add(m);
-        G.cars.push({ id: v.id, m: m, handles: [], yaw: v.park.yaw, free: null, spec: DL.specOf(v.kind) });
+        const c1 = { id: v.id, m: m, handles: [], yaw: v.park.yaw, free: null, spec: DL.specOf(v.kind) }; G.cars.push(c1); addPane(c1);
     }
     // fleet: tablica { id, occ, route, t0 } od poziomu; c: { clock }
     G.update = (dt, fleet) => {
-        const now = api.clock(); let mine = null;
+        const now = api.clock(); let mine = null; stepShards(Math.min(dt, 0.05));
+        const hands = api.hands ? api.hands() : [];
         for (const car of G.cars) {
             const f = fleet.find(q => q.id === car.id), ride = f && f.occ ? VL.rideFor(f) : null;
             if (ride) {
@@ -83,12 +117,14 @@ export function createVehicles(api) {
                 const fr = car.free; if (fr.remote && fr.target) fr.pose = DL.blendPose(fr.pose, fr.target, dt);
                 car.m.position.set(fr.pose.x, 0, fr.pose.z); car.yaw = fr.pose.yaw; car.m.rotation.y = fr.pose.yaw;
                 if (fr.remote && fr.driver && api.drive.onRunOver) { const sp = DL.runOverSpot(fr.pose, car.spec); if (sp) api.drive.onRunOver(sp.x, sp.z, sp.r, fr.pose.yaw, true); }   // cudze auto też potrąca MOICH (lokalnych) przechodniów: każdy klient przetwarza to, co widzi (jak strzały)
-                if (!fr.driver && (!fr.remote || (api.drive.auth && api.drive.auth()))) { const r = DL.returnStep(fr.idle, dt, false, G.playerDist ? G.playerDist(fr.pose.x, fr.pose.z) : 0); fr.idle = r.idle; if (r.back) car.free = null; }
+                if (!fr.driver && (!fr.remote || (api.drive.auth && api.drive.auth()))) { const r = DL.returnStep(fr.idle, dt, false, G.playerDist ? G.playerDist(fr.pose.x, fr.pose.z) : 0); fr.idle = r.idle; if (r.back) { car.free = null; if (car.pane) { car.pane.visible = true; car.broken = false; } } }
             } else { const pp = VL.parkedPose(car.id); car.m.position.set(pp.x, 0, pp.z); car.yaw = pp.yaw; car.m.rotation.y = pp.yaw; }
             // start jazdy po szynach: dotknięcie klamki wolnego auta stojącego na miejscu parkowania (rzadkie żądania); drzwi kierowcy: swobodna jazda
             if (!mine && !G.ride && !G.drv && (!f || !f.occ) && now - G.lastReq > 1) {
                 if (!car.free) for (const h of car.handles) if (touching(h.x, h.y, h.z, VL.RIDE.HANDLE_R)) { G.lastReq = now; api.requestStart(car.id, h.route); break; }
-                if (now - G.lastReq > 1 && api.drive && (!car.free || !car.free.driver)) { const dp = DL.doorPoint(car.free ? car.free.pose : VL.parkedPose(car.id), car.spec); if (touching(dp.x, 1.0, dp.z, DL.DRIVE.DOOR.R)) { G.lastReq = now; api.drive.requestFree(car.id); } }
+                const cp = car.free ? car.free.pose : VL.parkedPose(car.id);
+                if (car.pane && !car.broken && !G.drv && !G.pass) for (const h of hands) if (DL.smashHit(h, cp, car.spec)) { car.broken = true; car.pane.visible = false; const w = DL.windowPoint(cp, car.spec); G.burst(w.x, w.y, w.z); G.smashes = (G.smashes || 0) + 1; if (api.drive.onSmash) api.drive.onSmash(car.id, w.x, w.y, w.z); break; }   // szyba: najpierw trzeba ją wybić
+                if (now - G.lastReq > 1 && api.drive && (!car.free || !car.free.driver) && (!DL.needsSmash(car.spec) || car.broken)) { const dp = DL.doorPoint(cp, car.spec); if (touching(dp.x, 1.0, dp.z, DL.DRIVE.DOOR.R) || (hands.some(h => DL.reachIn(h, cp, car.spec)) && car.broken)) { G.lastReq = now; api.drive.requestFree(car.id); } }
             }
         }
         // PASAŻER: dotknięcie wolnego miejsca na pokładzie auta z kierowcą (host sprawdza `DL.boardCheck`)
@@ -109,7 +145,7 @@ export function createVehicles(api) {
             // ciało: dochodzi do punktu przy tylnej osi; zwykła jazda to różnica rzędu milimetrów, a po uderzeniu (auto stanęło) ciało gładko hamuje zamiast stanąć w jednej klatce
             const tgt = DL.bodyPos(d.st, d.spec), px = d.shown.x + d.vx * step, pz = d.shown.z + d.vz * step, ex = tgt.x - px, ez = tgt.z - pz, big = Math.hypot(ex, ez) > 0.03, al = big ? 1 - Math.exp(-step / 0.18) : 1;
             const nx = px + ex * al, nz = pz + ez * al; d.vx = (nx - d.shown.x) / Math.max(step, 1e-3); d.vz = (nz - d.shown.z) / Math.max(step, 1e-3); d.shown.x = nx; d.shown.z = nz;
-            playerBody.position.set(nx, d.spec.DECK + 1.0, nz); playerBody.velocity.set(d.vx, 0, d.vz);
+            playerBody.position.set(nx, seatBodyY(DL.eyeOf(d.spec)), nz); playerBody.velocity.set(d.vx, 0, d.vz);
             d.hold = gripDown(0) && gripDown(1) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.DISMOUNT_HOLD || (api.drive.wantExit && api.drive.wantExit())) { G.dismounts++; G.endFree(); }
             else if (api.drive.onPose && now - G.lastPose > 1 / DL.DRIVE.POSE_RATE) { G.lastPose = now; api.drive.onPose({ car: d.car, x: d.st.x, z: d.st.z, yaw: d.st.yaw, v: d.st.v, hp: car && car.free ? car.free.hp : CD.HP }); }
         }
@@ -121,7 +157,7 @@ export function createVehicles(api) {
                 const step = Math.min(dt, 0.1), base = fr.target ? DL.extrapolate(fr.target, now - (fr.tAt || now)) : fr.pose, seat = DL.seatPos(base, car.spec, d.k);
                 const px = d.shown.x + d.vx * step, pz = d.shown.z + d.vz * step, ex = seat.x - px, ez = seat.z - pz, big = Math.hypot(ex, ez) > 0.03, al = big ? 1 - Math.exp(-step / 0.18) : 1;
                 const nx = px + ex * al, nz = pz + ez * al; d.vx = (nx - d.shown.x) / Math.max(step, 1e-3); d.vz = (nz - d.shown.z) / Math.max(step, 1e-3); d.shown.x = nx; d.shown.z = nz;
-                playerBody.position.set(nx, car.spec.DECK + 1.0, nz); playerBody.velocity.set(d.vx, 0, d.vz);
+                playerBody.position.set(nx, seatBodyY(DL.eyeOf(car.spec) - 0.05), nz); playerBody.velocity.set(d.vx, 0, d.vz);
                 d.hold = gripDown(0) && gripDown(1) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.DISMOUNT_HOLD || (api.drive.wantExit && api.drive.wantExit())) G.endPass(true);
             }
         }
@@ -179,7 +215,7 @@ export function createVehicles(api) {
     G.beginPass = (carId) => {   // wołane po zatwierdzeniu miejsca (solo i host od razu, gość po migawce z moim id)
         const car = G.cars.find(c => c.id === carId); if (!car || !car.free || G.drv || G.ride || G.pass) return false; const k = car.free.pass.indexOf(api.myKey); if (k < 0) return false;
         releaseAll(); const base = car.free.target ? DL.extrapolate(car.free.target, api.clock() - (car.free.tAt || api.clock())) : car.free.pose, seat = DL.seatPos(base, car.spec, k);
-        G.pass = { car: carId, k: k, shown: { x: seat.x, z: seat.z }, vx: 0, vz: 0, hold: 0 }; playerBody.position.set(seat.x, car.spec.DECK + 1.0, seat.z); if (api.drive.onPassStart) api.drive.onPassStart(carId); return true;
+        G.pass = { car: carId, k: k, shown: { x: seat.x, z: seat.z }, vx: 0, vz: 0, hold: 0 }; playerBody.position.set(seat.x, seatBodyY(DL.eyeOf(car.spec) - 0.05), seat.z); if (api.drive.onPassStart) api.drive.onPassStart(carId); return true;
     };
     G.endPass = (notify) => {   // zejście na ziemię po prawej stronie auta (notify: sam wysiadłem; false: host odebrał miejsce)
         if (!G.pass) return; const d = G.pass, car = G.cars.find(c => c.id === d.car); G.pass = null;
@@ -195,6 +231,6 @@ export function createVehicles(api) {
     G.playerDist = (x, z) => Math.hypot(playerBody.position.x - x, playerBody.position.z - z);   // odległość gracza od punktu (porzucone auto wraca, gdy gracz jest daleko)
     G.riding = () => !!G.ride;
     G.debug = () => ({ hps: G.cars.filter(c => c.free).map(c => [c.id, +c.free.hp.toFixed(1)]), turns: G.turns || 0, passing: G.passInfo(), pass: G.cars.filter(c => c.free && c.free.pass.some(Boolean)).map(c => [c.id, c.free.pass.slice()]), driving: !!G.drv, drive: G.drv ? { car: G.drv.car, x: +G.drv.st.x.toFixed(2), z: +G.drv.st.z.toFixed(2), yaw: +G.drv.st.yaw.toFixed(3), v: +G.drv.st.v.toFixed(2), steer: +G.drv.st.steer.toFixed(3) } : null, bumps: G.bumps, ranOver: G.ranOver, free: G.cars.filter(c => c.free).map(c => [c.id, +c.free.pose.x.toFixed(1), +c.free.pose.z.toFixed(1), c.free.driver, c.free.remote, +(c.free.target || c.free.pose).x.toFixed(2), +(c.free.target || c.free.pose).z.toFixed(2)]), riding: !!G.ride, boards: G.boards, dismounts: G.dismounts, cars: G.cars.map(c => [c.id, +c.m.position.x.toFixed(1), +c.m.position.z.toFixed(1)]), speed: G.ride ? +G.ride.pose.speed.toFixed(2) : 0 });
-    G.dispose = () => { for (const c of G.cars) c.m.removeFromParent(); for (const g of G.geos) g.dispose(); for (const m of G.mats) m.dispose(); };
+    G.dispose = () => { G.shards.mesh.removeFromParent(); G.shards.mesh.dispose(); for (const c of G.cars) c.m.removeFromParent(); for (const g of G.geos) g.dispose(); for (const m of G.mats) m.dispose(); };
     return G;
 }

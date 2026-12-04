@@ -6,11 +6,12 @@
 // Reguły ruchu (po zmianie tempa gracza na 1,15): ulice >= 12 m, zaułki <= 5 m, ściany budynków śliskie (GRIP), wspinaczka tylko po rusztowaniach (SCAFFOLD).
 // ==========================================
 export const CITY = {
-    X0: -80, X1: 80, Z0: -75, Z1: 75, GX: -69, GZ: -70, PITCH: 38, BLOCK: 24, COLS: 4, ROWS: 3, LOT: 10, ALLEY: 4, STREET: 14,
+    X0: -80, X1: 160, Z0: -75, Z1: 75, GX: -69, GZ: -70, PITCH: 38, BLOCK: 24, COLS: 6, COLS_BASE: 4, ROWS: 3, LOT: 10, ALLEY: 4, STREET: 14,
     MAX_H: 48, BLV: [30, 50], BEACH_Z: 50, SEA_Z: 58, PIER: { x: 0, z0: 52, z1: 72, w: 5 }, VIS_R: 85, GRIP: 0.3, WALL_T: 0.6, DOOR_W: 3.2,
     SPAWN: [0, 1, 56], EXIT: [0, 0, 70], EXIT_R: 3.2
 };
-export const ROLES = [['downtown', 'downtown', 'casino', 'casino'], ['old', 'old', 'motel', 'industrial'], ['marina', 'plaza', 'motel', 'warehouse']];
+// Cztery pierwsze kolumny to dawne miasto (160 x 150 m), dwie ostatnie to WSCHODNIA DZIELNICA (razem 240 x 150 m = 1,5x dawnej powierzchni): osobny generator losowy (patrz buildCity), więc dawne budynki się nie zmieniły.
+export const ROLES = [['downtown', 'downtown', 'casino', 'casino', 'downtown', 'industrial'], ['old', 'old', 'motel', 'industrial', 'casino', 'old'], ['marina', 'plaza', 'motel', 'warehouse', 'warehouse', 'plaza']];
 export const ROLE_H = { downtown: [22, 44], casino: [9, 16], old: [8, 14], motel: [6, 9], industrial: [8, 12], warehouse: [7, 9], plaza: [4, 5], marina: [3, 4] };
 // Kwartał (i, j): prostokąt i środek
 export const blockRect = (i, j) => { const x0 = CITY.GX + CITY.PITCH * i, z0 = CITY.GZ + CITY.PITCH * j; return { x0: x0, x1: x0 + CITY.BLOCK, z0: z0, z1: z0 + CITY.BLOCK }; };
@@ -23,7 +24,8 @@ export const SPECIAL = {
     '2,0,0': { name: 'casino', h: 46, scaffold: { face: 'S' }, bag: 'casino', roofBag: true },
     '1,1,0': { name: 'jewelry', h: 8, hollow: { door: 'S', baseH: 8 }, bag: 'jewelry' },
     '3,1,0': { name: 'gas', h: 5, hollow: { door: 'W', baseH: 5 }, bag: 'gas' },
-    '3,0,3': { name: 'radio', h: 42, scaffold: { face: 'W' }, bag: 'radio', roofBag: true, tower: true }
+    '3,0,3': { name: 'radio', h: 42, scaffold: { face: 'W' }, bag: 'radio', roofBag: true, tower: true },
+    '4,1,0': { name: 'ammu', h: 6, hollow: { door: 'W', baseH: 5 } }   // AMMU-NATION (wschodnia dzielnica): sklep z bronią, wnętrze w INTERIORS; bez torby
 };
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // Wnętrza (core/interiorlogic.js): tabela po ID ISTNIEJĄCYCH budynków, stosowana PO buildCity (buildCity(1337) zostaje bez zmian bajt w bajt: losuje r1-r3 i odcień dla każdej działki,
@@ -31,18 +33,18 @@ function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>>
 // k=0 to N i W, k=1 N i E, k=2 S i W, k=3 S i E; ściany od zaułków nie mogą mieć drzwi).
 export const INTERIORS = {
     '3,0,0': { kind: 'casino', door: 'W', baseH: 5 }, '2,1,0': { kind: 'motel', door: 'N', baseH: 3.2 },
-    '1,1,1': { kind: 'shop', door: 'N', baseH: 4.5 }, '3,2,0': { kind: 'warehouse', door: 'W', baseH: 6 }
+    '1,1,1': { kind: 'shop', door: 'N', baseH: 4.5 }, '3,2,0': { kind: 'warehouse', door: 'W', baseH: 6 }, '4,1,0': { kind: 'ammu', door: 'W', baseH: 5 }
 };
 export function cityWithInteriors(seed) {
     const B = buildCity(seed);
-    for (const bb of B) { const b = /** @type {any} */ (bb), it = INTERIORS[b.id]; if (it && !b.hollow && !b.name) { b.hollow = { door: it.door, baseH: it.baseH }; b.interior = it.kind; } }
+    for (const bb of B) { const b = /** @type {any} */ (bb), it = INTERIORS[b.id]; if (it && !b.hollow && !b.name) { b.hollow = { door: it.door, baseH: it.baseH }; b.interior = it.kind; } else if (it && b.name === 'ammu' && b.hollow) b.interior = it.kind; }
     return B;
 }
 // Lista budynków miasta. Każdy: { id, i, j, k, role, x0, x1, z0, z1, h, hollow, scaffold, bag, roofBag, name, tint }
 export function buildCity(seed) {
-    const R = rng(seed || 1337), out = [];
+    const Rb = rng(seed || 1337), Re = rng((seed || 1337) * 31 + 7), out = [];   // Rb: dawne kolumny (ciąg losowy bez zmian), Re: wschodnia dzielnica
     for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) {
-        const role = ROLES[j][i];
+        const role = ROLES[j][i], R = i < CITY.COLS_BASE ? Rb : Re;
         for (let k = 0; k < 4; k++) {
             const sp = SPECIAL[i + ',' + j + ',' + k], hr = ROLE_H[role], lot = lotRect(i, j, k), r1 = R(), r2 = R(), r3 = R();
             if (!sp && (role === 'plaza' || role === 'marina')) continue;                     // plac i marina: bez zwykłych budynków
@@ -136,7 +138,7 @@ export const cityChunks = () => { const o = []; for (let j = 0; j < CITY.ROWS; j
 // Kryjówki w zaułkach (śmietnik pośrodku zaułka kwartału) i punkty odrodzenia po złapaniu (kryjówki bezpieczne): jedna na każdy kwartał z pustym środkiem zaułka
 export const alleyCenter = (i, j) => { const b = blockRect(i, j); return [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2]; };
 export function hideSpots() { const out = []; for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) { const role = ROLES[j][i]; if (role === 'plaza' || role === 'marina') continue; const c = alleyCenter(i, j); out.push({ id: 'h' + i + j, x: c[0], z: c[1] + 3.2 }); } return out; }
-export const SAFEHOUSES = [{ id: 'S1', x: -38, z: -39 }, { id: 'S2', x: 38, z: -1 }, { id: 'S3', x: 0, z: -39 }, { id: 'S4', x: -38, z: 40 }, { id: 'S5', x: 38, z: 40 }, { id: 'S6', x: 0, z: 40 }];   // rogi ulic: bezpieczne punkty odrodzenia po złapaniu
+export const SAFEHOUSES = [{ id: 'S1', x: -38, z: -39 }, { id: 'S2', x: 38, z: -1 }, { id: 'S3', x: 0, z: -39 }, { id: 'S4', x: -38, z: 40 }, { id: 'S5', x: 38, z: 40 }, { id: 'S6', x: 0, z: 40 }, { id: 'S7', x: 76, z: -39 }, { id: 'S8', x: 114, z: -1 }, { id: 'S9', x: 114, z: 40 }, { id: 'S10', x: 76, z: 40 }];   // rogi ulic: bezpieczne punkty odrodzenia po złapaniu
 // Linie szybkiego transportu (zjazd na linie, ta sama szyna co tyrolka w aneksie: railStep w core/ziplogic.js)
 export const RAILS = [
     { id: 'casino', A: [12, 47.4, -59], B: [12, 4.6, 40], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1 },
