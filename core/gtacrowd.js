@@ -57,8 +57,11 @@ export function carLines() {
 const turnToward = (cur, target, k) => { let d = target - cur; d = Math.atan2(Math.sin(d), Math.cos(d)); return cur + d * Math.min(1, k); };
 export function spawnPed(R, px, pz) {
     const rnd = R || Math.random, segs = lifeSegs();
+    // miasto ma ponad 450 m szerokości: losujemy tylko spośród odcinków, które w ogóle sięgają pierścienia wokół gracza (inaczej większość prób trafiałaby daleko)
+    const near = []; for (let q = 0; q < segs.length; q++) { const e = segs[q]; if (Math.hypot((e.ax + e.bx) / 2 - px, (e.az + e.bz) / 2 - pz) < LIFE.RING[1] + e.len / 2 + LIFE.SIDEWALK) near.push(q); }
+    if (!near.length) return null;
     for (let i = 0; i < 30; i++) {
-        const si = Math.floor(rnd() * segs.length) % segs.length, s = segs[si], t = rnd(), side = rnd() < 0.5 ? -1 : 1;
+        const si = near[Math.floor(rnd() * near.length) % near.length], s = segs[si], t = rnd(), side = rnd() < 0.5 ? -1 : 1;
         if (!s.ok[side]) continue;
         const pt = onSeg(s, t, side * LIFE.SIDEWALK), d = Math.hypot(pt.x - px, pt.z - pz);
         if (d < LIFE.RING[0] || d > LIFE.RING[1]) continue;
@@ -92,7 +95,9 @@ export function pedStep(p, dt, ctx) {
 export function spawnCar(R, px, pz) {
     const rnd = R || Math.random, lines = carLines(); if (!lines.length) return null;
     for (let i = 0; i < 30; i++) {
-        const l = lines[Math.floor(rnd() * lines.length) % lines.length], dir = rnd() < 0.5 ? 1 : -1, x = l.x0 + rnd() * (l.x1 - l.x0), z = l.z + dir * LIFE.LANE, d = Math.hypot(x - px, z - pz);
+        const l = lines[Math.floor(rnd() * lines.length) % lines.length], dir = rnd() < 0.5 ? 1 : -1, xa = Math.max(l.x0, px - LIFE.CAR_RING[1]), xb = Math.min(l.x1, px + LIFE.CAR_RING[1]);   // tylko odcinek ulicy w zasięgu pierścienia (mapa jest długa)
+        if (xb <= xa) continue;
+        const x = xa + rnd() * (xb - xa), z = l.z + dir * LIFE.LANE, d = Math.hypot(x - px, z - pz);
         if (d < LIFE.CAR_RING[0] || d > LIFE.CAR_RING[1]) continue;
         return { z: z, x: x, dir: dir, v: 0, speed: LIFE.CAR_SPEED[0] + rnd() * (LIFE.CAR_SPEED[1] - LIFE.CAR_SPEED[0]), tint: Math.floor(rnd() * 5) % 5, x0: l.x0, x1: l.x1, dead: false, haunted: false, gone: false };
     }

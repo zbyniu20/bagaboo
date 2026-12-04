@@ -1,20 +1,35 @@
 // ==========================================
 // SCARY GTA: UKŁAD MIASTA (czysta logika, bez THREE; używa go levels/scarygta.js, testy: tests/logic.mjs).
-// Miasto 160 x 150 m (ok. 24 000 m^2, 2x Maze), nocne, neonowe: siatka 4 x 3 kwartały po 24 m (ulice 14 m), bulwar, plaża z pirsem i marina. Kwartał dzieli się na cztery działki 10 m
+// Miasto 480 x 305 m (ok. 146 000 m^2, 4x poprzednie 240 x 150), nocne, neonowe: siatka 12 x 7 kwartałów po 24 m (ulice 14 m; wiersze j 0-2 leżą nad bulwarem jak dawniej, wiersze j 3-6 NA PÓŁNOC od wiersza 0), bulwar, plaża z pirsem i marina. Kwartał dzieli się na cztery działki 10 m
 // z zaułkami 4 m (zaułek da się przeskoczyć po dachach, ulicy 14 m nie). Układ jest deterministyczny (ziarno), a budynki specjalne (bank, kasyno, jubiler, stacja benzynowa,
 // wieża radiowa) są zadane w tabeli. Chunk = jeden kwartał (poza renderem, gdy gracz jest dalej niż VIS_R, tnie to budżet rysowania).
 // Reguły ruchu (po zmianie tempa gracza na 1,15): ulice >= 12 m, zaułki <= 5 m, ściany budynków śliskie (GRIP), wspinaczka tylko po rusztowaniach (SCAFFOLD).
 // ==========================================
 export const CITY = {
-    X0: -80, X1: 160, Z0: -75, Z1: 75, GX: -69, GZ: -70, PITCH: 38, BLOCK: 24, COLS: 6, COLS_BASE: 4, ROWS: 3, LOT: 10, ALLEY: 4, STREET: 14,
+    X0: -80, X1: 400, Z0: -230, Z1: 75, GX: -69, GZ: -70, PITCH: 38, BLOCK: 24, COLS: 12, COLS_BASE: 4, COLS_OLD: 6, ROWS: 7, ROWS_OLD: 3, LOT: 10, ALLEY: 4, STREET: 14, MIN_AREA: 140000,
     MAX_H: 48, BLV: [30, 50], BEACH_Z: 50, SEA_Z: 58, PIER: { x: 0, z0: 52, z1: 72, w: 5 }, VIS_R: 85, GRIP: 0.3, WALL_T: 0.6, DOOR_W: 3.2,
     SPAWN: [0, 1, 56], EXIT: [0, 0, 70], EXIT_R: 3.2
 };
-// Cztery pierwsze kolumny to dawne miasto (160 x 150 m), dwie ostatnie to WSCHODNIA DZIELNICA (razem 240 x 150 m = 1,5x dawnej powierzchni): osobny generator losowy (patrz buildCity), więc dawne budynki się nie zmieniły.
-export const ROLES = [['downtown', 'downtown', 'casino', 'casino', 'downtown', 'industrial'], ['old', 'old', 'motel', 'industrial', 'casino', 'old'], ['marina', 'plaza', 'motel', 'warehouse', 'warehouse', 'plaza']];
-export const ROLE_H = { downtown: [22, 44], casino: [9, 16], old: [8, 14], motel: [6, 9], industrial: [8, 12], warehouse: [7, 9], plaza: [4, 5], marina: [3, 4] };
+// Dawne miasto to kolumny 0-5 w wierszach 0-2 (kolumny 0-3: ciąg losowy Rb, 4-5: Re), a reszta (kolumny 6-11 wierszy 0-2 i wiersze 3-6) to NOWE DZIELNICE z trzeciego, osobnego generatora (patrz buildCity), więc dawne budynki się nie zmieniły.
+// Role: downtown (wieżowce), casino, old (stare miasto), motel, industrial, warehouse, plaza, marina oraz nowe: suburb (osiedle niskich domów), mall (niskie, szerokie centra handlowe), docks (port towarowy), park (jak plac: bez budynków, palmy).
+export const ROLES = [
+    ['downtown', 'downtown', 'casino', 'casino', 'downtown', 'industrial', 'downtown', 'downtown', 'mall', 'suburb', 'suburb', 'suburb'],
+    ['old', 'old', 'motel', 'industrial', 'casino', 'old', 'old', 'casino', 'mall', 'suburb', 'suburb', 'park'],
+    ['marina', 'plaza', 'motel', 'warehouse', 'warehouse', 'plaza', 'motel', 'docks', 'docks', 'docks', 'warehouse', 'suburb'],
+    ['old', 'old', 'old', 'downtown', 'downtown', 'downtown', 'downtown', 'mall', 'mall', 'suburb', 'suburb', 'suburb'],
+    ['old', 'park', 'old', 'downtown', 'casino', 'downtown', 'downtown', 'suburb', 'suburb', 'suburb', 'park', 'suburb'],
+    ['industrial', 'industrial', 'warehouse', 'industrial', 'park', 'downtown', 'suburb', 'suburb', 'park', 'suburb', 'suburb', 'suburb'],
+    ['industrial', 'warehouse', 'industrial', 'docks', 'docks', 'warehouse', 'industrial', 'suburb', 'suburb', 'suburb', 'suburb', 'suburb']
+];
+export const ROLE_H = { downtown: [22, 44], casino: [9, 16], old: [8, 14], motel: [6, 9], industrial: [8, 12], warehouse: [7, 9], plaza: [4, 5], marina: [3, 4], suburb: [5, 9], mall: [4, 7], docks: [4, 9], park: [3, 4] };
+export const OPEN_ROLES = ['plaza', 'marina', 'park'];   // kwartały bez zwykłych budynków (plac, marina, park): bez śmietnika, graffiti i autostopowicza
+export const isOpenRole = (role) => OPEN_ROLES.includes(role);
+// Dawne miasto (wiersze 0-2, kolumny 0-5)
+export const isOldBlock = (i, j) => i < CITY.COLS_OLD && j < CITY.ROWS_OLD;
 // Kwartał (i, j): prostokąt i środek
-export const blockRect = (i, j) => { const x0 = CITY.GX + CITY.PITCH * i, z0 = CITY.GZ + CITY.PITCH * j; return { x0: x0, x1: x0 + CITY.BLOCK, z0: z0, z1: z0 + CITY.BLOCK }; };
+// Wiersze j 0-2 idą na południe od GZ (jak dawniej), wiersze j >= 3 leżą na PÓŁNOC od wiersza 0: j=3 -> GZ - PITCH, j=6 -> GZ - 4 * PITCH (z0 = GZ - PITCH * (j - 2))
+export const rowZ = (j) => j < CITY.ROWS_OLD ? CITY.GZ + CITY.PITCH * j : CITY.GZ - CITY.PITCH * (j - CITY.ROWS_OLD + 1);
+export const blockRect = (i, j) => { const x0 = CITY.GX + CITY.PITCH * i, z0 = rowZ(j); return { x0: x0, x1: x0 + CITY.BLOCK, z0: z0, z1: z0 + CITY.BLOCK }; };
 export const lotRect = (i, j, k) => { const b = blockRect(i, j), a = k % 2, c = Math.floor(k / 2), x0 = b.x0 + a * (CITY.LOT + CITY.ALLEY), z0 = b.z0 + c * (CITY.LOT + CITY.ALLEY); return { x0: x0, x1: x0 + CITY.LOT, z0: z0, z1: z0 + CITY.LOT }; };
 export const chunkId = (i, j) => i + ',' + j;
 export const chunkCenter = (i, j) => { const b = blockRect(i, j); return [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2]; };
@@ -25,7 +40,24 @@ export const SPECIAL = {
     '1,1,0': { name: 'jewelry', h: 8, hollow: { door: 'S', baseH: 8 }, bag: 'jewelry' },
     '3,1,0': { name: 'gas', h: 5, hollow: { door: 'W', baseH: 5 }, bag: 'gas' },
     '3,0,3': { name: 'radio', h: 42, scaffold: { face: 'W' }, bag: 'radio', roofBag: true, tower: true },
-    '4,1,0': { name: 'ammu', h: 6, hollow: { door: 'W', baseH: 5 } }   // AMMU-NATION (wschodnia dzielnica): sklep z bronią, wnętrze w INTERIORS; bez torby
+    '4,1,0': { name: 'ammu', h: 6, hollow: { door: 'W', baseH: 5 } },   // AMMU-NATION (wschodnia dzielnica): sklep z bronią, wnętrze w INTERIORS; bez torby
+    // ----- NOWE DZIELNICE (kolumny 6-11 wierszy 0-2 i wiersze 3-6): obiekty do obrabowania w każdej dzielnicy, wszystkie BEZ toreb (toreb jest dokładnie 6). Klucze i drzwi pilnuje cityProblems (drzwi od ulicy). -----
+    // 3 banki (puste wnętrze, bez rusztowania)
+    '7,0,2': { name: 'bank', h: 30, hollow: { door: 'S', baseH: 6 } }, '5,3,3': { name: 'bank', h: 28, hollow: { door: 'S', baseH: 6 } }, '5,5,1': { name: 'bank', h: 34, hollow: { door: 'N', baseH: 6 } },
+    // 2 kasyna (wnętrze: INTERIORS kind 'casino')
+    '4,4,1': { name: 'casino', h: 16, hollow: { door: 'N', baseH: 5 } }, '7,1,3': { name: 'casino', h: 14, hollow: { door: 'S', baseH: 5 } },
+    // 5 jubilerów
+    '6,0,1': { name: 'jewelry', h: 8, hollow: { door: 'N', baseH: 8 } }, '3,3,2': { name: 'jewelry', h: 8, hollow: { door: 'S', baseH: 8 } }, '8,3,0': { name: 'jewelry', h: 8, hollow: { door: 'N', baseH: 8 } },
+    '0,4,3': { name: 'jewelry', h: 8, hollow: { door: 'S', baseH: 8 } }, '8,1,1': { name: 'jewelry', h: 8, hollow: { door: 'E', baseH: 8 } },
+    // 6 stacji benzynowych
+    '11,0,2': { name: 'gas', h: 5, hollow: { door: 'S', baseH: 5 } }, '9,3,2': { name: 'gas', h: 5, hollow: { door: 'W', baseH: 5 } }, '0,5,1': { name: 'gas', h: 5, hollow: { door: 'N', baseH: 5 } },
+    '5,6,2': { name: 'gas', h: 5, hollow: { door: 'S', baseH: 5 } }, '10,5,3': { name: 'gas', h: 5, hollow: { door: 'E', baseH: 5 } }, '8,2,0': { name: 'gas', h: 5, hollow: { door: 'W', baseH: 5 } },
+    // 5 nowych sklepów AMMU-NATION (wnętrze: INTERIORS kind 'ammu')
+    '10,0,0': { name: 'ammu', h: 6, hollow: { door: 'W', baseH: 5 } }, '2,3,1': { name: 'ammu', h: 6, hollow: { door: 'N', baseH: 5 } }, '7,5,0': { name: 'ammu', h: 6, hollow: { door: 'W', baseH: 5 } },
+    '2,6,3': { name: 'ammu', h: 6, hollow: { door: 'E', baseH: 5 } }, '9,2,1': { name: 'ammu', h: 6, hollow: { door: 'E', baseH: 5 } },
+    // wieże z rusztowaniem do wspinania (bez toreb, bez bonusu dachu): wspinaczka jest dostępna w różnych dzielnicach
+    '4,3,1': { name: 'tower', h: 46, scaffold: { face: 'N' } }, '6,4,0': { name: 'tower', h: 40, scaffold: { face: 'W' } }, '7,0,0': { name: 'tower', h: 44, scaffold: { face: 'N' } },
+    '0,3,0': { name: 'tower', h: 34, scaffold: { face: 'W' } }, '3,6,1': { name: 'tower', h: 36, scaffold: { face: 'N' } }, '11,3,3': { name: 'tower', h: 28, scaffold: { face: 'E' } }
 };
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // Wnętrza (core/interiorlogic.js): tabela po ID ISTNIEJĄCYCH budynków, stosowana PO buildCity (buildCity(1337) zostaje bez zmian bajt w bajt: losuje r1-r3 i odcień dla każdej działki,
@@ -33,21 +65,30 @@ function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>>
 // k=0 to N i W, k=1 N i E, k=2 S i W, k=3 S i E; ściany od zaułków nie mogą mieć drzwi).
 export const INTERIORS = {
     '3,0,0': { kind: 'casino', door: 'W', baseH: 5 }, '2,1,0': { kind: 'motel', door: 'N', baseH: 3.2 },
-    '1,1,1': { kind: 'shop', door: 'N', baseH: 4.5 }, '3,2,0': { kind: 'warehouse', door: 'W', baseH: 6 }, '4,1,0': { kind: 'ammu', door: 'W', baseH: 5 }
+    '1,1,1': { kind: 'shop', door: 'N', baseH: 4.5 }, '3,2,0': { kind: 'warehouse', door: 'W', baseH: 6 }, '4,1,0': { kind: 'ammu', door: 'W', baseH: 5 },
+    // nowe dzielnice: AMMU-NATION i kasyna to budynki specjalne (drzwi i baseH jak w SPECIAL), reszta to zwykłe pełnowymiarowe działki 10 x 10 m
+    '10,0,0': { kind: 'ammu', door: 'W', baseH: 5 }, '2,3,1': { kind: 'ammu', door: 'N', baseH: 5 }, '7,5,0': { kind: 'ammu', door: 'W', baseH: 5 }, '2,6,3': { kind: 'ammu', door: 'E', baseH: 5 }, '9,2,1': { kind: 'ammu', door: 'E', baseH: 5 },
+    '4,4,1': { kind: 'casino', door: 'N', baseH: 5 }, '7,1,3': { kind: 'casino', door: 'S', baseH: 5 },
+    '8,0,1': { kind: 'shop', door: 'N', baseH: 4.5 }, '8,3,1': { kind: 'shop', door: 'N', baseH: 4.5 }, '1,3,0': { kind: 'shop', door: 'N', baseH: 4.5 }, '9,5,2': { kind: 'shop', door: 'S', baseH: 4.5 },
+    '3,5,0': { kind: 'warehouse', door: 'W', baseH: 6 }, '1,6,2': { kind: 'warehouse', door: 'S', baseH: 6 }, '8,2,3': { kind: 'warehouse', door: 'S', baseH: 6 },
+    '6,2,2': { kind: 'motel', door: 'S', baseH: 3.2 }, '10,2,0': { kind: 'motel', door: 'N', baseH: 3.2 }
 };
+export const INTERIOR_NAMES = ['ammu', 'casino'];   // budynki specjalne, które też mają wnętrze z INTERIORS (reszta wnętrz to zwykłe budynki bez nazwy)
 export function cityWithInteriors(seed) {
     const B = buildCity(seed);
-    for (const bb of B) { const b = /** @type {any} */ (bb), it = INTERIORS[b.id]; if (it && !b.hollow && !b.name) { b.hollow = { door: it.door, baseH: it.baseH }; b.interior = it.kind; } else if (it && b.name === 'ammu' && b.hollow) b.interior = it.kind; }
+    for (const bb of B) { const b = /** @type {any} */ (bb), it = INTERIORS[b.id]; if (it && !b.hollow && !b.name) { b.hollow = { door: it.door, baseH: it.baseH }; b.interior = it.kind; } else if (it && INTERIOR_NAMES.includes(b.name) && b.hollow) b.interior = it.kind; }
     return B;
 }
 // Lista budynków miasta. Każdy: { id, i, j, k, role, x0, x1, z0, z1, h, hollow, scaffold, bag, roofBag, name, tint }
+// KOLEJNOŚĆ LOSOWAŃ jest zamrożona: dawne kwartały (wiersze 0-2, kolumny 0-5) iterują jak dotąd (Rb dla kolumn 0-3, Re dla 4-5) i trafiają na POCZĄTEK listy, więc dostają identyczne wartości i `find` po nazwie
+// zwraca najpierw dawny budynek; nowe dzielnice (kolumny 6-11 wierszy 0-2 oraz wiersze 3-6) losuje trzeci, osobny generator Rn i trafiają na koniec (test pinuje skrót dawnych budynków).
 export function buildCity(seed) {
-    const Rb = rng(seed || 1337), Re = rng((seed || 1337) * 31 + 7), out = [];   // Rb: dawne kolumny (ciąg losowy bez zmian), Re: wschodnia dzielnica
-    for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) {
-        const role = ROLES[j][i], R = i < CITY.COLS_BASE ? Rb : Re;
+    const sd = seed || 1337, Rb = rng(sd), Re = rng(sd * 31 + 7), Rn = rng(sd * 131 + 11), out = [];
+    const quarter = (i, j, R) => {
+        const role = ROLES[j][i];
         for (let k = 0; k < 4; k++) {
             const sp = SPECIAL[i + ',' + j + ',' + k], hr = ROLE_H[role], lot = lotRect(i, j, k), r1 = R(), r2 = R(), r3 = R();
-            if (!sp && (role === 'plaza' || role === 'marina')) continue;                     // plac i marina: bez zwykłych budynków
+            if (!sp && isOpenRole(role)) continue;                                                // plac, marina i park: bez zwykłych budynków
             if (!sp && r1 < 0.2) continue;                                                       // ok. 20% działek to parking (pusto)
             let h = sp ? sp.h : Math.round(hr[0] + r2 * (hr[1] - hr[0]));
             let x0 = lot.x0, x1 = lot.x1, z0 = lot.z0, z1 = lot.z1;
@@ -56,7 +97,9 @@ export function buildCity(seed) {
             out.push({ id: i + ',' + j + ',' + k, i: i, j: j, k: k, role: role, x0: x0, x1: x1, z0: z0, z1: z1, h: h, hollow: sp && sp.hollow ? sp.hollow : null, scaffold: sp && sp.scaffold ? sp.scaffold : null,
                 bag: sp && sp.bag ? sp.bag : null, roofBag: !!(sp && sp.roofBag), name: sp ? sp.name : '', tint: R() });
         }
-    }
+    };
+    for (let j = 0; j < CITY.ROWS_OLD; j++) for (let i = 0; i < CITY.COLS_OLD; i++) quarter(i, j, i < CITY.COLS_BASE ? Rb : Re);   // dawne miasto
+    for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) if (!isOldBlock(i, j)) quarter(i, j, Rn);          // nowe dzielnice
     return out;
 }
 // Torby łupu: 5 w budynkach specjalnych (parter albo dach) i jedna na jachcie w marinie
@@ -90,16 +133,31 @@ export function scaffoldBox(b) {
     return { x0: b.x0 - t, x1: b.x0, y0: 0, y1: b.h, z0: cz - w / 2, z1: cz + w / 2 };
 }
 const rectsOverlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
+// Liczba NOWYCH budynków specjalnych do obrabowania w nowych dzielnicach (cityProblems to pilnuje; dawne budynki tych nazw się nie liczą)
+export const NEW_SPECIAL = { ammu: 5, jewelry: 5, gas: 6, bank: 3, casino: 2 };
+export const NEW_TOWERS_MIN = 4;
+// Zewnętrzne ściany działki k (drzwi muszą być od ulicy, nie od zaułka): k=0 N i W, k=1 N i E, k=2 S i W, k=3 S i E
+export const outerSides = (k) => k === 0 ? ['N', 'W'] : k === 1 ? ['N', 'E'] : k === 2 ? ['S', 'W'] : ['S', 'E'];
+// Punkt 2 m przed drzwiami budynku (na ulicy)
+export function doorOut(b) {
+    const d = b.hollow.door, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+    return d === 'N' ? { x: cx, z: b.z0 - 2 } : d === 'S' ? { x: cx, z: b.z1 + 2 } : d === 'W' ? { x: b.x0 - 2, z: cz } : { x: b.x1 + 2, z: cz };
+}
 // Usterki układu (pusta lista = dobrze)
 export function cityProblems(seed) {
     const bad = [], B = buildCity(seed), bags = bagSpots(B);
-    if ((CITY.X1 - CITY.X0) * (CITY.Z1 - CITY.Z0) < 23600) bad.push('the city is smaller than 2x the Maze');
+    if ((CITY.X1 - CITY.X0) * (CITY.Z1 - CITY.Z0) < CITY.MIN_AREA) bad.push('the city is smaller than ' + CITY.MIN_AREA + ' m^2 (4x the previous 240 x 150 m)');
     if (CITY.STREET < 12) bad.push('streets are narrow enough to jump across');
     if (CITY.ALLEY > 5) bad.push('alleys are too wide to hop over');
     if (CITY.PITCH !== CITY.BLOCK + CITY.STREET) bad.push('pitch does not equal block + street');
     if (2 * CITY.LOT + CITY.ALLEY !== CITY.BLOCK) bad.push('lots and alley do not fill the block');
     for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) { const r = blockRect(i, j); if (r.x0 < CITY.X0 + 4 || r.x1 > CITY.X1 - 4 || r.z0 < CITY.Z0 + 4 || r.z1 > CITY.BLV[0]) bad.push('block ' + i + ',' + j + ' is outside the city'); }
-    const last = blockRect(CITY.COLS - 1, CITY.ROWS - 1); if (last.z1 > CITY.BLV[0]) bad.push('the last row runs into the boulevard');
+    const last = blockRect(CITY.COLS - 1, CITY.ROWS_OLD - 1); if (last.z1 > CITY.BLV[0]) bad.push('the row next to the boulevard runs into the boulevard');   // wiersz j=2 leży przy bulwarze
+    const north = blockRect(0, CITY.ROWS - 1); if (north.z0 < CITY.Z0 + 4) bad.push('the northernmost row leaves the map');
+    for (let j = CITY.ROWS_OLD; j < CITY.ROWS; j++) { const r = blockRect(0, j), q = blockRect(0, j === CITY.ROWS_OLD ? 0 : j - 1); if (j > CITY.ROWS_OLD && Math.abs(q.z0 - r.z1 - CITY.STREET) > 1e-9) bad.push('rows ' + (j - 1) + ' and ' + j + ' are not a street apart'); }
+    if (Math.abs(blockRect(0, CITY.ROWS_OLD).z1 + CITY.STREET - blockRect(0, 0).z0) > 1e-9) bad.push('the first northern row is not a street away from row 0');
+    if (ROLES.length !== CITY.ROWS || ROLES.some(r => r.length !== CITY.COLS)) bad.push('ROLES must be ' + CITY.ROWS + ' rows of ' + CITY.COLS);
+    for (const r of ROLES) for (const q of r) if (!ROLE_H[q]) bad.push('role ' + q + ' has no height range');
     for (const b of B) {
         const lot = lotRect(b.i, b.j, b.k);
         if (b.x0 < lot.x0 - 1e-9 || b.x1 > lot.x1 + 1e-9 || b.z0 < lot.z0 - 1e-9 || b.z1 > lot.z1 + 1e-9) bad.push(b.id + ' leaves its lot');
@@ -114,6 +172,19 @@ export function cityProblems(seed) {
     }
     for (let a = 0; a < B.length; a++) for (let c = a + 1; c < B.length; c++) if (rectsOverlap(B[a], B[c])) bad.push(B[a].id + ' overlaps ' + B[c].id);
     const specials = Object.keys(SPECIAL); for (const key of specials) if (!B.some(b => b.id === key)) bad.push('special building ' + key + ' is missing');
+    // nowe dzielnice: dokładna liczba budynków do obrabowania, drzwi od ulicy (nie od zaułka), nie przy brzegu mapy i niezasłonięte, żadnych toreb
+    const fresh = B.filter(b => !isOldBlock(b.i, b.j) && SPECIAL[b.id]);
+    for (const nm of Object.keys(NEW_SPECIAL)) { const n = fresh.filter(b => b.name === nm).length; if (n !== NEW_SPECIAL[nm]) bad.push('the new districts must have ' + NEW_SPECIAL[nm] + ' ' + nm + ' buildings, found ' + n); }
+    if (fresh.filter(b => b.name === 'tower' && b.scaffold && !b.roofBag && !b.bag).length < NEW_TOWERS_MIN) bad.push('the new districts need at least ' + NEW_TOWERS_MIN + ' climbable towers');
+    for (const b of fresh) {
+        if (b.bag || b.roofBag) bad.push(b.id + ': a new building must not carry a bag');
+        if (isOpenRole(b.role)) bad.push(b.id + ': a special building sits in an open (park, plaza, marina) block');
+        if (!b.hollow) continue;
+        if (!outerSides(b.k).includes(b.hollow.door)) bad.push(b.id + ': the door faces an alley, not a street');
+        const o = doorOut(b);
+        if (o.x < CITY.X0 + 6 || o.x > CITY.X1 - 6 || o.z < CITY.Z0 + 6 || o.z > CITY.BLV[0] + 6) bad.push(b.id + ': the door opens at the map edge');
+        if (B.some(q => q !== b && o.x > q.x0 - 0.2 && o.x < q.x1 + 0.2 && o.z > q.z0 - 0.2 && o.z < q.z1 + 0.2)) bad.push(b.id + ': the door is blocked by another building');
+    }
     if (bags.length !== 6 || new Set(bags.map(x => x.id)).size !== 6) bad.push('there must be six distinct bags');
     for (const g of bags) {
         if (g.id === 'yacht') continue;
@@ -137,7 +208,7 @@ export const cityChunks = () => { const o = []; for (let j = 0; j < CITY.ROWS; j
 
 // Kryjówki w zaułkach (śmietnik pośrodku zaułka kwartału) i punkty odrodzenia po złapaniu (kryjówki bezpieczne): jedna na każdy kwartał z pustym środkiem zaułka
 export const alleyCenter = (i, j) => { const b = blockRect(i, j); return [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2]; };
-export function hideSpots() { const out = []; for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) { const role = ROLES[j][i]; if (role === 'plaza' || role === 'marina') continue; const c = alleyCenter(i, j); out.push({ id: 'h' + i + j, x: c[0], z: c[1] + 3.2 }); } return out; }
+export function hideSpots() { const out = []; for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) { const role = ROLES[j][i]; if (isOpenRole(role)) continue; const c = alleyCenter(i, j); out.push({ id: 'h' + i + j, x: c[0], z: c[1] + 3.2 }); } return out; }
 export const SAFEHOUSES = [{ id: 'S1', x: -38, z: -39 }, { id: 'S2', x: 38, z: -1 }, { id: 'S3', x: 0, z: -39 }, { id: 'S4', x: -38, z: 40 }, { id: 'S5', x: 38, z: 40 }, { id: 'S6', x: 0, z: 40 }, { id: 'S7', x: 76, z: -39 }, { id: 'S8', x: 114, z: -1 }, { id: 'S9', x: 114, z: 40 }, { id: 'S10', x: 76, z: 40 }];   // rogi ulic: bezpieczne punkty odrodzenia po złapaniu
 // Linie szybkiego transportu (zjazd na linie, ta sama szyna co tyrolka w aneksie: railStep w core/ziplogic.js)
 export const RAILS = [

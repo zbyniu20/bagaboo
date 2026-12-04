@@ -8,8 +8,10 @@ export const AI = { WALK: 2.0, INVESTIGATE: 3.4, CHASE: 4.2, FOV_COS: 0.35, CLOS
 export const NOISE_R = { run: 12, shout: 20, glass: 18, alarm: 26, shot: 42 };   // promień słyszenia zdarzenia (m)
 // ----- graf ulic: linie ulic i skrzyżowania -----
 const vx = () => Array.from({ length: CITY.COLS - 1 }, (_, i) => i).map(i => blockRect(i, 0).x1 + CITY.STREET / 2);   // ulice między kolumnami kwartałów
-export const STREET_V = () => [CITY.X0 + 5].concat(vx(), [CITY.X1 - 5]);
-export const STREET_H = () => [CITY.Z0 + 2, blockRect(0, 0).z1 + CITY.STREET / 2, blockRect(0, 1).z1 + CITY.STREET / 2, (CITY.BLV[0] + CITY.BLV[1]) / 2];
+// Ulice północ-południe: zachodnia krawędź, ulice między kolumnami i wschodnia krawędź (10 m za ostatnim kwartałem, jak dawna ulica na x = 155 za kolumną 5)
+export const STREET_V = () => [CITY.X0 + 5].concat(vx(), [blockRect(CITY.COLS - 1, 0).x1 + CITY.STREET / 2 + 3]);
+// Ulice wschód-zachód od północy do południa: północna krawędź, ulice za kwartałami wierszy 6..3 (nowe dzielnice) i 0, 1 oraz środek bulwaru
+export const STREET_H = () => [CITY.Z0 + 2].concat([6, 5, 4, 3, 0, 1].filter(j => j < CITY.ROWS).map(j => blockRect(0, j).z1 + CITY.STREET / 2), [(CITY.BLV[0] + CITY.BLV[1]) / 2]);
 export function streetGraph() {
     const V = STREET_V(), H = STREET_H(), nodes = [], idx = {}, edges = [];
     const key = (x, z) => x.toFixed(1) + ',' + z.toFixed(1), add = (x, z) => { const k = key(x, z); if (idx[k] === undefined) { idx[k] = nodes.length; nodes.push({ x: x, z: z, adj: [] }); } return idx[k]; };

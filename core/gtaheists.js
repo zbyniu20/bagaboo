@@ -16,6 +16,7 @@ export function heistSpots(B) {
     const out = {};
     for (const b of (Array.isArray(B) ? B : [])) {
         if (!b || !b.hollow || (b.name !== 'jewelry' && b.name !== 'gas')) continue;
+        if (out[b.name]) continue;   // napad jest tylko w pierwszym (dawnym) budynku danej nazwy; nowe jubilery i stacje w nowych dzielnicach obsłuży faza 2
         const f = frame(b, b.hollow.door), mid = (r) => ({ x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 });
         if (b.name === 'jewelry') {
             const cases = [-2.8, 0, 2.8].map(v => { const r = f.rect(f.D - 1.9, f.D - 0.9, v - 0.5, v + 0.5); return Object.assign({ rect: r, y: 1.05 }, mid(r)); });

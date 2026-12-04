@@ -5,7 +5,7 @@
 // Liczy go host (albo solo); goście dostają tylko pozycję (cleanHeli w core/gtanet.js). Testy: tests/logic.mjs (blok "etap 4").
 // ==========================================
 import { CITY } from './citylayout.js';
-export const HELI = { ALT: 58, ALT_LOW: 36, SPEED: { arrive: 15, investigate: 12, chase: 17, leave: 20 }, ACCEL: 7, LIGHT_R: 6.5, SWEEP_R: 12, SWEEP_W: 0.42, ORBIT_R: 16, ORBIT_W: 0.32, LEAVE_T: 14, LIGHT_RATE: 7, YAW_RATE: 2.2, VSPEED: 6, WANT_STARS: 3, SWAT_DIST: 34, SWAT_N: 2, EDGE: 20 };
+export const HELI = { ALT: 58, ALT_LOW: 36, SPEED: { arrive: 15, investigate: 12, chase: 17, leave: 20 }, ACCEL: 7, LIGHT_R: 6.5, SWEEP_R: 12, SWEEP_W: 0.42, ORBIT_R: 16, ORBIT_W: 0.32, LEAVE_T: 14, LIGHT_RATE: 7, YAW_RATE: 2.2, VSPEED: 6, WANT_STARS: 3, SWAT_DIST: 34, SWAT_N: 2, EDGE: 20, ENTRY: 170 };   // ENTRY: z jakiej odległości od celu helikopter wlatuje (mapa ma 480 m, więc nie od samej krawędzi)
 export const sweepHz = () => HELI.SWEEP_W / (2 * Math.PI);
 export const newHeli = () => ({ mode: 'away', x: 0, y: HELI.ALT, z: 0, vx: 0, vz: 0, yaw: 0, ph: 0, sw: 0, lx: 0, lz: 0, leaveT: 0, swatDone: false, known: null });
 export const heliWants = (stars) => stars >= HELI.WANT_STARS;
@@ -17,8 +17,8 @@ export function heliStep(h, dt, c) {
     const wants = heliWants(c.stars) && !!c.lead;
     if (h.mode === 'away') {
         if (!wants) return ev;
-        const east = c.lead.x < (CITY.X0 + CITY.X1) / 2, ang = (Math.random() - 0.5) * 1.2;   // wlatuje od przeciwnej krawędzi mapy
-        h.x = east ? CITY.X1 + HELI.EDGE : CITY.X0 - HELI.EDGE; h.z = c.lead.z + Math.sin(ang) * 40; h.y = HELI.ALT; h.vx = h.vz = 0; h.mode = 'arrive'; h.leaveT = 0; h.swatDone = false; h.known = null; h.lx = c.lead.x; h.lz = c.lead.z; ev.spawn = true;
+        const east = c.lead.x < (CITY.X0 + CITY.X1) / 2, ang = (Math.random() - 0.5) * 1.2;   // wlatuje od dalszej krawędzi mapy, ale najwyżej z ENTRY m od celu (inaczej lot od krawędzi do krawędzi trwałby pół minuty)
+        h.x = east ? Math.min(CITY.X1 + HELI.EDGE, c.lead.x + HELI.ENTRY) : Math.max(CITY.X0 - HELI.EDGE, c.lead.x - HELI.ENTRY); h.z = c.lead.z + Math.sin(ang) * 40; h.y = HELI.ALT; h.vx = h.vz = 0; h.mode = 'arrive'; h.leaveT = 0; h.swatDone = false; h.known = null; h.lx = c.lead.x; h.lz = c.lead.z; ev.spawn = true;
     }
     if (c.seen && c.lead) h.known = { x: c.lead.x, z: c.lead.z };
     if (wants) h.leaveT = 0; else if (h.mode !== 'leave') { h.leaveT += d; if (h.leaveT > HELI.LEAVE_T) h.mode = 'leave'; }

@@ -1,12 +1,12 @@
 // ==========================================
-// SCARY GTA: BILLBOARDY (czysta logika, bez THREE): neonowe reklamy z horrorem na ścianach wysokich budynków, jak w prawdziwym GTA. Do 6 sztuk, jedna na budynek, na wysokości 5-9 m (poza zasięgiem rąk),
+// SCARY GTA: BILLBOARDY (czysta logika, bez THREE): neonowe reklamy z horrorem na ścianach wysokich budynków, jak w prawdziwym GTA. Do 14 sztuk (6 w dawnym mieście, reszta rozłożona po nowych dzielnicach w odstępach), jedna na budynek, na wysokości 5-9 m (poza zasięgiem rąk),
 // zawsze na ścianie, przed którą jest co najmniej 6 m wolnego miejsca (ulica albo plac), nigdy na rusztowaniu, wieży z torbą ani wnętrzu z drzwiami. Tylko wizualne: bez kolizji, bez zapisu, bez sieci.
 // Wszystkie billboardy to JEDNA scalona siatka z jednym atlasem tekstury (+1 wywołanie rysowania); układ z `buildCity(1337)` zostaje bez zmian (nic nie trafia do SPECIAL).
 // 3D: core/gtabillboardfx.js. Testy: tests/logic.mjs (blok "billboardy").
 // ==========================================
-import { CITY, cityWithInteriors } from './citylayout.js';
+import { CITY, cityWithInteriors, isOldBlock } from './citylayout.js';
 
-export const BB = { MAX: 6, MIN_H: 14, FRONT: 6, Y: [5, 9], W: 6, H: 3, GAP: 0.06, COLS: 2, ROWS: 3 };
+export const BB = { MAX: 14, OLD_MAX: 6, SPREAD: 36, MIN_H: 14, MIN_H_NEW: 8, FRONT: 6, Y: [5, 9], W: 6, H: 3, GAP: 0.06, COLS: 2, ROWS: 3 };
 // Teksty reklam (krótkie, zwykły ASCII, wymyślone marki); kolor to akcent neonu
 export const ADS = [
     { id: 'hollow', top: 'HOLLOW BEACH', bottom: 'LEAVE ANY TIME', color: '#ff2a9a' },
@@ -20,17 +20,27 @@ const FACES = (b) => [{ d: '+z', x: (b.x0 + b.x1) / 2, z: b.z1, nx: 0, nz: 1, w:
 export function billboardSpots(B) {
     B = /** @type {any[]} */ (B || cityWithInteriors(1337));
     const free = (x, z) => !B.some(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1), out = [];
-    for (const b of B.slice().sort((p, q) => (p.id < q.id ? -1 : 1))) {
-        if (out.length >= BB.MAX) break;
-        if (b.h < BB.MIN_H || b.scaffold || b.roofBag || b.interior || b.bag) continue;
+    // Dawne miasto: pierwsze OLD_MAX budynków po identyfikatorze (jak przed rozbudową, więc te same reklamy na tych samych ścianach); nowe dzielnice: kolejne, byle co najmniej SPREAD m od poprzednich
+    const place = (b) => {
         const faces = FACES(b), start = out.length % 4;   // kierunki naprzemiennie, żeby reklamy nie patrzyły wszystkie w jedną stronę
         for (let k = 0; k < 4; k++) {
             const f = faces[(start + k) % 4], fx = f.x + f.nx * BB.FRONT, fz = f.z + f.nz * BB.FRONT, sx = fx + f.nz * 2, sz = fz + f.nx * 2, gx = f.x + f.nx * (BB.FRONT + 0.5), gz = f.z + f.nz * (BB.FRONT + 0.5);
-            if (f.w < BB.W + 2 || !free(fx, fz) || !free(sx, sz) || !free(gx, gz) || Math.abs(fx) > CITY.X1 - 4 || fz < CITY.Z0 + 4 || fz > CITY.Z1 - 4) continue;
+            if (f.w < BB.W + 2 || !free(fx, fz) || !free(sx, sz) || !free(gx, gz) || fx > CITY.X1 - 4 || fx < CITY.X0 + 4 || fz < CITY.Z0 + 4 || fz > CITY.Z1 - 4) continue;
             const ad = ADS[out.length % ADS.length], y = Math.min(BB.Y[1], Math.max(BB.Y[0], b.h * 0.45));
             out.push({ ad: ad.id, bid: b.id, d: f.d, x: f.x + f.nx * BB.GAP, y: y, z: f.z + f.nz * BB.GAP, nx: f.nx, nz: f.nz, yaw: Math.atan2(f.nx, f.nz), w: BB.W, h: BB.H, cell: out.length % ADS.length });
-            break;
+            return;
         }
+    };
+    const ok = (b, minH) => !(b.h < minH || b.scaffold || b.roofBag || b.interior || b.bag || b.hollow);
+    const sorted = B.slice().sort((p, q) => (p.id < q.id ? -1 : 1));
+    for (const b of sorted) { if (out.length >= BB.OLD_MAX) break; if (isOldBlock(b.i, b.j) && ok(b, BB.MIN_H)) place(b); }
+    // nowe dzielnice: zachłannie wybieramy budynek najdalszy od dotychczasowych reklam (rozkład po całej mapie), minimum SPREAD m i wysokość co najmniej MIN_H_NEW
+    const cands = sorted.filter(b => !isOldBlock(b.i, b.j) && ok(b, BB.MIN_H_NEW)).map(b => ({ b: b, cx: (b.x0 + b.x1) / 2, cz: (b.z0 + b.z1) / 2 }));
+    while (out.length < BB.MAX && cands.length) {
+        const dist = (c) => out.length ? Math.min(...out.map(s => Math.hypot(s.x - c.cx, s.z - c.cz))) : 1e9;
+        cands.sort((p, q) => dist(q) - dist(p));
+        const c = cands.shift(); if (dist(c) < BB.SPREAD) break;
+        place(c.b);
     }
     return out;
 }

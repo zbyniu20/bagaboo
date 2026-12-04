@@ -4,7 +4,7 @@
 // Wszystko lokalne dla gracza (host liczy tylko to, co wpływa na policję: przebranie i ciemność dostają od hosta ciepło i widoczność przez istniejące kanały).
 // Zapis: SAVE.gta (core/gtastore.js) zawsze przez normalizeGta. Testy: tests/logic.mjs (blok "dodatki GTA"), w przeglądarce tests/gtaextras.mjs.
 // ==========================================
-import { CITY, ROLES, CRANE, blockRect, scaffoldBox, buildCity, bagSpots } from './citylayout.js';
+import { CITY, ROLES, CRANE, blockRect, scaffoldBox, buildCity, bagSpots, isOpenRole } from './citylayout.js';
 import { seenBy } from './statuelogic.js';
 import { newLock, lockStep } from './puzzlelogic.js';
 import { normalizeGate, newGate } from './gtagate.js';
@@ -25,7 +25,9 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // ----- telefon: mapa miasta (widoczna po spojrzeniu w dół) -----
 export const PHONE = { SIZE: 512, PITCH: 0.55 };
-export const mapXY = (x, z, size) => { const S = size || PHONE.SIZE; return [clamp((x - CITY.X0) / (CITY.X1 - CITY.X0), 0, 1) * S, clamp((z - CITY.Z0) / (CITY.Z1 - CITY.Z0), 0, 1) * S]; };
+// Mapa pokazuje CAŁE miasto (480 x 305 m) w kwadratowym panelu ze STAŁĄ skalą w obu osiach: szerokość miasta wypełnia panel, a mapa jest wyśrodkowana pionowo (u góry i u dołu zostaje miejsce na napisy)
+export const mapScale = (size) => (size || PHONE.SIZE) / (CITY.X1 - CITY.X0);
+export const mapXY = (x, z, size) => { const S = size || PHONE.SIZE, k = mapScale(S), top = (S - (CITY.Z1 - CITY.Z0) * k) / 2; return [clamp((x - CITY.X0) / (CITY.X1 - CITY.X0), 0, 1) * S, top + clamp((z - CITY.Z0) / (CITY.Z1 - CITY.Z0), 0, 1) * (CITY.Z1 - CITY.Z0) * k]; };
 export const phoneVisible = (pitchDown) => fin(pitchDown) && pitchDown > PHONE.PITCH;
 
 // ----- lakiernia Pay 'n' Spray: stań w kabinie w bezruchu, zapłać, a poziom poszukiwania spadnie do zera -----
@@ -68,7 +70,7 @@ export function climbSpots(buildings) {
 // ----- paczki-graffiti: 10 w zaułkach (północne ramię), po jednej na rusztowaniach kasyna i wieży oraz na dźwigu -----
 export function tagSpots(buildings) {
     const out = [];
-    for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS_BASE; i++) { const role = ROLES[j][i]; if (role === 'plaza' || role === 'marina') continue; const b = blockRect(i, j); out.push({ id: 't' + i + j, x: (b.x0 + b.x1) / 2, y: 0.8, z: (b.z0 + b.z1) / 2 - 3.4 }); }
+    for (let j = 0; j < CITY.ROWS_OLD; j++) for (let i = 0; i < CITY.COLS_BASE; i++) { const role = ROLES[j][i]; if (isOpenRole(role)) continue; const b = blockRect(i, j); out.push({ id: 't' + i + j, x: (b.x0 + b.x1) / 2, y: 0.8, z: (b.z0 + b.z1) / 2 - 3.4 }); }
     for (const b of buildings) if (b.scaffold && b.roofBag) {
         const box = scaffoldBox(b), f = b.scaffold.face, y = Math.round(b.h * 0.55); let x = (box.x0 + box.x1) / 2, z = (box.z0 + box.z1) / 2;
         if (f === 'S') z = box.z1 + 0.45; else if (f === 'N') z = box.z0 - 0.45; else if (f === 'E') x = box.x1 + 0.45; else x = box.x0 - 0.45;
@@ -79,8 +81,8 @@ export function tagSpots(buildings) {
 }
 export const TAG = { REWARD: 25, TOUCH: 0.45, MILESTONES: { 6: 100, 13: 300 } };
 // ----- zapis -----
-export const TAG_IDS = (() => { const ids = []; for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS_BASE; i++) {   // graffiti tylko w dawnym mieście (13 paczek: progi 6 i 13 bez zmian)
-     const r = ROLES[j][i]; if (r !== 'plaza' && r !== 'marina') ids.push('t' + i + j); } return ids.concat(['scasino', 'sradio', 'tcrane']); })();
+export const TAG_IDS = (() => { const ids = []; for (let j = 0; j < CITY.ROWS_OLD; j++) for (let i = 0; i < CITY.COLS_BASE; i++) {   // graffiti tylko w dawnym mieście (13 paczek: progi 6 i 13 bez zmian)
+     const r = ROLES[j][i]; if (!isOpenRole(r)) ids.push('t' + i + j); } return ids.concat(['scasino', 'sradio', 'tcrane']); })();
 export function normalizeGta(raw) {
     const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), bucks: 0, arms: normalizeArms(null) };
     if (!raw || typeof raw !== 'object') return out;

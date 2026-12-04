@@ -11,6 +11,7 @@ import { flashLevel, WX } from './cityweatherlogic.js';
 
 const BOX = 22, TOP = 14, SPEED = 17;
 export const rainCount = (quality) => quality === 'low' ? 0 : (quality === 'medium' ? 300 : 520);
+const _cw = new THREE.Vector3();   // pozycja kamery w świecie (camera.position jest lokalna względem platformy gracza)
 export function createWeather() {
     const H = { n: rainCount(SETTINGS.quality), snd: null, base: null, pending: [], bolts: 0, thunders: 0 };
     const n = H.n, pos = new Float32Array(Math.max(1, n) * 6), pts = new Float32Array(Math.max(1, n) * 3);
@@ -30,12 +31,12 @@ export function createWeather() {
         const rain = w.rain;
         H.mat.opacity = 0.05 + 0.3 * rain; H.mesh.visible = n > 0 && rain > 0.02;
         if (H.mesh.visible) {
-            const p = H.geo.attributes.position.array, cx = camera.position.x, cz = camera.position.z, d = Math.min(dt, 0.05), fall = SPEED * (0.8 + 0.4 * rain);
+            camera.getWorldPosition(_cw); const p = H.geo.attributes.position.array, cx = _cw.x, cz = _cw.z, d = Math.min(dt, 0.05), fall = SPEED * (0.8 + 0.4 * rain);
             for (let i = 0; i < n; i++) {
                 let x = pts[i * 3], y = pts[i * 3 + 1] - fall * d, z = pts[i * 3 + 2];
                 if (y < 0) { y += TOP; x = (Math.random() - 0.5) * 2 * BOX; z = (Math.random() - 0.5) * 2 * BOX; }
                 pts[i * 3] = x; pts[i * 3 + 1] = y;
-                const wx = cx + x, wy = y + Math.max(0, camera.position.y - 2), wz = cz + z, len = 0.5 + 0.4 * rain;
+                const wx = cx + x, wy = y + Math.max(0, _cw.y - 2), wz = cz + z, len = 0.5 + 0.4 * rain;
                 p[i * 6] = wx; p[i * 6 + 1] = wy; p[i * 6 + 2] = wz; p[i * 6 + 3] = wx + 0.1 * len; p[i * 6 + 4] = wy - len; p[i * 6 + 5] = wz + 0.04 * len;
             }
             H.geo.attributes.position.needsUpdate = true;

@@ -1,10 +1,10 @@
 // ==========================================
-// SCARY GTA: WNĘTRZA BUDYNKÓW (czysta logika, bez THREE). Cztery wnętrza (INTERIORS w core/citylayout.js: kasyno, motel, sklep, magazyn) to puste budynki z drzwiami od ulicy i meblami.
+// SCARY GTA: WNĘTRZA BUDYNKÓW (czysta logika, bez THREE). Wnętrza z INTERIORS w core/citylayout.js (kasyna, motele, sklepy, magazyny i sklepy z bronią AMMU-NATION, także w nowych dzielnicach) to puste budynki z drzwiami od ulicy i meblami.
 // Układ każdego wnętrza jest opisany w lokalnym układzie drzwi (u = w głąb od drzwi, v = na boki) i przeliczany na świat dla ściany N, S, W albo E. Meble są częścią scalonej siatki kwartału
 // (zero dodatkowych wywołań rysowania), duże z kolizją. Policja nie wchodzi do środka (zostaje na grafie ulic), ale widzi przez drzwi (linia wzroku liczy się z pustych brył).
 // Testy: tests/logic.mjs (blok "wnętrza"), w przeglądarce tests/interiors.mjs.
 // ==========================================
-import { CITY, INTERIORS, hollowBoxes, cityWithInteriors, buildCity, bagSpots, hideSpots, SAFEHOUSES, RAILS } from './citylayout.js';
+import { CITY, INTERIORS, INTERIOR_NAMES, outerSides, doorOut, hollowBoxes, cityWithInteriors, buildCity, bagSpots, hideSpots, SAFEHOUSES, RAILS } from './citylayout.js';
 export const LIGHT = { casino: [0xff4adf, 14, 13], motel: [0xff8a50, 9, 10], shop: [0xffd890, 11, 12], warehouse: [0xc8e0ff, 11, 15], ammu: [0xff7a3a, 12, 13] };   // kolor, moc, zasięg światła w środku (jedno na wnętrze, tworzone przy budowie)
 // Ramka lokalna: rect(u0, u1, v0, v1) -> prostokąt świata; D = głębokość wnętrza, W = szerokość
 export function frame(b, door) {
@@ -49,7 +49,7 @@ export function furniture(b) {
     return out;
 }
 export const interiorBuildings = (B) => B.filter(b => b.interior);
-const overlap = (a, r) => a.x0 < r.x1 && r.x0 < a.x1 && a.z0 < r.z1 && r.z0 < a.z1;
+const overlap = (a, r, e) => { const m = e || 0; return a.x0 < r.x1 - m && r.x0 + m < a.x1 && a.z0 < r.z1 - m && r.z0 + m < a.z1; };   // e: tolerancja na błąd zaokrąglenia przy stykających się bryłach
 const pointIn = (p, r, m) => p.x > r.x0 - m && p.x < r.x1 + m && p.z > r.z0 - m && p.z < r.z1 + m;
 // Lista usterek wnętrz (pusta = dobrze)
 export function interiorProblems() {
@@ -58,10 +58,10 @@ export function interiorProblems() {
     if (B.length !== plain.length || B.some((b, i) => b.x0 !== plain[i].x0 || b.x1 !== plain[i].x1 || b.z0 !== plain[i].z0 || b.z1 !== plain[i].z1 || b.h !== plain[i].h)) bad.push('the interiors changed the building footprints or heights');
     const bags = bagSpots(B), hides = hideSpots(), railPts = RAILS.flatMap(r => [r.A, r.B]);
     for (const b of ins) {
-        const it = INTERIORS[b.id], k = +b.id.split(',')[2], outer = k === 0 ? ['N', 'W'] : k === 1 ? ['N', 'E'] : k === 2 ? ['S', 'W'] : ['S', 'E'];
-        if ((b.name && b.name !== 'ammu') || b.hollow.door !== it.door) bad.push(b.id + ': bad interior record');
+        const it = INTERIORS[b.id], k = +b.id.split(',')[2], outer = outerSides(k);
+        if ((b.name && !INTERIOR_NAMES.includes(b.name)) || b.hollow.door !== it.door) bad.push(b.id + ': bad interior record');
         if (!outer.includes(it.door)) bad.push(b.id + ': the door faces an alley, not a street');
-        const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, out = it.door === 'N' ? { x: cx, z: b.z0 - 2 } : it.door === 'S' ? { x: cx, z: b.z1 + 2 } : it.door === 'W' ? { x: b.x0 - 2, z: cz } : { x: b.x1 + 2, z: cz };
+        const out = doorOut(b);
         if (out.x < CITY.X0 + 6 || out.x > CITY.X1 - 6 || out.z < CITY.Z0 + 6 || out.z > CITY.Z1 - 6) bad.push(b.id + ': the door opens at the map edge');
         if (B.some(o => o !== b && pointIn(out, o, 0.2))) bad.push(b.id + ': the door is blocked by another building');
         if (it.baseH < 3.2 || it.baseH > b.h) bad.push(b.id + ': bad ceiling height');
@@ -70,7 +70,7 @@ export function interiorProblems() {
         for (const m of F) {
             if (m.x0 < inner.x0 - 1e-6 || m.x1 > inner.x1 + 1e-6 || m.z0 < inner.z0 - 1e-6 || m.z1 > inner.z1 + 1e-6) bad.push(b.id + ': furniture outside the walls');
             if (m.y1 > it.baseH - 0.2) bad.push(b.id + ': furniture touches the ceiling');
-            if (m.solid && overlap(m, strip)) bad.push(b.id + ': furniture blocks the 1.2 m path from the door');
+            if (m.solid && overlap(m, strip, 1e-6)) bad.push(b.id + ': furniture blocks the 1.2 m path from the door');
             for (const p of bags) if (pointIn(p, m, 0.5)) bad.push(b.id + ': furniture on a bag spot');
             for (const h of hides) if (pointIn(h, m, 1.3)) bad.push(b.id + ': furniture on a hide spot');
             for (const p of railPts) if (pointIn({ x: p[0], z: p[2] }, m, 0.5)) bad.push(b.id + ': furniture on a rail point');

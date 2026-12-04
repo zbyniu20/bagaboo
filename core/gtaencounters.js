@@ -5,7 +5,7 @@
 // nic nie goni ani nie łapie gracza (to nie są potwory). Na poziomie Gentle nie ma szeptu autostopowicza. Czas liczy się z kroków dt, losowość podaje wywołujący (testy są deterministyczne).
 // 3D i dźwięk: core/gtaencountersfx.js. Testy: tests/logic.mjs (blok "spotkania GTA"), w przeglądarce tests/gtaencounters.mjs.
 // ==========================================
-import { CITY, ROLES, blockRect, cityWithInteriors, SAFEHOUSES, hideSpots } from './citylayout.js';
+import { CITY, ROLES, blockRect, cityWithInteriors, SAFEHOUSES, hideSpots, isOpenRole } from './citylayout.js';
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const dtOf = (dt) => Math.min(Math.max(+dt || 0, 0), 0.5);
 
@@ -39,7 +39,7 @@ export function findEnc(st, id) {
 export function hitchSpots() {
     const out = [];
     for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) {
-        const role = ROLES[j][i]; if (role === 'plaza' || role === 'marina') continue;
+        const role = ROLES[j][i]; if (isOpenRole(role)) continue;
         const b = blockRect(i, j); out.push({ id: 'k' + i + j, x: b.x0 - 2.6, z: (b.z0 + b.z1) / 2 + 5 });
     }
     return out;
@@ -69,14 +69,16 @@ export function hitchStep(st, dt, o, R) {
 export const newLimo = () => ({ ph: 'wait', x: 0, dir: 1, found: false, used: false });
 // o: { blackout, px, pz }; zdarzenia: 'appear', 'found', 'gone'; pos = { x, z } w trakcie jazdy
 export function limoStep(st, dt, o, R) {
-    const rnd = R || Math.random, d = dtOf(dt), s = { ph: st.ph, x: st.x, dir: st.dir, found: st.found, used: st.used };
+    const rnd = R || Math.random, d = dtOf(dt), s = { ph: st.ph, x: st.x, dir: st.dir, found: st.found, used: st.used, lo: st.lo, hi: st.hi };
     if (s.ph === 'wait') {
         if (!o.blackout) { s.found = false; s.used = false; return { st: s, event: '', pos: null }; }
         if (s.found || s.used) return { st: s, event: '', pos: null };   // jedna limuzyna na blackout: po przejeździe (znalezionym albo nie) już nie wraca w tym blackoucie
-        s.ph = 'drive'; s.dir = rnd() < 0.5 ? 1 : -1; s.x = s.dir > 0 ? ENC.LIMO.X0 : ENC.LIMO.X1; return { st: s, event: 'appear', pos: { x: s.x, z: ENC.LIMO.Z } };
+        // bulwar ma teraz ponad 450 m: limuzyna przejeżdża odcinek 150 m wokół gracza (okno przycięte do bulwaru), a nie całą jego długość
+        const w = ENC.LIMO.X1 - ENC.LIMO.X0, lo = Number.isFinite(o.px) ? Math.max(CITY.X0 + 5, Math.min(CITY.X1 - 5 - w, o.px - w / 2)) : ENC.LIMO.X0;
+        s.ph = 'drive'; s.dir = rnd() < 0.5 ? 1 : -1; s.lo = lo; s.hi = lo + w; s.x = s.dir > 0 ? s.lo : s.hi; return { st: s, event: 'appear', pos: { x: s.x, z: ENC.LIMO.Z } };
     }
     s.x += s.dir * ENC.LIMO.SPEED * d;
-    const pos = { x: s.x, z: ENC.LIMO.Z }, end = s.dir > 0 ? s.x >= ENC.LIMO.X1 : s.x <= ENC.LIMO.X0;
+    const pos = { x: s.x, z: ENC.LIMO.Z }, end = s.dir > 0 ? s.x >= (s.hi === undefined ? ENC.LIMO.X1 : s.hi) : s.x <= (s.lo === undefined ? ENC.LIMO.X0 : s.lo);
     let event = '';
     if (!s.found && Math.hypot(pos.x - o.px, pos.z - o.pz) < ENC.LIMO.FOUND) { s.found = true; event = 'found'; }
     if (end || !o.blackout) { s.ph = 'wait'; s.used = true; return { st: s, event: event || 'gone', pos: null }; }

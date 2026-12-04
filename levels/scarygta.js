@@ -1,10 +1,11 @@
 // ==========================================
-// POZIOM: SCARY GTA (nocne, neonowe miasto w stylu Florydy, 160 x 150 m, ok. 24 000 m^2 = 2x Maze). Układ w czystym core/citylayout.js (testy: tests/logic.mjs, tests/city.mjs).
+// POZIOM: SCARY GTA (nocne, neonowe miasto w stylu Florydy, 480 x 305 m, ok. 146 000 m^2 = 4x dawne 240 x 150 m; dawne miasto jest w południowo-zachodnim rogu). Układ w czystym core/citylayout.js (testy: tests/logic.mjs, tests/city.mjs).
 // Etap 1: miasto z chunków (kwartał = jedna scalona siatka, wyłączana poza CITY.VIS_R), neony, latarnie, samochody i palmy (instancje), marina z jachtem, plaża z pirsem,
 // sześć toreb łupu (jubiler, bank, kasyno na dachu, stacja benzynowa, wieża radiowa na szczycie, jacht) i wyjście łodzią z pirsu (drzwi EXIT, wymaga co najmniej jednej torby).
 // Ruch jak w lobby (L.moveScale = PACE), także z torbą. Kolejne etapy: policja i gwiazdki, online i strzelanie graczy, helikopter, nowy potwór.
 // ==========================================
-import { THREE, CANNON, L, scene, camera, renderer, addStaticBody } from '../core/engine.js';
+import { THREE, CANNON, L, scene, camera, renderer, addStaticBody, world } from '../core/engine.js';
+import { makeStaticSweep } from '../core/staticsweep.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { levelReward, diffOf, unlockAchievement, recordTime, addBones, dailyDate } from '../core/economy.js';
 import { getGta, setGta, earnBucks, getBucks, setArms, getArms } from '../core/gtastore.js';
@@ -68,7 +69,8 @@ import * as CTm from '../core/gtacontracts.js';
 
 export const info = { id: 'scarygta', name: 'Scary GTA', spawn: [0, 1, 56] };   // = CITY.SPAWN (test w tests/logic.mjs pilnuje zgodności)
 const TILE = 8, NEON = [0xff2a9a, 0x20e0ff, 0xff8a20, 0xa050ff, 0x40ff80, 0xff3050];
-const ROLE_TINT = { downtown: [0.5, 0.58, 0.72], casino: [0.62, 0.42, 0.74], old: [0.74, 0.58, 0.46], motel: [0.78, 0.5, 0.56], industrial: [0.5, 0.52, 0.5], warehouse: [0.46, 0.5, 0.56], plaza: [0.6, 0.6, 0.55], marina: [0.5, 0.45, 0.38] };
+const ROLE_TINT = { downtown: [0.5, 0.58, 0.72], casino: [0.62, 0.42, 0.74], old: [0.74, 0.58, 0.46], motel: [0.78, 0.5, 0.56], industrial: [0.5, 0.52, 0.5], warehouse: [0.46, 0.5, 0.56], plaza: [0.6, 0.6, 0.55], marina: [0.5, 0.45, 0.38],
+    suburb: [0.76, 0.66, 0.55], mall: [0.66, 0.54, 0.78], docks: [0.46, 0.52, 0.54], park: [0.3, 0.52, 0.3] };   // nowe dzielnice: osiedle, centra handlowe, port towarowy, park (zielona podstawa)
 let S = null;
 const _p = new THREE.Vector3(), _d = new THREE.Vector3();
 
@@ -118,7 +120,9 @@ export function build() {
     L.bounds = { minX: CI.X0 + 0.6, maxX: CI.X1 - 0.6, minZ: CI.Z0 + 0.6, maxZ: CI.Z1 - 0.6, maxY: CI.MAX_H + 6 };
     L.ballBounds = { minX: CI.X0 + 0.3, maxX: CI.X1 - 0.3, minZ: CI.Z0 + 0.3, maxZ: CI.Z1 - 0.3, maxY: CI.MAX_H + 6 };   // piłki i torby nie są teleportowane do pokoju 30 x 30 (core/engine.js: containBall)
     scene.fog.density = 0.024;
-    S = { neonMeshes: [], nlights: [], lampMesh: null, geos: [], mats: [], texs: [], chunks: [], bags: [], got: 0, clock: 0, visT: 0, hudT: 0, leaving: false, buildings: C.cityWithInteriors(1337) };
+    S = { neonMeshes: [], nlights: [], lampMesh: null, cells: [], geos: [], mats: [], texs: [], chunks: [], bags: [], got: 0, clock: 0, visT: 0, hudT: 0, leaving: false, buildings: C.cityWithInteriors(1337) };
+    // około 800 statycznych brył miasta: domyślny SAP porównywał je ze sobą (1,35 ms na krok zamiast 0,17), więc w tym poziomie pary szuka się tylko dla ciał ruchomych (core/staticsweep.js); dispose przywraca SAP
+    S.prevBP = world.broadphase; world.broadphase = new (makeStaticSweep(CANNON))(world);
     const geo = (g) => { S.geos.push(g); return g; }, mat = (m) => { S.mats.push(m); return m; };
     const [wt, et] = windowTextures(); S.texs.push(wt, et);
     const facade = mat(new THREE.MeshStandardMaterial({ map: wt, emissiveMap: et, emissive: 0xffffff, emissiveIntensity: 1.1, vertexColors: true, roughness: 0.78, metalness: 0.08 }));
@@ -131,7 +135,7 @@ export function build() {
     const sea = new THREE.Mesh(geo(new THREE.PlaneGeometry(CI.X1 - CI.X0 + 60, CI.Z1 - CI.SEA_Z + 40)), mat(new THREE.MeshStandardMaterial({ color: 0x06121e, roughness: 0.12, metalness: 0.5 })));
     sea.rotation.x = -Math.PI / 2; sea.position.set((CI.X0 + CI.X1) / 2, -0.5, (CI.SEA_Z + CI.Z1 + 40) / 2); L.root.add(sea);
     addStaticBody((CI.X0 + CI.X1) / 2, -0.5, (CI.Z0 + CI.Z1) / 2, new CANNON.Box(new CANNON.Vec3((CI.X1 - CI.X0) / 2 + 2, 0.5, (CI.Z1 - CI.Z0) / 2 + 2)), ground, false);
-    for (const sx of [-1, 1]) { const w = (CI.X1 - CI.PIER.w / 2 - 0.5) / 2 + 0.2, cx = sx * (CI.PIER.w / 2 + w); addStaticBody(cx, 1.5, CI.SEA_Z + 0.5, new CANNON.Box(new CANNON.Vec3(w, 1.5, 0.3)), ground, false); }   // barierka od morza po obu stronach pirsu
+    for (const [xa, xb] of [[CI.X0 - 1, CI.PIER.x - CI.PIER.w / 2], [CI.PIER.x + CI.PIER.w / 2, CI.X1 + 1]]) addStaticBody((xa + xb) / 2, 1.5, CI.SEA_Z + 0.5, new CANNON.Box(new CANNON.Vec3((xb - xa) / 2, 1.5, 0.3)), ground, false);   // barierka od morza po obu stronach pirsu (na całej szerokości mapy)
     // ----- chunki: kwartały z budynkami, rusztowaniami, neonami i podstawą chodnika -----
     for (const ch of C.cityChunks()) {
         const geos = [], neon = [], blk = C.blockRect(ch.i, ch.j), rt = ROLE_TINT[ch.role];
@@ -204,10 +208,17 @@ export function build() {
     toast('Steal the bags. Reach the pier. Walls are slippery: climb the scaffolds.', '#ff7ac8');
 }
 
-// ----- ulice: oznaczenia pasów (jedna siatka), latarnie (jedna siatka) -----
+// ----- ulice: oznaczenia pasów i latarnie (scalone w siatki po komórkach 96 m, żeby dalekie komórki znikały z renderu) -----
+const CELL = 96;
+function cellMeshes(parts, material, geo) {
+    const cells = new Map(), grp = new THREE.Group();
+    for (const g of parts) { g.computeBoundingBox(); const bb = g.boundingBox, key = Math.floor((bb.min.x + bb.max.x) / 2 / CELL) + ',' + Math.floor((bb.min.z + bb.max.z) / 2 / CELL); if (!cells.has(key)) cells.set(key, []); cells.get(key).push(g); }
+    for (const [key, list] of cells) { const [a, b] = key.split(',').map(Number), m = new THREE.Mesh(geo(mergeGeometries(list)), material); m.userData.cell = [(a + 0.5) * CELL, (b + 0.5) * CELL]; grp.add(m); S.cells.push(m); }
+    L.root.add(grp); return grp;
+}
 function buildStreets(geo, mat, R) {
     const CI = C.CITY, lines = [], lamps = [], lineMat = mat(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })), lampMat = mat(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-    const vx = Array.from({ length: CI.COLS - 1 }, (_, i) => i).map(i => C.blockRect(i, 0).x1 + CI.STREET / 2), hz = [0, 1].map(j => C.blockRect(0, j).z1 + CI.STREET / 2), bz = (CI.BLV[0] + CI.BLV[1]) / 2;
+    const vx = AI2.STREET_V().slice(1, -1), hz = AI2.STREET_H().slice(1, -1), bz = (CI.BLV[0] + CI.BLV[1]) / 2;   // ulice między kolumnami (11) i między wierszami kwartałów (6) plus bulwar
     const dash = (x, z, w, d) => add(lines, paint(new THREE.BoxGeometry(w, 0.02, d).translate(x, 0.04, z), 1.4, 1.2, 0.5));
     for (const x of vx) for (let z = CI.Z0 + 4; z < CI.BLV[0]; z += 6) dash(x, z, 0.2, 3);
     for (const z of hz.concat([bz])) for (let x = CI.X0 + 4; x < CI.X1 - 2; x += 6) dash(x, z, 3, 0.2);
@@ -215,8 +226,8 @@ function buildStreets(geo, mat, R) {
     const post = (x, z) => { add(lamps, paint(new THREE.CylinderGeometry(0.09, 0.11, 6.2, 6).translate(x, 3.1, z), 0.08, 0.08, 0.1)); add(lamps, paint(new THREE.BoxGeometry(0.7, 0.18, 0.4).translate(x, 6.25, z), 2, 1.6, 1)); };
     for (const x of vx) for (let z = CI.Z0 + 8; z < CI.BLV[0] - 4; z += 19) { post(x - 6.5, z); post(x + 6.5, z + 9); }
     for (const z of hz.concat([bz])) for (let x = CI.X0 + 10; x < CI.X1 - 6; x += 19) { post(x, z - 6.5); post(x + 9, z + 6.5); }
-    const lm = new THREE.Mesh(geo(mergeGeometries(lines)), lineMat); L.root.add(lm);
-    const pm = new THREE.Mesh(geo(mergeGeometries(lamps)), lampMat); L.root.add(pm); S.lampMesh = pm;
+    cellMeshes(lines, lineMat, geo);
+    S.lampMesh = cellMeshes(lamps, lampMat, geo);   // grupa komórek: applyLights gasi ją w blackoucie jednym przełącznikiem
 }
 // ----- pirs: deski, słupki, łódź na końcu -----
 function buildPier(geo, mat) {
@@ -244,25 +255,38 @@ function buildMarina(geo, mat) {
     const l = new THREE.PointLight(0x40ffb0, 12, 26, 2); l.position.set(Y.x, 6, Y.z); L.root.add(l);
 }
 // ----- rekwizyty: samochody (instancje + kolizje), palmy (instancje) -----
+// Dawne miasto (x do 150, z od -65) układa się TYMI SAMYMI losowaniami co przed rozbudową (ciąg R: pierwsze 60 aut i palmy w dawnych granicach), a nowe dzielnice dostają osobny generator R2 (nie przesuwa dawnego ciągu).
 function buildProps(geo, mat, R) {
-    const CI = C.CITY, cars = [], palms = [], vSpots = VL.VEHICLES.map(v => VL.startPoint(v.id)).concat(VL.FREE_CARS.map(v => v.park));   // zaparkowane auta nie stoją przy stanowiskach pojazdów ucieczki (ten sam ciąg losowy: 3 losowania)
+    const CI = C.CITY, OLD_X = 150, cars = [], palms = [], vSpots = VL.VEHICLES.map(v => VL.startPoint(v.id)).concat(VL.FREE_CARS.map(v => v.park)), R2 = rng(5151), NEW_CARS = 110, NEW_PALMS = 330;   // zaparkowane auta nie stoją przy stanowiskach pojazdów ucieczki (ten sam ciąg losowy: 3 losowania)
     const body = paint(new THREE.BoxGeometry(2, 0.7, 4.3).translate(0, 0.55, 0), 1, 1, 1), cab = paint(new THREE.BoxGeometry(1.7, 0.6, 2.2).translate(0, 1.15, -0.2), 0.45, 0.5, 0.55);
-    const carG = geo(mergeGeometries([body, cab])), carI = new THREE.InstancedMesh(carG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.6 })), 60);
-    let n = 0; const col = new THREE.Color(), dummy = new THREE.Object3D(), put = (x, z, alongZ) => { if (n >= 60) return; if (vSpots.some(s => Math.hypot(s.x - x, s.z - z) < 6)) { R(); R(); R(); return; } dummy.position.set(x, 0, z); dummy.rotation.set(0, alongZ ? 0 : Math.PI / 2, (R() - 0.5) * 0.04); dummy.updateMatrix(); carI.setMatrixAt(n, dummy.matrix); col.setHSL(R(), 0.55, 0.28 + R() * 0.2); carI.setColorAt(n, col); n++; addStaticBody(x, 0.7, z, new CANNON.Box(new CANNON.Vec3(alongZ ? 1.0 : 2.15, 0.7, alongZ ? 2.15 : 1.0)), carI, false); };
-    const vx = Array.from({ length: CI.COLS - 1 }, (_, i) => i).map(i => C.blockRect(i, 0).x1 + CI.STREET / 2), hz = [0, 1].map(j => C.blockRect(0, j).z1 + CI.STREET / 2);
-    for (const x of vx) for (let z = CI.Z0 + 10; z < CI.BLV[0] - 6; z += 23) if (R() < 0.55) put(x + (R() < 0.5 ? -4.2 : 4.2), z + R() * 6, true);
-    for (const z of hz) for (let x = CI.X0 + 12; x < CI.X1 - 10; x += 27) if (R() < 0.45) put(x + R() * 6, z + (R() < 0.5 ? -4.2 : 4.2), false);
-    for (let x = CI.X0 + 14; x < CI.X1 - 10; x += 21) if (R() < 0.6) put(x, CI.BLV[0] + 3 + (R() < 0.5 ? 0 : 12), false);
-    carI.count = n; carI.instanceMatrix.needsUpdate = true; if (carI.instanceColor) carI.instanceColor.needsUpdate = true; L.root.add(carI);
-    S.carCount = n;
+    const carG = geo(mergeGeometries([body, cab])), carI = new THREE.InstancedMesh(carG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.6 })), 60 + NEW_CARS);
+    let n = 0, nNew = 0; const col = new THREE.Color(), dummy = new THREE.Object3D();
+    const inOld = (x, z) => x <= OLD_X && z >= -70;   // obszar, który dawniej obsługiwały pętle poniżej
+    const put = (x, z, alongZ, Rn, isNew) => { if (isNew ? nNew >= NEW_CARS : n >= 60) return; if (vSpots.some(s => Math.hypot(s.x - x, s.z - z) < 6)) { Rn(); Rn(); Rn(); return; } dummy.position.set(x, 0, z); dummy.rotation.set(0, alongZ ? 0 : Math.PI / 2, (Rn() - 0.5) * 0.04); dummy.updateMatrix(); const idx = n + nNew; carI.setMatrixAt(idx, dummy.matrix); col.setHSL(Rn(), 0.55, 0.28 + Rn() * 0.2); carI.setColorAt(idx, col); if (isNew) nNew++; else n++; addStaticBody(x, 0.7, z, new CANNON.Box(new CANNON.Vec3(alongZ ? 1.0 : 2.15, 0.7, alongZ ? 2.15 : 1.0)), carI, false); };
+    // dawne miasto: dokładnie jak przed rozbudową (pięć ulic N-S, dwie ulice W-E, bulwar do x = 150)
+    const vxOld = AI2.STREET_V().slice(1, 6), hzOld = AI2.STREET_H().slice(5, 7);
+    for (const x of vxOld) for (let z = -75 + 10; z < CI.BLV[0] - 6; z += 23) if (R() < 0.55) put(x + (R() < 0.5 ? -4.2 : 4.2), z + R() * 6, true, R, false);
+    for (const z of hzOld) for (let x = CI.X0 + 12; x < 160 - 10; x += 27) if (R() < 0.45) put(x + R() * 6, z + (R() < 0.5 ? -4.2 : 4.2), false, R, false);
+    for (let x = CI.X0 + 14; x < 160 - 10; x += 21) if (R() < 0.6) put(x, CI.BLV[0] + 3 + (R() < 0.5 ? 0 : 12), false, R, false);
+    // nowe dzielnice: wszystkie ulice poza dawnym obszarem, ruchome auta (gtacrowd) jeżdżą po tych samych ulicach
+    const vx = AI2.STREET_V().slice(1, -1), hz = AI2.STREET_H().slice(1, -1);
+    for (const x of vx) for (let z = CI.Z0 + 10; z < CI.BLV[0] - 6; z += 23) if (R2() < 0.4) { const px = x + (R2() < 0.5 ? -4.2 : 4.2), pz = z + R2() * 6; if (!inOld(px, pz)) put(px, pz, true, R2, true); }
+    for (const z of hz) for (let x = CI.X0 + 12; x < CI.X1 - 10; x += 27) if (R2() < 0.35) { const px = x + R2() * 6, pz = z + (R2() < 0.5 ? -4.2 : 4.2); if (!inOld(px, pz)) put(px, pz, false, R2, true); }
+    for (let x = CI.X0 + 14; x < CI.X1 - 10; x += 21) if (R2() < 0.4) { const pz = CI.BLV[0] + 3 + (R2() < 0.5 ? 0 : 12); if (!inOld(x, pz)) put(x, pz, false, R2, true); }
+    carI.count = n + nNew; carI.instanceMatrix.needsUpdate = true; if (carI.instanceColor) carI.instanceColor.needsUpdate = true; L.root.add(carI);
+    S.carCount = n + nNew;
     const trunk = paint(new THREE.CylinderGeometry(0.12, 0.2, 5, 6).translate(0, 2.5, 0), 0.32, 0.22, 0.12), fr = [trunk];
     for (let k = 0; k < 6; k++) { const f = paint(new THREE.BoxGeometry(2.6, 0.05, 0.55).translate(1.3, 0, 0), 0.08, 0.35, 0.12); f.rotateZ(-0.35); f.rotateY(k * Math.PI / 3); f.translate(0, 5, 0); fr.push(f); }
-    const palmG = geo(mergeGeometries(fr)), palmI = new THREE.InstancedMesh(palmG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })), 120);
-    let m = 0; const putP = (x, z) => { if (m >= 120) return; dummy.position.set(x, 0, z); dummy.rotation.set(0, R() * 6.28, 0); const s = 0.8 + R() * 0.5; dummy.scale.set(s, s, s); dummy.updateMatrix(); palmI.setMatrixAt(m++, dummy.matrix); dummy.scale.set(1, 1, 1); };
-    for (let x = CI.X0 + 6; x < CI.X1 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2); putP(x + 4, CI.BLV[1] - 1.2); }
-    for (let x = CI.X0 + 8; x < CI.X1 - 4; x += 12) putP(x + R() * 3, CI.BEACH_Z + 2 + R() * 4);
-    const pz = C.blockRect(1, 2); for (const [x, z] of [[pz.x0 + 3, pz.z0 + 3], [pz.x1 - 3, pz.z0 + 3], [pz.x0 + 3, pz.z1 - 3], [pz.x1 - 3, pz.z1 - 3]]) putP(x, z);
-    palmI.count = m; palmI.instanceMatrix.needsUpdate = true; L.root.add(palmI);
+    const palmG = geo(mergeGeometries(fr)), palmI = new THREE.InstancedMesh(palmG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })), 120 + NEW_PALMS);
+    let m = 0, mNew = 0; const putP = (x, z, Rn, isNew) => { if (isNew ? mNew >= NEW_PALMS : m >= 120) return; dummy.position.set(x, 0, z); dummy.rotation.set(0, Rn() * 6.28, 0); const sc = 0.8 + Rn() * 0.5; dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); palmI.setMatrixAt(isNew ? m + mNew++ : m++, dummy.matrix); dummy.scale.set(1, 1, 1); };
+    for (let x = CI.X0 + 6; x < 160 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R, false); putP(x + 4, CI.BLV[1] - 1.2, R, false); }
+    for (let x = CI.X0 + 8; x < 160 - 4; x += 12) putP(x + R() * 3, CI.BEACH_Z + 2 + R() * 4, R, false);
+    const pz = C.blockRect(1, 2); for (const [x, z] of [[pz.x0 + 3, pz.z0 + 3], [pz.x1 - 3, pz.z0 + 3], [pz.x0 + 3, pz.z1 - 3], [pz.x1 - 3, pz.z1 - 3]]) putP(x, z, R, false);
+    // nowe dzielnice: palmy wzdłuż bulwaru i plaży na całej szerokości oraz w parkach
+    for (let x = CI.X0 + 6 + 9 * 26; x < CI.X1 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R2, true); putP(x + 4, CI.BLV[1] - 1.2, R2, true); }
+    for (let x = CI.X0 + 8 + 12 * 19; x < CI.X1 - 4; x += 12) putP(x + R2() * 3, CI.BEACH_Z + 2 + R2() * 4, R2, true);
+    for (const ch of C.cityChunks()) if (ch.role === 'park') { const b = C.blockRect(ch.i, ch.j); for (let q = 0; q < 7; q++) putP(b.x0 + 3 + R2() * (C.CITY.BLOCK - 6), b.z0 + 3 + R2() * (C.CITY.BLOCK - 6), R2, true); }
+    palmI.count = m + mNew; palmI.instanceMatrix.needsUpdate = true; L.root.add(palmI);
 }
 // ----- torby łupu: worek, pierścień i słup światła widoczny z daleka -----
 function buildBags(geo, mat) {
@@ -342,7 +366,8 @@ export function update(dt, t, ctx) {
     if (S.busted >= 0) { S.busted += dt; netStep(dt, p, 0); S.heliV.update(S.heli, dt); if (S.busted > 4.5) respawn(); S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.3; drawHud(p); } return; }
     L.moveScale = PACE;   // ruch jak w lobby także z torbą (wcześniej ciężar łupu zabierał 8%)
     S.visT -= dt;
-    if (S.visT <= 0) { S.visT = 0.3; camera.getWorldPosition(_p); for (const c of S.chunks) c.g.visible = Math.hypot(_p.x - c.c[0], _p.z - c.c[1]) < C.CITY.VIS_R + 20; }   // chunki poza zasięgiem znikają z renderu
+    // worek, supeł i pierścień toreb toną w mgle już od ok. 130 m (wiązka-latarnia ma fog: false i zostaje): na dużej mapie to 3 wywołania rysowania na torbę
+    if (S.visT <= 0) { S.visT = 0.3; camera.getWorldPosition(_p); for (const c of S.chunks) c.g.visible = Math.hypot(_p.x - c.c[0], _p.z - c.c[1]) < C.CITY.VIS_R + 20; for (const b of S.bags) { const far = Math.hypot(_p.x - b.ox, _p.z - b.oz) > 130; for (let q = 0; q < 3; q++) if (b.g.children[q]) b.g.children[q].visible = !far; } for (const m of S.cells) m.visible = Math.hypot(_p.x - m.userData.cell[0], _p.z - m.userData.cell[1]) < C.CITY.VIS_R + 20 + CELL * 0.75; }   // chunki i komórki ulic poza zasięgiem znikają z renderu
     for (const b of S.bags) {
         if (b.got) continue;
         b.g.rotation.y = t * 1.4; b.g.position.y = b.y + Math.sin(t * 2 + b.x) * 0.07;
@@ -1094,6 +1119,7 @@ export function debugRide(i) { if (S) S.forceRail = i; }
 export function debugSpawnCop(x, z) { if (!S) return false; const c = S.sim.cops.find(q => !q.active); if (!c) return false; S.sim.spawnCop(c, AI2.nearestNode(S.sim.graph, x, z)); c.bot.x = x; c.bot.z = z; return true; }
 export function debugTakeBag(id) { const b = S && S.bags.find(q => q.id === id && !q.got); if (!b) return false; giveBag(b, 'me'); return true; }
 export function dispose() {
+    if (S && S.prevBP) { const bp = world.broadphase; world.removeEventListener('addBody', bp._addBodyHandler); world.removeEventListener('removeBody', bp._removeBodyHandler); world.broadphase = S.prevBP; S.prevBP.setWorld(world); }   // z powrotem domyślny SAP (odpina nasłuchiwacze broadphase poziomu)
     N.onLevelMsg(null); L.onTrigger = null;
     if (S && S.heliV) S.heliV.dispose();
     if (S && S.weather) S.weather.dispose();
