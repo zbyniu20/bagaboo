@@ -102,7 +102,7 @@ function shellMat(hex, i, n) {
     return (shellMats[key] = m);
 }
 function addFurShells(mesh, look) {
-    const k = SKINS[look.skin], n = shellCount(SETTINGS.quality); if (!n || (k && k.metal)) return;
+    const k = SKINS[look.skin], n = FLAT ? 0 : shellCount(SETTINGS.quality); if (!n || (k && k.metal)) return;
     const hex = furColor(look).getHex(), list = [];
     for (let i = 0; i < n; i++) { const s = new THREE.Mesh(mesh.geometry, shellMat(hex, i, n)); s.castShadow = false; s.receiveShadow = false; s.visible = false; mesh.add(s); list.push(s); }
     mesh.userData.shells = list;
@@ -113,7 +113,9 @@ function updateShells(mesh, dist, xr) {
     const v = shellsVisible(l.length, dist, xr); for (let i = 0; i < l.length; i++) l[i].visible = i < v;
 }
 function furMat(look, shade) {
-    const k = SKINS[look.skin], f = furTexture();
+    const k = SKINS[look.skin];
+    if (FLAT && !(k && k.metal)) return new THREE.MeshStandardMaterial({ color: furColor(look).multiplyScalar(shade || 1), roughness: 0.78, metalness: 0, envMapIntensity: ENV });   // gładki, jednolity kolor jak w Gorilla Tag (bez włosów)
+    const f = furTexture();
     // Futro: normalna z tekstury włosów + aksamitny połysk (sheen) na krawędziach; metalowe skórki bez sheen
     const fur = new THREE.MeshPhysicalMaterial({ map: f, normalMap: normalFor(f, 4), normalScale: new THREE.Vector2(1.2, 1.2), color: furColor(look).multiplyScalar(shade || 1), roughness: k && k.metal ? 0.35 : 0.9, metalness: k && k.metal ? 0.65 : 0, envMapIntensity: k && k.metal ? Math.max(0.8, ENV) : ENV });
     if (!(k && k.metal)) { fur.sheen = 1; fur.sheenRoughness = 0.55; fur.sheenColor = new THREE.Color(0x887766); }
@@ -122,7 +124,7 @@ function furMat(look, shade) {
 function faceMat(look) {
     const k = SKINS[look.skin];
     if (k && k.metal && k.face) return new THREE.MeshStandardMaterial({ color: k.face, metalness: 0.9, roughness: 0.3, envMapIntensity: Math.max(0.8, ENV) });
-    return sssify(new THREE.MeshPhysicalMaterial({ color: k && k.face ? k.face : 0xd6b8a0, roughness: 0.62, normalMap: normalFor(tex.skin, 2), normalScale: new THREE.Vector2(0.8, 0.8), clearcoat: 0.12, clearcoatRoughness: 0.5, envMapIntensity: Math.max(0.6, ENV) }), 0.1);
+    return sssify(new THREE.MeshPhysicalMaterial({ color: k && k.face ? k.face : (FLAT ? 0x5a3220 : 0xd6b8a0), roughness: 0.62, normalMap: normalFor(tex.skin, 2), normalScale: new THREE.Vector2(0.8, 0.8), clearcoat: 0.12, clearcoatRoughness: 0.5, envMapIntensity: Math.max(0.6, ENV) }), 0.1);
 }
 function skinMaterial(look) { const m = skinMaterialRaw(look); return SCARY && look.gloves && look.gloves !== 'none' ? grim(m, false) : m; }
 function skinMaterialRaw(look) {
@@ -464,6 +466,7 @@ function buildCarrot(earsGroup) {
 }
 // Straszniejszy goryl (styl Gorilla Tag, niski poligon): szeroki grymas z kłami, gniewne powieki, blizny, krew; w createHead i na tułowiu kolce i rysy pazurów
 const SCARY = true;
+const FLAT = true;   // wygląd jak Gorilla Tag: gładkie, jednolite ciało z brązową twarzą i brzuchem zamiast futra warstwowego
 const CHEST_Z = -0.146;   // płaszczyzna wygolonego pola na piersi (przód klatki to z = -0.14)
 const FACE_Z = -0.133;   // płaszczyzna pola twarzy (wygolonego prostokąta w futrze) przed czołem kwadratowej czaszki (czoło głowy to z = -0.13)
 const BONE = () => new THREE.MeshStandardMaterial({ color: 0xd9d0b4, roughness: 0.5 });
@@ -524,7 +527,7 @@ export function createHead(look, withName) {
         const mouth = meshAt(new THREE.SphereGeometry(0.035, 14, 8), new THREE.MeshBasicMaterial({ color: 0x1a0606 }), 0, -0.085, FACE_Z - 0.003);
         mouth.scale.set(1, 0.12, 0.35); head.add(mouth); head.userData.face.mouth = mouth;
         if (SCARY) addScaryFace(head, mouth, k);
-        const eyeMat = k.glowEyes ? new THREE.MeshBasicMaterial({ color: 0xff1a0a }) : SCARY ? new THREE.MeshStandardMaterial({ map: tex.eyeBloodshot, roughness: 0.15, emissive: 0x2a0000 }) : new THREE.MeshPhysicalMaterial({ map: eyeTexture(), color: 0xffffff, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2, reflectivity: 0.9 });
+        const eyeMat = k.glowEyes ? new THREE.MeshBasicMaterial({ color: 0xff1a0a }) : SCARY ? new THREE.MeshStandardMaterial({ map: tex.eyeBloodshot, roughness: 0.15, emissive: 0xff2410, emissiveMap: tex.eyeBloodshot, emissiveIntensity: 1.6 }) : new THREE.MeshPhysicalMaterial({ map: eyeTexture(), color: 0xffffff, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2, reflectivity: 0.9 });
         const spark = new THREE.MeshBasicMaterial({ color: 0xfff4e8 });
         for (const s of [-1, 1]) {
             const e = meshAt(new THREE.SphereGeometry(0.0165, 16, 12), eyeMat, s * 0.045, 0.02, FACE_Z - 0.003); head.add(e); head.userData.face.eyes.push(e);
@@ -532,6 +535,10 @@ export function createHead(look, withName) {
             if (false) { const pu = meshAt(new THREE.SphereGeometry(0.01, 8, 8), new THREE.MeshBasicMaterial({ color: 0x120000 }), 0, 0, -0.015); pu.scale.set(0.3, 1.2, 0.5); e.add(pu); }   // szczelinowa źrenica
             else if (!k.glowEyes) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 6), spark); c.position.set(-0.0055, 0.0062, -0.0135); e.add(c); }   // odblask: oko wygląda na żywe
         }
+    }
+    if (SCARY && FLAT && !masked && (!look.hat || look.hat === 'none')) {   // rząd kościanych kolców na czubku głowy (tylko bez czapki)
+        const sp = []; for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.05, h = i === 2 ? 0.075 : (i % 2 ? 0.05 : 0.06); const g = new THREE.ConeGeometry(0.014, h, 5, 1); g.translate(x, 0.135 + h / 2, 0); sp.push(g); }
+        head.add(ellMesh(sp.map(g => g.toNonIndexed()).map(g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); } return g; }), BONE()));
     }
     const mk = buildMask(maskId); if (maskId === 'hockey') mk.scale.set(1.12, 1.06, 1); else if (maskId !== 'robot') mk.scale.set(1.3, 1.22, 1);   // owalne maski są szersze, żeby przykryć rogi kwadratowej głowy
     head.add(mk); head.add(buildHat(look.hat)); head.add(buildGlasses(look.glasses));
@@ -605,8 +612,7 @@ export function createGorillaTorso(look) {
     g.add(g.userData.chest);
     addFurShells(g.userData.chest, look);
     // Wygolone pole na piersi i brzuchu (prostokąt wpuszczony w futro) z delikatnym reliefem mięśni
-    g.add(ellMesh([rbGeo(0.3, 0.42, 0.012, 0.005, 0, -0.09, CHEST_Z + 0.006), ellGeo(0.075, 0.07, 0.01, -0.066, -0.02, CHEST_Z), ellGeo(0.075, 0.07, 0.01, 0.066, -0.02, CHEST_Z), ellGeo(0.05, 0.028, 0.008, -0.04, -0.125, CHEST_Z), ellGeo(0.05, 0.028, 0.008, 0.04, -0.125, CHEST_Z), ellGeo(0.055, 0.028, 0.008, -0.04, -0.19, CHEST_Z), ellGeo(0.055, 0.028, 0.008, 0.04, -0.19, CHEST_Z)], face));
-    g.add(meshAt(new THREE.BoxGeometry(0.006, 0.2, 0.004), new THREE.MeshStandardMaterial({ color: 0x120a08, roughness: 1 }), 0, -0.1, CHEST_Z - 0.003));   // rowek mostka
+    g.add(ellMesh([rbGeo(0.3, 0.27, 0.012, 0.01, 0, -0.18, CHEST_Z + 0.006)], face));   // kwadratowa plama na brzuchu (jak w Gorilla Tag)
     if (k.back) g.add(meshAt(ellGeo(0.17, 0.17, 0.02, 0, -0.02, 0.138), new THREE.MeshStandardMaterial({ map: furTexture(), color: k.back, roughness: 0.9 }), 0, 0, 0));
     const badge = buildBadge(look.badge);
     if (badge) { badge.position.set(0.11, 0.09, CHEST_Z - 0.004); g.add(badge); }
@@ -642,7 +648,7 @@ export function createGorillaTorso(look) {
 }
 // Ramię goryla: cylinder od barku do nadgarstka, ustawiany co klatkę
 // Profil ramienia (promień wg wysokości 0 = bark .. 1 = nadgarstek): masywna ręka, zwężenie w łokciu, mocne przedramię
-const ARM_GEO = new THREE.LatheGeometry([[0.07, 0], [0.092, 0.06], [0.1, 0.16], [0.094, 0.3], [0.07, 0.46], [0.062, 0.52], [0.08, 0.64], [0.084, 0.74], [0.066, 0.9], [0.052, 1]].map(p => new THREE.Vector2(p[0], p[1])), 20);
+const ARM_GEO = new THREE.LatheGeometry([[0.052, 0], [0.058, 0.06], [0.056, 0.3], [0.05, 0.6], [0.046, 0.9], [0.042, 1]].map(p => new THREE.Vector2(p[0], p[1])), 20);
 export function createGorillaArm(look) { const m = new THREE.Mesh(ARM_GEO, furMat(look)); m.castShadow = true; addFurShells(m, look); return m; }
 const _Y = new THREE.Vector3(0, 1, 0), _sh = new THREE.Vector3(), _hp = new THREE.Vector3(), _dir = new THREE.Vector3();
 export function placeArm(arm, torso, side, hand) {

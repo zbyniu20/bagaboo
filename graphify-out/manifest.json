@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "core/avatar.js": {
-    "mtime": 1796396489.37326,
-    "seen": 1796396542.887661,
-    "ast_hash": "015518fe1964b07671a5fc40a60f4f63",
+    "mtime": 1796421037.2622447,
+    "seen": 1796421092.304139,
+    "ast_hash": "5de28d80ef78184d0be811f0a69d95df",
     "semantic_hash": ""
   },
   "core/botkit.js": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796398679.8973901,
-    "seen": 1796398703.6186326,
-    "ast_hash": "e64000ba9ab426047515d913ef5db83d",
+    "mtime": 1796421059.6831086,
+    "seen": 1796421092.3048158,
+    "ast_hash": "5850cb2d78631f695013626c4b5c2f1a",
     "semantic_hash": ""
   },
   "README.md": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "tests/static.mjs": {
-    "mtime": 1796396489.4494903,
-    "seen": 1796396542.8881938,
-    "ast_hash": "c061083d63c98cdad99da20809288b9f",
+    "mtime": 1796421052.5845242,
+    "seen": 1796421092.304618,
+    "ast_hash": "ce7f33860cb1ff3cf3ced75bb08704bf",
     "semantic_hash": ""
   },
   "tests/changed.mjs": {

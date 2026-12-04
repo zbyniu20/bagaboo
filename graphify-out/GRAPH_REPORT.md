@@ -1,17 +1,17 @@
 # Graph Report - bagaboo  (2026-12-04)
 
 ## Corpus Check
-- 740 files · ~1,683,104 words
+- 740 files · ~1,683,322 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: .glb 13, (none) 3)
 
 ## Summary
-- 8528 nodes · 22587 edges · 287 communities (262 shown, 25 thin omitted)
+- 8528 nodes · 22588 edges · 288 communities (263 shown, 25 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 636 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d1b79966`
+- Built from commit: `4ed033ee`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -286,6 +286,7 @@
 - gore.mjs
 - main.js
 - gtacopmark.js
+- mutators.js
 - createHeli
 
 ## God Nodes (most connected - your core abstractions)
@@ -320,7 +321,7 @@
 - **Identity verification chain** — claude_bagaboo_api, claude_reserved_nicks, claude_host_proof [EXTRACTED 1.00]
 - **Page boot: importmap loader, libs, and lobby UI start the game** — index_files, index_libs, index_auth_screen, index_menu_stage [INFERRED 0.75]
 
-## Communities (287 total, 25 thin omitted)
+## Communities (288 total, 25 thin omitted)
 
 ### Community 0 - "network.js"
 Cohesion: 0.04
@@ -432,7 +433,7 @@ Nodes (11): args, files, gameFiles, info, lines, ROOT, stat, strict (+3 more)
 
 ### Community 28 - "avatar.js"
 Cohesion: 0.04
-Nodes (90): addFurShells(), addRoleTag(), addScaryFace(), addWound(), animateFace(), applyGrime(), ARM_GEO, BADGES (+82 more)
+Nodes (88): addFurShells(), addRoleTag(), addScaryFace(), addWound(), animateFace(), applyGrime(), ARM_GEO, BADGES (+80 more)
 
 ### Community 29 - "photos.mjs"
 Cohesion: 0.06
@@ -612,7 +613,7 @@ Nodes (9): ADD, at(), DEAL, L(), mount(), params, sat(), tones() (+1 more)
 
 ### Community 74 - "levels.js"
 Cohesion: 0.04
-Nodes (94): disposeBestiary(), IS_QUEST, DIFF_ORDER, DIFFS, addComputers(), AMB, AMBD, BEAT (+86 more)
+Nodes (83): disposeBestiary(), IS_QUEST, DIFF_ORDER, DIFFS, addComputers(), AMB, AMBD, BEAT (+75 more)
 
 ### Community 75 - "laundry.js"
 Cohesion: 0.05
@@ -991,8 +992,8 @@ Cohesion: 0.29
 Nodes (6): Commands, How they sit, Icons, The violet rule (a judgement, stated), Where they come from, Which one
 
 ### Community 171 - "cosmetics.js"
-Cohesion: 0.17
-Nodes (19): at(), BLOOD(), BLOOD_DARK, cache, CUTE, dark(), EXTRA_BADGES, EXTRA_SKINS (+11 more)
+Cohesion: 0.15
+Nodes (21): buildHat(), at(), BLOOD(), BLOOD_DARK, cache, CUTE, dark(), EXTRA_BADGES (+13 more)
 
 ### Community 172 - "_print-core/auto.js"
 Cohesion: 0.47
@@ -1366,6 +1367,10 @@ Nodes (63): updateListener(), box, c, errors, mesh, origError, tx, updateDebug()
 Cohesion: 0.40
 Nodes (3): BEAM, MARK, VEST
 
+### Community 286 - "mutators.js"
+Cohesion: 0.16
+Nodes (11): ACTIVE, beginRun(), choice, MOOD_W, MOODS, MUT_LEVELS, MUT_ORDER, mutatorAllowed() (+3 more)
+
 ### Community 287 - "createHeli"
 Cohesion: 0.33
 Nodes (3): createHeli(), H, paint()
@@ -1379,7 +1384,7 @@ Nodes (3): createHeli(), H, paint()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `S()` connect `biolab.js` to `maze.js`, `addCrispBlock`, `perf.mjs`, `ref_path`, `levels.js`, `hotel.js`, `dodgeball.js`, `laundry.js`, `toast`, `redlight.js`, `scripts/shoot.mjs`, `lobbyplay.js`, `room000.js`?**
-  _High betweenness centrality (0.226) - this node is a cross-community bridge._
+  _High betweenness centrality (0.195) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `lib()` (e.g. with `arrive()` and `audit()`) actually correct?**
   _`lib()` has 51 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./core/annexradio.js`, `./core/annexroom.js`, `./core/annexslide.js` to the rest of the system?**
@@ -1387,8 +1392,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `network.js` be split into smaller, more focused modules?**
   _Cohesion score 0.039803439803439804 - nodes in this community are weakly interconnected._
 - **Why does `f()` connect `build.js` to `ref_path`, `static.mjs`, `copy-lint.mjs`, `workshop.js`, `gate.mjs`, `changed.mjs`, `ref_node_fs`?**
-  _High betweenness centrality (0.132) - this node is a cross-community bridge._
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
 - **Should `economy.js` be split into smaller, more focused modules?**
   _Cohesion score 0.050102951269732326 - nodes in this community are weakly interconnected._
 - **Why does `toast()` connect `toast` to `network.js`, `economy.js`, `graffitiround.js`, `textures.js`, `toast`, `gtaextras.js`, `pet.js`, `tutorial.js`, `hideseek.js`, `onNet`, `mine.js`, `silence.js`, `dodgeball.js`, `gtastore.js`, `workshop.js`, `home.js`, `lobby-door.js`, `redlight.js`, `tickHunt`, `furas.js`, `room000.js`, `scarygta.js`, `otherPlayers`, `main.js`, `gtaprops.js`, `addCrispBlock`, `bestiary.js`, `maze.js`, `update`, `hammer.js`, `hotel.js`, `catacombs.js`, `gtamystery.js`, `graffiti.js`, `engine.js`, `nightchest.js`, `update`, `biolab.js`, `lobbygames.js`, `gtaeggs.js`, `levels.js`, `laundry.js`, `range.js`, `copcarlogic.js`, `modmenu.js`, `lobbyplay.js`, `gtaencounters.js`, `netStep`, `annexgallery.js`, `monster.js`, `puzzlelogic.js`, `headOf`, `mshoplogic.js`, `annexlayout.js`, `drawGallery`, `terminal.js`, `hospital.js`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+  _High betweenness centrality (0.108) - this node is a cross-community bridge._
