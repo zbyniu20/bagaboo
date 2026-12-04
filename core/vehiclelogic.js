@@ -20,6 +20,15 @@ export const FREE_CARS = [
     { id: 'buggy', name: 'Dune buggy', kind: 'buggy', park: { x: -20, z: 44, yaw: Math.PI / 2 } },
     { id: 'moto', name: 'Night rider', kind: 'moto', park: { x: -41, z: -6, yaw: 0 } },
     { id: 'moto2', name: 'Grave rider', kind: 'moto', park: { x: 72, z: -30, yaw: Math.PI } },
+    // Cywilne auta z kabiną (kierowca siedzi, szybę trzeba wybić): sedany, sportowe, van i terenówki, rozrzucone po całym mieście (także po wschodniej dzielnicy)
+    { id: 'sedan1', name: 'City sedan', kind: 'sedan', park: { x: -59.2, z: 45.1, yaw: Math.PI / 2 } },
+    { id: 'sedan2', name: 'Marina sedan', kind: 'sedan', park: { x: 116.9, z: -28.1, yaw: 0 } },
+    { id: 'sedan3', name: 'Old town sedan', kind: 'sedan', park: { x: -68.8, z: -68.9, yaw: 0 } },
+    { id: 'sport1', name: 'Street racer', kind: 'sport', park: { x: 64.3, z: 38.4, yaw: 0 } },
+    { id: 'sport2', name: 'Neon racer', kind: 'sport', park: { x: 105.7, z: 42, yaw: 0 } },
+    { id: 'van1', name: 'Delivery van', kind: 'van', park: { x: -27.4, z: -37.6, yaw: Math.PI / 2 } },
+    { id: 'jeep1', name: 'Harbor jeep', kind: 'jeep', park: { x: 123.1, z: 20.5, yaw: 0 } },
+    { id: 'jeep2', name: 'Dock jeep', kind: 'jeep', park: { x: 150.5, z: -41.8, yaw: Math.PI / 2 } },
     // Patrolowe pickupy TYLKO dla policjantów-graczy w trybie Policja kontra złodzieje (rola `cop` w fazie `run`; host sprawdza rolę przy kradzieży i wsiadaniu, a po końcu rundy zwalnia kierowcę i pasażerów)
     { id: 'patrol1', name: 'Patrol pickup', kind: 'patrol', police: true, park: { x: -6, z: 46, yaw: 0 } },
     { id: 'patrol2', name: 'Patrol pickup', kind: 'patrol', police: true, park: { x: 8, z: 46, yaw: 0 } }

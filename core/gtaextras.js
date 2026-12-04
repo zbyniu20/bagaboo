@@ -9,6 +9,7 @@ import { seenBy } from './statuelogic.js';
 import { newLock, lockStep } from './puzzlelogic.js';
 import { normalizeGate, newGate } from './gtagate.js';
 import { normalizeGtaEggs } from './gtaeggs.js';
+import { normalizeBucks, normalizeArms } from './ammulogic.js';
 import { normalizeStunts } from './gtastunts.js';
 import { normalizeMystery } from './gtamystery.js';
 import { normalizeEnc } from './gtaencounters.js';
@@ -67,7 +68,7 @@ export function climbSpots(buildings) {
 // ----- paczki-graffiti: 10 w zaułkach (północne ramię), po jednej na rusztowaniach kasyna i wieży oraz na dźwigu -----
 export function tagSpots(buildings) {
     const out = [];
-    for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) { const role = ROLES[j][i]; if (role === 'plaza' || role === 'marina') continue; const b = blockRect(i, j); out.push({ id: 't' + i + j, x: (b.x0 + b.x1) / 2, y: 0.8, z: (b.z0 + b.z1) / 2 - 3.4 }); }
+    for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS_BASE; i++) { const role = ROLES[j][i]; if (role === 'plaza' || role === 'marina') continue; const b = blockRect(i, j); out.push({ id: 't' + i + j, x: (b.x0 + b.x1) / 2, y: 0.8, z: (b.z0 + b.z1) / 2 - 3.4 }); }
     for (const b of buildings) if (b.scaffold && b.roofBag) {
         const box = scaffoldBox(b), f = b.scaffold.face, y = Math.round(b.h * 0.55); let x = (box.x0 + box.x1) / 2, z = (box.z0 + box.z1) / 2;
         if (f === 'S') z = box.z1 + 0.45; else if (f === 'N') z = box.z0 - 0.45; else if (f === 'E') x = box.x1 + 0.45; else x = box.x0 - 0.45;
@@ -78,9 +79,10 @@ export function tagSpots(buildings) {
 }
 export const TAG = { REWARD: 25, TOUCH: 0.45, MILESTONES: { 6: 100, 13: 300 } };
 // ----- zapis -----
-export const TAG_IDS = (() => { const ids = []; for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) { const r = ROLES[j][i]; if (r !== 'plaza' && r !== 'marina') ids.push('t' + i + j); } return ids.concat(['scasino', 'sradio', 'tcrane']); })();
+export const TAG_IDS = (() => { const ids = []; for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS_BASE; i++) {   // graffiti tylko w dawnym mieście (13 paczek: progi 6 i 13 bez zmian)
+     const r = ROLES[j][i]; if (r !== 'plaza' && r !== 'marina') ids.push('t' + i + j); } return ids.concat(['scasino', 'sradio', 'tcrane']); })();
 export function normalizeGta(raw) {
-    const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null) };
+    const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), bucks: 0, arms: normalizeArms(null) };
     if (!raw || typeof raw !== 'object') return out;
     if (Array.isArray(raw.found)) for (const id of raw.found) if (typeof id === 'string' && TAG_IDS.includes(id) && !out.found.includes(id)) out.found.push(id);
     if (raw.climbBest && typeof raw.climbBest === 'object') for (const k of ['casino', 'radio']) { const v = raw.climbBest[k]; if (fin(v) && v >= 0.5 && v <= 5999) out.climbBest[k] = Math.round(v * 100) / 100; }
@@ -88,6 +90,7 @@ export function normalizeGta(raw) {
     if (raw.daily && typeof raw.daily === 'object' && typeof raw.daily.date === 'string' && DATE.test(raw.daily.date)) out.daily = { date: raw.daily.date, best: fin(raw.daily.best) && raw.daily.best >= 1 && raw.daily.best <= 5999 ? Math.round(raw.daily.best * 10) / 10 : 0 };
     out.gate = normalizeGate(raw.gate);
     out.eggs = normalizeGtaEggs(raw.eggs);
+    out.bucks = normalizeBucks(raw.bucks); out.arms = normalizeArms(raw.arms);   // Bucks i sklep AMMU-NATION (core/ammulogic.js)
     out.stunts = normalizeStunts(raw.stunts); out.mystery = normalizeMystery(raw.mystery); out.encounters = normalizeEnc(raw.encounters); out.contracts = normalizeContracts(raw.contracts); out.heists = normalizeHeists(raw.heists);
     if (fin(raw.sprayed) && raw.sprayed >= 0) out.sprayed = Math.min(9999, Math.floor(raw.sprayed));
     return out;

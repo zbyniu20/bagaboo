@@ -3,10 +3,10 @@
 // ==========================================
 const KEY = 'bagaboo_settings';
 function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-// Wersja ustawień: 2 = wszystkie opcje graficzne domyślnie włączone (jakość High, winieta, Gore, Haunt, wibracje). Zapis starszej wersji dostaje te domyślne jednorazowo;
+// Wersja ustawień: 3 = jakość domyślnie Medium (72 Hz na Quest; High celowało w 90 Hz z futrem, snopami i pełnymi odbiciami i laggowało), reszta opcji włączona (winieta, Gore, Haunt, wibracje). 2 = wszystko na High. Zapis starszej wersji dostaje te domyślne jednorazowo;
 // potem wybory gracza (np. niższa jakość w menu) są zapamiętywane jak dawniej.
-export const SETTINGS_VER = 2;
-export const GRAPHICS_DEFAULTS = { quality: 'high', vignette: true, gore: true, lobbyEvents: true, haptics: true };
+export const SETTINGS_VER = 3;
+export const GRAPHICS_DEFAULTS = { quality: 'medium', vignette: true, gore: true, lobbyEvents: true, haptics: true };
 const saved = read(), migrated = (+saved.ver || 0) < SETTINGS_VER;
 if (migrated) Object.assign(saved, GRAPHICS_DEFAULTS, { ver: SETTINGS_VER });
 export const SETTINGS = Object.assign({
@@ -25,7 +25,7 @@ export const SETTINGS = Object.assign({
     driveAlign: true,  // w VR widok kierowcy skacze o 30° za kursem auta (core/alignlogic.js), żeby po skręcie nie patrzeć w bok
     snapTurn: false,   // obrót prawą gałką krokami co 30° zamiast płynnie (komfort VR)
     perfScale: 1.0,    // mnożnik rozdzielczości VR zapamiętany przez regulator wydajności (xrperf.js), 0.7..1
-    quality: 'high'    // 'low' | 'medium' | 'high' (zmiana wymaga ponownego uruchomienia gry); domyślnie High
+    quality: 'medium'  // 'low' | 'medium' | 'high' (zmiana wymaga ponownego uruchomienia gry); domyślnie Medium
 }, saved);
 // Tryb spokojny BagaBoo Games (salon Games i wszystkie tryby): bez nametagów nad głowami i bez jumpscare'ów dla nikogo. Ustawia go main.js przy wejściu na poziom; nie jest zapisywany.
 if (migrated) { try { localStorage.setItem(KEY, JSON.stringify(SETTINGS)); } catch (e) {} }   // zapamiętaj migrację, żeby nie powtarzała się przy każdym starcie

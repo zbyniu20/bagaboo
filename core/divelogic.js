@@ -5,7 +5,7 @@
 // (`LOW_MEMORY`) oraz daje `LAND_WINDOW` po lądowaniu na podniesienie głowy, więc nie trzeba trafić w jedną klatkę (ale w chwili startu głowa MUSI być nisko). Nazwa `slidelogic.js` jest zajęta (zjeżdżalnia w aneksie lobby).
 // Kierunek ślizgu = kierunek lotu (do przodu), prędkość najwyżej `CAP` (komfort VR, jak limit wyrzutu w player.js). Wszystko lokalne. Testy: tests/logic.mjs (blok "rzut na brzuch").
 // ==========================================
-export const DIVE = { MIN_SPEED: 1.8, MIN_AIR: 0.12, LOW_MEMORY: 0.3, LAND_WINDOW: 0.15, BOOST: 1.3, CAP: 8.25, MAX_DT: 0.05 };
+export const DIVE = { MIN_SPEED: 1.8, MIN_AIR: 0.12, LOW_MEMORY: 0.3, LAND_WINDOW: 0.15, BOOST: 1.1, CAP: 5.5, MAX_DT: 0.05, FRICTION_LIN: 0.8, FRICTION_CONST: 1.3, MAX_UP: 0 };   // CAP 5,5 i BOOST 1,1: wcześniej 8,25 i 1,3 dawały wrażenie lotu
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 export const newDive = () => ({ air: 0, lowMem: 0, vx: 0, vz: 0, was: true, pend: 0, pvx: 0, pvz: 0 });
 // Krok (co pod-krok fizyki): o = { grounded, low (głowa nisko), vx, vz (prędkość pozioma), dt }.
@@ -32,3 +32,12 @@ export function diveStep(st, o) {
     if (st.pend > 0) { s.pend = Math.max(0, st.pend - dt); if (o.low) { s.pend = 0; return { st: s, start: true, vx: st.pvx, vz: st.pvz }; } }
     return { st: s, start: false, vx: 0, vz: 0 };
 }
+
+// Ślizg po podłodze: tarcie ma stałą część (jak guma o beton: hamuje też przy małej prędkości) i liniową (szybki ślizg zwalnia mocniej).
+// Wcześniej samo tłumienie 0,35/s dawało prawie stałą prędkość przez kilka sekund, czyli wrażenie lotu. Z 5,5 m/s: ok. 2 s i ok. 4 m do zatrzymania.
+export function slideSpeed(sp, dt) {
+    const s = fin(sp) ? Math.max(0, sp) : 0, d = fin(dt) ? Math.min(Math.max(dt, 0), DIVE.MAX_DT) : 0;
+    return Math.max(0, s * Math.exp(-DIVE.FRICTION_LIN * d) - DIVE.FRICTION_CONST * d);
+}
+// Prędkość pionowa w ślizgu: nigdy w górę (brzuch przylega do podłogi: garb w podłodze nie wyrzuca gracza w powietrze).
+export const slideVy = (vy) => (fin(vy) ? Math.min(vy, DIVE.MAX_UP) : 0);

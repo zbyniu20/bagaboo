@@ -161,6 +161,7 @@ const VARIANTS = {
     warden: { eye: 0xff1808, lunge: 0.06, shake: 1.1, stretch: [0.9, 1.6, 0.9] },       // Strażnik: wysoki, wyciągnięty
     doll: { eye: 0xff1808, lunge: 0.12, shake: 0.2, tilt: 0.5 },                        // Lalka: przekrzywiona głowa, prawie bez drżenia
     statue: { eye: 0xff2000, lunge: 0.01, shake: 0, step: 0.12 },                       // Posąg: klatki bez płynności, jak filmowe cięcia
+    lab: { eye: 0xff1808, lunge: 0.05, shake: 1.0 },                                    // Okaz z LAB: szybki wyskok, mocne drżenie kanciastej głowy
     butler: { eye: 0xff1808, lunge: 0.2, shake: 0.6, stretch: [1, 1.35, 1] }            // Lokaj: sztywny, wydłużony
 };
 export function createJumpscare(o) {

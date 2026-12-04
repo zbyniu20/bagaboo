@@ -5,6 +5,13 @@ import { findGtaEgg } from './gtaeggs.js';
 import { findStunt } from './gtastunts.js';
 import { addClue } from './gtamystery.js';
 import { findEnc } from './gtaencounters.js';
+// Bucks (core/ammulogic.js): właściwy pieniądz w Scary GTA, osobny od Bagabucksów; zapis od razu
+import { earn, spend } from './ammulogic.js';
+export const getBucks = () => getGta().bucks;
+export function earnBucks(n) { const g = getGta(), b = earn(g.bucks, n); if (b !== g.bucks) setGta(Object.assign({}, g, { bucks: b })); return b; }
+export function spendBucks(n) { const g = getGta(), r = spend(g.bucks, n); if (r.ok) setGta(Object.assign({}, g, { bucks: r.bucks })); return r.ok; }
+export const getArms = () => getGta().arms;
+export function setArms(arms, bucks) { const g = getGta(); setGta(Object.assign({}, g, { arms: arms, bucks: bucks })); return getGta(); }
 export function getGta() { const g = normalizeGta(SAVE.gta); SAVE.gta = g; return g; }
 export function setGta(g) { SAVE.gta = normalizeGta(g); saveGame(); return SAVE.gta; }
 // Brama do Scary GTA (core/gtagate.js): zaliczenie próby (zapis od razu) i odczyt stanu

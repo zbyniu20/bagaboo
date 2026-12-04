@@ -4,6 +4,7 @@
 // nic nie idzie przez sieć i nic nie rusza ciepła: to tylko wizualna warstwa miasta (strzały i policja przechodzą przez nią). Pojawianie się odbywa się poza polem widzenia gracza (albo daleko), żeby nikt
 // nie wyskakiwał z powietrza. W blackoucie przechodnie zastygają i patrzą, skradają się, gdy na nich nie patrzysz (poza Gentle), a gdy światło wraca, znikają; auta gasną, a jedno budzi się ze światłami.
 // ==========================================
+import * as PU from './punchlogic.js';
 import { THREE, L } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SETTINGS, GAMES_CALM } from './settings.js';
@@ -72,6 +73,7 @@ export function createGtaLife(o) {
         // Strzał: pierwszy przechodzień na torze o -> e (przyciętym do budynków z `boxes`) pada; zwraca { x, z, yaw } (yaw: kierunek strzału) albo null. Nie zatrzymuje pocisku.
         shoot(o, e, boxes) { const h = K.shootPeds(G.peds, o, e, boxes); if (!h) return null; const p = G.peds.splice(h.i, 1)[0]; return { x: p.x, z: p.z, yaw: Math.atan2(e[0] - o[0], e[2] - o[2]), zone: h.zone }; },
         // Auto najeżdża: wszyscy w promieniu r od punktu padają (kierunek jazdy yaw); zwraca listę { x, z, yaw }
+        punch(h) { if (!h || !PU.isPunch(h)) return null; for (let i = 0; i < G.peds.length; i++) { const p = G.peds[i]; if (!p || p.gone || !PU.hitsPed(h, p)) continue; G.peds.splice(i, 1); return { x: p.x, z: p.z, yaw: PU.knockYaw(h, p) }; } return null; },   // uderzenie pięścią: pierwszy przechodzień w zasięgu dłoni pada
         runOver(x, z, r, yaw) { const idx = K.pedsNear(G.peds, x, z, r), out = []; for (let k = idx.length - 1; k >= 0; k--) { const p = G.peds.splice(idx[k], 1)[0]; out.push({ x: p.x, z: p.z, yaw: yaw }); } return out; },
         add: (x, z) => { G.peds.push({ s: 0, t: 0, dir: 1, side: 1, speed: 0, hue: 0, x: x, z: z, yaw: 0, headYaw: 0, mode: 'stand', ox: 0, oz: 0, gone: false, bob: 0, fixed: true }); return true; },   // test: przechodzień stojący w znanym miejscu (nie jest ruszany w update)
         seed: (n) => { for (let i = 0; i < n; i++) { const p = K.spawnPed(Math.random, 0, 0); if (p) G.peds.push(p); } },

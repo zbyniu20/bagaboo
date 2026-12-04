@@ -17,14 +17,14 @@ export function heliStep(h, dt, c) {
     const wants = heliWants(c.stars) && !!c.lead;
     if (h.mode === 'away') {
         if (!wants) return ev;
-        const east = c.lead.x < 0, ang = (Math.random() - 0.5) * 1.2;   // wlatuje od przeciwnej krawędzi mapy
+        const east = c.lead.x < (CITY.X0 + CITY.X1) / 2, ang = (Math.random() - 0.5) * 1.2;   // wlatuje od przeciwnej krawędzi mapy
         h.x = east ? CITY.X1 + HELI.EDGE : CITY.X0 - HELI.EDGE; h.z = c.lead.z + Math.sin(ang) * 40; h.y = HELI.ALT; h.vx = h.vz = 0; h.mode = 'arrive'; h.leaveT = 0; h.swatDone = false; h.known = null; h.lx = c.lead.x; h.lz = c.lead.z; ev.spawn = true;
     }
     if (c.seen && c.lead) h.known = { x: c.lead.x, z: c.lead.z };
     if (wants) h.leaveT = 0; else if (h.mode !== 'leave') { h.leaveT += d; if (h.leaveT > HELI.LEAVE_T) h.mode = 'leave'; }
     if (c.stars < HELI.WANT_STARS) h.swatDone = false;
     let gx = h.x, gz = h.z, sp = HELI.SPEED.arrive, alt = HELI.ALT;
-    if (h.mode === 'leave') { const east = h.x >= 0; gx = east ? CITY.X1 + HELI.EDGE * 3 : CITY.X0 - HELI.EDGE * 3; gz = h.z; sp = HELI.SPEED.leave; alt = HELI.ALT + 12; if (Math.abs(h.x) > CITY.X1 + HELI.EDGE * 2) { h.mode = 'away'; return ev; } }
+    if (h.mode === 'leave') { const east = h.x >= (CITY.X0 + CITY.X1) / 2; gx = east ? CITY.X1 + HELI.EDGE * 3 : CITY.X0 - HELI.EDGE * 3; gz = h.z; sp = HELI.SPEED.leave; alt = HELI.ALT + 12; if (h.x > CITY.X1 + HELI.EDGE * 2 || h.x < CITY.X0 - HELI.EDGE * 2) { h.mode = 'away'; return ev; } }
     else if (wants) {
         const lead = c.lead;
         if (c.stars >= 4) { h.mode = 'chase'; h.ph += HELI.ORBIT_W * d; gx = lead.x + Math.cos(h.ph) * HELI.ORBIT_R; gz = lead.z + Math.sin(h.ph) * HELI.ORBIT_R; sp = HELI.SPEED.chase; alt = c.stars >= 5 ? HELI.ALT_LOW : HELI.ALT; }
