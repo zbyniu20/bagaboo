@@ -6,7 +6,7 @@
 // ==========================================
 import { THREE, CANNON, L, camera, addStaticBody } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Terminal, terminals, toast, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from './terminal.js';
+import { Terminal, toast, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from './terminal.js';
 import { addBones, spendBones, dailyDate, SAVE } from './economy.js';
 import { hands } from './player.js';
 import { cameraPanel, panelBg } from './levelkit.js';
@@ -15,8 +15,9 @@ import * as X from './gtaextras.js';
 import * as C from './citylayout.js';
 import { climbStep, formatTime } from './climblogic.js';
 import { getGta, setGta, earnBucks } from './gtastore.js';
-import { PAYOUT } from './ammulogic.js';
 import * as CTm from './gtacontracts.js';
+import * as SH from './gtashops.js';
+import { createLazyPanels } from './gtalazy.js';
 
 const _w = new THREE.Vector3(), _d = new THREE.Vector3();
 let probe = null;
@@ -44,9 +45,9 @@ export function createGtaProps(o) {
         parts.push(box(0.06, 0.6, 0.06, c.bell[0], c.bell[1] + 0.5, c.bell[2], steel));
     }
     const ps = spots.power; parts.push(box(1.0, 1.9, 0.9, ps.x + 0.9, 0.95, ps.z, [0.22, 0.24, 0.27])); parts.push(box(0.16, 0.34, 0.16, ps.x, ps.y, ps.z, [2.2, 0.3, 0.2]));
-    const CR = C.CRANE; parts.push(box(CR.w, CR.h, CR.w, CR.x, CR.h / 2, CR.z, [0.9, 0.72, 0.1])); parts.push(box(14, 0.7, 0.7, CR.x + 6, CR.h + 1.2, CR.z, [0.9, 0.72, 0.1])); parts.push(box(2.4, 1.6, 1.6, CR.x - 2.2, CR.h + 0.8, CR.z, [0.35, 0.34, 0.3]));
+    for (const CR of C.CRANES) { parts.push(box(CR.w, CR.h, CR.w, CR.x, CR.h / 2, CR.z, [0.9, 0.72, 0.1])); parts.push(box(14, 0.7, 0.7, CR.x + 6, CR.h + 1.2, CR.z, [0.9, 0.72, 0.1])); parts.push(box(2.4, 1.6, 1.6, CR.x - 2.2, CR.h + 0.8, CR.z, [0.35, 0.34, 0.3])); }   // wszystkie dźwigi (dawny na placu i nowe w parkach), jedna scalona siatka
     G.stat = new THREE.Mesh(geo(mergeGeometries(parts)), mat(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }))); root.add(G.stat);
-    addStaticBody(CR.x, CR.h / 2, CR.z, new CANNON.Box(new CANNON.Vec3(CR.w / 2, CR.h / 2, CR.w / 2)), G.stat, false);   // dźwig: lita wieża, chwytna jak rusztowanie
+    for (const CR of C.CRANES) addStaticBody(CR.x, CR.h / 2, CR.z, new CANNON.Box(new CANNON.Vec3(CR.w / 2, CR.h / 2, CR.w / 2)), G.stat, false);   // dźwig: lita wieża, chwytna jak rusztowanie
     // ----- paczki-graffiti -----
     G.tagM = new THREE.InstancedMesh(geo(new THREE.OctahedronGeometry(0.2)), mat(new THREE.MeshBasicMaterial({ toneMapped: false })), spots.tags.length); G.tagM.frustumCulled = false; root.add(G.tagM);
     const found = getGta().found, dummy = new THREE.Object3D(), col = new THREE.Color();
@@ -55,37 +56,47 @@ export function createGtaProps(o) {
     const mp = [box(0.5, 0.7, 0.26, 0, 1.15, 0, [0.82, 0.8, 0.76]), paint(new THREE.SphereGeometry(0.14, 10, 8).translate(0, 1.67, 0), 0.85, 0.83, 0.8), box(0.16, 0.8, 0.16, -0.14, 0.4, 0, [0.8, 0.78, 0.74]), box(0.16, 0.8, 0.16, 0.14, 0.4, 0, [0.8, 0.78, 0.74]), box(0.12, 0.7, 0.12, -0.34, 1.12, 0, [0.8, 0.78, 0.74]), box(0.12, 0.7, 0.12, 0.34, 1.12, 0, [0.8, 0.78, 0.74])];
     const manG = geo(mergeGeometries(mp)), manMat = mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }));
     spots.win.forEach((w) => { const m = new THREE.Mesh(manG, manMat); m.position.set(w.x, 0, w.z); root.add(m); G.mans.push({ m: m, x: w.x, z: w.z, hx: w.x, hz: w.z }); });
-    // ----- terminal sejfu w banku i paragon na stacji -----
-    const bank = B.find(b => b.name === 'bank'), gas = B.find(b => b.name === 'gas');
-    const press = (k) => {
+    // ----- sejfy we WSZYSTKICH bankach i paragony na stacjach (panele leniwe: core/gtalazy.js; układ i kody: core/gtashops.js, core/gtaextras.js) -----
+    const banks = SH.bankList(B), rmap = SH.receiptMap(B), gasById = {}, bankById = {}; for (const g of SH.gasList(B)) gasById[g.id] = g; for (const b of banks) bankById[b.id] = b;
+    G.lazy = createLazyPanels(); G.curBank = null; G.head = { x: 0, z: 0 };
+    const nearestBank = () => { const n = SH.nearestOf(banks.map(b => SH.vaultSpot(b)), G.head.x, G.head.z); return n ? n.spot.id : SH.LEGACY_BANK; };
+    const press = (k, bankId) => {
         const now = performance.now() / 1000; if (now < G.lock.until) return;
+        const bid = bankId || nearestBank(); if (bid !== G.curBank) { G.curBank = bid; G.typed = ''; G.msg = ''; }
         SFX.beep && SFX.beep(700 + (k.length === 1 ? +k * 40 : 0), 0.04, 0.05);
         if (k === 'CLR') G.typed = ''; else if (k === 'ENT') enter(); else if (G.typed.length < 4) G.typed += k;
-        G.vt.dirty = true;
+        G.lazy.dirtyAll();
     };
     const enter = () => {
-        const today = dailyDate(), gta = getGta(), res = X.gtaVaultCheck(gta, G.typed, today), lk = X.lockStep(G.lock, res, performance.now() / 1000);
-        G.lock = lk.lock; G.vt.dirty = true;
-        if (res === 'ok') { setGta(Object.assign({}, gta, { vault: today })); addBones(X.GVAULT.BONES, 'Bank vault'); earnBucks(PAYOUT.vault); api.addHeat(X.GVAULT.HEAT); G.msg = 'OPEN! +' + X.GVAULT.BONES; toast('The bank vault opens: +' + X.GVAULT.BONES + ' Bagabucks. The alarm is ringing!', '#ffd27a'); SFX.bell && SFX.bell(); G.vaultOpened = (G.vaultOpened || 0) + 1; }
+        const today = dailyDate(), gta = getGta(), bid = G.curBank || SH.LEGACY_BANK, res = X.gtaVaultCheck(gta, G.typed, today, bid), lk = X.lockStep(G.lock, res, performance.now() / 1000), pay = X.vaultPay(bid);
+        G.lock = lk.lock; G.lazy.dirtyAll();
+        if (res === 'ok') { setGta(X.claimVault(gta, today, bid)); addBones(pay.bones, 'Bank vault'); earnBucks(pay.bucks); api.addHeat(pay.heat); G.msg = 'OPEN! +' + pay.bones; toast('The bank vault opens: +' + pay.bones + ' Bagabucks. The alarm is ringing!', '#ffd27a'); SFX.bell && SFX.bell(); G.vaultOpened = (G.vaultOpened || 0) + 1; G.vaultLast = bid; }
         else if (res === 'done') G.msg = 'Already emptied today.';
+        else if (res === 'limit') G.msg = 'No more vaults today.';
         else { G.msg = lk.locked ? 'Too many tries. Alarm!' : 'Wrong code.'; if (lk.locked) api.addHeat(X.GVAULT.HEAT); SFX.beep && SFX.beep(150, 0.06, 0.3); }
         G.typed = '';
     };
-    G.press = press;
-    if (bank) {
-        G.vt = new Terminal((t) => {
-            const done = getGta().vault === dailyDate(), locked = performance.now() / 1000 < G.lock.until;
-            t.background(); t.header('BANK VAULT', done ? 'EMPTY TODAY' : '', done ? OK_COL : AMBER_DIM);
-            t.text((G.typed + '----').slice(0, 4).split('').join(' '), 240, 118, 64, locked ? BAD_COL : GOLD, 'center', true);
-            t.text(locked ? 'LOCKED' : (G.msg || (done ? 'Come back tomorrow.' : 'Code: see the fuel receipt')), 240, 168, 22, locked ? BAD_COL : AMBER, 'center');
-            ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLR', '0', 'ENT'].forEach((k, i) => t.btn('k' + k, 40 + (i % 3) * 140, 200 + Math.floor(i / 3) * 90, 120, 78, k, () => press(k), { size: 34, tone: k === 'ENT' ? 'ok' : (k === 'CLR' ? 'bad' : undefined) }));
-            t.scanlines();
-        }, 480, 600);
-        const scr = G.vt.createMesh(1.0, 1.25); scr.position.set((bank.x0 + bank.x1) / 2, 1.5, (bank.z0 + bank.z1) / 2 - 1.5); root.add(scr); G.vt.dirty = true; G.terms.push(G.vt);
+    G.press = press; G.lazyNow = (x, z) => G.lazy.update(0, x, z, true);
+    for (const b of banks) {
+        const gb = gasById[rmap[b.id]], hint = gb ? SH.directionText(SH.centerOf(b), SH.centerOf(gb)) : '', sp = SH.vaultSpot(b);
+        G.lazy.add({ key: 'vault:' + b.id, x: sp.x, z: sp.z, make: () => {
+            const t = new Terminal((t) => {
+                const gta = getGta(), today = dailyDate(), done = X.vaultDone(gta, today, b.id), locked = performance.now() / 1000 < G.lock.until, mine = G.curBank === b.id, typed = mine ? G.typed : '';
+                t.background(); t.header('BANK VAULT', done ? 'EMPTY TODAY' : '', done ? OK_COL : AMBER_DIM);
+                t.text((typed + '----').slice(0, 4).split('').join(' '), 240, 118, 64, locked ? BAD_COL : GOLD, 'center', true);
+                t.text(locked ? 'LOCKED' : ((mine && G.msg) || (done ? 'Come back tomorrow.' : 'Fuel receipt: ' + (hint || 'a gas station'))), 240, 168, 22, locked ? BAD_COL : AMBER, 'center');
+                ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLR', '0', 'ENT'].forEach((k, i) => t.btn('k' + k, 40 + (i % 3) * 140, 200 + Math.floor(i / 3) * 90, 120, 78, k, () => press(k, b.id), { size: 34, tone: k === 'ENT' ? 'ok' : (k === 'CLR' ? 'bad' : undefined) }));
+                t.scanlines();
+            }, 480, 600);
+            const scr = t.createMesh(1.0, 1.25); scr.position.set(sp.x, sp.y, sp.z); scr.rotation.y = sp.rot; t.dirty = true; return t;
+        } });
     }
-    if (gas) {
-        G.rt = new Terminal((t) => { t.background(); t.header('FUEL RECEIPT', dailyDate(), AMBER_DIM); t.text('TOTAL', 240, 150, 30, AMBER, 'center'); t.text(X.gtaCode(dailyDate()), 240, 260, 110, GOLD, 'center', true); t.text('No. ' + X.gtaCode(dailyDate()) + '  THANK YOU', 240, 360, 20, AMBER_DIM, 'center'); t.scanlines(); }, 480, 420);
-        const scr = G.rt.createMesh(0.9, 0.79); scr.position.set((gas.x0 + gas.x1) / 2 + 1.5, 1.4, (gas.z0 + gas.z1) / 2); scr.rotation.y = -Math.PI / 2; root.add(scr); G.rt.dirty = true; G.terms.push(G.rt);
+    for (const gid of new Set(Object.values(rmap))) {
+        const g = gasById[gid], bid = Object.keys(rmap).find(k => rmap[k] === gid), sp = SH.receiptSpot(g);
+        G.lazy.add({ key: 'receipt:' + gid, x: sp.x, z: sp.z, make: () => {
+            const t = new Terminal((t) => { const code = X.gtaCode(dailyDate(), bid); t.background(); t.header('FUEL RECEIPT', dailyDate(), AMBER_DIM); t.text('TOTAL', 240, 150, 30, AMBER, 'center'); t.text(code, 240, 260, 110, GOLD, 'center', true); t.text('No. ' + code + '  THANK YOU', 240, 360, 20, AMBER_DIM, 'center'); t.scanlines(); }, 480, 420);
+            const scr = t.createMesh(0.9, 0.79); scr.position.set(sp.x, sp.y, sp.z); scr.rotation.y = sp.rot; t.dirty = true; return t;
+        } });
     }
     // ----- telefon (mapa) -----
     G.phone = cameraPanel(X.PHONE.SIZE, X.PHONE.SIZE, 0.34, 0.34, -0.14, -0.55, 992); G.phone.mesh.visible = false;
@@ -96,12 +107,12 @@ export function createGtaProps(o) {
         for (const s of C.SAFEHOUSES) dot(s.x, s.z, '#4a9aff', 6, 'S');
         for (const s of X.SPRAY.SPOTS) dot(s.x, s.z, '#40ff80', 6, 'P');
         dot(spots.power.x, spots.power.z, '#ffe040', 5, '!');
-        dot(C.CRANE.x, C.CRANE.z, '#ffb020', 6, 'C');
+        for (const cr of C.CRANES) dot(cr.x, cr.z, '#ffb020', 6, 'C');
         for (const b of api.bags()) if (!b.got) dot(b.x, b.z, '#ffd060', 7, '$');
         if (api.vehicles) for (const v of api.vehicles()) dot(v.x, v.z, '#7ad0ff', 6, 'V');
         const deal = api.deal && api.deal();   // cele najbliższego niezaliczonego zlecenia: dwa jasne pierścienie na mapie i skrót zlecenia
         if (deal) {
-            const tg = CTm.contractTargets(deal.id, { climbs: spots.climb.map(q => ({ x: q.pad[0], z: q.pad[2] })).concat([{ x: C.CRANE.x, z: C.CRANE.z }]), pickups: api.pickups ? api.pickups() : [], bags: api.bags() });
+            const tg = CTm.contractTargets(deal.id, { climbs: spots.climb.map(q => ({ x: q.pad[0], z: q.pad[2] })).concat(C.CRANES.map(cr => ({ x: cr.x, z: cr.z }))), pickups: api.pickups ? api.pickups() : [], bags: api.bags() });
             x.strokeStyle = '#00ffd0'; x.lineWidth = 2; for (const t of tg) { const p = X.mapXY(t.x, t.z); x.beginPath(); x.arc(p[0], p[1], 12, 0, 7); x.stroke(); x.beginPath(); x.arc(p[0], p[1], 17, 0, 7); x.stroke(); }
             x.textAlign = 'left'; x.fillStyle = '#00ffd0'; x.font = '13px monospace'; x.fillText('DEAL: ' + deal.text.slice(0, 54), 14, 74);
         }
@@ -122,6 +133,7 @@ export function createGtaProps(o) {
     for (const c of spots.climb) G.climbs[c.id] = { st: { ph: 'idle', t: 0, last: 0, shown: 0 }, spot: c };
     // ----- aktualizacja: c = { x, y, z, speed, yaw, pitchDown, now } -----
     G.update = (dt, c) => {
+        G.head.x = c.x; G.head.z = c.z; G.lazy.update(dt, c.x, c.z);
         // lakiernia
         const near = X.SPRAY.SPOTS.some(s => Math.hypot(c.x - s.x, c.z - s.z) < X.SPRAY.R) && c.y < 3.2, stars = api.stars();
         let r = X.sprayStep(G.spray, dt, { near: near, speed: c.speed, seenT: api.seenT(), stars: stars, wallet: SAVE.wallet }); G.spray = r.st;
@@ -164,10 +176,10 @@ export function createGtaProps(o) {
         if (vis && G.phoneT <= 0) { G.phoneT = 0.25; drawPhone(c); }
     };
     G.dispose = () => {
-        for (const t of G.terms) { const i = terminals.indexOf(t); if (i >= 0) terminals.splice(i, 1); t.tex.dispose(); }
+        G.lazy.dispose();
         G.phone.dispose(); G.stat.removeFromParent(); G.tagM.removeFromParent(); G.tagM.dispose(); for (const m of G.mans) m.m.removeFromParent();
         for (const g of G.geos) g.dispose(); for (const m of G.mats) m.dispose();
     };
-    G.debug = () => ({ sprayDone: G.spray.done, dis: G.dis.left, power: G.power.left, tags: G.tagsGot, climb: G.lastClimb, run: Object.keys(G.climbs).filter(k => G.climbs[k].st.ph === 'run'), vault: getGta().vault, vaultOpened: G.vaultOpened || 0, moved: G.moved || 0, phone: G.phone.mesh.visible, typed: G.typed, mans: G.mans.map(m => [+m.m.position.x.toFixed(1), +m.m.position.z.toFixed(1)]), spots: { tags: spots.tags, climb: spots.climb, win: spots.win, power: spots.power } });
+    G.debug = () => ({ sprayDone: G.spray.done, dis: G.dis.left, power: G.power.left, tags: G.tagsGot, climb: G.lastClimb, run: Object.keys(G.climbs).filter(k => G.climbs[k].st.ph === 'run'), vault: getGta().vault, vaults: getGta().vaults, lazy: G.lazy.active(), vaultLast: G.vaultLast || null, curBank: G.curBank, vaultOpened: G.vaultOpened || 0, moved: G.moved || 0, phone: G.phone.mesh.visible, typed: G.typed, mans: G.mans.map(m => [+m.m.position.x.toFixed(1), +m.m.position.z.toFixed(1)]), spots: { tags: spots.tags, climb: spots.climb, win: spots.win, power: spots.power } });
     return G;
 }

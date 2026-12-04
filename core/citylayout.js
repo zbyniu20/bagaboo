@@ -209,24 +209,62 @@ export const cityChunks = () => { const o = []; for (let j = 0; j < CITY.ROWS; j
 // Kryjówki w zaułkach (śmietnik pośrodku zaułka kwartału) i punkty odrodzenia po złapaniu (kryjówki bezpieczne): jedna na każdy kwartał z pustym środkiem zaułka
 export const alleyCenter = (i, j) => { const b = blockRect(i, j); return [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2]; };
 export function hideSpots() { const out = []; for (let j = 0; j < CITY.ROWS; j++) for (let i = 0; i < CITY.COLS; i++) { const role = ROLES[j][i]; if (isOpenRole(role)) continue; const c = alleyCenter(i, j); out.push({ id: 'h' + i + j, x: c[0], z: c[1] + 3.2 }); } return out; }
-export const SAFEHOUSES = [{ id: 'S1', x: -38, z: -39 }, { id: 'S2', x: 38, z: -1 }, { id: 'S3', x: 0, z: -39 }, { id: 'S4', x: -38, z: 40 }, { id: 'S5', x: 38, z: 40 }, { id: 'S6', x: 0, z: 40 }, { id: 'S7', x: 76, z: -39 }, { id: 'S8', x: 114, z: -1 }, { id: 'S9', x: 114, z: 40 }, { id: 'S10', x: 76, z: 40 }];   // rogi ulic: bezpieczne punkty odrodzenia po złapaniu
-// Linie szybkiego transportu (zjazd na linie, ta sama szyna co tyrolka w aneksie: railStep w core/ziplogic.js)
+// Linie ulic (środki): północ-południe (x) i wschód-zachód (z). Używa ich graf ulic (core/cityai.js) i kontrola lądowania lin (railProblems). Ulice N-S: zachodnia krawędź, ulice między kolumnami kwartałów i wschodnia krawędź;
+// ulice W-E: północna krawędź, ulice za kwartałami wierszy 6..3 (nowe dzielnice) i 0, 1 oraz środek bulwaru.
+export const streetLinesV = () => [CITY.X0 + 5].concat(Array.from({ length: CITY.COLS - 1 }, (_, i) => blockRect(i, 0).x1 + CITY.STREET / 2), [blockRect(CITY.COLS - 1, 0).x1 + CITY.STREET / 2 + 3]);
+export const streetLinesH = () => [CITY.Z0 + 2].concat([6, 5, 4, 3, 0, 1].filter(j => j < CITY.ROWS).map(j => blockRect(0, j).z1 + CITY.STREET / 2), [(CITY.BLV[0] + CITY.BLV[1]) / 2]);
+// Kryjówki odrodzenia (skrzyżowania ulic, poza budynkami). S1-S10 to dawne miasto; S11-S34 rozmieszczone co ok. 76 m (co drugie skrzyżowanie) po nowych dzielnicach: z każdego punktu ulic najbliższa kryjówka jest bliżej niż 80 m (test: tests/logic.mjs)
+export const SAFEHOUSES = [{ id: 'S1', x: -38, z: -39 }, { id: 'S2', x: 38, z: -1 }, { id: 'S3', x: 0, z: -39 }, { id: 'S4', x: -38, z: 40 }, { id: 'S5', x: 38, z: 40 }, { id: 'S6', x: 0, z: 40 }, { id: 'S7', x: 76, z: -39 }, { id: 'S8', x: 114, z: -1 }, { id: 'S9', x: 114, z: 40 }, { id: 'S10', x: 76, z: 40 },
+    { id: 'S11', x: 266, z: -115 }, { id: 'S12', x: 38, z: -191 }, { id: 'S13', x: 342, z: -77 }, { id: 'S14', x: 266, z: -191 }, { id: 'S15', x: 266, z: -1 }, { id: 'S16', x: 342, z: -191 }, { id: 'S17', x: 152, z: -153 }, { id: 'S18', x: -38, z: -153 }, { id: 'S19', x: 342, z: -1 }, { id: 'S20', x: 190, z: -39 }, { id: 'S21', x: 152, z: -191 }, { id: 'S22', x: -38, z: -191 }, { id: 'S23', x: 76, z: -115 }, { id: 'S24', x: 190, z: 40 }, { id: 'S25', x: 342, z: -153 }, { id: 'S26', x: 228, z: -191 }, { id: 'S27', x: 152, z: -77 }, { id: 'S28', x: -38, z: -115 }, { id: 'S29', x: 228, z: -77 }, { id: 'S30', x: 114, z: -191 }, { id: 'S31', x: 38, z: -77 }, { id: 'S32', x: 304, z: -39 }, { id: 'S33', x: 190, z: -115 }, { id: 'S34', x: 342, z: 40 }];   // rogi ulic: bezpieczne punkty odrodzenia po złapaniu
+// Linie szybkiego transportu (zjazd na linie, ta sama szyna co tyrolka w aneksie: railStep w core/ziplogic.js). Trzy pierwsze to dawne linie (bez zmian); kolejne: pięć zjazdów z wież `tower` nowych dzielnic (A tuż za rusztowaniem, 1,4 m nad dachem)
+// i dwa z nowych dźwigów (`crane: true`, patrz CRANES). Lądowanie na dowolnej ULICY (środek ulicy N-S albo W-E z tolerancją 3 m), nie tylko na bulwarze.
 export const RAILS = [
     { id: 'casino', A: [12, 47.4, -59], B: [12, 4.6, 40], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1 },
     { id: 'bank', A: [-26, 39.4, -59], B: [-26, 4.6, 40], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1 },
-    { id: 'crane', A: [-19, 30.9, 18], B: [-19, 4.6, 40], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, crane: true }   // z wierzchołka dźwigu na placu
+    { id: 'crane', A: [-19, 30.9, 18], B: [-19, 4.6, 40], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, crane: true },   // z wierzchołka dźwigu na placu
+    { id: 'tower700', A: [202, 45.4, -71], B: [263.5, 4.6, -102], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, extra: true },
+    { id: 'tower030', A: [-70, 35.4, -103], B: [-70, 4.6, -188.5], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, extra: true },
+    { id: 'tower431', A: [102, 47.4, -109], B: [116.5, 4.6, -175], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, extra: true },
+    { id: 'tower640', A: [158, 41.4, -141], B: [78.5, 4.6, -173], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, extra: true },
+    { id: 'tower361', A: [64, 37.4, -223], B: [149.5, 4.6, -223], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, extra: true },
+    { id: 'crane2', A: [95, 30.9, -172], B: [74, 4.6, -193.5], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, crane: true, extra: true },
+    { id: 'crane3', A: [323, 30.9, -134], B: [302, 4.6, -155.5], SPEED: 6.5, HANG: 0.8, COOLDOWN: 3, MAX_DT: 0.1, crane: true, extra: true }
 ];
+// Dźwigi wspinaczkowe: lite wieże 3 x 3 m, chwytne jak rusztowanie, z liną na ulicę. CRANE to dawny dźwig na placu (używają go jajka, tajemnica i graffiti), CRANES to wszystkie (nowe stoją w środku parków: kwartały 4,5 i 10,4).
 export const CRANE = { x: -19, z: 18, w: 3, h: 30 };   // wspinaczkowy dźwig w środku placu (kwartał 1,2): lita wieża 3 x 3 m, chwytna jak rusztowanie
+export const CRANES = [CRANE, { x: 95, z: -172, w: 3, h: 30 }, { x: 323, z: -134, w: 3, h: 30 }];
+// Dodatkowe linie są rysowane i liczone tylko w zasięgu RAIL_VIS od któregoś z końców albo środka (linia ma najwyżej 140 m); poza nim nic nie kosztują
+export const RAIL_VIS = 130;
+export const railNear = (r, x, z) => Math.min(Math.hypot(x - r.A[0], z - r.A[2]), Math.hypot(x - r.B[0], z - r.B[2]), Math.hypot(x - (r.A[0] + r.B[0]) / 2, z - (r.A[2] + r.B[2]) / 2)) < RAIL_VIS;
+export const craneOf = (r) => r.crane ? (CRANES.find(c => Math.hypot(c.x - r.A[0], c.z - r.A[2]) < 0.5) || null) : null;
 export function railProblems() {
-    const bad = [], B = buildCity(1337);
+    const bad = [], B = buildCity(1337), V = streetLinesV(), H = streetLinesH(), ids = new Set();
+    // linia nad budynkami: każdy punkt toru (co 0,5 m) co najmniej 1 m nad dachem budynku (albo rusztowania) w promieniu 1 m od niego; własna wieża (przy starcie) 0,3 m
+    const clearance = (r, own) => {
+        let mn = 1e9; const n = Math.ceil(Math.hypot(r.B[0] - r.A[0], r.B[2] - r.A[2]) / 0.5);
+        for (let i = 1; i <= n; i++) {
+            const t = i / n, x = r.A[0] + (r.B[0] - r.A[0]) * t, y = r.A[1] + (r.B[1] - r.A[1]) * t, z = r.A[2] + (r.B[2] - r.A[2]) * t;
+            for (const b of B) { const need = b === own ? 0.3 : 1.0; if (x > b.x0 - 1 && x < b.x1 + 1 && z > b.z0 - 1 && z < b.z1 + 1) mn = Math.min(mn, y - b.h - need); if (b.scaffold) { const s = scaffoldBox(b); if (x > s.x0 - 1 && x < s.x1 + 1 && z > s.z0 - 1 && z < s.z1 + 1) mn = Math.min(mn, y - s.y1 - need); } }
+            for (const c of CRANES) if (!(r.crane && Math.hypot(c.x - r.A[0], c.z - r.A[2]) < 0.5) && Math.abs(x - c.x) < c.w / 2 + 1 && Math.abs(z - c.z) < c.w / 2 + 1) mn = Math.min(mn, y - c.h - 1.0);
+        }
+        return mn;
+    };
     for (const r of RAILS) {
+        if (ids.has(r.id)) bad.push('duplicate rail ' + r.id); ids.add(r.id);
         const len = Math.hypot(r.B[0] - r.A[0], r.B[1] - r.A[1], r.B[2] - r.A[2]);
         if (r.SPEED > 7) bad.push(r.id + ' is too fast'); if (len > 140) bad.push(r.id + ' is too long'); if (r.A[1] - r.B[1] < 20) bad.push(r.id + ' does not descend enough');
         if (r.B[1] - r.HANG < 1.2 || r.B[1] > 6) bad.push(r.id + ' ends at a bad height');
-        if (r.B[2] < CITY.BLV[0] || r.B[2] > CITY.BLV[1]) bad.push(r.id + ' does not land on the boulevard');
-        const top = r.crane ? { h: CRANE.h } : B.filter(b => r.A[0] >= b.x0 - 3 && r.A[0] <= b.x1 + 3 && r.A[2] >= b.z0 - 4 && r.A[2] <= b.z1 + 4).sort((a, c) => c.h - a.h)[0];
+        // lądowanie: na ulicy (środek ulicy W-E albo N-S z tolerancją 3 m), nie w budynku
+        if (!(H.slice(1).some(z => Math.abs(r.B[2] - z) <= 3) || V.some(x => Math.abs(r.B[0] - x) <= 3))) bad.push(r.id + ' does not land on a street');
+        if (B.some(b => r.B[0] > b.x0 - 1 && r.B[0] < b.x1 + 1 && r.B[2] > b.z0 - 1 && r.B[2] < b.z1 + 1)) bad.push(r.id + ' lands inside a building');
+        if (!r.extra && (r.B[2] < CITY.BLV[0] || r.B[2] > CITY.BLV[1])) bad.push(r.id + ' (an original rail) must keep landing on the boulevard');
+        const cr = craneOf(r), top = r.crane ? (cr ? { h: cr.h } : null) : B.filter(b => r.A[0] >= b.x0 - 3 && r.A[0] <= b.x1 + 3 && r.A[2] >= b.z0 - 4 && r.A[2] <= b.z1 + 4).sort((a, c) => c.h - a.h)[0];
         if (!top || r.A[1] < top.h + 0.8 || r.A[1] > top.h + 2.5) bad.push(r.id + ' does not start near a roof');
-        if (r.A[0] < CITY.X0 || r.A[0] > CITY.X1 || r.B[0] < CITY.X0 || r.B[0] > CITY.X1) bad.push(r.id + ' leaves the map');
+        if (r.A[0] < CITY.X0 || r.A[0] > CITY.X1 || r.B[0] < CITY.X0 || r.B[0] > CITY.X1 || r.A[2] < CITY.Z0 || r.B[2] < CITY.Z0 || r.B[2] > CITY.Z1) bad.push(r.id + ' leaves the map');
+        if (r.extra) { const own = r.crane ? null : B.find(b => b.scaffold && b.name === 'tower' && r.A[0] >= b.x0 - 3 && r.A[0] <= b.x1 + 3 && r.A[2] >= b.z0 - 4 && r.A[2] <= b.z1 + 4); if (clearance(r, own) < 0) bad.push(r.id + ' passes through a building or a crane'); if (!r.crane && !own) bad.push(r.id + ' does not start at a climbable tower'); }
     }
+    for (const c of CRANES) { if (B.some(b => c.x > b.x0 - c.w && c.x < b.x1 + c.w && c.z > b.z0 - c.w && c.z < b.z1 + c.w)) bad.push('a crane at ' + c.x + ',' + c.z + ' is inside a building'); }
+    if (RAILS.filter(r => r.extra && !r.crane).length < 4) bad.push('there must be at least four new tower rails');
+    if (RAILS.filter(r => r.crane).length !== CRANES.length) bad.push('every crane needs a rail');
     return bad;
 }

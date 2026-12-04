@@ -40,6 +40,8 @@ import * as PU from '../core/punchlogic.js';
 import * as WP from '../core/gtaweapons.js';
 import { createGtaHeists } from '../core/gtaheistfx.js';
 import * as HS from '../core/gtaheists.js';
+import * as SH from '../core/gtashops.js';
+import { createLazyPanels } from '../core/gtalazy.js';
 import { createGtaEggs } from '../core/gtaeggfx.js';
 import { createGtaStunts } from '../core/gtastuntfx.js';
 import { createGtaMystery } from '../core/gtamysteryfx.js';
@@ -181,11 +183,11 @@ export function build() {
         vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
         eggs: () => secretsInfo()
     } });
-    S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const b = S.buildings.find(q => q.name === id), c = b ? HS.centerOf(b) : null; S.sim.addHeat('me', HS.HEIST.HEAT[id]); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist' }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
-    S.shotSpot = WP.shotgunSpot(S.buildings); S.gunAsk = -9; S.sgCrate = null;
-    if (S.shotSpot) {   // skrzynia ze strzelbą w magazynie: jedna prosta bryła (+1 wywołanie rysowania), bez kolizji
-        const geo = new THREE.BoxGeometry(0.9, 0.45, 0.5), mat = new THREE.MeshStandardMaterial({ color: 0x4a3018, emissive: 0x401008, roughness: 0.8 }), m = new THREE.Mesh(geo, mat);
-        m.position.set(S.shotSpot.x, 0.23, S.shotSpot.z); m.rotation.y = 0.5; L.root.add(m); S.sgCrate = { m, geo, mat };
+    S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const sp = S.heists && S.heists.spots()[id], c = sp ? HS.centerOf(sp.b) : null; S.sim.addHeat('me', HS.payoutOf(id).heat); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist', id: id }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
+    S.shotSpots = WP.shotgunSpots(S.buildings); S.shotSpot = S.shotSpots[0] || null; S.gunAsk = -9; S.sgCrate = null;
+    if (S.shotSpots.length) {   // skrzynie ze strzelbą w KAŻDYM magazynie z wnętrzem: jedna scalona bryła (+1 wywołanie rysowania), bez kolizji
+        const gs = S.shotSpots.map(sp => new THREE.BoxGeometry(0.9, 0.45, 0.5).rotateY(0.5).translate(sp.x, 0.23, sp.z)), geo = mergeGeometries(gs), mat = new THREE.MeshStandardMaterial({ color: 0x4a3018, emissive: 0x401008, roughness: 0.8 }), m = new THREE.Mesh(geo, mat);
+        for (const g of gs) g.dispose(); L.root.add(m); S.sgCrate = { m, geo, mat };
     }
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
     const secApi = { night: () => S.nightPh, storm: () => !!S.wx && S.wx.state === 'storm' };
@@ -351,7 +353,8 @@ export function update(dt, t, ctx) {
     S.weather.update(S.wx, WX.weatherStep(S.wx, dt), dt);
     camera.getWorldDirection(_d); S.gx.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), yaw: Math.atan2(_d.x, _d.z), pitchDown: Math.asin(Math.max(-1, Math.min(1, -_d.y))) });
     S.heists.update(dt, S.clock);
-    if (S.shotSpot && S.busted < 0 && S.clock - S.gunAsk > 2 && touching(S.shotSpot.x, S.shotSpot.y, S.shotSpot.z, WP.SHOTGUN.TOUCH)) { S.gunAsk = S.clock; if (isAuth()) hostGun('me', headOf('me')); else send({ k: 'ev', kind: 'gun' }); }
+    { const hh = headOf('me'); if (hh && S.lazy) S.lazy.update(dt, hh.x, hh.z); }   // panele Ammu-Nation tylko z bliska (core/gtalazy.js)
+    if (S.shotSpots.length && S.busted < 0 && S.clock - S.gunAsk > 2 && S.shotSpots.some(sp => touching(sp.x, sp.y, sp.z, WP.SHOTGUN.TOUCH))) { S.gunAsk = S.clock; if (isAuth()) hostGun('me', headOf('me')); else send({ k: 'ev', kind: 'gun' }); }
     S.eggs.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), dx: _d.x, dy: _d.y, dz: _d.z, mic: SFX.voiceSpeaking && SFX.voiceSpeaking() ? 0 : (SFX.micLevel ? SFX.micLevel() : 0) });
     S.bb.update(dt);
     S.life.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dz: _d.z });
@@ -943,24 +946,24 @@ export const debugWeather = () => S ? { state: S.wx.state, rain: +S.wx.rain.toFi
 export const debugWx = (state, flash) => { if (!S) return; if (state) { S.wx.state = state; S.wx.hold = 1e6; } if (flash) { S.wx.flash = WX.WX.FLASH; S.weather.pending.push(0.1); S.weather.bolts++; } };
 // ---------- AMMU-NATION I GRANATY (core/ammulogic.js): sklep za Bucks, broń i granaty przyznaje HOST, klient płaci lokalnie ----------
 function buildAmmu() {
-    S.ammuSpot = null; S.ammuMsg = 'Pick a weapon. Step up to the counter.'; S.armAt = -99; S.ammuT = null;
-    const b = S.buildings.find(q => q.name === 'ammu'); if (!b) return;
-    const t = C.CITY.WALL_T, wx = b.x1 - t - 0.05, cz = (b.z0 + b.z1) / 2; S.ammuSpot = { x: b.x1 - t - 2.6, z: cz };
-    S.ammuT = new Terminal((tm) => {
-        tm.background(); tm.header('AMMU-NATION', AM.money(getBucks()), OK_COL);
-        const arms = getArms(), ids = AM.ITEM_IDS;
-        ids.forEach((id, i) => { const it = AM.AMMU.ITEMS[id], own = it.kind === 'weapon' && arms.owned.includes(id); tm.btn('a' + id, 24, 76 + i * 62, 380, 54, (own ? 'EQUIP ' : '') + it.name + '  ' + AM.money(own ? it.refill : it.price), () => armBuy(id), { size: 24, active: own }); tm.text(it.blurb, 420, 104 + i * 62, 18, AMBER_DIM, 'left'); });
-        tm.text(S.ammuMsg, 24, 346, 20, AMBER, 'left'); tm.text('Grenades: ' + arms.gren + ' in pocket', 24, 376, 20, '#9aff60', 'left');
-        tm.scanlines();
-    }, 640, 420);
-    const scr = S.ammuT.createMesh(1.7, 1.115); scr.position.set(wx, 1.7, cz); scr.rotation.y = -Math.PI / 2; L.root.add(scr); S.ammuT.dirty = true;
+    S.ammuSpots = SH.ammuSpots(S.buildings); S.ammuSpot = S.ammuSpots[0] || null; S.ammuMsg = 'Pick a weapon. Step up to the counter.'; S.armAt = -99; S.ammuT = null; S.lazy = createLazyPanels();
+    for (const sp of S.ammuSpots) S.lazy.add({ key: 'ammu:' + sp.id, x: sp.panel.x, z: sp.panel.z, make: () => {   // lada w każdym sklepie, ale panel (Terminal) powstaje tylko, gdy gracz jest blisko
+        const tm = new Terminal((tm) => {
+            tm.background(); tm.header('AMMU-NATION', AM.money(getBucks()), OK_COL);
+            const arms = getArms(), ids = AM.ITEM_IDS;
+            ids.forEach((id, i) => { const it = AM.AMMU.ITEMS[id], own = it.kind === 'weapon' && arms.owned.includes(id); tm.btn('a' + id, 24, 76 + i * 62, 380, 54, (own ? 'EQUIP ' : '') + it.name + '  ' + AM.money(own ? it.refill : it.price), () => armBuy(id), { size: 24, active: own }); tm.text(it.blurb, 420, 104 + i * 62, 18, AMBER_DIM, 'left'); });
+            tm.text(S.ammuMsg, 24, 346, 20, AMBER, 'left'); tm.text('Grenades: ' + arms.gren + ' in pocket', 24, 376, 20, '#9aff60', 'left');
+            tm.scanlines();
+        }, 640, 420);
+        const scr = tm.createMesh(1.7, 1.115); scr.position.set(sp.panel.x, sp.panel.y, sp.panel.z); scr.rotation.y = sp.panel.rot; tm.dirty = true; S.ammuT = tm; return tm;
+    } });
 }
-function ammuSay(t) { S.ammuMsg = t; if (S.ammuT) S.ammuT.dirty = true; }
+function ammuSay(t) { S.ammuMsg = t; if (S.lazy) S.lazy.dirtyAll(); }
 // Zakup: klient sprawdza odległość i odnowienie, płaci lokalnie (portfel jest lokalny) i prosi hosta o przyznanie przedmiotu; host sprawdza odległość z WŁASNEGO widoku głowy gracza
 function armBuy(id) {
-    if (!S || !S.ammuSpot || S.busted >= 0) return;
-    camera.getWorldPosition(_p);
-    if (Math.hypot(_p.x - S.ammuSpot.x, _p.z - S.ammuSpot.z) > AM.AMMU.REACH) { ammuSay('Step closer to the counter.'); return; }
+    if (!S || !S.ammuSpots || !S.ammuSpots.length || S.busted >= 0) return;
+    camera.getWorldPosition(_p); const nr = SH.nearestOf(S.ammuSpots, _p.x, _p.z);   // najbliższa lada ze wszystkich sklepów
+    if (!nr || nr.d > AM.AMMU.REACH) { ammuSay('Step closer to the counter.'); return; }
     const wait = AM.AMMU.COOLDOWN - (S.clock - S.armAt); if (wait > 0) { ammuSay('Wait ' + Math.ceil(wait) + ' s.'); return; }
     const r = AM.buyItem(getArms(), getBucks(), id);
     if (!r.ok) { ammuSay(r.reason === 'poor' ? 'Not enough Bucks.' : r.reason === 'full' ? 'Pockets full.' : 'Not available.'); return; }
@@ -969,8 +972,8 @@ function armBuy(id) {
     ammuSay((r.reason === 'refill' ? 'Re-armed: ' : 'Bought: ') + AM.AMMU.ITEMS[id].name + ' (-' + AM.money(r.paid) + ')'); buzz('both', 0.4, 60);
 }
 function hostArm(id, item, head) {
-    if (!S.ammuSpot) return; const st = S.gunS[id] || (S.gunS[id] = GU.newShooter());
-    if (!AM.claimCheck(st.gunAt, item, head, S.ammuSpot, S.clock, st.deadUntil).ok) return;
+    if (!S.ammuSpots || !S.ammuSpots.length) return; const st = S.gunS[id] || (S.gunS[id] = GU.newShooter()), nr = SH.nearestOf(S.ammuSpots, head && head.x, head && head.z); if (!nr) return;   // lada NAJBLIŻSZEGO sklepu, odległość z widoku hosta
+    if (!AM.claimCheck(st.gunAt, item, head, nr.spot, S.clock, st.deadUntil).ok) return;
     const it = AM.AMMU.ITEMS[item]; if (it.kind === 'gren') st.gren = Math.min(AM.AMMU.GREN_MAX, (st.gren || 0) + it.qty); else GU.grantWeapon(st, item, S.clock);
     st.gunAt = S.clock; if (id === 'me' && it.kind !== 'gren') toast(it.name.toUpperCase() + '! ' + st.shells + ' rounds.', '#ffb060');
 }
@@ -1034,8 +1037,8 @@ function grenTick(dt) {
 }
 // Host (albo solo): podniesienie skrzyni ze strzelbą, tylko z bliska (z WŁASNEGO widoku głowy gracza) i raz na minutę; broń przyznaje i trzyma host, goście dostają liczbę naboi w migawce (`sg`)
 function hostGun(id, head) {
-    if (!S.shotSpot) return; const st = S.gunS[id] || (S.gunS[id] = GU.newShooter());
-    if (!GU.pickupCheck(st, head, S.shotSpot, S.clock, WP.SHOTGUN.REACH, WP.SHOTGUN.COOLDOWN).ok) return;
+    if (!S.shotSpots || !S.shotSpots.length) return; const st = S.gunS[id] || (S.gunS[id] = GU.newShooter()), nr = SH.nearestOf(S.shotSpots, head && head.x, head && head.z); if (!nr) return;   // odległość liczy się od NAJBLIŻSZEJ skrzyni z widoku hosta
+    if (!GU.pickupCheck(st, head, nr.spot, S.clock, WP.SHOTGUN.REACH, WP.SHOTGUN.COOLDOWN).ok) return;
     GU.grantShotgun(st, S.clock); if (id === 'me') toast('SHOTGUN! 8 shells. Hold the trigger hand like a pistol.', '#ffb060');
 }
 function hostExtra(g, kind, rq) {
@@ -1045,10 +1048,10 @@ function hostExtra(g, kind, rq) {
     if (kind === 'drive') { if (rq.route === 'drive') hostFree(g.id, rq.car, g.head); else hostDrive(g.id, rq.car, rq.route, g.head); return; }
     if (kind === 'dismount') { S.fleet = VL.endDriveBy(S.fleet, g.id); S.vehs.releaseDriver(g.id); S.vehs.removePass(g.id); return; }
     if (kind === 'deliver') { modeDeliver(g.id, S.bags.filter(b => b.holder === g.id).length); return; }
-    const near = (pts, r) => pts.some(q => Math.hypot(g.head.x - q.x, g.head.z - q.z) < r), id = g.id, bank = S.buildings.find(b => b.name === 'bank'), ps = X.powerSpot();
+    const near = (pts, r) => pts.some(q => Math.hypot(g.head.x - q.x, g.head.z - q.z) < r), id = g.id, bank = S.buildings.filter(b => b.name === 'bank' && b.hollow), ps = X.powerSpot();
     if (kind === 'spray' && near(X.SPRAY.SPOTS, X.SPRAY.R + 3) && (S.sprayAt[id] || 0) <= S.clock) { S.sprayAt[id] = S.clock + 60; S.sim.heats[id] = { v: 0, seenT: 99 }; }
-    else if (kind === 'alarm' && bank && near([{ x: (bank.x0 + bank.x1) / 2, z: (bank.z0 + bank.z1) / 2 }], 20) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT); }
-    else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const hb = HS.HEIST.IDS.map(n => S.buildings.find(q => q.name === n)).filter(Boolean).find(q => near([HS.centerOf(q)], HS.HEIST.ALARM_R)); if (hb) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.HEIST.HEAT[hb.name]); S.sim.addEvent('alarm', HS.centerOf(hb).x, HS.centerOf(hb).z); } }
+    else if (kind === 'alarm' && bank.some(bk => near([{ x: (bk.x0 + bk.x1) / 2, z: (bk.z0 + bk.z1) / 2 }], 20)) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT); }
+    else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const all = S.heists ? HS.heistList(S.heists.spots()) : [], pick = rq.id ? all.filter(q => q.id === rq.id) : all, hb = pick.find(q => near([HS.centerOf(q.b)], HS.HEIST.ALARM_R)); if (hb) { const hc = HS.centerOf(hb.b); S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.payoutOf(hb.id).heat); S.sim.addEvent('alarm', hc.x, hc.z); } }   // napad: id z żądania sprawdzone przez cleanRequest, odległość 20 m z widoku hosta
     else if (kind === 'dis' && near(C.SAFEHOUSES, X.DISGUISE.R + 3)) { S.disUntil[id] = S.clock + X.DISGUISE.FOR; }
     else if (kind === 'power' && near([ps], 4) && S.powerLeft <= 0 && S.powerCd <= S.clock) { S.powerCd = S.clock + X.POWER.COOLDOWN + X.POWER.DARK_FOR; powerZone(X.POWER.DARK_FOR); S.powerOn = true; applyLights(); }
 }
@@ -1060,7 +1063,9 @@ export const debugDriveInput = (gas, brake, steer) => { if (S) S.dbgIn = gas ===
 export const debugStartFree = (carId, who) => S ? hostFree(who || 'me', carId, who && who !== 'me' ? null : (camera.getWorldPosition(_p), { x: _p.x, z: _p.z })) : false;
 export const debugPunch = (hand) => { if (!S || !S.punch) return null; S.punch.hands = hand ? [hand] : []; if (hand && S.life) { const k = S.life.punch(hand); if (k) S.punch.hits++; return !!k; } return null; };   // test: uderzenie z podanej dłoni
 export const debugArm = (id) => { if (!S) return null; armBuy(id); return { arms: getArms(), bucks: getBucks(), weapon: S.gunS.me.weapon, shells: S.gunS.me.shells, gren: S.gunS.me.gren, msg: S.ammuMsg }; };
-export const debugAmmu = () => S ? { spot: S.ammuSpot, bucks: getBucks(), arms: getArms(), gr: S.gr ? { thrown: S.gr.thrown, blasts: S.gr.blasts, live: S.gr.live.length } : null } : null;
+export const debugLazy = (x, z) => { if (!S) return null; if (x !== undefined) { if (S.lazy) S.lazy.update(0, x, z, true); if (S.gx && S.gx.lazyNow) S.gx.lazyNow(x, z); } return { ammu: S.lazy ? S.lazy.active() : [], gx: S.gx ? S.gx.debug().lazy : [], spots: (S.ammuSpots || []).map(a => ({ id: a.id, x: a.x, z: a.z, panel: a.panel })) }; };   // test (tests/ammus.mjs): wymusza leniwe panele dla pozycji
+export const debugShotSpots = () => S ? (S.shotSpots || []).map(q => ({ id: q.id, x: q.x, y: q.y, z: q.z })) : null;
+export const debugAmmu = () => S ? { spot: S.ammuSpot, spots: (S.ammuSpots || []).length, bucks: getBucks(), arms: getArms(), gr: S.gr ? { thrown: S.gr.thrown, blasts: S.gr.blasts, live: S.gr.live.length } : null } : null;
 export const debugThrow = () => { if (S) throwGrenade(); return S && S.gr ? S.gr.thrown : null; };
 export const debugRequestFree = (carId) => { if (S) requestFree(carId); };   // test: dotknięcie drzwi kierowcy (prośba o kradzież, host rozstrzyga)
 export const debugRequestBoard = (carId) => { if (S) requestBoard(carId); };   // test: dotknięcie miejsca pasażera
@@ -1111,7 +1116,7 @@ export const debugHeists = () => S && S.heists ? S.heists.debug() : null;   // t
 export const debugHeistStep = (n, dt) => { if (!S || !S.heists) return null; for (let i = 0; i < n; i++) { S.clock += dt; S.heists.update(dt, S.clock); } return S.heists.debug(); };
 export const debugHeistSpots = () => S && S.heists ? S.heists.spots() : null;
 export const debugEggStep = (n, dt, c) => { if (!S || !S.eggs) return null; for (let i = 0; i < n; i++) S.eggs.update(dt, c); return S.eggs.debug(); };   // test: krokuje jajka deterministycznie z podanym wejściem (x, y, z, speed, dx, dy, dz, mic, stars, ride, night)
-export const debugGtaKey = (k) => { if (S && S.gx && S.gx.press) S.gx.press(k); };
+export const debugGtaKey = (k, bank) => { if (S && S.gx && S.gx.press) S.gx.press(k, bank); };   // test: klawisz sejfu (opcjonalnie konkretnego banku)
 export const debugHeli = () => S ? { mode: S.heli.mode, y: +S.heli.y.toFixed(1), x: +S.heli.x.toFixed(1), z: +S.heli.z.toFixed(1), eye: S.eyeOnMe, vis: S.heliV.root.visible, lx: +S.heli.lx.toFixed(1), lz: +S.heli.lz.toFixed(1) } : null;
 export const debugGun = () => S ? { mesh: S.gunMesh ? { pistol: S.gunMesh.g.visible, sg: S.gunMesh.sg.visible } : null, weapon: S.gunS.me.weapon, shells: S.gunS.me.shells, spot: S.shotSpot ? { x: S.shotSpot.x, y: S.shotSpot.y, z: S.shotSpot.z } : null, hp: S.gunS.me.hp, ammo: S.gunS.me.ammo, mode: S.mode, shooters: Object.keys(S.gunS), feed: S.feed.map(f => f.s), hurt: S.hurtT } : null;
 export const debugShoot = (id, o, d) => { if (S) hostShot(id, { o, d }, false); };   // test: strzał jakby oddał go gracz `id` (host sprawdza jak dla prawdziwego)
@@ -1141,7 +1146,7 @@ export function dispose() {
     if (S && S.mterm) { const i = terminals.indexOf(S.mterm); if (i >= 0) terminals.splice(i, 1); S.mterm.tex.dispose(); }
     if (S && S.sgCrate) { S.sgCrate.m.removeFromParent(); S.sgCrate.geo.dispose(); S.sgCrate.mat.dispose(); S.sgCrate = null; }
     if (S && S.gr) { for (const q of S.gr.pool) { q.g.removeFromParent(); q.b.removeFromParent(); } for (const g of S.gr.geos) g.dispose(); for (const m of S.gr.mats) m.dispose(); S.gr = null; }
-    if (S && S.ammuT) { const i = terminals.indexOf(S.ammuT); if (i >= 0) terminals.splice(i, 1); S.ammuT.tex.dispose(); }
+    if (S && S.lazy) { S.lazy.dispose(); S.lazy = null; S.ammuT = null; }
     if (S && S.gunMesh) { S.gunMesh.g.removeFromParent(); S.gunMesh.sg.removeFromParent(); S.gunMesh.smg.removeFromParent(); S.gunMesh.rifle.removeFromParent(); for (const g of S.gunMesh.geos) g.dispose(); for (const m of S.gunMesh.mats) m.dispose(); }
     if (S) for (const f of S.fx) { f.l.geometry.dispose(); f.l.material.dispose(); }
     if (S) { S.sim.dispose(); S.scare.dispose(); S.hud.dispose(); for (const g of S.geos) g.dispose(); for (const m of S.mats) m.dispose(); for (const x of S.texs) x.dispose(); }

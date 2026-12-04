@@ -11,7 +11,12 @@ export const RIDE = { VMAX: 7, ACC: 2, ALAT: 2, R: 6, DS: 0.5, BED_BACK: 1.1, BE
 export const VEHICLES = [
     { id: 'bank', name: 'Bank runner', at: [-38, -62], routes: [{ id: 'pier', name: 'To the pier', to: [0, 40] }, { id: 'marina', name: 'To the marina', to: [-38, 40] }] },
     { id: 'casino', name: 'Casino cruiser', at: [0, -62], routes: [{ id: 'plaza', name: 'To the plaza', to: [-38, 18] }, { id: 'east', name: 'To the east boulevard', to: [38, 40] }] },
-    { id: 'motel', name: 'Motel mule', at: [0, -24], routes: [{ id: 'warehouse', name: 'To the warehouses', to: [38, 18] }, { id: 'north', name: 'To the north-east', to: [38, -39] }] }
+    { id: 'motel', name: 'Motel mule', at: [0, -24], routes: [{ id: 'warehouse', name: 'To the warehouses', to: [38, 18] }, { id: 'north', name: 'To the north-east', to: [38, -39] }] },
+    // nowe dzielnice (Faza 2B): po jednym pickupie w czterech miejscach; trasy po grafie ulic, jak dotąd (dwie różne, najwyżej 90 s jazdy)
+    { id: 'oldtown', name: 'Old-town runner', at: [-38, -134], routes: [{ id: 'east', name: 'To the north-center streets', to: [114, -153] }, { id: 'south', name: 'To the old town gate', to: [-38, -1] }] },
+    { id: 'uptown', name: 'Uptown cruiser', at: [76, -172], routes: [{ id: 'west', name: 'To the north-west corner', to: [-38, -191] }, { id: 'south', name: 'To the downtown towers', to: [76, -77] }] },
+    { id: 'suburb', name: 'Suburb shuttle', at: [304, -96], routes: [{ id: 'north', name: 'To the north-east suburbs', to: [342, -153] }, { id: 'south', name: 'To the east boulevard', to: [304, -1] }] },
+    { id: 'eastside', name: 'Eastside express', at: [266, 19.5], routes: [{ id: 'north', name: 'To the dock streets', to: [266, -77] }, { id: 'east', name: 'To the east ring road', to: [342, -1] }] }
 ];
 // Auta tylko do swobodnej jazdy (bez tras po szynach): stoją przy krawężnikach, każde ma rodzaj z SPECS w core/drivelogic.js (wolniejsze albo zwrotniejsze niż pickup, nigdy poza limitem komfortu RIDE).
 // To osobne obiekty (nie auta z ruchu ulicznego, które są instancjami z kolizjami), więc nie ma starego pudła kolizji, które kolidowałoby z kradzionym autem.
@@ -31,8 +36,48 @@ export const FREE_CARS = [
     { id: 'jeep2', name: 'Dock jeep', kind: 'jeep', park: { x: 150.5, z: -41.8, yaw: Math.PI / 2 } },
     // Patrolowe pickupy TYLKO dla policjantów-graczy w trybie Policja kontra złodzieje (rola `cop` w fazie `run`; host sprawdza rolę przy kradzieży i wsiadaniu, a po końcu rundy zwalnia kierowcę i pasażerów)
     { id: 'patrol1', name: 'Patrol pickup', kind: 'patrol', police: true, park: { x: -6, z: 46, yaw: 0 } },
-    { id: 'patrol2', name: 'Patrol pickup', kind: 'patrol', police: true, park: { x: 8, z: 46, yaw: 0 } }
+    { id: 'patrol2', name: 'Patrol pickup', kind: 'patrol', police: true, park: { x: 8, z: 46, yaw: 0 } },
+    // NOWE DZIELNICE (Faza 2B): 34 aut przy krawężnikach ulic poza dawnym miastem (rozrzucone co najmniej 38 m od siebie, po ok. 6-11 w każdej części mapy), pięć nowych rodzajów (taxi, coupe, truck, cross, quad) i warianty starych.
+    // Miejsca wyliczono z układu ulic (środek odcinka między skrzyżowaniami, 5 m od osi); `parkingProblems()` w core/drivelogic.js pilnuje, że żadne nie stoi w bryle ani przy obiektach świata i że da się z niego wyjechać.
+    { id: 'taxi1', name: 'Yellow cab', kind: 'taxi', park: { x: 323, z: -196, yaw: 1.5708 } },
+    { id: 'coupe1', name: 'Midnight coupe', kind: 'coupe', park: { x: 337, z: 19.5, yaw: 0 } },
+    { id: 'truck1', name: 'Box truck', kind: 'truck', park: { x: 57, z: -196, yaw: 1.5708 } },
+    { id: 'cross1', name: 'Dirt bike', kind: 'cross', park: { x: 185, z: -172, yaw: 0 } },
+    { id: 'sedan4', name: 'Suburban sedan', kind: 'sedan', park: { x: 285, z: -82, yaw: 1.5708 } },
+    { id: 'quad1', name: 'Quad bike', kind: 'quad', park: { x: -43, z: -172, yaw: 0 } },
+    { id: 'jeep3', name: 'Dune jeep', kind: 'jeep', park: { x: 223, z: 19.5, yaw: 0 } },
+    { id: 'taxi2', name: 'Yellow cab', kind: 'taxi', park: { x: 19, z: -110, yaw: -1.5708 } },
+    { id: 'coupe2', name: 'Midnight coupe', kind: 'coupe', park: { x: 109, z: -134, yaw: 0 } },
+    { id: 'van2', name: 'City van', kind: 'van', park: { x: 209, z: -82, yaw: 1.5708 } },
+    { id: 'cross2', name: 'Dirt bike', kind: 'cross', park: { x: 261, z: -172, yaw: 0 } },
+    { id: 'sedan5', name: 'Suburban sedan', kind: 'sedan', park: { x: 337, z: -134, yaw: 0 } },
+    { id: 'quad2', name: 'Quad bike', kind: 'quad', park: { x: 247, z: -34, yaw: -1.5708 } },
+    { id: 'taxi3', name: 'Yellow cab', kind: 'taxi', park: { x: 337, z: -58, yaw: 0 } },
+    { id: 'buggy2', name: 'Beach buggy', kind: 'buggy', park: { x: 133, z: -196, yaw: 1.5708 } },
+    { id: 'coupe3', name: 'Midnight coupe', kind: 'coupe', park: { x: 285, z: 35, yaw: 1.5708 } },
+    { id: 'truck2', name: 'Box truck', kind: 'truck', park: { x: 95, z: -82, yaw: 1.5708 } },
+    { id: 'jeep4', name: 'Dune jeep', kind: 'jeep', park: { x: 147, z: -96, yaw: 0 } },
+    { id: 'cross3', name: 'Dirt bike', kind: 'cross', park: { x: 223, z: -134, yaw: 0 } },
+    { id: 'sport3', name: 'Night racer', kind: 'sport', park: { x: 299, z: -20, yaw: 0 } },
+    { id: 'quad3', name: 'Quad bike', kind: 'quad', park: { x: 171, z: 4, yaw: -1.5708 } },
+    { id: 'taxi4', name: 'Yellow cab', kind: 'taxi', park: { x: 19, z: -158, yaw: 1.5708 } },
+    { id: 'sedan6', name: 'Suburban sedan', kind: 'sedan', park: { x: -19, z: -82, yaw: 1.5708 } },
+    { id: 'coupe4', name: 'Midnight coupe', kind: 'coupe', park: { x: 347, z: -20, yaw: 3.1416 } },
+    { id: 'van3', name: 'City van', kind: 'van', park: { x: 95, z: -186, yaw: -1.5708 } },
+    { id: 'cross4', name: 'Dirt bike', kind: 'cross', park: { x: 57, z: -148, yaw: -1.5708 } },
+    { id: 'quad4', name: 'Quad bike', kind: 'quad', park: { x: 147, z: -134, yaw: 0 } },
+    { id: 'jeep5', name: 'Dune jeep', kind: 'jeep', park: { x: 185, z: -134, yaw: 0 } },
+    { id: 'taxi5', name: 'Yellow cab', kind: 'taxi', park: { x: 223, z: -172, yaw: 0 } },
+    { id: 'sport4', name: 'Night racer', kind: 'sport', park: { x: 261, z: -134, yaw: 0 } },
+    { id: 'truck3', name: 'Box truck', kind: 'truck', park: { x: 299, z: -134, yaw: 0 } },
+    { id: 'buggy3', name: 'Beach buggy', kind: 'buggy', park: { x: 337, z: -96, yaw: 0 } },
+    { id: 'coupe5', name: 'Midnight coupe', kind: 'coupe', park: { x: 19, z: -196, yaw: 1.5708 } },
+    { id: 'sedan7', name: 'Suburban sedan', kind: 'sedan', park: { x: -19, z: -120, yaw: 1.5708 } }
 ];
+// Auta rysowane są tylko w zasięgu (CAR_VIS.SHOW m od gracza, z histerezą CAR_VIS.HIDE), a dotyk drzwi, szyby i miejsc sprawdza się tylko w CAR_VIS.TOUCH m: ponad 50 aut w scenie nie kosztuje wywołań rysowania ani pętli dłoni.
+export const CAR_VIS = { SHOW: 110, HIDE: 120, TOUCH: 14 };
+export const carVisible = (d, was) => Number.isFinite(d) && d < (was ? CAR_VIS.HIDE : CAR_VIS.SHOW);
+export const carTouchable = (d) => Number.isFinite(d) && d < CAR_VIS.TOUCH;
 export const isPolice = (carId) => { const f = FREE_CARS.find(v => v.id === carId); return !!(f && f.police); };
 export const kindOf = (carId) => { const f = FREE_CARS.find(v => v.id === carId); return f ? f.kind : 'pickup'; };
 export const isCar = (carId) => typeof carId === 'string' && (VEHICLES.some(v => v.id === carId) || FREE_CARS.some(v => v.id === carId));

@@ -9,11 +9,12 @@ import { seenBy } from './statuelogic.js';
 import { newLock, lockStep } from './puzzlelogic.js';
 import { normalizeGate, newGate } from './gtagate.js';
 import { normalizeGtaEggs } from './gtaeggs.js';
-import { normalizeBucks, normalizeArms } from './ammulogic.js';
+import { normalizeBucks, normalizeArms, PAYOUT as AMMU_PAYOUT } from './ammulogic.js';
 import { normalizeStunts } from './gtastunts.js';
 import { normalizeMystery } from './gtamystery.js';
 import { normalizeEnc } from './gtaencounters.js';
 import { normalizeHeists } from './gtaheists.js';
+import { SPECIAL as CITY_SPECIAL } from './citylayout.js';
 import { normalizeContracts, newContracts } from './gtacontracts.js';
 export { newLock, lockStep };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
@@ -84,7 +85,7 @@ export const TAG = { REWARD: 25, TOUCH: 0.45, MILESTONES: { 6: 100, 13: 300 } };
 export const TAG_IDS = (() => { const ids = []; for (let j = 0; j < CITY.ROWS_OLD; j++) for (let i = 0; i < CITY.COLS_BASE; i++) {   // graffiti tylko w dawnym mieście (13 paczek: progi 6 i 13 bez zmian)
      const r = ROLES[j][i]; if (!isOpenRole(r)) ids.push('t' + i + j); } return ids.concat(['scasino', 'sradio', 'tcrane']); })();
 export function normalizeGta(raw) {
-    const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), bucks: 0, arms: normalizeArms(null) };
+    const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), vaults: normalizeVaults(null), bucks: 0, arms: normalizeArms(null) };
     if (!raw || typeof raw !== 'object') return out;
     if (Array.isArray(raw.found)) for (const id of raw.found) if (typeof id === 'string' && TAG_IDS.includes(id) && !out.found.includes(id)) out.found.push(id);
     if (raw.climbBest && typeof raw.climbBest === 'object') for (const k of ['casino', 'radio']) { const v = raw.climbBest[k]; if (fin(v) && v >= 0.5 && v <= 5999) out.climbBest[k] = Math.round(v * 100) / 100; }
@@ -93,7 +94,7 @@ export function normalizeGta(raw) {
     out.gate = normalizeGate(raw.gate);
     out.eggs = normalizeGtaEggs(raw.eggs);
     out.bucks = normalizeBucks(raw.bucks); out.arms = normalizeArms(raw.arms);   // Bucks i sklep AMMU-NATION (core/ammulogic.js)
-    out.stunts = normalizeStunts(raw.stunts); out.mystery = normalizeMystery(raw.mystery); out.encounters = normalizeEnc(raw.encounters); out.contracts = normalizeContracts(raw.contracts); out.heists = normalizeHeists(raw.heists);
+    out.stunts = normalizeStunts(raw.stunts); out.mystery = normalizeMystery(raw.mystery); out.encounters = normalizeEnc(raw.encounters); out.contracts = normalizeContracts(raw.contracts); out.heists = normalizeHeists(raw.heists); out.vaults = normalizeVaults(raw.vaults);
     if (fin(raw.sprayed) && raw.sprayed >= 0) out.sprayed = Math.min(9999, Math.floor(raw.sprayed));
     return out;
 }
@@ -104,10 +105,37 @@ export function findTag(g, id) {
     return { gta: Object.assign({}, g, { found: found }), isNew: true, bones: TAG.REWARD + bonus };
 }
 
-// ----- sejf w banku: kod dnia podaje paragon na stacji benzynowej -----
-export const gtaCode = (iso) => DATE.test(String(iso)) ? String(fnv('gta:' + iso) % 10000).padStart(4, '0') : '0000';
+// ----- sejfy w bankach: kod dnia podaje paragon na stacji benzynowej -----
+// Dawny bank (`1,0,0`) ma kod `gtaCode(data)` bez zmian i zapis `SAVE.gta.vault` (data wypłaty). Pozostałe banki mają kod pochodny od daty i id banku i zapis `SAVE.gta.vaults { date, done: [idBanku] }`
+// (pole musi być w jawnej liście `normalizeGta`). Wypłata raz na dobę PER BANK i najwyżej `VAULT.MAX` sejfów łącznie na dobę (anty-farming); nowe banki płacą x`VAULT.NEWMUL`. Paragony: core/gtashops.js (`receiptMap`).
+export const LEGACY_BANK = '1,0,0';
+export const knownBanks = () => Object.keys(CITY_SPECIAL).filter(k => CITY_SPECIAL[k].name === 'bank' && CITY_SPECIAL[k].hollow);
+export const isBank = (id) => typeof id === 'string' && knownBanks().includes(id);
+export const gtaCode = (iso, bankId) => DATE.test(String(iso)) ? String(fnv(bankId && bankId !== LEGACY_BANK ? 'gta:' + iso + ':' + bankId : 'gta:' + iso) % 10000).padStart(4, '0') : '0000';
 export const GVAULT = { BONES: 300, HEAT: 30 };
-export const gtaVaultCheck = (gta, typed, today) => gta.vault === today ? 'done' : (String(typed) === gtaCode(today) ? 'ok' : 'bad');
+export const VAULT = { MAX: 3, NEWMUL: 0.8 };
+export const newVaults = () => ({ date: '', done: [] });
+export function normalizeVaults(raw) {
+    const out = newVaults(); if (!raw || typeof raw !== 'object') return out;
+    if (typeof raw.date === 'string' && DATE.test(raw.date)) out.date = raw.date;
+    if (out.date && Array.isArray(raw.done)) for (const id of raw.done) { if (out.done.length >= VAULT.MAX) break; if (id !== LEGACY_BANK && isBank(id) && !out.done.includes(id)) out.done.push(id); }
+    return out;
+}
+export const vaultDone = (gta, today, bankId) => (!bankId || bankId === LEGACY_BANK) ? gta.vault === today : !!(gta.vaults && gta.vaults.date === today && gta.vaults.done.includes(bankId));
+export const vaultCount = (gta, today) => (gta.vault === today ? 1 : 0) + (gta.vaults && gta.vaults.date === today ? gta.vaults.done.length : 0);
+export const gtaVaultCheck = (gta, typed, today, bankId) => {
+    if (bankId && !isBank(bankId)) return 'bad'; if (vaultDone(gta, today, bankId)) return 'done'; if (vaultCount(gta, today) >= VAULT.MAX) return 'limit';
+    return String(typed) === gtaCode(today, bankId) ? 'ok' : 'bad';
+};
+// Zapis wypłaty (nowy stan zapisu): dawny bank w `vault`, pozostałe w `vaults`
+export function claimVault(gta, today, bankId) {
+    if (!DATE.test(String(today)) || !isBank(bankId) || vaultDone(gta, today, bankId) || vaultCount(gta, today) >= VAULT.MAX) return gta;
+    if (bankId === LEGACY_BANK) return Object.assign({}, gta, { vault: today });
+    const cur = gta.vaults && gta.vaults.date === today ? gta.vaults.done : [];
+    return Object.assign({}, gta, { vaults: { date: today, done: cur.concat([bankId]) } });
+}
+// Wypłata sejfu: dawny bank pełną stawką, nowe x VAULT.NEWMUL (Bagabucksy i Bucks); ciepło alarmu bez zmian
+export const vaultPay = (bankId) => { const k = !bankId || bankId === LEGACY_BANK ? 1 : VAULT.NEWMUL; return { bones: Math.round(GVAULT.BONES * k), bucks: Math.round(AMMU_PAYOUT.vault * k), heat: GVAULT.HEAT }; };
 
 // ----- napad dnia: cel to jedna z toreb (z daty), a czas docelowy zależy od dnia -----
 export const DAILY = { REWARD: 150 };

@@ -65,9 +65,9 @@ export function createCitySim(o) {
         const dir = new THREE.Vector3(r.B[0] - r.A[0], r.B[1] - r.A[1], r.B[2] - r.A[2]), len = dir.length(), cable = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.02, 0.02, len, 5)), steel);
         cable.position.set((r.A[0] + r.B[0]) / 2, (r.A[1] + r.B[1]) / 2, (r.A[2] + r.B[2]) / 2); cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); L.root.add(cable);
         const h = new THREE.Group(); const bar = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8)), gold); bar.rotation.z = Math.PI / 2; bar.position.y = -0.2; h.add(bar); L.root.add(h);
-        const l = new THREE.PointLight(0xffc050, 12, 14, 2); l.position.set(r.A[0], r.A[1] - 1, r.A[2]); L.root.add(l);
+        if (!r.extra) { const l = new THREE.PointLight(0xffc050, 12, 14, 2); l.position.set(r.A[0], r.A[1] - 1, r.A[2]); L.root.add(l); }   // dodatkowe linie (wieże i dźwigi nowych dzielnic) bez światła: pula świateł i budżet rysowania
         const a1 = new THREE.Mesh(geo(new THREE.BoxGeometry(0.14, 2.4, 0.14)), steel); a1.position.set(r.A[0], r.A[1] - 1, r.A[2] - 0.8); L.root.add(a1);
-        G.rails.push({ r: r, st: Z.newZip(), h: h, pos: r.A.slice(), ret: 1, rides: 0 });
+        G.rails.push({ r: r, st: Z.newZip(), h: h, pos: r.A.slice(), ret: 1, rides: 0, objs: r.extra ? [cable, h, a1] : null });   // objs: elementy dodatkowych linii chowane poza zasięgiem (C.railNear)
     }
     // ----- API -----
     G.addEvent = (kind, x, z) => G.events.push({ kind: kind, x: x, z: z, t: 0 });
@@ -204,6 +204,11 @@ export function updateRails(G, dt, force) {
     let res = null;
     for (let i = 0; i < G.rails.length; i++) {
         const R = G.rails[i], r = R.r;
+        if (R.objs) {   // dodatkowa linia: poza zasięgiem (C.RAIL_VIS) nie jest rysowana ani liczona, o ile nikt jej nie używa
+            const vis = R.st.ph === 'ride' || force === i || C.railNear(r, playerBody.position.x, playerBody.position.z);
+            if (R.objs[0].visible !== vis) for (const o of R.objs) o.visible = vis;
+            if (!vis) continue;
+        }
         let near = force === i;
         if (!near && R.st.ph === 'idle' && R.st.cd <= 0) for (const h of [hands.L, hands.R]) { if (!h) continue; h.getWorldPosition(_w); if (Math.hypot(_w.x - r.A[0], _w.y - (r.A[1] - 0.2), _w.z - r.A[2]) < 0.55) near = true; }
         const s = Z.railStep(r, R.st, near, dt); R.st = s.st;

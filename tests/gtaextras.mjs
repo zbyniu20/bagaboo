@@ -74,13 +74,28 @@ ok('a timed climb starts on the pad, ends on the bell and saves the best time', 
 // ----- skarbiec w banku: kod z paragonu, 300 Bagabucksów raz na dobę, trzy błędy blokują -----
 const vault = await ev(async () => {
     const G = await import('./levels/scarygta.js'), E = await import('./core/economy.js'), X = await import('./core/gtaextras.js'), S = G.testState(), w = (ms) => new Promise(r => setTimeout(r, ms));
-    E.SAVE.gta = Object.assign({}, E.SAVE.gta, { vault: '' }); const today = E.dailyDate(), code = X.gtaCode(today), wrong = code === '1234' ? '4321' : '1234', w0 = E.SAVE.wallet, h0 = S.sim.heatOf('me').v;
-    for (const ch of wrong) G.debugGtaKey(ch); G.debugGtaKey('ENT'); const bad = E.SAVE.wallet - w0;
-    for (const ch of code) G.debugGtaKey(ch); G.debugGtaKey('ENT'); await w(300); const ok1 = E.SAVE.wallet - w0, h1 = S.sim.heatOf('me').v;
-    for (const ch of code) G.debugGtaKey(ch); G.debugGtaKey('ENT'); const again = E.SAVE.wallet - w0;
+    E.SAVE.gta = Object.assign({}, E.SAVE.gta, { vault: '', vaults: { date: '', done: [] } }); const today = E.dailyDate(), code = X.gtaCode(today), wrong = code === '1234' ? '4321' : '1234', w0 = E.SAVE.wallet, h0 = S.sim.heatOf('me').v;
+    for (const ch of wrong) G.debugGtaKey(ch, '1,0,0'); G.debugGtaKey('ENT', '1,0,0'); const bad = E.SAVE.wallet - w0;
+    for (const ch of code) G.debugGtaKey(ch, '1,0,0'); G.debugGtaKey('ENT', '1,0,0'); await w(300); const ok1 = E.SAVE.wallet - w0, h1 = S.sim.heatOf('me').v;
+    for (const ch of code) G.debugGtaKey(ch, '1,0,0'); G.debugGtaKey('ENT', '1,0,0'); const again = E.SAVE.wallet - w0;
     return { bad, ok1, again, heat: h1 - h0, saved: E.SAVE.gta.vault === today, opened: G.debugGta().vaultOpened };
 });
 ok('the bank vault: a wrong code pays nothing, the receipt code pays 300 once per day and the alarm raises the heat', vault.bad === 0 && vault.ok1 === 300 && vault.again === 300 && vault.heat >= 25 && vault.saved && vault.opened === 1, vault);
+// ----- sejfy w nowych bankach: własny kod z daty i id banku, x0,8, osobno per bank, panele leniwe (powstają tylko z bliska) -----
+const vault2 = await ev(async () => {
+    const G = await import('./levels/scarygta.js'), E = await import('./core/economy.js'), X = await import('./core/gtaextras.js'), SH = await import('./core/gtashops.js'), ST = await import('./core/gtastore.js'), S = G.testState(), w = (ms) => new Promise(r => setTimeout(r, ms));
+    ST.setGta(Object.assign({}, ST.getGta(), { vault: '', vaults: { date: '', done: [] } })); const today = E.dailyDate(), bank = S.buildings.find(b => b.id === '7,0,2'), vs = SH.vaultSpot(bank), out = {};
+    out.farLazy = G.debugLazy(0, 75).gx; out.nearLazy = G.debugLazy(vs.x, vs.z).gx;
+    const gb = SH.receiptMap(S.buildings)['7,0,2'], gbd = S.buildings.find(b => b.id === gb), rs = SH.receiptSpot(gbd); out.rcpt = G.debugLazy(rs.x, rs.z).gx; G.debugLazy(0, 75);
+    const own = X.gtaCode(today, '7,0,2'), oldCode = X.gtaCode(today), w0 = E.SAVE.wallet, b0 = ST.getBucks();
+    for (const ch of oldCode) G.debugGtaKey(ch, '7,0,2'); G.debugGtaKey('ENT', '7,0,2'); out.wrong = E.SAVE.wallet - w0;
+    for (const ch of own) G.debugGtaKey(ch, '7,0,2'); G.debugGtaKey('ENT', '7,0,2'); await w(200); out.gain = E.SAVE.wallet - w0; out.bucks = ST.getBucks() - b0;
+    for (const ch of own) G.debugGtaKey(ch, '7,0,2'); G.debugGtaKey('ENT', '7,0,2'); out.again = E.SAVE.wallet - w0;
+    out.saved = ST.getGta().vaults.done.join(); out.oldStill = ST.getGta().vault === '';
+    return out;
+});
+ok('vault panels are lazy: none far away, the vault of the near bank appears, and the receipt appears at its gas station', vault2.farLazy.length === 0 && vault2.nearLazy.includes('vault:7,0,2') && vault2.rcpt.some(k => /^receipt:/.test(k)), vault2);
+ok('a new bank opens only with its own code (the old bank code pays nothing), pays 240 + 2400 Bucks once, and the old vault stays untouched', vault2.wrong === 0 && vault2.gain === 240 && vault2.bucks === 2400 && vault2.again === 240 && vault2.saved === '7,0,2' && vault2.oldStill, vault2);
 // ----- dźwignia prądu przy kasynie -----
 const pw = await ev(async () => {
     const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms));

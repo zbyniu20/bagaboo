@@ -18,7 +18,7 @@ import * as DL from './drivelogic.js';
 
 const paint = (g, r, gr, b) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gr; a[i * 3 + 2] = b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const box = (w, h, d, x, y, z, c) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c[0], c[1], c[2]);
-const BODY = { bank: [0.9, 0.15, 0.15], casino: [0.55, 0.15, 0.8], motel: [0.15, 0.55, 0.75] };
+const BODY = { bank: [0.9, 0.15, 0.15], casino: [0.55, 0.15, 0.8], motel: [0.15, 0.55, 0.75], oldtown: [0.2, 0.55, 0.38], uptown: [0.9, 0.52, 0.1], suburb: [0.3, 0.32, 0.85], eastside: [0.8, 0.22, 0.55] };
 const wheel = (r, w, x, y, z) => { const g = new THREE.CylinderGeometry(r, r, w, 12); g.rotateZ(Math.PI / 2); g.translate(x, y, z); return paint(g, 0.04, 0.04, 0.05); };
 // Platforma towarowa: kabina z przodu, długi pokład 1 m nad ziemią (stoi się na nim), niskie burty
 function haulerGeometry(col) {
@@ -65,8 +65,39 @@ function cabGeometry(kind, col) {
     for (const sx of [-1, 1]) { parts.push(box(0.3, 0.14, 0.06, sx * (hw - 0.35), tr + hood * 0.6, c.front, [3, 3, 2.2])); parts.push(box(0.3, 0.12, 0.06, sx * (hw - 0.3), tr + hood * 0.6, c.back, [2.4, 0.2, 0.2])); for (const z of [ws, we]) parts.push(wheel(0.38, 0.26, sx * (hw - 0.02), 0.38, z)); }
     return mergeGeometries(parts);
 }
+// Taksówka: sedan z jasnożółtym znakiem na dachu
+function taxiGeometry(col) {
+    const base = cabGeometry('taxi', col), sign = box(0.55, 0.16, 0.3, 0, 1.72, 0.1, [3, 2.6, 0.4]), g = mergeGeometries([base, sign]); base.dispose(); sign.dispose(); return g;
+}
+// Coupe: niski sedan ze spojlerem na tylnej klapie
+function coupeGeometry(col) {
+    const base = cabGeometry('coupe', col), parts = [base, box(1.6, 0.06, 0.34, 0, 0.9, -1.95, [0.06, 0.06, 0.08]), box(0.06, 0.2, 0.06, -0.6, 0.78, -1.9, [0.06, 0.06, 0.08]), box(0.06, 0.2, 0.06, 0.6, 0.78, -1.9, [0.06, 0.06, 0.08])], g = mergeGeometries(parts); for (const q of parts) q.dispose(); return g;
+}
+// Ciężarówka dostawcza: długi pokład 1,1 m nad ziemią, kabina z przodu i skrzynia ładunkowa (kabina siedzi gracz, ładunek to dekoracja)
+function truckGeometry(col) {
+    const dark = [0.07, 0.07, 0.09], glass = [0.08, 0.14, 0.2], cargo = [col[0] * 0.55 + 0.3, col[1] * 0.55 + 0.3, col[2] * 0.55 + 0.3], parts = [box(2.2, 0.4, 7.4, 0, 0.6, -0.1, dark), box(2.2, 1.45, 1.6, 0, 1.575, 2.8, col), box(2.0, 0.6, 0.06, 0, 1.9, 3.62, glass), box(2.4, 0.2, 5.6, 0, 1.0, -0.9, [0.35, 0.3, 0.25]), box(2.2, 1.7, 2.4, 0, 2.0, -2.4, cargo), box(1.6, 1.0, 1.2, -0.3, 1.7, 0.1, cargo)];
+    for (const sx of [-1, 1]) { parts.push(box(0.4, 0.2, 0.06, sx * 0.75, 0.9, 3.62, [3, 3, 2.2])); parts.push(box(0.3, 0.16, 0.06, sx * 0.8, 0.8, -3.82, [2.4, 0.2, 0.2])); for (const z of [-2.3, 0, 2.5]) parts.push(wheel(0.5, 0.34, sx * 1.15, 0.5, z)); }
+    const g = mergeGeometries(parts); for (const q of parts) q.dispose(); return g;
+}
+// Motocykl terenowy (cross): wysoki przedni błotnik, długie widły, siedzisko i duże koła
+function crossGeometry(col) {
+    const dark = [0.06, 0.06, 0.08], parts = [box(0.28, 0.4, 1.1, 0, 0.75, 0, col), box(0.26, 0.12, 0.7, 0, 1.02, -0.3, dark), box(0.2, 0.05, 0.5, 0, 1.0, 0.85, col), box(0.06, 0.7, 0.06, 0, 0.7, 0.78, dark), box(0.7, 0.05, 0.05, 0, 1.12, 0.7, dark), box(0.14, 0.12, 0.06, 0, 0.95, 1.12, [3, 3, 2.2]), box(0.14, 0.1, 0.05, 0, 0.8, -0.85, [2.4, 0.2, 0.2]), box(0.6, 0.05, 0.2, 0, 0.45, -0.1, [0.3, 0.3, 0.32])];
+    for (const z of [-0.65, 0.85]) parts.push(wheel(0.42, 0.16, 0, 0.42, z));
+    const g = mergeGeometries(parts); for (const q of parts) q.dispose(); return g;
+}
+// Quad: nisko, cztery grube koła, kierownica i bagażnik z tyłu (tam stoi pasażer)
+function quadGeometry(col) {
+    const dark = [0.06, 0.06, 0.08], parts = [box(1.0, 0.35, 1.7, 0, 0.65, 0, col), box(0.6, 0.12, 0.9, 0, 0.95, -0.25, dark), box(0.9, 0.05, 0.05, 0, 1.12, 0.55, dark), box(0.06, 0.4, 0.06, 0, 0.95, 0.55, dark), box(0.7, 0.05, 0.5, 0, 0.9, -0.95, dark), box(0.2, 0.12, 0.06, -0.3, 0.8, 0.88, [3, 3, 2.2]), box(0.2, 0.12, 0.06, 0.3, 0.8, 0.88, [3, 3, 2.2])];
+    for (const sx of [-1, 1]) for (const z of [-0.8, 0.8]) parts.push(wheel(0.4, 0.3, sx * 0.62, 0.4, z));
+    const g = mergeGeometries(parts); for (const q of parts) q.dispose(); return g;
+}
+// Kolory: stałe dla dawnych aut (BODY2), taxi żółte, reszta z palety po numerze w id (zależnie od rodzaju, żeby sąsiednie auta różniły się kolorem)
+const PALETTE = [[0.7, 0.7, 0.72], [0.15, 0.3, 0.6], [0.55, 0.12, 0.12], [0.2, 0.4, 0.2], [0.12, 0.12, 0.14], [0.85, 0.85, 0.8], [0.45, 0.2, 0.55], [0.8, 0.45, 0.1]];
+const colorOf = (f) => (BODY2[f.id] || (f.kind === 'taxi' ? [0.95, 0.78, 0.05] : PALETTE[(parseInt((f.id.match(/\d+/) || ['0'])[0], 10) * 3 + f.kind.length) % PALETTE.length]));
 const BODY2 = { hauler: [0.85, 0.45, 0.1], buggy: [0.65, 0.85, 0.15], moto: [0.1, 0.1, 0.12], moto2: [0.5, 0.05, 0.05], sedan1: [0.7, 0.7, 0.72], sedan2: [0.15, 0.3, 0.6], sedan3: [0.55, 0.12, 0.12], sport1: [0.95, 0.75, 0.05], sport2: [0.05, 0.85, 0.75], van1: [0.85, 0.85, 0.8], jeep1: [0.2, 0.4, 0.2], jeep2: [0.55, 0.45, 0.25] };
 const GEO = { hauler: haulerGeometry, buggy: buggyGeometry, moto: motoGeometry, moto2: motoGeometry, patrol1: patrolGeometry, patrol2: patrolGeometry };
+const KIND_GEO = { buggy: buggyGeometry, moto: motoGeometry, truck: truckGeometry, cross: crossGeometry, quad: quadGeometry, taxi: taxiGeometry, coupe: coupeGeometry };   // nowe auta (Faza 2B) dostają model po rodzaju
+for (const f of VL.FREE_CARS) if (!GEO[f.id] && KIND_GEO[f.kind]) GEO[f.id] = KIND_GEO[f.kind];
 for (const f of VL.FREE_CARS) if (!GEO[f.id] && DL.SPECS[f.kind] && DL.SPECS[f.kind].CAB && f.kind !== 'pickup' && f.kind !== 'hauler' && f.kind !== 'patrol') GEO[f.id] = (col) => cabGeometry(f.kind, col);
 function carGeometry(col) {
     const dark = [0.06, 0.06, 0.08], glass = [0.08, 0.14, 0.2], parts = [box(2.0, 0.55, 4.4, 0, 0.65, 0, col), box(1.9, 0.75, 1.5, 0, 1.2, 1.25, col), box(1.7, 0.4, 0.06, 0, 1.3, 2.02, glass), box(1.8, 0.1, 2.3, 0, 0.95, -1.15, dark)];
@@ -98,8 +129,9 @@ export function createVehicles(api) {
         const m = new THREE.Mesh(g, mat); const pp = VL.parkedPose(v.id); m.position.set(pp.x, 0, pp.z); m.rotation.y = pp.yaw; L.root.add(m);
         const c0 = { id: v.id, m: m, handles: VL.handlePoints(v.id), yaw: pp.yaw, free: null, spec: DL.specOf('pickup') }; G.cars.push(c0); addPane(c0);
     }
+    const gcache = new Map();
     for (const v of VL.FREE_CARS) {   // auta tylko do swobodnej jazdy: bez klamek jazdy po szynach
-        const g = GEO[v.id](BODY2[v.id]); G.geos.push(g);
+        const col = colorOf(v), key = v.kind + '|' + v.id.replace(/\d+$/, '') + '|' + col.join(','); let g = gcache.get(key); if (!g) { g = GEO[v.id](col); gcache.set(key, g); G.geos.push(g); }   // auta tego samego rodzaju i koloru dzielą geometrię
         const m = new THREE.Mesh(g, mat); m.position.set(v.park.x, 0, v.park.z); m.rotation.y = v.park.yaw; L.root.add(m);
         const c1 = { id: v.id, m: m, handles: [], yaw: v.park.yaw, free: null, spec: DL.specOf(v.kind) }; G.cars.push(c1); addPane(c1);
     }
@@ -119,8 +151,11 @@ export function createVehicles(api) {
                 if (fr.remote && fr.driver && api.drive.onRunOver) { const sp = DL.runOverSpot(fr.pose, car.spec); if (sp) api.drive.onRunOver(sp.x, sp.z, sp.r, fr.pose.yaw, true); }   // cudze auto też potrąca MOICH (lokalnych) przechodniów: każdy klient przetwarza to, co widzi (jak strzały)
                 if (!fr.driver && (!fr.remote || (api.drive.auth && api.drive.auth()))) { const r = DL.returnStep(fr.idle, dt, false, G.playerDist ? G.playerDist(fr.pose.x, fr.pose.z) : 0); fr.idle = r.idle; if (r.back) { car.free = null; if (car.pane) { car.pane.visible = true; car.broken = false; } } }
             } else { const pp = VL.parkedPose(car.id); car.m.position.set(pp.x, 0, pp.z); car.yaw = pp.yaw; car.m.rotation.y = pp.yaw; }
+            // CULLING DYSTANSOWY (core/vehiclelogic.js: CAR_VIS): poza zasięgiem auto nie jest rysowane (z szybą i dymem), a dotyk klamki, drzwi, szyby i miejsc sprawdzamy tylko w jego pobliżu
+            const dcam = Math.hypot(car.m.position.x - playerBody.position.x, car.m.position.z - playerBody.position.z), vis = VL.carVisible(dcam, car.m.visible);
+            if (car.m.visible !== vis) car.m.visible = vis;
             // start jazdy po szynach: dotknięcie klamki wolnego auta stojącego na miejscu parkowania (rzadkie żądania); drzwi kierowcy: swobodna jazda
-            if (!mine && !G.ride && !G.drv && (!f || !f.occ) && now - G.lastReq > 1) {
+            if (!mine && !G.ride && !G.drv && (!f || !f.occ) && now - G.lastReq > 1 && VL.carTouchable(dcam)) {
                 if (!car.free) for (const h of car.handles) if (touching(h.x, h.y, h.z, VL.RIDE.HANDLE_R)) { G.lastReq = now; api.requestStart(car.id, h.route); break; }
                 const cp = car.free ? car.free.pose : VL.parkedPose(car.id);
                 if (car.pane && !car.broken && !G.drv && !G.pass) for (const h of hands) if (DL.smashHit(h, cp, car.spec)) { car.broken = true; car.pane.visible = false; const w = DL.windowPoint(cp, car.spec); G.burst(w.x, w.y, w.z); G.smashes = (G.smashes || 0) + 1; if (api.drive.onSmash) api.drive.onSmash(car.id, w.x, w.y, w.z); break; }   // szyba: najpierw trzeba ją wybić
@@ -129,7 +164,7 @@ export function createVehicles(api) {
         }
         // PASAŻER: dotknięcie wolnego miejsca na pokładzie auta z kierowcą (host sprawdza `DL.boardCheck`)
         if (!mine && !G.ride && !G.drv && !G.pass && api.drive && api.drive.requestBoard && now - G.lastReq > 1) for (const car of G.cars) {
-            const fr = car.free; if (!fr || !fr.driver || fr.driver === api.myKey) continue;
+            const fr = car.free; if (!fr || !fr.driver || fr.driver === api.myKey || !car.m.visible) continue;
             for (let k = 0; k < car.spec.SEATS; k++) if (!fr.pass[k]) { const sp = DL.seatPos(fr.pose, car.spec, k); if (touching(sp.x, 1.1, sp.z, DL.BOARD.TOUCH_R)) { G.lastReq = now; api.drive.requestBoard(car.id); break; } }
             if (now - G.lastReq < 0.01) break;
         }
@@ -225,7 +260,7 @@ export function createVehicles(api) {
     G.passing = () => !!G.pass;
     G.passInfo = () => G.pass ? { car: G.pass.car, k: G.pass.k, x: +G.pass.shown.x.toFixed(2), z: +G.pass.shown.z.toFixed(2) } : null;
     // dymiące auta (zdrowie poniżej progu): środki dymu przy masce; dla jednej wspólnej siatki dymu poziomu
-    G.smokeSources = () => G.cars.filter(c => c.free && CD.smoking(c.free.hp)).map(c => { const p = c.free.target || c.free.pose; return { x: p.x + Math.sin(p.yaw) * 1.4, z: p.z + Math.cos(p.yaw) * 1.4, level: CD.smokeLevel(c.free.hp) }; });
+    G.smokeSources = () => G.cars.filter(c => c.free && c.m.visible && CD.smoking(c.free.hp)).map(c => { const p = c.free.target || c.free.pose; return { x: p.x + Math.sin(p.yaw) * 1.4, z: p.z + Math.cos(p.yaw) * 1.4, level: CD.smokeLevel(c.free.hp) }; });
     G.setHp = (carId, hp) => { const c = G.cars.find(q => q.id === carId); if (c && c.free) c.free.hp = CD.cleanHp(hp); };   // tylko testy
     G.hpOf = (carId) => { const c = G.cars.find(q => q.id === carId); return c && c.free ? c.free.hp : null; };
     G.playerDist = (x, z) => Math.hypot(playerBody.position.x - x, playerBody.position.z - z);   // odległość gracza od punktu (porzucone auto wraca, gdy gracz jest daleko)

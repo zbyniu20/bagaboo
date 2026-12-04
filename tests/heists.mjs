@@ -64,6 +64,31 @@ const R = await ev(async () => { try {
     S.sim.heats['g1'] = { v: 0, seenT: 99 }; G.debugNet({ k: 'ev', kind: 'heist' }, 'g1'); const h1 = S.sim.heats['g1'].v; G.debugNet({ k: 'ev', kind: 'heist' }, 'g1'); const h2 = S.sim.heats['g1'].v;
     N.playersState['g1'].head.p = [0, 1.6, 0]; S.alarmAt['g1'] = 0; S.sim.heats['g2x'] = { v: 0, seenT: 99 }; G.debugNet({ k: 'ev', kind: 'heist' }, 'g1'); const h3 = S.sim.heats['g1'].v;
     out.guest = { near: h1, again: h2, far: h3 };
+    // ----- nowe dzielnice: jubiler x0,8, kasyno (8 s), sklep (5 s), osobne dziennie per budynek, limit łączny, żądanie gościa z id -----
+    G.debugHeistStep(260, 0.1); out.count = G.debugHeists().count;
+    reset(); const nj = sp['jewelry@6,0,1'], njc = HS.centerOf(nj.b), nc = nj.cases; P.setPlayerPosition(njc.x, 1.2, njc.z); await w(300); G.debugHeistStep(130, 0.1);
+    const nw0 = E.SAVE.wallet, nb0 = ST.getBucks(); for (const c of nc) { cur = [[c.x, c.y, c.z]]; G.debugHeistStep(2, 0.1); } cur = [];
+    out.newJewel = { gain: E.SAVE.wallet - nw0, bucks: ST.getBucks() - nb0, saved: ST.getGta().heists.done.slice(), ph: G.debugHeists()['jewelry@6,0,1'].ph };
+    const till = (id, secs, key) => { const t = sp[id].till, c = HS.centerOf(sp[id].b); return { t, c }; };
+    reset(); const cg = sp['casino@4,4,1'], ct = cg.till; P.setPlayerPosition(ct.x, 1.2, ct.z); await w(300); G.debugHeistStep(130, 0.1);
+    S.sim.heats.me = { v: 0, seenT: 99 }; const cw0 = E.SAVE.wallet, cb0 = ST.getBucks(), ch0 = S.sim.heats.me ? S.sim.heats.me.v : 0; cur = [[ct.x, ct.y, ct.z]]; G.debugHeistStep(2, 0.1); cur = []; out.casStart = G.debugHeists()['casino@4,4,1'].ph; out.casHeat = (S.sim.heats.me ? S.sim.heats.me.v : 0) - ch0; out.casRaw = [ch0, S.sim.heats.me && S.sim.heats.me.v];
+    G.debugHeistStep(70, 0.1); out.casMid = { ph: G.debugHeists()['casino@4,4,1'].ph, gain: E.SAVE.wallet - cw0 }; G.debugHeistStep(15, 0.1);
+    out.casDone = { gain: E.SAVE.wallet - cw0, bucks: ST.getBucks() - cb0, saved: ST.getGta().heists.done.slice() };
+    reset(); const sh = sp['shop@8,0,1'], st2 = sh.till; P.setPlayerPosition(st2.x, 1.2, st2.z); await w(300); G.debugHeistStep(130, 0.1);
+    const sw0 = E.SAVE.wallet, sb0 = ST.getBucks(); cur = [[st2.x, st2.y, st2.z]]; G.debugHeistStep(2, 0.1); cur = []; G.debugHeistStep(35, 0.1); out.shopMid = G.debugHeists()['shop@8,0,1'].ph; G.debugHeistStep(20, 0.1);
+    out.shopDone = { gain: E.SAVE.wallet - sw0, bucks: ST.getBucks() - sb0, saved: ST.getGta().heists.done.slice() };
+    // limit dzienny: osiem innych napadów zrobionych dziś = dziewiąty nie płaci
+    reset(); const others = Object.keys(sp).filter(k => k !== 'shop@8,3,1').slice(0, 8); ST.setGta(Object.assign({}, ST.getGta(), { heists: { date: nowDate, done: others } }));
+    const sl = sp['shop@8,3,1'], slt = sl.till; P.setPlayerPosition(slt.x, 1.2, slt.z); await w(300); G.debugHeistStep(130, 0.1);
+    const lw0 = E.SAVE.wallet, lb0 = ST.getBucks(); cur = [[slt.x, slt.y, slt.z]]; G.debugHeistStep(2, 0.1); cur = []; G.debugHeistStep(70, 0.1);
+    out.limit = { ph: G.debugHeists()['shop@8,3,1'].ph, gain: E.SAVE.wallet - lw0, bucks: ST.getBucks() - lb0, saved: ST.getGta().heists.done.length };
+    // żądanie gościa z id: tylko dla budynku, przy którym stoi
+    reset(); N.NET.mode = 'host'; P.setPlayerPosition(-70, 1.2, 40); const cc = HS.centerOf(cg.b), jc2 = HS.centerOf(nj.b);
+    N.playersState['g2'] = { lvl: 'scarygta', head: { p: [cc.x + 1, 1.6, cc.z] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] } }; await w(500);
+    S.sim.heats['g2'] = { v: 0, seenT: 99 }; G.debugNet({ k: 'ev', kind: 'heist', id: 'jewelry@6,0,1' }, 'g2'); const w1 = S.sim.heats['g2'].v;
+    G.debugNet({ k: 'ev', kind: 'heist', id: 'casino@4,4,1' }, 'g2'); const w2 = S.sim.heats['g2'].v; S.alarmAt['g2'] = 0; G.debugNet({ k: 'ev', kind: 'heist', id: 'casino@9,9,9' }, 'g2'); const w3 = S.sim.heats['g2'].v;
+    out.guestId = { wrongBuilding: w1, right: w2, junk: w3 };
+    delete N.playersState['g2'];
     out.draw = G.debugHeists().draw;
     await G.debugGtaTouch(null);
     return out;
@@ -78,6 +103,12 @@ ok('the gas station job needs a hand on the till and you near it; walking away f
 ok('staying by the till for 6 s fills the bar and pays 100', R.gmid > 0.1 && R.gmid < 1.5 && R.gdone.gain === 100 && R.gdone.saved.includes('gas'), [R.gmid, R.gdone]);
 ok('during a mode round the job can be finished but nothing is paid or saved', R.round.gain === 0 && R.round.saved === 0, R.round);
 ok('a guest request for the alarm heats only near the building and only once per 5 s', R.guest.near >= 30 && R.guest.again === R.guest.near && R.guest.far === R.guest.near, R.guest);
+ok('all 20 heist places exist in the level (6 jewelers, 7 stations, 2 casinos, 5 shops) with one merged mesh', R.count === 20, R.count);
+ok('a new jewelry store pays x0.8 (120 + 2000 Bucks) and is saved under its own building id', R.newJewel.gain === 120 && R.newJewel.bucks === 2000 && R.newJewel.saved.join() === 'jewelry@6,0,1' && R.newJewel.ph === 'cool', R.newJewel);
+ok('the casino cage needs 8 s by the till (still running at 7 s), then pays 200 + 3000 Bucks and the alarm adds 40 heat', R.casStart === 'run' && R.casMid.ph === 'run' && R.casMid.gain === 0 && R.casDone.gain === 200 && R.casDone.bucks === 3000 && R.casDone.saved.join() === 'casino@4,4,1' && R.casHeat >= 38, [R.casStart, R.casMid, R.casDone, R.casHeat, R.casRaw]);
+ok('a corner shop register needs 5 s and pays 50 + 800 Bucks', R.shopMid === 'run' && R.shopDone.gain === 50 && R.shopDone.bucks === 800 && R.shopDone.saved.join() === 'shop@8,0,1', [R.shopMid, R.shopDone]);
+ok('after 8 paid jobs in one day the ninth place pays nothing and saves nothing', R.limit.gain === 0 && R.limit.bucks === 0 && R.limit.saved === 8, R.limit);
+ok('a guest alarm request with a heist id heats only for the building the guest stands in', R.guestId.wrongBuilding === 0 && R.guestId.right >= 38 && R.guestId.junk === R.guestId.right, R.guestId);
 ok('no page errors', errors.length === 0, errors);
 await browser.close(); server.close();
 if (fails) { console.log(fails + ' check(s) failed'); process.exit(1); } console.log('heists: all checks passed');

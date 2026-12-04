@@ -61,6 +61,10 @@ const R = await ev(async () => { try {
     await clockTo(Math.max(S.gunS.g1.last + 1.0, S.gunS.g1.reloadAt + 0.1)); { const a = aim('g1'); G.debugShoot('g1', a.o, a.d); } const hs2 = G.debugGun().hp;
     out.sg = { hs0, hs1, hs2, shells: S.gunS.g1.shells, ammo: S.gunS.g1.ammo };
     out.shots = G.debugOutbox().filter(m => m.k === 'fx').length;
+    // ----- 4. skrzynie w każdym magazynie: gość przy czwartej dostaje strzelbę (host mierzy NAJBLIŻSZĄ skrzynię), daleko od wszystkich nie -----
+    const all = G.debugShotSpots(); out.nSpots = all.length; const c3 = all[all.length - 1], mk = (x, z) => ({ lvl: 'scarygta', head: { p: [x, 1.6, z] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] } });
+    N.playersState['g3'] = mk(c3.x + 1, c3.z + 1); N.playersState['g4'] = mk(c3.x + 40, c3.z + 40); await w(500);
+    G.debugNet({ k: 'ev', kind: 'gun' }, 'g3'); G.debugNet({ k: 'ev', kind: 'gun' }, 'g4'); out.g3 = S.gunS.g3 && S.gunS.g3.weapon; out.g4 = S.gunS.g4 && S.gunS.g4.weapon;
     await G.debugGtaTouch(null);
     return out;
 } catch (e) { return { err: String(e && e.stack || e).slice(0, 800) }; } });
@@ -72,6 +76,8 @@ ok('a guest asking from near the crate gets the shotgun from the host', R.g1.wea
 ok('in co-op the shotgun hurts nobody', R.coop[0] === 100 && R.coop[1] === 100, R.coop);
 ok('a guest the host never armed fires pistol shots whatever it does: one hit takes exactly 25 or 50', R.forged.weapon === 'pistol' && (R.forged.drop === 25 || R.forged.drop === 50), R.forged);
 ok('at 2 m one shotgun shot hurts (at most 60, no headshot bonus) and the second one kills', R.sg.hs1 < R.sg.hs0 && R.sg.hs0 - R.sg.hs1 <= 60 && R.sg.hs2 <= 0 && R.sg.shells === 5 && R.sg.ammo === 1, R.sg);
+ok('there is a crate in each of the four warehouses', R.nSpots === 4, R.nSpots);
+ok('a guest at the crate of another warehouse gets the shotgun, a guest far from every crate does not', R.g3 === 'shotgun' && R.g4 !== 'shotgun', [R.g3, R.g4]);
 ok('every pellet leaves a tracer message (more messages than shots)', R.shots >= 6, R.shots);
 ok('no page errors', errors.length === 0, errors);
 await browser.close(); server.close();

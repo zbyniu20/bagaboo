@@ -12,7 +12,7 @@ export const normalizeBucks = (n) => (fin(n) && n > 0 ? Math.min(BUCKS.MAX, Math
 export const earn = (have, n) => normalizeBucks(normalizeBucks(have) + (fin(n) && n > 0 ? Math.floor(n) : 0));
 export function spend(have, price) { const h = normalizeBucks(have); if (!fin(price) || price < 0 || price > h) return { ok: false, bucks: h }; return { ok: true, bucks: h - Math.floor(price) }; }
 // Wypłaty w Bucks (obok dotychczasowych Bagabucksów): torba, napady, sejf, napad dnia i kontrakty
-export const PAYOUT = { bag: 1000, bagAgain: 500, jewel: 2500, gas: 1200, vault: 3000, daily: 4000, contract: 800, contractAll: 2000 };
+export const PAYOUT = { bag: 1000, bagAgain: 500, jewel: 2500, gas: 1200, vault: 3000, daily: 4000, contract: 800, contractAll: 2000, casino: 3000, shop: 800 };
 export const money = (n) => '$' + normalizeBucks(n).toLocaleString('en-US');
 
 // Katalog sklepu. kind 'weapon': kupuje się raz (potem EQUIP za `refill`: naboje), 'gren': paczka granatów (do GREN_MAX w kieszeni)
