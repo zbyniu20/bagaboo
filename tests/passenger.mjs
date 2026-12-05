@@ -57,7 +57,7 @@ const R = await ev(async () => { try {
     G.debugNet({ k: 'ev', kind: 'dismount' }, 'g1'); await w(800); out.driverLeft = { again: !!again, passing: st().passing, pass: pass('hauler'), driver: free('hauler') && free('hauler')[3] }; clearInterval(hb); delete N.playersState['g1'];
     // ---- B) gość g2 jako pasażer w MOIM aucie (pickup bank) ----
     const bp = VL.parkedPose('bank'), bq = DR.specOf('pickup'), bdoor = DR.doorPoint(bp, bq); calm(); P.setPlayerPosition(bdoor.x + 0.4, 1.1, bdoor.z); await w(500);
-    await G.debugGtaTouch(() => [[bdoor.x, 1.0, bdoor.z]]); await w(1500); await G.debugGtaTouch(() => []); calm(); out.myCar = st().driving;
+    G.debugDismount(); await w(300); G.debugStartFree('bank'); await w(1500); calm(); out.myCar = st().driving;
     const bs = () => DR.seatPos(st().drive, bq, 0), board = (id, x, z) => { head(id, x, z); G.debugNet({ k: 'ev', kind: 'board', car: 'bank' }, id); return pass('bank'); };
     G.debugDriveInput(1, 0, 0); await w(2200); out.fastRefuse = board('g2', bs().x + 0.3, bs().z); G.debugDriveInput(0, 0, 0);
     for (let i = 0; i < 100 && Math.abs(st().drive.v) > 1.5; i++) { G.debugDriveInput(0, 1, 0); calm(); await w(100); } G.debugDriveInput(0, 0, 0); await w(300);

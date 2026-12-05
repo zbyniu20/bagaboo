@@ -38,7 +38,7 @@ const R = await ev(async () => { try {
     S.sim.reset(); S.sim.heats = {}; G.debugHeat(0); G.debugBlocks && G.debugBlocks([]);
     N.NET.mode = 'host'; S.mode = 'ffa'; const head = (x, z, y) => { N.playersState['g1'] = { lvl: 'scarygta', head: { p: [x, y || 1.6, z] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] }, profile: { name: 'Bob' } }; };
     const pp = VL.parkedPose('bank'), door = DR.doorPoint(pp); head(60, 0); P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(500);
-    await G.debugGtaTouch(() => [[door.x, 1.0, door.z]]); await w(1500); await G.debugGtaTouch(() => []); out.driving = st().driving;
+    G.debugDismount(); await w(300); G.debugStartFree('bank'); await w(1500); out.driving = st().driving;
     const run = async (vx, vz, y) => { head(vx, vz, y); const h0 = S.gunS.g1 ? S.gunS.g1.hp : 100; G.debugCarTo(vx, vz - 14, 0); S.roCool = {}; G.debugDriveInput(1, 0, 0); await until(() => (S.gunS.g1 && S.gunS.g1.hp < h0) || !st().drive || st().drive.z > vz + 3, 12000); G.debugDriveInput(0, 0, 0); await until(() => !st().drive || st().drive.v < 0.3, 15000); };
     const hp = () => (S.gunS.g1 ? S.gunS.g1.hp : 100);
     // 1) pierwsze trafienie: obrażenia zależne od prędkości, znacznik RUN OVER u kierowcy, wiadomość hit do gości
