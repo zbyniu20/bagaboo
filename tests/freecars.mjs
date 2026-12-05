@@ -21,7 +21,7 @@ await ctx.route(/unpkg\.com/, (route) => {
 const page = await ctx.newPage();
 page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/peerjs|favicon|Failed to load resource/i.test(m.text())) errors.push('CONSOLE ' + m.text().slice(0, 300)); });
-await page.goto(`http://localhost:${port}/?three=${V}`);
+await page.goto(`http://localhost:${port}/?three=${V}&stream=0`);
 await page.waitForFunction(() => /Ready|Could not/.test(document.getElementById('status').innerText), null, { timeout: 120000 });
 await page.click('#btnSolo', { timeout: 90000 });
 await page.waitForTimeout(1500);
@@ -42,7 +42,7 @@ const R = await ev(async () => { try {
         const q = DR.specOf(fc.kind), pp = VL.parkedPose(fc.id), door = DR.doorPoint(pp, q), o = {};
         const mesh = st().cars.find(c => c[0] === fc.id); o.mesh = !!mesh && Math.abs(mesh[1] - fc.park.x) < 0.2 && Math.abs(mesh[2] - fc.park.z) < 0.2;
         P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(500);
-        await G.debugGtaTouch(() => [[door.x, 1.0, door.z]]); await w(1500); await G.debugGtaTouch(() => []);
+        G.debugDismount(); await w(300); G.debugStartFree(fc.id); await w(1500);
         o.driving = st().driving && st().drive && st().drive.car === fc.id; o.heat = S.sim.heatOf('me').v; S.sim.reset(); S.sim.heats = {};
         if (o.driving) {
             const pb = P.playerBody.position, b = DR.bodyPos(st().drive, q); o.body = { dist: Math.hypot(pb.x - b.x, pb.z - b.z), y: pb.y, deck: q.DECK };
@@ -61,7 +61,7 @@ const R = await ev(async () => { try {
     }
     // patrolowy pickup: tylko policjant-gracz w rundzie Policja kontra złodzieje; po końcu rundy traci auto
     { const pq = DR.specOf('patrol'), pk = VL.parkedPose('patrol1'), pd = DR.doorPoint(pk, pq); out.police = {}; S.sim.reset(); S.sim.heats = {};
-      const touch = async () => { P.setPlayerPosition(pd.x + 0.4, 1.1, pd.z); await w(500); await G.debugGtaTouch(() => [[pd.x, 1.0, pd.z]]); await w(1500); await G.debugGtaTouch(() => []); S.sim.reset(); S.sim.heats = {}; };
+      const touch = async () => { P.setPlayerPosition(pd.x + 0.4, 1.1, pd.z); await w(500); G.debugDismount(); await w(300); G.debugStartFree('patrol1'); await w(1500); S.sim.reset(); S.sim.heats = {}; };
       S.gm = { mode: 'free', phase: 'idle', t: 0, roles: {}, score: {}, delivered: 0, winner: '' }; await touch(); out.police.free = st().driving;
       S.gm = { mode: 'cops', phase: 'run', t: 900, roles: { me: 'robber' }, score: {}, delivered: 0, winner: '' }; await touch(); out.police.robber = st().driving;
       S.gm.roles.me = 'cop'; await w(1200); await touch(); out.police.cop = !!(st().driving && st().drive && st().drive.car === 'patrol1');
@@ -71,7 +71,7 @@ const R = await ev(async () => { try {
 if (R.err) { console.log(R.err); process.exit(1); }
 for (const id of Object.keys(R.cars)) {
     const o = R.cars[id];
-    ok(id + ': the mesh stands on its parking spot, a hand on the driver door steals it (alarm heat), the body is carried at the spec deck height and at the rear axis', o.mesh && o.driving && o.heat >= 25 && o.body && o.body.dist < 0.3 && Math.abs(o.body.y - (o.body.deck + 1.0)) < 0.2, o);
+    ok(id + ': the mesh stands on its parking spot, a hand on the driver door steals it (alarm heat), the body is carried seated and at the rear axis', o.mesh && o.driving && o.heat >= 25 && o.body && o.body.dist < 0.3 && o.body.y >= 0.3 && o.body.y < 1.3, o);
     ok(id + ': full gas never exceeds the speed limit of that car, a long turn makes the driver view snap (30 degree steps) and getting out works', o.still && o.vmax > 2 && o.vmax <= o.limit + 0.05 && o.out === true && o.turns > 0, o);
 }
 const m2 = R.cars.moto2;

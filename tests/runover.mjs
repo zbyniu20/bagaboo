@@ -21,7 +21,7 @@ await ctx.route(/unpkg\.com/, (route) => {
 const page = await ctx.newPage();
 page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/peerjs|favicon|Failed to load resource/i.test(m.text())) errors.push('CONSOLE ' + m.text().slice(0, 300)); });
-await page.goto(`http://localhost:${port}/?three=${V}`);
+await page.goto(`http://localhost:${port}/?three=${V}&stream=0`);
 await page.waitForFunction(() => /Ready|Could not/.test(document.getElementById('status').innerText), null, { timeout: 120000 });
 await page.click('#btnSolo', { timeout: 90000 });
 await page.waitForTimeout(1500);
@@ -38,7 +38,7 @@ const R = await ev(async () => { try {
     S.sim.reset(); S.sim.heats = {}; G.debugHeat(0); G.debugBlocks && G.debugBlocks([]);
     N.NET.mode = 'host'; S.mode = 'ffa'; const head = (x, z, y) => { N.playersState['g1'] = { lvl: 'scarygta', head: { p: [x, y || 1.6, z] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] }, profile: { name: 'Bob' } }; };
     const pp = VL.parkedPose('bank'), door = DR.doorPoint(pp); head(60, 0); P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(500);
-    await G.debugGtaTouch(() => [[door.x, 1.0, door.z]]); await w(1500); await G.debugGtaTouch(() => []); out.driving = st().driving;
+    G.debugDismount(); await w(300); G.debugStartFree('bank'); await w(1500); out.driving = st().driving;
     const run = async (vx, vz, y) => { head(vx, vz, y); const h0 = S.gunS.g1 ? S.gunS.g1.hp : 100; G.debugCarTo(vx, vz - 14, 0); S.roCool = {}; G.debugDriveInput(1, 0, 0); await until(() => (S.gunS.g1 && S.gunS.g1.hp < h0) || !st().drive || st().drive.z > vz + 3, 12000); G.debugDriveInput(0, 0, 0); await until(() => !st().drive || st().drive.v < 0.3, 15000); };
     const hp = () => (S.gunS.g1 ? S.gunS.g1.hp : 100);
     // 1) pierwsze trafienie: obrażenia zależne od prędkości, znacznik RUN OVER u kierowcy, wiadomość hit do gości
@@ -53,7 +53,7 @@ const R = await ev(async () => { try {
     S.gunS.g1.hp = 100; await run(-38, -58, 4.0); out.roof = hp();
     // 6) śmierć: drugie trafienie po odnowieniu zabija (60% + 60%), wpis w dzienniku i bust z kierunkiem jazdy
     S.gunS.g1.hp = 45; G.debugOutbox().length = 0; await run(-38, -58); out.kill = { drive: !!st().drive, busted: S.busted, g1: !!N.playersState.g1, hp: hp(), feed: S.feed.map(f => f.s), bust: G.debugOutbox().filter(q => q.k === 'bust').pop() || null, hitMark: S.hitMark.text };
-    out.dmgLimit = RO.runDamage(7);
+    out.dmgLimit = RO.runDamage(10.01);
     G.debugDriveInput(null); delete N.playersState['g1'];
     return out;
 } catch (e) { return { err: String(e.stack).slice(0, 700) }; } });

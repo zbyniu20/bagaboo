@@ -5,12 +5,18 @@ import { findGtaEgg } from './gtaeggs.js';
 import { findStunt } from './gtastunts.js';
 import { addClue } from './gtamystery.js';
 import { findEnc } from './gtaencounters.js';
+import { withStep, completeMission } from './gtamissions.js';
 // Bucks (core/ammulogic.js): właściwy pieniądz w Scary GTA, osobny od Bagabucksów; zapis od razu
 import { earn, spend } from './ammulogic.js';
 export const getBucks = () => getGta().bucks;
 export function earnBucks(n) { const g = getGta(), b = earn(g.bucks, n); if (b !== g.bucks) setGta(Object.assign({}, g, { bucks: b })); return b; }
 export function spendBucks(n) { const g = getGta(), r = spend(g.bucks, n); if (r.ok) setGta(Object.assign({}, g, { bucks: r.bucks })); return r.ok; }
 export const getArms = () => getGta().arms;
+// Własna kryjówka (core/gtahome.js): zakup za Bucks (sink, nic nie zarabia) i przypisanie aut do garażu; zapis od razu, zawsze przez normalizeGta
+import { buyHome as buyHomeLogic, assignCar } from './gtahome.js';
+export const getHome = () => getGta().home;
+export function buyHome(id, level) { const g = getGta(), r = buyHomeLogic(g.home, g.bucks, id, level); if (r.ok) setGta(Object.assign({}, g, { home: r.home, bucks: r.bucks })); return r; }
+export function setHomeCar(slot, carId) { const g = getGta(), r = assignCar(g.home, slot, carId); if (r.ok) setGta(Object.assign({}, g, { home: r.home })); return r; }
 export function setArms(arms, bucks) { const g = getGta(); setGta(Object.assign({}, g, { arms: arms, bucks: bucks })); return getGta(); }
 export function getGta() { const g = normalizeGta(SAVE.gta); SAVE.gta = g; return g; }
 export function setGta(g) { SAVE.gta = normalizeGta(g); saveGame(); return SAVE.gta; }
@@ -32,3 +38,12 @@ export function markClue(id) { const g = getGta(), r = addClue(g.mystery, id); i
 // Losowe spotkania (core/gtaencounters.js): jak skoki, płaci raz
 export const gtaEncounters = () => getGta().encounters;
 export function markEncounter(id) { const g = getGta(), r = findEnc(g.encounters, id); if (!r.isNew) return r; setGta(Object.assign({}, g, { encounters: r.state })); addBones(r.bones, 'Random encounter'); return r; }
+// Misje fabularne (core/gtamissions.js): postęp kroku zapisuje się od razu (bez wypłaty), ukończenie płaci raz (Bagabucksy i Bucks); mutator i rundy trybów odcina wywołujący
+export const gtaMissions = () => getGta().missions;
+export function markMission(id, step) { const g = getGta(), n = withStep(g, id, step); if (n !== g) setGta(n); return getGta().missions; }
+export function finishMission(id) { const g = getGta(), r = completeMission(g, id); if (r.gta === g) return r; setGta(r.gta); if (r.bones) addBones(r.bones, 'GTA mission'); if (r.bucks) earnBucks(r.bucks); return r; }
+// Gangi (core/gtagangs.js): wrogość wobec frakcji, zapis od razu; zdarzenie { type: 'heist' | 'kill', gang }. Zwraca nową mapę.
+import { repAfter, decayRep } from './gtagangs.js';
+export const gangRep = () => getGta().rep;
+export function markRep(ev) { const g = getGta(), rep = repAfter(g.rep, ev); setGta(Object.assign({}, g, { rep: rep })); return rep; }
+export function decayGangRep(n) { const g = getGta(), rep = decayRep(g.rep, n); setGta(Object.assign({}, g, { rep: rep })); return rep; }

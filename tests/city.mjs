@@ -33,14 +33,14 @@ await page.waitForTimeout(6000);
 const shot = async (name, x, y, z, yaw) => { if (!SP) return; await ev(async ([x, y, z, yaw]) => { const PL = await import('./core/player.js'), D = await import('./core/desktop.js'); PL.setPlayerPosition(x, y, z); D.setDesktopFacing(yaw); }, [x, y, z, yaw]); await page.waitForTimeout(1800); await page.screenshot({ path: SP + '/city_' + name + '.png', timeout: 120000 }); };
 const info = () => ev(async () => { const G = await import('./levels/scarygta.js'), E = await import('./core/engine.js'), P = await import('./core/player.js'); return Object.assign({}, G.debugCity(), { level: E.L.levelId, y: +P.playerBody.position.y.toFixed(2), z: +P.playerBody.position.z.toFixed(1), ms: +(+E.L.moveScale).toFixed(3), maxZ: E.L.bounds.maxZ, ball: !!E.L.ballBounds, calls: E.renderer ? 0 : 0 }); });
 const s0 = await info();
-ok('the city builds: 84 chunks (12 x 7 blocks), 6 bags, lobby movement scale, bounds cover the whole 480 x 305 m map', s0 && s0.chunks === 84 && s0.bags === 6 && s0.ms === 1.15 && s0.maxZ > 70 && s0.ball && s0.level === 'scarygta' && s0.buildings > 30 && s0.cars > 10, s0);
+ok('the city builds: 170 chunks (17 x 10 blocks), 6 bags, lobby movement scale, bounds cover the whole 670 x 419 m map', s0 && s0.chunks === 170 && s0.bags === 6 && s0.ms === 1.15 && s0.maxZ > 70 && s0.ball && s0.level === 'scarygta' && s0.buildings > 30 && s0.cars > 10, s0);
 await shot('spawn', 0, 1.2, 56, Math.PI);
 await shot('street', -10, 1.2, 20, 0);
 await shot('street2', 10, 1.2, -20, 1.57);
 await shot('boulevard', -40, 1.2, 40, -1.57);
 await shot('marina', -45, 1.2, 40, 3.4);
 // chunki: z daleka znikają
-const vis = await ev(async () => { const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'); P.setPlayerPosition(-70, 1.2, 40); await new Promise(r => setTimeout(r, 1800)); const a = G.debugCity().visible; P.setPlayerPosition(60, 1.2, -60); await new Promise(r => setTimeout(r, 1800)); const b = G.debugCity().visible; return { a, b, all: G.debugCity().chunks }; });
+const vis = await ev(async () => { const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'); P.setPlayerPosition(-70, 1.2, 40); G.debugStreamFlush(-70, 40); await new Promise(r => setTimeout(r, 1800)); const a = G.debugCity().visible; P.setPlayerPosition(60, 1.2, -60); G.debugStreamFlush(60, -60); await new Promise(r => setTimeout(r, 1800)); const b = G.debugCity().visible; return { a, b, all: G.debugCity().chunks }; });
 ok('chunks far from the player are hidden (fewer than all are drawn)', vis.a < vis.all && vis.b < vis.all && vis.a > 0 && vis.b > 0, vis);
 // torba: ciężar łupu
 const bag = await ev(async () => { const G = await import('./levels/scarygta.js'), E = await import('./core/engine.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const a = G.debugTakeBag('jewelry'), again = G.debugTakeBag('jewelry'); await w(600); return { a, again, got: G.debugCity().got, ms: +(+E.L.moveScale).toFixed(3) }; });

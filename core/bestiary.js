@@ -13,6 +13,7 @@ import { createHead } from './avatar.js';
 import { findDeepSecret } from './deep.js';
 import { hands } from './player.js';
 import { swapRoot } from './glbmonster.js';
+import { buildMonsterModel } from './gtamonsterfx.js';
 import * as SFX from './audio.js';
 import * as B from './bestiarylogic.js';
 
@@ -43,6 +44,24 @@ function labelTexture(name, known) {
     return T.toTex(c, false);
 }
 
+// Miejsca witryn względem środka (dx, dz) i obrót: 12 w dwóch rzędach po sześć, Policjant na końcu pierwszego rzędu, potem trzy uliczne potwory GTA:
+// koniec drugiego rzędu (wschód), początek drugiego rzędu (zachód, obok witryny YOU z pierwszego) i osobna witryna przy południowej ścianie (przód do niej)
+const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }];
+export function slotOf(i) {
+    if (i < 6) return { dx: (i - 2.5), dz: -1.9, rot: 0 };
+    if (i < 12) return { dx: (i % 6 - 2.5), dz: 1.9, rot: Math.PI };
+    if (i === 12) return { dx: 3.5, dz: -1.9, rot: 0 };
+    return SLOTS_EXTRA[i - 13] || SLOTS_EXTRA[SLOTS_EXTRA.length - 1];
+}
+// Figurka proceduralna (uliczne potwory GTA): ta sama geometria co na ulicy, przeskalowana do 0,85 m; nieodkryta jako czarna sylwetka. Geometrie i materiały zwalnia disposeBestiary
+function procFigure(fig, kind, known, sil) {
+    const mdl = buildMonsterModel(kind); if (!mdl) return;
+    G.geos.push(mdl.body, mdl.eyes); mdl.body.computeBoundingBox();
+    const bm = known ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05 }) : sil, em = known ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false }) : sil;
+    if (known) G.mats.push(bm, em);
+    const grp = new THREE.Group(); grp.add(new THREE.Mesh(mdl.body, bm), new THREE.Mesh(mdl.eyes, em)); grp.scale.setScalar(0.85 / Math.max(0.5, mdl.body.boundingBox.max.y)); fig.add(grp);
+}
+
 export function buildBestiary(cx, cz) {
     const st = getBestiary(), root = L.root;
     G = { sel: 0, cases: [], texs: [], geos: [], mats: [], cx: cx, cz: cz, touchT: 0, sig: '', clock: 0 };
@@ -53,15 +72,16 @@ export function buildBestiary(cx, cz) {
     const sil = new THREE.MeshBasicMaterial({ color: 0x040404 }); G.mats.push(sil);
     const plinthG = geo(new THREE.BoxGeometry(0.8, 0.9, 0.7)), trimG = geo(new THREE.BoxGeometry(0.84, 0.04, 0.74)), glassG = geo(new THREE.BoxGeometry(0.78, 1.15, 0.68)), plateG = geo(new THREE.PlaneGeometry(0.62, 0.155));
     B.BEASTS.forEach((b, i) => {
-        const row = i < 6 || i >= 12 ? 0 : 1, k = i >= 12 ? 6 : i % 6, x = cx + (k - 2.5) * 1.0, z = cz + (row === 0 ? -1.9 : 1.9), known = B.isSeen(st, b.id);
-        const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = row === 0 ? 0 : Math.PI; root.add(g);   // przód witryny zawsze do przejścia
+        const sl = slotOf(i), x = cx + sl.dx, z = cz + sl.dz, known = B.isSeen(st, b.id);
+        const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = sl.rot; root.add(g);   // przód witryny zawsze do przejścia (albo do południowej ściany)
         const plinth = new THREE.Mesh(plinthG, dark); plinth.position.y = 0.45; plinth.castShadow = plinth.receiveShadow = true; g.add(plinth);
         const trim = new THREE.Mesh(trimG, known ? gold : dark); trim.position.y = 0.92; g.add(trim);
         const lt = labelTexture(b.name, known); G.texs.push(lt);
         const plate = new THREE.Mesh(plateG, new THREE.MeshBasicMaterial({ map: lt, toneMapped: false })); G.mats.push(plate.material); plate.position.set(0, 0.55, 0.352); g.add(plate);
         const glass = new THREE.Mesh(glassG, glassMat.clone()); G.mats.push(glass.material); glass.position.y = 0.92 + 0.575; g.add(glass);   // osobny materiał: wybrana witryna lśni sama
         const fig = new THREE.Group(); fig.position.y = 0.94; g.add(fig);
-        swapRoot(fig, b.model, { height: 0.85, onLoad: (m) => { if (known) return; m.group.traverse((o) => { if (o.isMesh) o.material = sil; else if (o.isSprite) o.visible = false; }); } });   // nieodkryty: czarna sylwetka
+        if (b.proc) procFigure(fig, b.proc, known, sil);
+        else swapRoot(fig, b.model, { height: 0.85, onLoad: (m) => { if (known) return; m.group.traverse((o) => { if (o.isMesh) o.material = sil; else if (o.isSprite) o.visible = false; }); } });   // nieodkryty: czarna sylwetka
         addCollider(x - 0.42, 0, z - 0.37, x + 0.42, 2.1, z + 0.37);
         G.cases.push({ id: b.id, x: x, z: z, g: g, fig: fig, glass: glass });
     });
@@ -78,7 +98,7 @@ export function buildBestiary(cx, cz) {
     if (B.isComplete(st)) ensureYou();
 }
 
-// Trzynasta witryna (sekret you): pojawia się po odkryciu wszystkich 12 potworów, stoi obok pierwszego rzędu, a w środku jest popiersie gracza w jego własnej skórce
+// Trzynasta witryna (sekret you): pojawia się po odkryciu wszystkich potworów, stoi obok pierwszego rzędu, a w środku jest popiersie gracza w jego własnej skórce
 function ensureYou() {
     if (!G || G.you) return;
     const x = G.cx - 3.5, z = G.cz - 1.9, g = new THREE.Group(); g.position.set(x, 0, z); L.root.add(g);
@@ -96,15 +116,15 @@ function ensureYou() {
 function draw(t) {
     const st = getBestiary(), c = t.ctx; t.background();
     t.header('BESTIARY', B.seenCount(st) + ' / ' + B.BEASTS.length, B.isComplete(st) ? OK_COL : AMBER_DIM);
-    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 84 + i * 41, 330, 38, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 22, tone: known ? undefined : 'bad' }); });
+    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * 34, 330, 32, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 16 wierszy po 34 px mieści się w panelu 640 px
     const b = B.BEASTS[G.sel], known = B.isSeen(st, b.id), X = 390;
     c.fillStyle = '#1c1208'; c.fillRect(X - 14, 86, 624, 478);
     t.text(known ? b.name : '???', X, 126, 40, known ? GOLD : '#6a5a40', 'left', true);
-    t.text(known ? 'Found in: ' + b.place : 'Spend ' + B.UNLOCK_SECONDS + ' s in its level to meet it.', X, 170, 24, AMBER, 'left');
+    t.text(known ? 'Found in: ' + b.place : b.event ? 'Meet it on the streets of Scary GTA.' : 'Spend ' + B.UNLOCK_SECONDS + ' s in its level to meet it.', X, 170, 24, AMBER, 'left');
     if (known) { let y = 224; for (const ln of wrapText(b.hint, 40)) { t.text(ln, X, y, 28, '#e0d2b8', 'left'); y += 36; } }
     else t.text('Level: ' + b.place, X, 224, 28, '#8a7660', 'left');
     t.bar(X, 520, 590, 22, B.seenCount(st) / B.BEASTS.length, B.isComplete(st) ? OK_COL : AMBER);
-    t.text(B.isComplete(st) ? (st.rewarded ? 'Complete! Reward collected.' : 'Complete!') : 'Meet all 12 for ' + B.REWARD + ' Bagabucks.', X, 590, 22, B.isComplete(st) ? OK_COL : AMBER_DIM, 'left', true);
+    t.text(B.isComplete(st) ? (st.rewarded ? 'Complete! Reward collected.' : 'Complete!') : 'Meet all ' + B.BEASTS.length + ' for ' + B.REWARD + ' Bagabucks.', X, 590, 22, B.isComplete(st) ? OK_COL : AMBER_DIM, 'left', true);
     t.scanlines();
 }
 function select(i) { if (!G) return; G.sel = i; G.term.dirty = true; SFX.beep && SFX.beep(900, 0.05, 0.03); }

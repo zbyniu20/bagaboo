@@ -14,8 +14,12 @@ import { normalizeStunts } from './gtastunts.js';
 import { normalizeMystery } from './gtamystery.js';
 import { normalizeEnc } from './gtaencounters.js';
 import { normalizeHeists } from './gtaheists.js';
+import { normalizeHome, newHome } from './gtahome.js';   // własna kryjówka (core/gtahome.js)
+import { normalizeBoss } from './gtamonsters.js';
+import { normalizeRep, newRep } from './gtagangs.js';   // wrogość gangów (SAVE.gta.rep)
 import { SPECIAL as CITY_SPECIAL } from './citylayout.js';
 import { normalizeContracts, newContracts } from './gtacontracts.js';
+import { normalizeMissions } from './gtamissions.js';
 export { newLock, lockStep };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -26,7 +30,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // ----- telefon: mapa miasta (widoczna po spojrzeniu w dół) -----
 export const PHONE = { SIZE: 512, PITCH: 0.55 };
-// Mapa pokazuje CAŁE miasto (480 x 305 m) w kwadratowym panelu ze STAŁĄ skalą w obu osiach: szerokość miasta wypełnia panel, a mapa jest wyśrodkowana pionowo (u góry i u dołu zostaje miejsce na napisy)
+// Mapa pokazuje CAŁE miasto (670 x 419 m) w kwadratowym panelu ze STAŁĄ skalą w obu osiach: szerokość miasta wypełnia panel, a mapa jest wyśrodkowana pionowo (u góry i u dołu zostaje miejsce na napisy)
 export const mapScale = (size) => (size || PHONE.SIZE) / (CITY.X1 - CITY.X0);
 export const mapXY = (x, z, size) => { const S = size || PHONE.SIZE, k = mapScale(S), top = (S - (CITY.Z1 - CITY.Z0) * k) / 2; return [clamp((x - CITY.X0) / (CITY.X1 - CITY.X0), 0, 1) * S, top + clamp((z - CITY.Z0) / (CITY.Z1 - CITY.Z0), 0, 1) * (CITY.Z1 - CITY.Z0) * k]; };
 export const phoneVisible = (pitchDown) => fin(pitchDown) && pitchDown > PHONE.PITCH;
@@ -85,7 +89,7 @@ export const TAG = { REWARD: 25, TOUCH: 0.45, MILESTONES: { 6: 100, 13: 300 } };
 export const TAG_IDS = (() => { const ids = []; for (let j = 0; j < CITY.ROWS_OLD; j++) for (let i = 0; i < CITY.COLS_BASE; i++) {   // graffiti tylko w dawnym mieście (13 paczek: progi 6 i 13 bez zmian)
      const r = ROLES[j][i]; if (!isOpenRole(r)) ids.push('t' + i + j); } return ids.concat(['scasino', 'sradio', 'tcrane']); })();
 export function normalizeGta(raw) {
-    const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), vaults: normalizeVaults(null), bucks: 0, arms: normalizeArms(null) };
+    const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), boss: normalizeBoss(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), rep: newRep(), vaults: normalizeVaults(null), missions: normalizeMissions(null), bucks: 0, arms: normalizeArms(null), home: newHome() };
     if (!raw || typeof raw !== 'object') return out;
     if (Array.isArray(raw.found)) for (const id of raw.found) if (typeof id === 'string' && TAG_IDS.includes(id) && !out.found.includes(id)) out.found.push(id);
     if (raw.climbBest && typeof raw.climbBest === 'object') for (const k of ['casino', 'radio']) { const v = raw.climbBest[k]; if (fin(v) && v >= 0.5 && v <= 5999) out.climbBest[k] = Math.round(v * 100) / 100; }
@@ -93,8 +97,10 @@ export function normalizeGta(raw) {
     if (raw.daily && typeof raw.daily === 'object' && typeof raw.daily.date === 'string' && DATE.test(raw.daily.date)) out.daily = { date: raw.daily.date, best: fin(raw.daily.best) && raw.daily.best >= 1 && raw.daily.best <= 5999 ? Math.round(raw.daily.best * 10) / 10 : 0 };
     out.gate = normalizeGate(raw.gate);
     out.eggs = normalizeGtaEggs(raw.eggs);
+    out.rep = normalizeRep(raw.rep);
+    out.home = normalizeHome(raw.home);   // własna kryjówka: JAWNA lista pól (nowe pole zapisu trzeba dopisać tutaj)
     out.bucks = normalizeBucks(raw.bucks); out.arms = normalizeArms(raw.arms);   // Bucks i sklep AMMU-NATION (core/ammulogic.js)
-    out.stunts = normalizeStunts(raw.stunts); out.mystery = normalizeMystery(raw.mystery); out.encounters = normalizeEnc(raw.encounters); out.contracts = normalizeContracts(raw.contracts); out.heists = normalizeHeists(raw.heists); out.vaults = normalizeVaults(raw.vaults);
+    out.stunts = normalizeStunts(raw.stunts); out.boss = normalizeBoss(raw.boss); out.mystery = normalizeMystery(raw.mystery); out.encounters = normalizeEnc(raw.encounters); out.contracts = normalizeContracts(raw.contracts); out.missions = normalizeMissions(raw.missions); out.heists = normalizeHeists(raw.heists); out.vaults = normalizeVaults(raw.vaults);
     if (fin(raw.sprayed) && raw.sprayed >= 0) out.sprayed = Math.min(9999, Math.floor(raw.sprayed));
     return out;
 }

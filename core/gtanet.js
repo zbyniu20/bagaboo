@@ -5,6 +5,7 @@
 // ==========================================
 import * as AMU from './ammulogic.js';
 import * as HST from './gtaheists.js';
+import * as GNG from './gtagangs.js';
 import { CITY } from './citylayout.js';
 import { cleanDrive, isCar } from './vehiclelogic.js';
 export const GN = { HZ: 8, MAX_COPS: 10, MAX_BAGS: 6, MAX_PLAYERS: 10, HEAD_TO_BODY: 0.6, SPEED_TAU: 0.3, TAKE_R: 3.6, TAKE_DY: 2.8, BUST_PROTECT: 5, SHOUT_GAP: 3, HOST_LOST: 1.5, MODES: ['patrol', 'investigate', 'chase', 'search'] };
@@ -68,6 +69,7 @@ export function cleanRequest(m, bagIds) {
     if (m.k === 'ev' && m.kind === 'board') return typeof m.car === 'string' && isCar(m.car) ? { k: 'ev', kind: 'board', car: m.car } : null;
     if (m.k === 'ev' && m.kind === 'drive') { const d = cleanDrive(m); return d ? { k: 'ev', kind: 'drive', car: d.car, route: d.route } : null; }
     if (m.k === 'ev' && m.kind === 'heist') { if (m.id === undefined) return { k: 'ev', kind: 'heist' }; return HST.parseId(m.id) ? { k: 'ev', kind: 'heist', id: m.id } : null; }   // napad: id budynku musi być znane (host sprawdza jeszcze odległość od niego)
+    if (m.k === 'ev' && m.kind === 'rep') return GNG.cleanRepMsg(m);   // wrogość gangów gościa (zapis lokalny; host używa jej tylko do patroli wokół niego)
     if (m.k === 'ev' && m.kind === 'arm') return AMU.isItem(m.item) ? { k: 'ev', kind: 'arm', item: m.item } : null;   // sklep AMMU-NATION: host sprawdza odległość od lady i odnowienie
     if (m.k === 'ev') return ['shout', 'ride', 'spray', 'alarm', 'heist', 'gun', 'dis', 'power', 'deliver', 'dismount'].includes(m.kind) ? { k: 'ev', kind: m.kind } : null;
     if (m.k === 'gbust') return { k: 'gbust' };
@@ -76,5 +78,7 @@ export function cleanRequest(m, bagIds) {
 // Helikopter z migawki hosta: [x, y, z, kierunek, światło x, światło z, tryb]
 export function cleanHeli(a) {
     if (!Array.isArray(a) || a.length !== 7 || !a.slice(0, 6).every(fin) || !['arrive', 'investigate', 'chase', 'leave'].includes(a[6])) return null;
-    return { x: clamp(a[0], -220, 220), y: clamp(a[1], 0, 100), z: clamp(a[2], -220, 240), yaw: clamp(a[3], -7, 7), lx: clamp(a[4], -220, 220), lz: clamp(a[5], -220, 240), mode: a[6] };
+    // granice z układu miasta (wcześniej stałe +-220 przycinały helikopter nad wschodnimi dzielnicami): helikopter wlatuje najwyżej HELI.EDGE (20 m) za krawędź, więc zapas 60 m wystarcza
+    const hx = (v) => clamp(v, CITY.X0 - 60, CITY.X1 + 60), hz = (v) => clamp(v, CITY.Z0 - 60, CITY.Z1 + 60);
+    return { x: hx(a[0]), y: clamp(a[1], 0, 100), z: hz(a[2]), yaw: clamp(a[3], -7, 7), lx: hx(a[4]), lz: hz(a[5]), mode: a[6] };
 }

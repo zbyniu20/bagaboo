@@ -59,7 +59,7 @@ export function claimCheck(at, id, head, spot, now, deadUntil) {
 }
 
 // ----- granaty -----
-export const GREN = { FUSE: 2.4, G: 9.8, VMIN: 2.5, VMAX: 15, R: 6, DMG: 90, MIN_DMG: 10, BOUNCE: 0.4, FRICTION: 0.55, STEP: 1 / 30, COOLDOWN: 1.2, ORIGIN_TOL: 2.5, MAX_COORD: 400, FLOOR: 0.08 };
+export const GREN = { FUSE: 2.4, G: 9.8, VMIN: 2.5, VMAX: 15, R: 6, DMG: 90, MIN_DMG: 10, BOUNCE: 0.4, FRICTION: 0.55, STEP: 1 / 30, COOLDOWN: 1.2, ORIGIN_TOL: 2.5, MAX_COORD: 700, FLOOR: 0.08 };
 const vec = (a) => Array.isArray(a) && a.length === 3 && a.every(v => fin(v) && Math.abs(v) < GREN.MAX_COORD) ? a : null;
 // Rzut z sieci: początek i prędkość; prędkość jest przycinana do [VMIN, VMAX] (siła rzutu nie może być większa niż ręka), kierunek zachowany
 export function cleanThrow(m) {

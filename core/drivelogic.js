@@ -17,7 +17,7 @@ export const DRIVE = {
     STEER_MAX: 0.62, STEER_RATE: 2.0, STEER_BACK: 3.0, MAX_DT: 0.05,
     CIRCLES: [1.35, 0, -1.35], R: 1.08, BOUNCE: 0.25, SCRAPE: 0.9, MARGIN: 1.6,
     BED_BACK: 1.1, DOOR: { SIDE: 1.1, FWD: 0.55, R: 0.6 }, DRIVER: { fwd: 0.55, side: 0.42, eye: 1.47 }, RUN_V: 2.2, RUN_R: 1.15, RUN_AHEAD: 1.9,
-    RETURN_AFTER: 45, FAR: 40, MAX_COORD: 400, POSE_RATE: 8, POSE_SLACK: 1.5
+    RETURN_AFTER: 45, FAR: 40, MAX_COORD: 700, POSE_RATE: 8, POSE_SLACK: 1.5
 };
 // Kabina auta (jedno źródło dla modelu 3D w core/vehicles.js i dla testów): w to wchodzi gracz i SIEDZI (oczy na wysokości `DRIVER.eye` nad ziemią, `floor` + ok. 0,8 m), nad głową jest dach (`roof`).
 // w = szerokość, floor/roof/belt = podłoga kabiny, dach i dolna krawędź okna (m nad ziemią), z0..z1 = zakres kabiny wzdłuż auta (z>0 to przód), rear = tył (bed: paka, trunk: bagażnik, van: ładownia, deck: platforma, open: odkryty), front/back = końce auta.
@@ -184,7 +184,7 @@ export function blendPose(cur, target, dt) {
     return { x: cur.x + (target.x - cur.x) * k, z: cur.z + (target.z - cur.z) * k, yaw: cur.yaw + dy * k, v: cur.v + (target.v - cur.v) * k };
 }
 // Migawka swobodnych aut od hosta: [[auto, kierowca albo null, x, z, yaw, v], ...] -> [{ car, driver, pose }]; tylko znane auta (known: funkcja, zbiór albo tablica), jedna pozycja na auto, poza przez cleanPose, najwyżej MAX_FREE wpisów
-export const MAX_FREE = 64;   // najwięcej wpisów w migawce swobodnych aut (aut do kradzieży jest ok. 48; wpis ma 8 pól, więc najwyżej kilka kB)
+export const MAX_FREE = 128;   // najwięcej wpisów w migawce swobodnych aut (aut do kradzieży jest ok. 94, a tylko skradzione i porzucone idą w migawce; wpis ma 8 pól, więc najwyżej kilka kB)
 export function cleanFree(a, known) {
     if (!Array.isArray(a)) return [];
     const has = typeof known === 'function' ? known : (known instanceof Set ? (id) => known.has(id) : (id) => Array.isArray(known) && known.includes(id)), out = [], seen = new Set();

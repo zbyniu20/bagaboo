@@ -43,7 +43,7 @@ const LV = [
     { target: 'room000', rec: 'room000', label: 'ROOM 000', type: 'HORROR', threat: 5, msg: 'Do not open the cell doors...', desc: ['Find 3 books, a pistol and a knife.', 'An abandoned prison, almost no light.', 'A white ghost hunts you.'] },
     { target: 'mine', rec: 'mine', label: 'THE MINE', type: 'CLIMB', threat: 4, msg: 'Keep your lamp low. It sees light...', desc: ['Find 3 power cells in the side', 'chambers, then climb to the exit.', 'The Digger sees light, hears noise.'] },
     { target: 'scarygta', rec: 'scarygta', label: 'SCARY GTA', type: 'HEIST', threat: 5, msg: 'Welcome to the night shift...', desc: ['A huge neon city. Steal 6 bags,', 'slip past the dead cops and reach', 'the pier. Walls are slippery.'] },
-    { target: 'biolab', rec: 'biolab', label: 'LAB', type: 'INFILTRATE', threat: 5, msg: 'The lights are still on in there...', desc: ['Find 3 access cards on 3 floors of', 'an abandoned server lab. Use stairs', 'and ladders. A red Specimen hunts.'] },
+    { target: 'biolab', rec: 'biolab', label: 'BIO LAB', type: 'INFILTRATE', threat: 5, msg: 'The lights are still on in there...', desc: ['Find 3 access cards on 3 floors of', 'an abandoned server lab. Use stairs', 'and ladders. A red Specimen hunts.'] },
     { secret: true, label: 'LAB', type: 'UNKNOWN', threat: 5, msg: 'It was never on the list.', desc: ['No one has opened this door.', 'It opens from the other side.', 'Do not knock twice.'] }
 ];
 // Stanowiska terminala: x, z, obrót ekranu (rotY=0: patrzy na +z, czyli z północnej ściany do wnętrza; pi/2: z zachodniej ściany; -pi/2: ze wschodniej)

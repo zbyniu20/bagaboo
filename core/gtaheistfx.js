@@ -10,7 +10,8 @@ import { THREE, L } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toast } from './terminal.js';
 import { addBones, dailyDate } from './economy.js';
-import { getGta, setGta, earnBucks } from './gtastore.js';
+import { getGta, setGta, earnBucks, markRep } from './gtastore.js';
+import * as GG from './gtagangs.js';
 import { touching } from './gtaprops.js';
 import * as H from './gtaheists.js';
 
@@ -43,6 +44,7 @@ export function createGtaHeists(o) {
         if (ev === 'start') { api.alarm(id); toast(t === 'jewelry' ? 'Alarm! Touch all three cases before time runs out' : t === 'casino' ? 'Alarm! Hold the cage until the safe opens' : 'Alarm! Stay by the register until the drawer opens', '#ff6a6a'); }
         else if (ev === 'fail') toast('The ' + label(id).toLowerCase() + ' job failed', '#ffb030');
         else if (ev === 'done') {
+            { const gang = GG.gangOfHeist(id); if (gang !== GG.NEUTRAL) { const was = GG.repState(getGta().rep[gang]), rep = markRep({ type: 'heist', gang: gang }); if (was !== 'hostile' && GG.repState(rep[gang]) === 'hostile') toast(GG.gangName(gang) + ' want you dead now', '#ff6a6a'); } }   // gangi: zdarzenie `rep` (wypłaty bez zmian)
             const gta = getGta(), today = dailyDate();
             if (!api.canPay()) { toast('Job done, but no payout during a mutator or a mode round', '#ffd27a'); return; }
             const r = H.claimHeist(gta, today, id);
