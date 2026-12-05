@@ -392,6 +392,17 @@ check('cosmetics: the Scary GTA pack (15 items) is in the shop, buyable, priced 
     return Object.entries(GTA_PACK).every(([slot, ids]) => ids.every(id => { const it = E.CATALOG.find(i => i.slot === slot && i.id === id); return it && !it.locked && !it.season && it.price >= 2000 && it.price <= 6000 && it.name.length <= 24 && new RegExp("id === '" + id + "'|\\b" + id + "\\s*:").test(cosm); }))
         && Object.values(GTA_PACK).flat().length === 15 && new Set(E.CATALOG.map(i => i.slot + ':' + i.id)).size === E.CATALOG.length;
 })());
+const METRO_PACK = { hat: ['conductor', 'workhelmet', 'streetlamp', 'metrosign'], glasses: ['neongoggles', 'tunnelvisor'], mask: ['gasmask', 'ticketmask'], sleeve: ['hivis'], gloves: ['workgloves'], skin: ['metroape', 'neonnoirape'] };
+const XMAS_PACK = { hat: ['elfhat', 'reindeer', 'hollywreath', 'snowflakehat', 'nicholasmitre'], glasses: ['gingerglasses'], mask: ['santabeard', 'krampus'], sleeve: ['santasleeve'], gloves: ['belgloves'], skin: ['santaape', 'elfape', 'gingerape'] };
+for (const [label, pack, n] of [['Metro / Neon noir', METRO_PACK, 12], ['Saint Nicholas (6 December)', XMAS_PACK, 13]]) {
+    check('cosmetics: the ' + label + ' pack (' + n + ' items) is in the shop, buyable, priced sanely and has a model or palette each', (() => {
+        const cosm = fs.readFileSync(path.join(ROOT, 'core/cosmetics.js'), 'utf8');
+        return Object.entries(pack).every(([slot, ids]) => ids.every(id => { const it = E.CATALOG.find(i => i.slot === slot && i.id === id); return it && !it.locked && !it.season && it.price >= 1500 && it.price <= 5000 && it.name.length <= 24 && new RegExp("id === '" + id + "'|\\b" + id + "\\s*:").test(cosm); }))
+            && Object.values(pack).flat().length === n && new Set(E.CATALOG.map(i => i.slot + ':' + i.id)).size === E.CATALOG.length;
+    })());
+}
+check('cosmetics: the sweet Saint Nicholas items are in CUTE (blood palette) and Krampus is not', (() => { const cosm = fs.readFileSync(path.join(ROOT, 'core/cosmetics.js'), 'utf8'); return ['hat:elfhat', 'hat:reindeer', 'hat:hollywreath', 'hat:snowflakehat', 'hat:nicholasmitre', 'glasses:gingerglasses', 'mask:santabeard', 'sleeve:santasleeve', 'gloves:belgloves'].every(k => cosm.includes("'" + k + "'")) && !cosm.includes("'mask:krampus'"); })());
+check('cosmetics: Metro lamp helmet is locked (price 0, like the Nightmare rewards) and has a hat model', (() => { const it = E.CATALOG.find(i => i.id === 'metrolamp'), m = E.CATALOG.find(i => i.id === 'minerhelmet'), cosm = fs.readFileSync(path.join(ROOT, 'core/cosmetics.js'), 'utf8'); return it && it.slot === 'hat' && it.locked === true && it.price === 0 && !it.season && Object.keys(it).sort().join() === Object.keys(m).sort().join() && /id === 'metrolamp'/.test(cosm); })());
 check('cosmetics: no hat, mask or glasses model scales the whole group (g.add(...).scale bug)', !/g\.add\([^;]*\)\)\.scale\./.test(fs.readFileSync(path.join(ROOT, 'core/cosmetics.js'), 'utf8')));
 check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail) and no other sold skin does', /furasek: \{[^}]*tail: true, catMask: true/.test(src) && !/(bubblegum|cottoncandy|honeyape|mintape|cadaver): \{[^}]*catMask/.test(src) && /k\.catMask && \(!look\.mask/.test(src));
 }

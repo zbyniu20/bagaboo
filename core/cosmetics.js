@@ -316,6 +316,76 @@ export function extraHat(id) {
         const cowl = at(new THREE.SphereGeometry(0.2, 22, 14, Math.PI * 1.5 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.78), cloth, 0, 0.02, 0.035); cowl.scale.set(1, 1.05, 1.1); g.add(cowl);
         g.add(at(new THREE.ConeGeometry(0.07, 0.2, 10), cloth, 0, 0.2, 0.15).rotateX(0.9));
         g.add(at(new THREE.TorusGeometry(0.15, 0.012, 6, 20, Math.PI * 1.4), cloth, 0, 0.04, -0.03).rotateX(Math.PI / 2));
+    } else if (id === 'metrolamp') {   // nagroda: pomarańczowy kask z lampą czołową i baterią z tyłu (metro)
+        const orange = mat({ color: 0xe0701a, roughness: 0.5 }), dk = mat({ color: 0x24262c, metalness: 0.6, roughness: 0.45 });
+        g.add(at(new THREE.SphereGeometry(0.14, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), orange, 0, 0.1, 0));
+        g.add(at(new THREE.CylinderGeometry(0.155, 0.155, 0.022, 18), orange, 0, 0.1, 0));
+        g.add(at(new THREE.BoxGeometry(0.03, 0.02, 0.27), orange, 0, 0.24, 0));
+        g.add(at(new THREE.CylinderGeometry(0.045, 0.05, 0.06, 12), dk, 0, 0.175, -0.155).rotateX(Math.PI / 2));
+        const lens = at(new THREE.CircleGeometry(0.038, 12), mat({ color: 0xc8f4ff, emissive: 0x80e0ff, emissiveIntensity: 1.8 }), 0, 0.175, -0.186); lens.rotation.y = Math.PI; g.add(lens);
+        g.add(at(new THREE.BoxGeometry(0.08, 0.07, 0.04), dk, 0, 0.14, 0.15));
+        g.add(at(new THREE.CylinderGeometry(0.006, 0.006, 0.2, 5), dk, 0.03, 0.2, 0.06).rotateX(Math.PI / 2.4));
+    } else if (id === 'conductor') {   // czapka konduktora: granat, złoty otok, odznaka i bilet za otokiem
+        const navy = mat({ color: 0x1a2440, roughness: 0.85 }), gold = mat({ color: 0xd4a640, metalness: 1, roughness: 0.3 }), paper = mat({ color: 0xf0e4c0, roughness: 1 });
+        g.add(at(new THREE.CylinderGeometry(0.14, 0.15, 0.1, 20), navy, 0, 0.17, 0));
+        g.add(at(new THREE.CylinderGeometry(0.17, 0.15, 0.03, 20), navy, 0, 0.23, 0.01));
+        g.add(at(new THREE.CylinderGeometry(0.151, 0.151, 0.025, 20), gold, 0, 0.13, 0));
+        g.add(at(new THREE.BoxGeometry(0.2, 0.012, 0.09), mat({ color: 0x0c1020, roughness: 0.5 }), 0, 0.115, -0.17));
+        g.add(at(new THREE.CylinderGeometry(0.02, 0.02, 0.006, 6), gold, 0, 0.18, -0.152).rotateX(Math.PI / 2));
+        g.add(at(new THREE.BoxGeometry(0.035, 0.05, 0.004), paper, 0.1, 0.17, -0.11).rotateY(0.7));
+    } else if (id === 'workhelmet') {   // biały kask robotnika z odblaskowym pasem
+        const white = mat({ color: 0xe8e8e0, roughness: 0.5 }), silver = mat({ color: 0xc8ccd4, metalness: 0.8, roughness: 0.3 });
+        g.add(at(new THREE.SphereGeometry(0.14, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), white, 0, 0.1, 0));
+        g.add(at(new THREE.CylinderGeometry(0.155, 0.155, 0.02, 18), white, 0, 0.1, 0));
+        g.add(at(new THREE.BoxGeometry(0.03, 0.02, 0.27), white, 0, 0.24, 0));
+        g.add(at(new THREE.CylinderGeometry(0.143, 0.143, 0.022, 18, 1, true), silver, 0, 0.145, 0));
+        g.add(at(new THREE.BoxGeometry(0.2, 0.012, 0.07), white, 0, 0.1, -0.16));
+    } else if (id === 'streetlamp') {   // mała latarnia uliczna na głowie
+        const iron = mat({ color: 0x15171c, metalness: 0.7, roughness: 0.45 }), glass = mat({ color: 0xffe0a0, emissive: 0xffb050, emissiveIntensity: 1.6, roughness: 0.3 });
+        g.add(at(new THREE.CylinderGeometry(0.05, 0.07, 0.04, 10), iron, 0, 0.15, 0));
+        g.add(at(new THREE.CylinderGeometry(0.012, 0.016, 0.2, 8), iron, 0, 0.26, 0));
+        g.add(at(new THREE.BoxGeometry(0.075, 0.09, 0.075), glass, 0, 0.4, 0));
+        g.add(at(new THREE.ConeGeometry(0.06, 0.05, 4), iron, 0, 0.47, 0).rotateY(Math.PI / 4));
+        g.add(at(new THREE.BoxGeometry(0.085, 0.008, 0.085), iron, 0, 0.352, 0));
+    } else if (id === 'metrosign') {   // neonowy znak metra "M" nad głową
+        const plate = mat({ color: 0x0c0c14, roughness: 0.6 }), neon = new THREE.MeshBasicMaterial({ color: 0xff3aa8 }), frame = new THREE.MeshBasicMaterial({ color: 0x30e8ff });
+        g.add(at(new THREE.BoxGeometry(0.2, 0.17, 0.012), plate, 0, 0.32, 0));
+        g.add(at(new THREE.BoxGeometry(0.02, 0.1, 0.008), neon, -0.065, 0.32, -0.01)); g.add(at(new THREE.BoxGeometry(0.02, 0.1, 0.008), neon, 0.065, 0.32, -0.01));
+        const d1 = at(new THREE.BoxGeometry(0.018, 0.075, 0.008), neon, -0.032, 0.335, -0.01); d1.rotation.z = 0.62; g.add(d1);
+        const d2 = at(new THREE.BoxGeometry(0.018, 0.075, 0.008), neon, 0.032, 0.335, -0.01); d2.rotation.z = -0.62; g.add(d2);
+        for (const y of [0.405, 0.235]) g.add(at(new THREE.BoxGeometry(0.2, 0.006, 0.008), frame, 0, y, -0.01));
+        g.add(at(new THREE.BoxGeometry(0.03, 0.12, 0.02), plate, 0, 0.19, 0));
+    } else if (id === 'elfhat') {   // czapka elfa: zielony stożek z dzwoneczkiem i uszami
+        const green = mat({ color: 0x1f8a3a, roughness: 0.9 }), red = mat({ color: 0xc01818, roughness: 0.9 }), gold = mat({ color: 0xe8c040, metalness: 1, roughness: 0.25 }), skin = mat({ color: 0xe0c098, roughness: 0.7 });
+        const cone = at(new THREE.ConeGeometry(0.13, 0.34, 16), green, 0, 0.28, 0.02); cone.rotation.x = 0.4; g.add(cone);
+        g.add(at(new THREE.TorusGeometry(0.135, 0.022, 8, 22), red, 0, 0.1, 0).rotateX(Math.PI / 2));
+        g.add(at(new THREE.SphereGeometry(0.026, 10, 8), gold, 0, 0.43, 0.13));
+        for (const sd of [-1, 1]) { const e = at(new THREE.ConeGeometry(0.03, 0.12, 6), skin, sd * 0.16, 0.05, 0.01); e.rotation.z = -sd * 1.1; g.add(e); }
+    } else if (id === 'reindeer') {   // poroże renifera z dzwoneczkami i czerwonym nosem
+        const brown = mat({ color: 0x6a4424, roughness: 0.9 }), gold = mat({ color: 0xe8c040, metalness: 1, roughness: 0.25 }), nose = mat({ color: 0xff2010, emissive: 0xc01000, emissiveIntensity: 1.3, roughness: 0.3 });
+        g.add(at(new THREE.TorusGeometry(0.14, 0.01, 6, 24, Math.PI), mat({ color: 0x3a2412 }), 0, 0.07, 0).rotateY(Math.PI / 2));
+        for (const sd of [-1, 1]) {
+            const m = at(new THREE.CylinderGeometry(0.008, 0.012, 0.2, 6), brown, sd * 0.1, 0.22, 0.0); m.rotation.z = -sd * 0.35; g.add(m);
+            for (const [y, l] of [[0.2, 0.09], [0.27, 0.07]]) { const t = at(new THREE.CylinderGeometry(0.005, 0.008, l, 5), brown, sd * (0.12 + (y - 0.2) * 0.4), y + 0.04, 0.0); t.rotation.z = sd * 0.9; g.add(t); }
+            g.add(at(new THREE.SphereGeometry(0.014, 8, 6), gold, sd * 0.14, 0.12, 0.0));
+        }
+        g.add(at(new THREE.SphereGeometry(0.03, 10, 8), nose, 0, -0.01, -0.155));
+    } else if (id === 'hollywreath') {   // wieniec z ostrokrzewu z czerwonymi jagodami
+        const leaf = mat({ color: 0x1f6a2a, roughness: 0.8 }), berry = mat({ color: 0xd01818, roughness: 0.3 });
+        g.add(at(new THREE.TorusGeometry(0.135, 0.022, 7, 24), leaf, 0, 0.12, 0).rotateX(Math.PI / 2));
+        for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, l = at(new THREE.ConeGeometry(0.022, 0.07, 4), leaf, Math.cos(a) * 0.135, 0.145, Math.sin(a) * 0.135); l.rotation.set(Math.PI / 2, 0, -a + Math.PI / 2); g.add(l); }
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; g.add(at(new THREE.SphereGeometry(0.014, 8, 6), berry, Math.cos(a) * 0.135, 0.16, Math.sin(a) * 0.135)); }
+    } else if (id === 'snowflakehat') {   // unosząca się nad głową śnieżynka
+        const ice = mat({ color: 0xcfe8ff, emissive: 0x4a8ac0, emissiveIntensity: 0.6, roughness: 0.25 });
+        g.add(at(new THREE.CylinderGeometry(0.02, 0.03, 0.05, 8), ice, 0, 0.14, 0));
+        for (let i = 0; i < 3; i++) { const a = at(new THREE.BoxGeometry(0.2, 0.02, 0.016), ice, 0, 0.3, 0); a.rotation.z = i * Math.PI / 3; g.add(a); }
+        for (let i = 0; i < 6; i++) { const an = i * Math.PI / 3, b = at(new THREE.BoxGeometry(0.05, 0.012, 0.012), ice, Math.cos(an) * 0.07, 0.3 + Math.sin(an) * 0.07, 0); b.rotation.z = an + 0.8; g.add(b); }
+    } else if (id === 'nicholasmitre') {   // mikołajkowa mitra biskupa: czerwona z złotym krzyżem
+        const red = mat({ color: 0xb01818, roughness: 0.8 }), gold = mat({ color: 0xe0b840, metalness: 1, roughness: 0.28 });
+        const m = at(new THREE.ConeGeometry(0.15, 0.3, 4), red, 0, 0.26, 0); m.rotation.y = Math.PI / 4; m.scale.set(1, 1, 0.6); g.add(m);
+        g.add(at(new THREE.BoxGeometry(0.27, 0.035, 0.12), gold, 0, 0.115, 0));
+        g.add(at(new THREE.BoxGeometry(0.014, 0.12, 0.006), gold, 0, 0.25, -0.088)); g.add(at(new THREE.BoxGeometry(0.07, 0.014, 0.006), gold, 0, 0.27, -0.088));
+        g.add(at(new THREE.BoxGeometry(0.03, 0.12, 0.008), red, 0.06, 0.04, 0.14)); g.add(at(new THREE.BoxGeometry(0.03, 0.12, 0.008), red, -0.06, 0.04, 0.14));
     } else if (id === 'sirenhat') {   // Scary GTA: koguty policyjne na czubku głowy (świecą na czerwono i niebiesko)
         const base = mat({ color: 0x1a1a22, metalness: 0.5, roughness: 0.4 }), red = new THREE.MeshBasicMaterial({ color: 0xff2020 }), blue = new THREE.MeshBasicMaterial({ color: 0x2060ff });
         g.add(at(new THREE.BoxGeometry(0.3, 0.03, 0.12), base, 0, 0.15, 0));
@@ -492,6 +562,21 @@ export function extraGlasses(id) {
         g.add(at(new THREE.SphereGeometry(0.05, 16, 12), white, 0, 0.045, -0.145)); g.add(at(new THREE.SphereGeometry(0.03, 12, 10), iris, 0, 0.045, -0.185));
         const slit = at(new THREE.SphereGeometry(0.012, 8, 6), pupil, 0, 0.045, -0.2); slit.scale.set(0.4, 1.8, 0.4); g.add(slit);
         g.add(at(new THREE.TorusGeometry(0.052, 0.008, 6, 20), lid, 0, 0.045, -0.145));
+    } else if (id === 'neongoggles') {   // gogle nocnego metra: różowe i błękitne neonowe soczewki
+        const band = mat({ color: 0x14141c, roughness: 0.6 }), pink = new THREE.MeshBasicMaterial({ color: 0xff3aa8 }), cyan = new THREE.MeshBasicMaterial({ color: 0x30e8ff });
+        g.add(at(new THREE.BoxGeometry(0.21, 0.014, 0.02), band, 0, 0.03, -0.135));
+        for (const [sd, c] of [[-1, pink], [1, cyan]]) { g.add(at(new THREE.TorusGeometry(0.036, 0.007, 6, 18), band, sd * 0.05, 0.03, -0.145)); g.add(at(new THREE.CircleGeometry(0.032, 16), c, sd * 0.05, 0.03, -0.147).rotateY(Math.PI)); }
+        g.add(at(new THREE.BoxGeometry(0.014, 0.01, 0.17), band, -0.105, 0.03, -0.05)); g.add(at(new THREE.BoxGeometry(0.014, 0.01, 0.17), band, 0.105, 0.03, -0.05));
+    } else if (id === 'tunnelvisor') {   // wąski wizjer z jednym świecącym paskiem
+        const body = mat({ color: 0x1a1c22, metalness: 0.6, roughness: 0.4 }), glow = new THREE.MeshBasicMaterial({ color: 0x40ffd0 });
+        g.add(at(new THREE.BoxGeometry(0.22, 0.045, 0.03), body, 0, 0.03, -0.14));
+        g.add(at(new THREE.BoxGeometry(0.19, 0.01, 0.004), glow, 0, 0.03, -0.157));
+        for (const sd of [-1, 1]) g.add(at(new THREE.BoxGeometry(0.02, 0.05, 0.1), body, sd * 0.11, 0.03, -0.09));
+    } else if (id === 'gingerglasses') {   // okulary z piernika z lukrowymi kropkami
+        const ginger = mat({ color: 0x9a5a22, roughness: 0.9 }), icing = mat({ color: 0xf6f0e8, roughness: 0.7 }), cand = mat({ color: 0xd01818, roughness: 0.4 });
+        for (const sd of [-1, 1]) { g.add(at(new THREE.TorusGeometry(0.036, 0.009, 6, 18), ginger, sd * 0.047, 0.03, -0.13)); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; g.add(at(new THREE.SphereGeometry(0.005, 6, 5), icing, sd * 0.047 + Math.cos(a) * 0.036, 0.03 + Math.sin(a) * 0.036, -0.139)); } }
+        g.add(at(new THREE.BoxGeometry(0.025, 0.012, 0.01), ginger, 0, 0.04, -0.13)); g.add(at(new THREE.SphereGeometry(0.008, 6, 5), cand, 0, 0.04, -0.138));
+        for (const sd of [-1, 1]) g.add(at(new THREE.BoxGeometry(0.01, 0.01, 0.14), ginger, sd * 0.095, 0.03, -0.06));
     } else if (id === 'nightvision') {   // Scary GTA: noktowizor, dwa zielone obiektywy
         const body = mat({ color: 0x16181a, metalness: 0.5, roughness: 0.4 }), lens = new THREE.MeshBasicMaterial({ color: 0x40ff60 });
         g.add(at(new THREE.BoxGeometry(0.2, 0.05, 0.02), body, 0, 0.03, -0.135));
@@ -675,6 +760,35 @@ export function extraMask(id) {
         const crack = [[-0.02, 0.1, 0.5], [0.03, 0.06, -0.4], [-0.05, 0.0, 0.8], [0.06, -0.03, -0.9], [0.0, -0.1, 0.3]];
         for (const [x, y, r] of crack) { const c = at(new THREE.BoxGeometry(0.004, 0.05, 0.003), d, x, y, -0.16); c.rotation.z = r; g.add(c); }
         g.add(at(new THREE.BoxGeometry(0.006, 0.07, 0.004), gore, -0.045, -0.02, -0.158));
+    } else if (id === 'gasmask') {   // maska gazowa z dwoma okrągłymi szkłami i filtrem
+        shell(mat({ color: 0x3a4036, roughness: 0.7 }), 0.14, 0.165, 0.07).position.z = -0.1;
+        const rim = mat({ color: 0x15171a, metalness: 0.5, roughness: 0.5 }), lens = mat({ color: 0x0a1410, roughness: 0.15, metalness: 0.4, emissive: 0x0a2a18, emissiveIntensity: 0.5 });
+        for (const sd of [-1, 1]) { g.add(at(new THREE.TorusGeometry(0.036, 0.008, 6, 18), rim, sd * 0.05, 0.035, -0.165)); g.add(at(new THREE.CircleGeometry(0.033, 16), lens, sd * 0.05, 0.035, -0.168).rotateY(Math.PI)); }
+        g.add(at(new THREE.CylinderGeometry(0.035, 0.035, 0.07, 12), rim, 0, -0.07, -0.19).rotateX(Math.PI / 2));
+        for (let i = 0; i < 3; i++) g.add(at(new THREE.TorusGeometry(0.036, 0.003, 4, 14), mat({ color: 0x5a5e50 }), 0, -0.07, -0.17 - i * 0.02));
+    } else if (id === 'ticketmask') {   // zużyty bilet metra zasłaniający dolną część twarzy
+        const paper = mat({ color: 0xeee2bc, roughness: 1 }), ink = new THREE.MeshBasicMaterial({ color: 0x1a1a22 }), red = new THREE.MeshBasicMaterial({ color: 0xc02020 });
+        g.add(at(new THREE.BoxGeometry(0.17, 0.09, 0.012), paper, 0, -0.04, -0.162));
+        g.add(at(new THREE.BoxGeometry(0.17, 0.014, 0.004), red, 0, -0.012, -0.169));
+        for (let i = 0; i < 5; i++) g.add(at(new THREE.CircleGeometry(0.008, 8), ink, (i - 2) * 0.03, -0.06, -0.169).rotateY(Math.PI));
+        for (let i = 0; i < 4; i++) g.add(at(new THREE.BoxGeometry(0.05 - (i % 2) * 0.015, 0.004, 0.002), ink, -0.03 + (i % 2) * 0.02, -0.035 - i * 0.004, -0.169));
+        g.add(at(new THREE.BoxGeometry(0.2, 0.006, 0.1), mat({ color: 0x15151a }), 0, -0.05, -0.08));
+    } else if (id === 'santabeard') {   // broda i wąsy Mikołaja z czerwonym nosem
+        const wh = mat({ color: 0xf4f0ea, roughness: 1 });
+        const b = at(new THREE.SphereGeometry(1, 16, 12), wh, 0, -0.085, -0.135); b.scale.set(0.115, 0.1, 0.05); g.add(b);
+        for (const sd of [-1, 1]) { const m = at(new THREE.CapsuleGeometry(0.014, 0.06, 4, 8), wh, sd * 0.035, -0.03, -0.168); m.rotation.z = sd * 1.25; g.add(m); }
+        g.add(at(new THREE.SphereGeometry(0.022, 10, 8), mat({ color: 0xe06060, roughness: 0.5 }), 0, 0.0, -0.168));
+        for (const sd of [-1, 1]) { const e = at(new THREE.CapsuleGeometry(0.01, 0.04, 4, 6), wh, sd * 0.05, 0.075, -0.162); e.rotation.z = Math.PI / 2 - sd * 0.2; g.add(e); }
+    } else if (id === 'krampus') {   // maska Krampusa: brązowy pysk, rogi, świecące oczy i długi język
+        shell(mat({ color: 0x2e1c14, roughness: 0.9 }), 0.14, 0.165, 0.07).position.z = -0.1;
+        const horn = mat({ color: 0x14100c, roughness: 0.5 }), glow = new THREE.MeshBasicMaterial({ color: 0xff8a10 }), tongue = mat({ color: 0xa01020, roughness: 0.5 }), tooth = mat({ color: 0xe8e0c8, roughness: 0.5 });
+        for (const sd of [-1, 1]) {
+            const h = at(new THREE.ConeGeometry(0.03, 0.16, 7), horn, sd * 0.1, 0.13, -0.1); h.rotation.z = -sd * 0.7; g.add(h);
+            g.add(at(new THREE.SphereGeometry(0.014, 8, 6), glow, sd * 0.045, 0.04, -0.166));
+            g.add(at(new THREE.ConeGeometry(0.008, 0.03, 4), tooth, sd * 0.03, -0.06, -0.163).rotateX(Math.PI));
+        }
+        g.add(at(new THREE.BoxGeometry(0.026, 0.11, 0.006), tongue, 0, -0.1, -0.166));
+        g.add(at(new THREE.BoxGeometry(0.07, 0.014, 0.006), mat({ color: 0x0a0604 }), 0, -0.055, -0.166));
     } else if (id === 'heistmask') {   // Scary GTA: kominiarka rabusia ze świecącymi czerwonymi oczami
         shell(mat({ color: 0x0c0c0e, roughness: 1 }), 0.14, 0.165, 0.07).position.z = -0.1;
         const skin = mat({ color: 0xc89878, roughness: 0.7 }), glow = new THREE.MeshBasicMaterial({ color: 0xff2a10 });
@@ -757,6 +871,14 @@ export function extraSleeveMat(id, base) {
         x.fillStyle = '#c8c0b0'; x.fillRect(0, 0, S, S); x.strokeStyle = 'rgba(70,60,50,0.5)'; x.lineWidth = 2;
         for (let i = 0; i < S; i += 12) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 40, S); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(S, i + 40); x.stroke(); }
     }) }));
+    if (id === 'hivis') return new THREE.MeshStandardMaterial(Object.assign(base, { roughness: 0.8, map: patternTex('hivis', (x, S) => {   // kurtka odblaskowa: jaskrawa limonka z szarymi pasami
+        x.fillStyle = '#c8e81a'; x.fillRect(0, 0, S, S); x.fillStyle = '#d8dce0';
+        x.fillRect(0, S * 0.3, S, 18); x.fillRect(0, S * 0.62, S, 18); x.fillStyle = 'rgba(40,40,20,0.35)'; for (let i = 0; i < 20; i++) x.fillRect((i * 53) % S, (i * 37) % S, 16, 6);
+    }) }));
+    if (id === 'santasleeve') return new THREE.MeshStandardMaterial(Object.assign(base, { roughness: 1, map: patternTex('santasleeve', (x, S) => {   // czerwony rękaw z białym futerkiem przy mankiecie
+        x.fillStyle = '#b81414'; x.fillRect(0, 0, S, S); x.fillStyle = '#f6f2ec';
+        for (let i = 0; i < 16; i++) { x.beginPath(); x.arc(i * 16 + 8, S - 22, 14, 0, 7); x.fill(); x.beginPath(); x.arc(i * 16 + 8, 22, 14, 0, 7); x.fill(); } x.fillRect(0, S - 20, S, 20); x.fillRect(0, 0, S, 20);
+    }) }));
     if (id === 'copuniform') return new THREE.MeshStandardMaterial(Object.assign(base, { roughness: 0.85, map: patternTex('copuniform', (x, S) => {   // Scary GTA: granatowy mundur ze srebrnym paskiem i krwią
         x.fillStyle = '#101a3a'; x.fillRect(0, 0, S, S); x.fillStyle = '#c0c8d8'; x.fillRect(0, S * 0.45, S, 10); x.fillRect(0, S * 0.45 + 18, S, 4);
         x.fillStyle = '#6a0808'; for (let i = 0; i < 9; i++) { x.beginPath(); x.ellipse((i * 97) % S, (i * 53) % S, 10 + i % 4 * 6, 6 + i % 3 * 5, i, 0, 7); x.fill(); }
@@ -781,6 +903,15 @@ export function extraGloveMat(id) {
     if (id === 'veined') return new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, emissive: 0x1a0820, envMapIntensity: ENV, map: patternTex('veined', (x, S) => {
         x.fillStyle = '#d8d0d8'; x.fillRect(0, 0, S, S); x.strokeStyle = '#1a0a1e'; x.lineCap = 'round';
         for (let i = 0; i < 22; i++) { let px = (i * 71) % S, py = (i * 53) % S; x.lineWidth = 2 + (i % 3); x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += ((i * 13 + k * 29) % 41) - 20; py += 14 + (i + k * 7) % 14; x.lineTo(px, py); } x.stroke(); }
+    }) });
+    if (id === 'workgloves') return new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, envMapIntensity: ENV, map: patternTex('workgloves', (x, S) => {   // rękawice robocze: pomarańczowa skóra, szary grzbiet i olejowe plamy
+        x.fillStyle = '#d8741c'; x.fillRect(0, 0, S, S); x.fillStyle = '#4a4e56'; x.fillRect(0, 0, S, S * 0.4);
+        x.strokeStyle = 'rgba(30,20,10,0.5)'; x.lineWidth = 3; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(0, S * 0.4 + i * 28); x.lineTo(S, S * 0.4 + i * 28); x.stroke(); }
+        x.fillStyle = 'rgba(15,12,10,0.55)'; for (let i = 0; i < 12; i++) { x.beginPath(); x.arc((i * 71) % S, (i * 43) % S, 8 + (i % 4) * 5, 0, 7); x.fill(); }
+    }) });
+    if (id === 'belgloves') return new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, envMapIntensity: ENV, map: patternTex('belgloves', (x, S) => {   // czerwone rękawiczki z białym mankietem i złotymi dzwoneczkami
+        x.fillStyle = '#c01818'; x.fillRect(0, 0, S, S); x.fillStyle = '#f4f0ea'; x.fillRect(0, 0, S, S * 0.22);
+        x.fillStyle = '#e8c040'; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(i * 44 + 22, S * 0.5 + (i % 2) * 40, 11, 0, 7); x.fill(); x.fillStyle = '#7a5a10'; x.fillRect(i * 44 + 20, S * 0.5 + (i % 2) * 40 - 1, 4, 10); x.fillStyle = '#e8c040'; }
     }) });
     if (id === 'cashgloves') return new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, envMapIntensity: ENV, map: patternTex('cashgloves', (x, S) => {   // Scary GTA: dłonie z banknotów
         x.fillStyle = '#4a9a5a'; x.fillRect(0, 0, S, S); x.strokeStyle = '#1e5a2a'; x.lineWidth = 6; x.strokeRect(8, 8, S - 16, S - 16);
@@ -819,6 +950,11 @@ export const EXTRA_SKINS = {
     swatape: { fur: 0x161c2a, face: 0x080a10, glowEyes: true },   // Scary GTA: oddział SWAT w ciemnym granacie
     neonape: { fur: 0x1a0a3a, face: 0xff2a9a, glowEyes: true },   // Scary GTA: neonowe miasto nocą
     vaultape: { fur: 0xd4a640, face: 0x4a3008, metal: true },   // Scary GTA: złoty skarbiec
+    metroape: { fur: 0x2c3846, face: 0x12161c, glowEyes: true },   // paczka Metro: szary beton i latarnie tunelu
+    neonnoirape: { fur: 0x0c0a1c, face: 0x20e0e8, glowEyes: true },   // paczka Metro: czarny neon noir z błękitną twarzą
+    santaape: { fur: 0xc01818, face: 0xf0d0b8 },   // paczka mikołajkowa
+    elfape: { fur: 0x2a8a3a, face: 0xe0c098 },
+    gingerape: { fur: 0xa8641f, face: 0xf4ecd8 },
     furas: { fur: 0xf6e2cc, face: 0xc89a88, tail: true, catMask: true }   // ranga FURAS (BoyIsGamer): kremowe futro; maskę kota i puchaty ogon dokłada avatar.js
 };
 
@@ -854,6 +990,7 @@ export const EXTRA_BADGES = {
 // Każda czapka, okulary i maska dostaje zabrudzone, przyciemnione materiały oraz krew i pęknięcia; słodkie przedmioty (CUTE) przechodzą w paletę zaschniętej krwi.
 // Rękawy i rękawice dostają tylko przyciemnienie (grim). Świecące (emissive), przezroczyste i bezcieniowe (MeshBasic) materiały zostają bez zmian, żeby aureole, neony i duchy nadal świeciły.
 const CUTE = new Set(['hat:party', 'hat:bunny', 'hat:teddyears', 'hat:sprout', 'hat:catears', 'hat:flowercrown', 'hat:donut', 'hat:unicorn', 'hat:santa', 'hat:chef', 'hat:beanie', 'hat:propeller',
+    'hat:elfhat', 'hat:reindeer', 'hat:hollywreath', 'hat:snowflakehat', 'hat:nicholasmitre', 'glasses:gingerglasses', 'mask:santabeard', 'sleeve:santasleeve', 'gloves:belgloves',
     'glasses:heart', 'glasses:starglasses', 'glasses:hippie', 'glasses:round', 'glasses:3d', 'mask:cat', 'mask:snowman', 'mask:luchador', 'mask:clown', 'sleeve:sweater', 'sleeve:hawaii', 'sleeve:plaid', 'sleeve:woven',
     'gloves:mittens', 'gloves:candy', 'gloves:rainbow', 'gloves:boxing', 'gloves:rubber']);
 const grimCache = new WeakMap(), BLOOD_DARK = new THREE.Color(0x3a0b0b), GRIME = new THREE.Color(0x1e1612);
