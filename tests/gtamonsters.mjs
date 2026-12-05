@@ -71,7 +71,7 @@ await ev(async ([x, z, bx, bz]) => { const GT = await import('./levels/scarygta.
 // obserwacja w stronie (bez opóźnień zapytań): kiedy zaczyna się telegraf, czy jest znacznik, kiedy spada HP; po pierwszym trafieniu bossowi blokujemy kolejne ciosy
 const SEQ = (id) => ev(async (id) => { const GT = await import('./levels/scarygta.js'), sl = (ms) => new Promise(r => setTimeout(r, ms)); const hp0 = GT.debugGun().hp, t0 = Date.now(); let tele = null, maxTt = 0, fxd = null;
     while (Date.now() - t0 < 90000) { const m = GT.debugMon().list.find(q => q.id === id), g = GT.debugGun(); if (m && m.st === 'tele') { if (!tele) tele = { tx: m.tx, tz: m.tz }; maxTt = Math.max(maxTt, m.tt); if (!fxd || fxd.rings < 1) fxd = GT.debugMonDraw(); }
-        if (g.hp < hp0) { GT.debugMonSet(id, { cd: 999 }); return { tele, maxTt, fxd, hp0, hp: g.hp }; } await sl(15); } return { timeout: true, m: GT.debugMon().list.find(q => q.id === id) || null, g: GT.debugGun() }; }, id);
+        if (g.hp < hp0) { GT.debugMonSet(id, { cd: 999 }); return { tele, maxTt, fxd, hp0, hp: g.hp }; } await sl(15); } return { timeout: true, m: GT.debugMon().list.find(q => q.id === id) || null, g: GT.debugGun(), bus: GT.testState().busted, pos: (() => { const p = window.__pb; return p; })(), pb: (await import('./core/player.js')).playerBody.position.toArray ? (await import('./core/player.js')).playerBody.position.toArray() : null, gm: GT.testState().gm || null }; }, id);
 const sq = await SEQ('collector'), tele = sq && sq.tele, fxd = sq && sq.fxd, hit2 = sq && sq.hp, hp1 = sq && sq.hp0;
 ok('the Collector walks up and telegraphs its swing', !!tele, sq);
 ok('a red ground marker is drawn during the telegraph and the draw calls stay within 8', fxd && fxd.rings >= 1 && fxd.calls <= 8, fxd);
