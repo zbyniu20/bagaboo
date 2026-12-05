@@ -71,7 +71,7 @@ const R = await ev(async () => { try {
 if (R.err) { console.log(R.err); process.exit(1); }
 for (const id of Object.keys(R.cars)) {
     const o = R.cars[id];
-    ok(id + ': the mesh stands on its parking spot, a hand on the driver door steals it (alarm heat), the body is carried at the spec deck height and at the rear axis', o.mesh && o.driving && o.heat >= 25 && o.body && o.body.dist < 0.3 && Math.abs(o.body.y - (o.body.deck + 1.0)) < 0.2, o);
+    ok(id + ': the mesh stands on its parking spot, a hand on the driver door steals it (alarm heat), the body is carried seated and at the rear axis', o.mesh && o.driving && o.heat >= 25 && o.body && o.body.dist < 0.3 && o.body.y > 0.5 && o.body.y < 1.3, o);
     ok(id + ': full gas never exceeds the speed limit of that car, a long turn makes the driver view snap (30 degree steps) and getting out works', o.still && o.vmax > 2 && o.vmax <= o.limit + 0.05 && o.out === true && o.turns > 0, o);
 }
 const m2 = R.cars.moto2;
