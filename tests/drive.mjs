@@ -19,7 +19,7 @@ await ctx.route(/unpkg\.com/, (route) => {
     if (f && fs.existsSync(f) && fs.statSync(f).isFile()) route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }); else route.fulfill({ status: 404, body: '' });
 });
 const page = await ctx.newPage();
-page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
+page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message + ' ' + String(e.stack || '').split('\n').slice(1, 4).join(' / ')));
 page.on('console', (m) => { if (m.type() === 'error' && !/peerjs|favicon|Failed to load resource/i.test(m.text())) errors.push('CONSOLE ' + m.text().slice(0, 300)); });
 await page.goto(`http://localhost:${port}/?three=${V}&stream=0`);
 await page.waitForFunction(() => /Ready|Could not/.test(document.getElementById('status').innerText), null, { timeout: 120000 });
@@ -37,7 +37,7 @@ const R = await ev(async () => {
     const pp = VL.parkedPose('bank'), door = DR.doorPoint(pp);
     // 1) dłoń na drzwiach kierowcy kradnie auto (alarm +30 ciepła), ciało trafia do auta
     const h0 = S.sim.heatOf('me').v; P.setPlayerPosition(door.x + 0.5, 1.1, door.z); await w(500);
-    G.debugStartFree('bank'); await w(1500);
+    G.debugDismount(); await w(300); G.debugStartFree('bank'); await w(1500);
     out.start = st(); out.heat = S.sim.heatOf('me').v - h0; S.sim.heats = {};
     // 2) gaz: rozpędza się najwyżej do 7 m/s, jedzie do przodu
     G.debugDriveInput(1, 0, 0); const a0 = st().drive; await until(() => st().drive.v >= 6.9, 20000); const a1 = st().drive; out.fwd = { v: a1.v, d: Math.hypot(a1.x - a0.x, a1.z - a0.z), vmax: 0 };
@@ -71,11 +71,11 @@ const R = await ev(async () => {
     return out;
 });
 ok('a hand on the driver door steals the car (alarm adds heat) and puts the player behind the wheel', R.start.driving && R.start.drive.car === 'bank' && R.heat >= 25, [R.start, R.heat]);
-ok('gas accelerates forward to at most 7 m/s (the VR comfort speed)', R.fwd.d > 3 && R.fwd.vmax > 3 && R.fwd.vmax <= 7.01, R.fwd);
-ok('the body stands next to the rear axle of the moving car (pinned), at bed height', R.body.dist < 0.35 && R.body.y > 1.5, R.body);
+ok('gas accelerates forward to at most 10 m/s (the free-drive limit CAR.VMAX)', R.fwd.d > 3 && R.fwd.vmax > 3 && R.fwd.vmax <= 10.01, R.fwd);
+ok('the body stands next to the rear axle of the moving car (pinned), seated at the seat height', R.body.dist < 0.35 && R.body.y > 0.5 && R.body.y < 1.6, R.body);
 ok('steering right turns the heading clockwise (yaw down), steering left turns it back (yaw up)', R.steer.right < -0.02 && R.steer.left > 0.02, R.steer);
 ok('the gun is put away behind the wheel (the trigger does not fire)', R.gunKept);
-ok('a head-on drive into a building at full throttle never puts the car inside it and brakes by itself (no hard bump)', R.wall.inside === 0 && R.wall.minGap > -0.06 && R.wall.bumps === 0 && R.wall.maxV <= 7.01 && R.wall.v < 1, R.wall);
+ok('a head-on drive into a building at full throttle never puts the car inside it and brakes by itself (no hard bump)', R.wall.inside === 0 && R.wall.minGap > -0.06 && R.wall.bumps === 0 && R.wall.maxV <= 10.01 && R.wall.v < 1, R.wall);
 ok('getting out leaves the car where it stands and a rail ride from that spot is refused', R.exit && !R.exit.driving && !!R.exit.free.find(f => f[0] === 'bank') && R.railBlocked, [R.exit, R.railBlocked]);
 ok('the abandoned car can be entered again and running over a pedestrian drops it (corpse of kind ped)', R.again && R.run.ran >= 1 && R.run.corpses.some(i => /^ped/.test(i)), [R.again, R.run]);
 ok('an abandoned car returns to its parking place after 45 s without a driver when the player is far away', !R.back.free.includes('bank') && Math.abs(R.back.pos[0] - R.back.parked[0]) < 0.2 && Math.abs(R.back.pos[2] - R.back.parked[2]) < 0.2, R.back);

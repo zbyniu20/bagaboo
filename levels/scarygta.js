@@ -921,7 +921,7 @@ function punchTick(dt) {
         S.corp.spawn('ped' + (S.pedN = (S.pedN || 0) + 1), k.x, k.z, { kind: 'ped', yaw: k.yaw }); SFX.thud([k.x, 1.2, k.z]); buzz(h.i === 0 ? 0 : 1, 0.7, 90);
     }
 }
-function onSmash(carId, x, y, z) { SFX.glass([x, y, z]); buzz('both', 0.8, 140); if (S.sim) { S.sim.addEvent('alarm', x, z); } toast('Window smashed. Climb in!', '#7ad0ff'); }
+function onSmash(carId, x, y, z) { SFX.glass({ x, y, z }); buzz('both', 0.8, 140); if (S.sim) { S.sim.addEvent('alarm', x, z); } toast('Window smashed. Climb in!', '#7ad0ff'); }
 function runOverPeds(x, z, r, yaw, quiet) {   // przechodnie przed jadącym autem padają (lokalnie, jak po strzale: bez ciepła i nagrody)
     if (!S.life) return 0; const list = S.life.runOver(x, z, r, yaw); for (const k of list) S.corp.spawn('ped' + (S.pedN = (S.pedN || 0) + 1), k.x, k.z, { kind: 'ped', yaw: yaw }); if (list.length && !quiet) buzz('both', 0.6, 160); return list.length;
 }
