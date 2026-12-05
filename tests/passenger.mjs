@@ -47,7 +47,7 @@ const R = await ev(async () => { try {
     await w(800); const seat = DR.seatPos(pose, q, 0); P.setPlayerPosition(seat.x + 0.3, 1.1, seat.z); await w(600);
     await G.debugGtaTouch(() => [[seat.x, 1.1, seat.z]]); await w(1500); await G.debugGtaTouch(() => []);
     out.boarded = { passing: st().passing, pass: pass('hauler') };
-    pose.v = 5; await w(1200); const samples = []; const t0 = performance.now(); let lv = null, lt = 0, maxA = 0, maxDist = 0;
+    const acc = setInterval(() => { pose.v = Math.min(5, pose.v + 0.375); }, 125); await w(2600); clearInterval(acc); const samples = []; const t0 = performance.now(); let lv = null, lt = 0, maxA = 0, maxDist = 0;
     while (performance.now() - t0 < 3500) { await new Promise(r => requestAnimationFrame(r)); const v = P.playerBody.velocity, t = performance.now(), cs = free('hauler'); const pi = st().passing; if (lv && t > lt) maxA = Math.max(maxA, Math.hypot(v.x - lv.x, v.z - lv.z) / ((t - lt) / 1000)); lv = { x: v.x, z: v.z }; lt = t; if (pi && cs) { const sp = DR.seatPos({ x: cs[1], z: cs[2], yaw: pose.yaw }, q, 0); maxDist = Math.max(maxDist, Math.hypot(pi.x - pose.x - 0, 0) * 0); } }
     const pi = st().passing, pb = P.playerBody.position; out.ride = { maxA, y: pb.y, deck: q.DECK, near: pi ? (() => { const sp = DR.seatPos(pose, q, 0); return Math.hypot(pb.x - sp.x, pb.z - sp.z); })() : -1, speed: Math.hypot(P.playerBody.velocity.x, P.playerBody.velocity.z) };
     // wysiadam sam (X): ciało na ziemi, miejsce zwolnione
