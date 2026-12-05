@@ -1,5 +1,5 @@
 // ==========================================
-// BESTIARIUSZ (czysta logika, bez THREE): 13 potworów, odkrywanych przez grę na ich poziomach. Stan: SAVE.bestiary (core/bestiary.js).
+// BESTIARIUSZ (czysta logika, bez THREE): 16 potworów: 13 odkrywanych na ich poziomach i 3 uliczne potwory ze Scary GTA (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
 // Potwór jest "spotkany", gdy spędzisz na jego poziomie UNLOCK_SECONDS sekund (samo wejście nie wystarcza). Komplet daje jednorazową nagrodę.
 // Podpowiedzi to prawdziwe zasady z kart poziomów (core/levelcards.js), a nie ozdobniki.
 // ==========================================
@@ -21,9 +21,16 @@ export const BEASTS = [
     { id: 'furas', name: 'FURAS', level: 'furas', model: 'furas', place: 'The Fur Den', hint: 'Louder purring means closer. When he crouches and his tail quivers, sidestep the pounce.' },
     { id: 'ghost', name: 'The White Ghost', level: 'room000', model: 'ghost', place: 'Room 000', hint: 'Sees far and glows in the dark. Hears running and every item you take, and gets 6% faster for each.' },
     { id: 'digger', name: 'The Digger', level: 'mine', model: 'gravedigger', place: 'The Mine', hint: 'Sees lamp light and hears running, falling and your voice. In the dark it finds you only up close.' },
-    { id: 'officer', name: 'The Officer', level: 'scarygta', model: 'officer', place: 'Scary GTA', hint: 'Cops cannot climb. Hide by dumpsters, use roofs, and beware the helicopter spotlight.' }
+    { id: 'officer', name: 'The Officer', level: 'scarygta', model: 'officer', place: 'Scary GTA', hint: 'Cops cannot climb. Hide by dumpsters, use roofs, and beware the helicopter spotlight.' },
+    // Uliczne potwory ze Scary GTA: proceduralne (bez pliku GLB, figurka z core/gtamonsterfx.js), odkrywane spotkaniem (discoverBeast z levels/scarygta.js), nie czasem na poziomie
+    { id: 'stalker', name: 'The Stalker', level: 'scarygta', proc: 'stalker', event: true, place: 'Scary GTA, night streets', hint: 'Freezes while you look at it and creeps closer when you look away. A touch costs 30%.' },
+    { id: 'collector', name: 'The Collector', level: 'scarygta', proc: 'collector', event: true, place: 'Scary GTA, boss', hint: 'A red ring on the ground warns of its swing for 1.2 s. Shoot it and never turn your back.' },
+    // id inne niż w GTA ('warden'), bo Strażnik z katakumb już jest w bestiariuszu
+    { id: 'pierwarden', name: 'The Pier Warden', level: 'scarygta', proc: 'warden', event: true, place: 'Scary GTA, the pier', hint: 'Never leaves the end of the pier. Watch the marker under your feet and step away.' }
 ];
-const BY_LEVEL = Object.fromEntries(BEASTS.map(b => [b.level, b.id]));
+// Id potwora z GTA (core/gtamonsters.js: KINDS) -> id w bestiariuszu
+export const GTA_BEAST = { stalker: 'stalker', collector: 'collector', warden: 'pierwarden' };
+const BY_LEVEL = Object.fromEntries(BEASTS.filter(b => !b.event).map(b => [b.level, b.id]));   // potwory ze spotkań (event) nie mają swojego poziomu
 export const beastById = (id) => BEASTS.find(b => b.id === id) || null;
 // Poziom z ziarnem (maze_3, maze-123) dziedziczy po bazowym
 export const baseLevel = (id) => String(id || '').replace(/[_-]\d+$/, '');

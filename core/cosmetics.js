@@ -365,6 +365,11 @@ export function extraGlasses(id) {
         const frame = mat({ color: 0x14081c, roughness: 0.4 }), pink = mat({ color: 0xff2a9a, emissive: 0xff2a9a, emissiveIntensity: 1.2 }), cyan = mat({ color: 0x20e0ff, emissive: 0x20e0ff, emissiveIntensity: 1.2 });
         g.add(at(new THREE.BoxGeometry(0.2, 0.012, 0.01), frame, 0, 0.045, -0.13));
         g.add(at(new THREE.BoxGeometry(0.085, 0.04, 0.008), pink, -0.05, 0.02, -0.13)); g.add(at(new THREE.BoxGeometry(0.085, 0.04, 0.008), cyan, 0.05, 0.02, -0.13));
+    } else if (id === 'labgoggles') {   // gogle laboratoryjne: gumowa opaska, dwa zielonkawe szkła z kontrolką
+        const strap = mat({ color: 0x23282a, roughness: 0.8 }), rim = mat({ color: 0x3a4044, metalness: 0.5, roughness: 0.4 }), glass = mat({ color: 0x60ffb0, emissive: 0x20a060, emissiveIntensity: 0.9, transparent: true, opacity: 0.85 });
+        g.add(at(new THREE.BoxGeometry(0.22, 0.014, 0.01), strap, 0, 0.045, -0.13));
+        for (const sx of [-1, 1]) { g.add(at(new THREE.BoxGeometry(0.092, 0.05, 0.012), rim, sx * 0.05, 0.02, -0.131)); g.add(at(new THREE.BoxGeometry(0.076, 0.036, 0.008), glass, sx * 0.05, 0.02, -0.138)); }
+        g.add(at(new THREE.BoxGeometry(0.02, 0.012, 0.012), mat({ color: 0xff3020, emissive: 0xff3020, emissiveIntensity: 1.4 }), 0, 0.02, -0.131));
     } else if (id === 'heart') {
         const pink = mat({ color: 0xff3a7a, emissive: 0x80103a, emissiveIntensity: 0.7, roughness: 0.3 });
         for (const s of [-1, 1]) {

@@ -52,6 +52,8 @@ const MODELS = {
     }
 };
 const DEAD_FALL = 0.8;
+// Dla bestiariusza (witryny w sali Levels): geometrie modelu potwora ({ body, eyes }), które woła zwalnia (dispose) i rysuje ten, kto je zamówił
+export const buildMonsterModel = (kind) => MODELS[kind] ? MODELS[kind]() : null;
 
 // api: { cue(kind, name, x, z) } opcjonalnie (dźwięki)
 export function createGtaMonsters(o) {

@@ -25,6 +25,8 @@ import * as DRV from '../core/drivelogic.js';
 import { buzz } from '../core/haptics.js';
 import { MOD, PERSONAL } from '../core/modstate.js';
 import { SAVE } from '../core/economy.js';
+import { discoverBeast } from '../core/bestiary.js';
+import { GTA_BEAST } from '../core/bestiarylogic.js';
 import { safeName } from '../core/netguard.js';
 import * as GU from '../core/gunlogic.js';
 import * as RO from '../core/runoverlogic.js';
@@ -686,7 +688,11 @@ function monCue(id, st, x, z, prev) {
 }
 function monFxTick(dt) {
     if (!S.monfx || !S.mon) return;
+    camera.getWorldPosition(_p);
     for (const v of S.mon.list) {
+        // Bestiariusz: potwór zostaje odkryty, gdy naprawdę go spotkasz (stalker w 30 m, bossowie w 45 m); wynik pamiętany w S.monDisc, żeby nie czytać zapisu co klatkę
+        const bid = GTA_BEAST[v.id]; S.monDisc = S.monDisc || new Set();
+        if (bid && !S.monDisc.has(bid) && Math.hypot(_p.x - v.x, _p.z - v.z) < (v.id === 'stalker' ? 30 : 45)) { S.monDisc.add(bid); discoverBeast(bid); }
         const key = v.id + '#' + v.n;
         if (!S.monSeen.has(key)) { S.monSeen.add(key); if (v.id === 'collector') toast('The Collector walks the streets. Shoot it, but never turn your back.', '#ffb040'); else if (v.id === 'warden') toast('Something stirs at the end of the pier...', '#40ffe0'); }
         if (v.st === 'dead') monReward(v);
