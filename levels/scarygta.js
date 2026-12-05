@@ -319,7 +319,7 @@ function buildProps(geo, mat, R) {
     const inOld = (x, z) => x <= OLD_X && z >= -70;   // obszar, który dawniej obsługiwały pętle poniżej
     const put = (x, z, alongZ, Rn, isNew) => { if (isNew === 2 ? n2 >= P2_CARS : (isNew ? nNew >= NEW_CARS : n >= 60)) return; if (vSpots.some(s => Math.hypot(s.x - x, s.z - z) < 6)) { Rn(); Rn(); Rn(); return; } dummy.position.set(x, 0, z); dummy.rotation.set(0, alongZ ? 0 : Math.PI / 2, (Rn() - 0.5) * 0.04); dummy.updateMatrix(); const idx = n + nNew + n2; carI.setMatrixAt(idx, dummy.matrix); col.setHSL(Rn(), 0.55, 0.28 + Rn() * 0.2); carI.setColorAt(idx, col); if (isNew === 2) n2++; else if (isNew) nNew++; else n++; addStaticBody(x, 0.7, z, new CANNON.Box(new CANNON.Vec3(alongZ ? 1.0 : 2.15, 0.7, alongZ ? 2.15 : 1.0)), carI, false); };
     // dawne miasto: dokładnie jak przed rozbudową (pięć ulic N-S, dwie ulice W-E, bulwar do x = 150)
-    const vxOld = AI2.STREET_V().slice(1, 6), hzOld = AI2.STREET_H().slice(5, 7);
+    const vxOld = AI2.STREET_V().slice(1, 6), hzOld = AI2.STREET_H().slice(8, 10);
     for (const x of vxOld) for (let z = -75 + 10; z < CI.BLV[0] - 6; z += 23) if (R() < 0.55) put(x + (R() < 0.5 ? -4.2 : 4.2), z + R() * 6, true, R, false);
     for (const z of hzOld) for (let x = CI.X0 + 12; x < 160 - 10; x += 27) if (R() < 0.45) put(x + R() * 6, z + (R() < 0.5 ? -4.2 : 4.2), false, R, false);
     for (let x = CI.X0 + 14; x < 160 - 10; x += 21) if (R() < 0.6) put(x, CI.BLV[0] + 3 + (R() < 0.5 ? 0 : 12), false, R, false);
@@ -348,7 +348,7 @@ function buildProps(geo, mat, R) {
     for (const ch of C.cityChunks()) if (ch.role === 'park' && !C.isP2Block(ch.i, ch.j)) { const b = C.blockRect(ch.i, ch.j); for (let q = 0; q < 7; q++) putP(b.x0 + 3 + R2() * (C.CITY.BLOCK - 6), b.z0 + 3 + R2() * (C.CITY.BLOCK - 6), R2, true); }
     // druga rozbudowa: palmy wzdłuż bulwaru i plaży dalej na wschód (od x = 396) oraz w parkach nowych kolumn i wierszy; farmy dostają kilka drzew na skraju pola
     for (let x = CI.X0 + 6 + 9 * 53; x < CI.X1 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R3, 2); putP(x + 4, CI.BLV[1] - 1.2, R3, 2); }
-    for (let x = CI.X0 + 8 + 12 * 20; x < CI.X1 - 4; x += 12) putP(x + R3() * 3, CI.BEACH_Z + 2 + R3() * 4, R3, 2);
+    for (let x = CI.X0 + 8 + 12 * 39; x < CI.X1 - 4; x += 12) putP(x + R3() * 3, CI.BEACH_Z + 2 + R3() * 4, R3, 2);
     for (const ch of C.cityChunks()) if (C.isP2Block(ch.i, ch.j) && (ch.role === 'park' || ch.role === 'farm')) { const b = C.blockRect(ch.i, ch.j); for (let q = 0; q < (ch.role === 'park' ? 7 : 3); q++) putP(b.x0 + 3 + R3() * (C.CITY.BLOCK - 6), b.z0 + 3 + R3() * (C.CITY.BLOCK - 6), R3, 2); }
     palmI.count = m + mNew + m2; palmI.instanceMatrix.needsUpdate = true; L.root.add(palmI);
 }
