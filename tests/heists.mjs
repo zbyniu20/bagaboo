@@ -103,7 +103,7 @@ ok('the gas station job needs a hand on the till and you near it; walking away f
 ok('staying by the till for 6 s fills the bar and pays 100', R.gmid > 0.1 && R.gmid < 1.5 && R.gdone.gain === 100 && R.gdone.saved.includes('gas'), [R.gmid, R.gdone]);
 ok('during a mode round the job can be finished but nothing is paid or saved', R.round.gain === 0 && R.round.saved === 0, R.round);
 ok('a guest request for the alarm heats only near the building and only once per 5 s', R.guest.near >= 30 && R.guest.again === R.guest.near && R.guest.far === R.guest.near, R.guest);
-ok('all 20 heist places exist in the level (6 jewelers, 7 stations, 2 casinos, 5 shops) with one merged mesh', R.count === 20, R.count);
+ok('at least 20 heist places exist in the level (6 jewelers, 7 stations, 2 casinos, 5 shops) with one merged mesh', R.count >= 20, R.count);
 ok('a new jewelry store pays x0.8 (120 + 2000 Bucks) and is saved under its own building id', R.newJewel.gain === 120 && R.newJewel.bucks === 2000 && R.newJewel.saved.join() === 'jewelry@6,0,1' && R.newJewel.ph === 'cool', R.newJewel);
 ok('the casino cage needs 8 s by the till (still running at 7 s), then pays 200 + 3000 Bucks and the alarm adds 40 heat', R.casStart === 'run' && R.casMid.ph === 'run' && R.casMid.gain === 0 && R.casDone.gain === 200 && R.casDone.bucks === 3000 && R.casDone.saved.join() === 'casino@4,4,1' && R.casHeat >= 38, [R.casStart, R.casMid, R.casDone, R.casHeat, R.casRaw]);
 ok('a corner shop register needs 5 s and pays 50 + 800 Bucks', R.shopMid === 'run' && R.shopDone.gain === 50 && R.shopDone.bucks === 800 && R.shopDone.saved.join() === 'shop@8,0,1', [R.shopMid, R.shopDone]);

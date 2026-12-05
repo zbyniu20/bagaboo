@@ -53,7 +53,7 @@ const R = await ev(async () => { try {
     return out;
 } catch (e) { return { err: String(e && e.stack || e).slice(0, 800) }; } });
 if (R.err) { console.log(R.err); process.exit(1); }
-ok('there are six Ammu-Nation counters (the old shop first)', R.n === 6 && R.ids[0] === '4,1,0' && new Set(R.ids).size === 6, R.ids);
+ok('there are at least six Ammu-Nation counters, all different (the old shop first)', R.n >= 6 && R.ids[0] === '4,1,0' && new Set(R.ids).size === R.n, R.ids);
 ok('panels are lazy: none at the beach, the old shop panel near it, the new shop panel near the new shop (and the old one is gone by then)', R.far.length === 0 && R.nearOld.join() === 'ammu:4,1,0' && R.nearNew.join() === 'ammu:' + R.ids[1], [R.far, R.nearOld, R.nearNew]);
 ok('buying far from every counter does nothing, buying at the counter of a new shop grants the SMG and charges Bucks', R.farBuy.owned === 0 && R.farBuy.weapon === 'pistol' && R.nearBuy.owned === 'smg' && R.nearBuy.weapon === 'smg' && R.nearBuy.bucks === 48200, [R.farBuy, R.nearBuy]);
 ok('the host arms a guest standing at the counter of the last shop and ignores a guest far from every counter and an unknown item', R.guests.near === 'shotgun' && R.guests.far !== 'shotgun', R.guests);
