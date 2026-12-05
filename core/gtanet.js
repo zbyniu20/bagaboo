@@ -4,6 +4,7 @@
 // Testy: tests/logic.mjs (blok "Scary GTA, etap 3a").
 // ==========================================
 import * as AMU from './ammulogic.js';
+import * as HST from './gtaheists.js';
 import { CITY } from './citylayout.js';
 import { cleanDrive, isCar } from './vehiclelogic.js';
 export const GN = { HZ: 8, MAX_COPS: 10, MAX_BAGS: 6, MAX_PLAYERS: 10, HEAD_TO_BODY: 0.6, SPEED_TAU: 0.3, TAKE_R: 3.6, TAKE_DY: 2.8, BUST_PROTECT: 5, SHOUT_GAP: 3, HOST_LOST: 1.5, MODES: ['patrol', 'investigate', 'chase', 'search'] };
@@ -66,6 +67,7 @@ export function cleanRequest(m, bagIds) {
     if (m.k === 'take') return typeof m.b === 'string' && bagIds.includes(m.b) ? { k: 'take', b: m.b } : null;
     if (m.k === 'ev' && m.kind === 'board') return typeof m.car === 'string' && isCar(m.car) ? { k: 'ev', kind: 'board', car: m.car } : null;
     if (m.k === 'ev' && m.kind === 'drive') { const d = cleanDrive(m); return d ? { k: 'ev', kind: 'drive', car: d.car, route: d.route } : null; }
+    if (m.k === 'ev' && m.kind === 'heist') { if (m.id === undefined) return { k: 'ev', kind: 'heist' }; return HST.parseId(m.id) ? { k: 'ev', kind: 'heist', id: m.id } : null; }   // napad: id budynku musi być znane (host sprawdza jeszcze odległość od niego)
     if (m.k === 'ev' && m.kind === 'arm') return AMU.isItem(m.item) ? { k: 'ev', kind: 'arm', item: m.item } : null;   // sklep AMMU-NATION: host sprawdza odległość od lady i odnowienie
     if (m.k === 'ev') return ['shout', 'ride', 'spray', 'alarm', 'heist', 'gun', 'dis', 'power', 'deliver', 'dismount'].includes(m.kind) ? { k: 'ev', kind: m.kind } : null;
     if (m.k === 'gbust') return { k: 'gbust' };

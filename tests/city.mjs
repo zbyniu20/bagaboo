@@ -33,7 +33,7 @@ await page.waitForTimeout(6000);
 const shot = async (name, x, y, z, yaw) => { if (!SP) return; await ev(async ([x, y, z, yaw]) => { const PL = await import('./core/player.js'), D = await import('./core/desktop.js'); PL.setPlayerPosition(x, y, z); D.setDesktopFacing(yaw); }, [x, y, z, yaw]); await page.waitForTimeout(1800); await page.screenshot({ path: SP + '/city_' + name + '.png', timeout: 120000 }); };
 const info = () => ev(async () => { const G = await import('./levels/scarygta.js'), E = await import('./core/engine.js'), P = await import('./core/player.js'); return Object.assign({}, G.debugCity(), { level: E.L.levelId, y: +P.playerBody.position.y.toFixed(2), z: +P.playerBody.position.z.toFixed(1), ms: +(+E.L.moveScale).toFixed(3), maxZ: E.L.bounds.maxZ, ball: !!E.L.ballBounds, calls: E.renderer ? 0 : 0 }); });
 const s0 = await info();
-ok('the city builds: 12 chunks, 6 bags, lobby movement scale, bounds cover the whole 160 x 150 m map', s0 && s0.chunks === 12 && s0.bags === 6 && s0.ms === 1.15 && s0.maxZ > 70 && s0.ball && s0.level === 'scarygta' && s0.buildings > 30 && s0.cars > 10, s0);
+ok('the city builds: 84 chunks (12 x 7 blocks), 6 bags, lobby movement scale, bounds cover the whole 480 x 305 m map', s0 && s0.chunks === 84 && s0.bags === 6 && s0.ms === 1.15 && s0.maxZ > 70 && s0.ball && s0.level === 'scarygta' && s0.buildings > 30 && s0.cars > 10, s0);
 await shot('spawn', 0, 1.2, 56, Math.PI);
 await shot('street', -10, 1.2, 20, 0);
 await shot('street2', 10, 1.2, -20, 1.57);
@@ -44,7 +44,7 @@ const vis = await ev(async () => { const G = await import('./levels/scarygta.js'
 ok('chunks far from the player are hidden (fewer than all are drawn)', vis.a < vis.all && vis.b < vis.all && vis.a > 0 && vis.b > 0, vis);
 // torba: ciężar łupu
 const bag = await ev(async () => { const G = await import('./levels/scarygta.js'), E = await import('./core/engine.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const a = G.debugTakeBag('jewelry'), again = G.debugTakeBag('jewelry'); await w(600); return { a, again, got: G.debugCity().got, ms: +(+E.L.moveScale).toFixed(3) }; });
-ok('taking a bag works once and slows the player by 8% (1.15 -> 1.058)', bag.a === true && bag.again === false && bag.got === 1 && Math.abs(bag.ms - 1.058) < 0.002, bag);
+ok('taking a bag works once and does not slow the player (the old 8% load penalty was removed: pace stays 1.15)', bag.a === true && bag.again === false && bag.got === 1 && Math.abs(bag.ms - 1.15) < 0.002, bag);
 // gracz na dachu przez rusztowanie kasyna nie jest teleportowany (granice sięgają wysoko)
 await shot('roof', 0, 1.2, -60, Math.PI);
 ok('no page errors', errors.length === 0, errors);

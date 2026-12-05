@@ -8,7 +8,7 @@
 // Kierowca liczy auto LOKALNIE (bez opóźnienia wejścia), host tylko waliduje i przekazuje pozę (`cleanPose`, `poseOk`), a inni klienci interpolują (`blendPose`).
 // Testy: tests/logic.mjs (blok "jazda"), w przeglądarce tests/drive.mjs.
 // ==========================================
-import { RIDE, kindOf } from './vehiclelogic.js';
+import { RIDE, kindOf, FREE_CARS } from './vehiclelogic.js';
 // Limity JAZDY SWOBODNEJ skradzionym autem (kierowca steruje sam, więc to inne limity niż w scenariuszowych przejazdach po szynach, RIDE, gdzie pasażer stoi na pace): prędkość 10 m/s, przyspieszenie 3,5, hamowanie 5, przyspieszenie boczne 4,5 m/s^2.
 // Szybciej i zwrotniej niż wcześniej (7 / 2 / 3 / 2), bo auto było ociężałe; nie sprawdzano komfortu w VR przy tych liczbach. Żadne auto z SPECS nie przekracza tych limitów (test).
 export const CAR = { VMAX: 10, REV_MAX: 3.5, ACC: 3.5, BRAKE: 5, ALAT: 4.5 };
@@ -33,7 +33,14 @@ export const SPECS = {
     sedan: { L: 2.7, STEER_MAX: 0.66, STEER_RATE: 2.1, CIRCLES: [1.3, 0, -1.3], R: 1.0, BED_BACK: 0.9, DOOR: { SIDE: 1.05, FWD: 0.3, R: 0.6 }, DECK: 0.9, CAB: cab(1.8, 0.5, 1.58, -0.7, 0.9, 1.0, 'trunk', 2.1, -2.1), DRIVER: { fwd: 0.3, side: 0.4, eye: 1.3 }, SEAT: [{ back: -0.3, side: -0.4 }, { back: 0.4, side: 0.4 }, { back: 0.4, side: -0.4 }] },
     sport: { L: 2.5, STEER_MAX: 0.7, STEER_RATE: 2.3, STEER_BACK: 3.2, CIRCLES: [1.2, 0, -1.2], R: 0.95, BED_BACK: 0.7, DOOR: { SIDE: 1.05, FWD: 0.25, R: 0.6 }, DECK: 0.7, CAB: cab(1.8, 0.38, 1.3, -0.3, 0.85, 0.8, 'trunk', 2.0, -1.95), DRIVER: { fwd: 0.25, side: 0.4, eye: 1.15 }, SEAT: [{ back: -0.25, side: -0.4 }] },
     van: { L: 3.0, VMAX: 8.5, STEER_MAX: 0.55, STEER_RATE: 1.7, CIRCLES: [1.5, 0, -1.5], R: 1.1, BED_BACK: 1.0, DOOR: { SIDE: 1.1, FWD: 1.0, R: 0.6 }, DECK: 1.0, CAB: cab(1.9, 0.6, 1.98, 0.3, 1.6, 1.25, 'van', 2.4, -2.4), DRIVER: { fwd: 1.0, side: 0.42, eye: 1.42 }, SEAT: [{ back: -1.0, side: -0.42 }] },
-    jeep: { L: 2.4, STEER_MAX: 0.7, STEER_RATE: 2.2, STEER_BACK: 3.2, CIRCLES: [1.1, 0, -1.1], R: 1.0, BED_BACK: 0.8, DOOR: { SIDE: 1.05, FWD: 0.4, R: 0.6 }, DECK: 1.0, CAB: cab(1.8, 0.62, 1.95, -0.9, 0.9, 1.2, 'open', 1.9, -1.9), DRIVER: { fwd: 0.4, side: 0.4, eye: 1.42 }, SEAT: [{ back: -0.4, side: -0.4 }, { back: 0.5, side: 0.4 }, { back: 0.5, side: -0.4 }] }
+    jeep: { L: 2.4, STEER_MAX: 0.7, STEER_RATE: 2.2, STEER_BACK: 3.2, CIRCLES: [1.1, 0, -1.1], R: 1.0, BED_BACK: 0.8, DOOR: { SIDE: 1.05, FWD: 0.4, R: 0.6 }, DECK: 1.0, CAB: cab(1.8, 0.62, 1.95, -0.9, 0.9, 1.2, 'open', 1.9, -1.9), DRIVER: { fwd: 0.4, side: 0.4, eye: 1.42 }, SEAT: [{ back: -0.4, side: -0.4 }, { back: 0.5, side: 0.4 }, { back: 0.5, side: -0.4 }] },
+    // NOWE rodzaje (Faza 2B), wszystkie w limitach CAR (test pilnuje): taxi (limuzyna miejska ze znakiem na dachu), coupe (niski, zwrotny), truck (ciężarówka dostawcza z pokładem, wolna i ciężka),
+    // cross (motocykl terenowy, odkryty), quad (czterokołowiec, odkryty, miejsce z tyłu)
+    taxi: { L: 2.8, VMAX: 9, ACC: 3.2, STEER_MAX: 0.64, STEER_RATE: 2.0, CIRCLES: [1.3, 0, -1.3], R: 1.0, BED_BACK: 0.9, DOOR: { SIDE: 1.05, FWD: 0.3, R: 0.6 }, DECK: 0.9, CAB: cab(1.8, 0.5, 1.62, -0.7, 0.9, 1.0, 'trunk', 2.1, -2.1), DRIVER: { fwd: 0.3, side: 0.4, eye: 1.3 }, SEAT: [{ back: -0.3, side: -0.4 }, { back: 0.4, side: 0.4 }, { back: 0.4, side: -0.4 }] },
+    coupe: { L: 2.6, STEER_MAX: 0.72, STEER_RATE: 2.4, STEER_BACK: 3.3, CIRCLES: [1.25, 0, -1.25], R: 0.95, BED_BACK: 0.7, DOOR: { SIDE: 1.05, FWD: 0.2, R: 0.6 }, DECK: 0.65, CAB: cab(1.75, 0.36, 1.22, -0.25, 0.9, 0.76, 'trunk', 2.1, -2.05), DRIVER: { fwd: 0.2, side: 0.4, eye: 1.1 }, SEAT: [{ back: -0.2, side: -0.4 }] },
+    truck: { L: 4.4, VMAX: 6.5, ACC: 2.2, ALAT: 3.0, STEER_MAX: 0.45, STEER_RATE: 1.2, CIRCLES: [2.3, 0, -2.3], R: 1.2, BED_BACK: 1.8, DOOR: { SIDE: 1.3, FWD: 2.6, R: 0.6 }, DECK: 1.1, CAB: cab(2.2, 0.85, 2.3, 2.0, 3.6, 1.5, 'deck', 3.6, -3.8), DRIVER: { fwd: 2.6, side: 0.55, eye: 1.62 }, SEAT: [{ back: -2.6, side: -0.55 }, { back: -2.6, side: 0 }] },
+    cross: { L: 1.5, VMAX: 9.5, STEER_MAX: 0.72, STEER_RATE: 2.8, STEER_BACK: 3.8, CIRCLES: [0.65, -0.65], R: 0.5, BED_BACK: 0.3, DOOR: { SIDE: 0.6, FWD: -0.1, R: 0.55 }, RUN_AHEAD: 1.1, RUN_R: 0.75, DECK: 0.5, OPEN: true, DRIVER: { fwd: -0.1, side: 0, eye: 1.55 }, SEAT: [] },
+    quad: { L: 1.8, VMAX: 8, ACC: 3, STEER_MAX: 0.75, STEER_RATE: 2.5, STEER_BACK: 3.4, CIRCLES: [0.8, -0.8], R: 0.8, BED_BACK: 0.5, DOOR: { SIDE: 0.85, FWD: 0, R: 0.6 }, RUN_AHEAD: 1.4, RUN_R: 0.9, DECK: 0.55, OPEN: true, DRIVER: { fwd: 0.1, side: 0, eye: 1.45 }, SEAT: [{ back: 0.65, side: 0 }] }
 };
 for (const k of Object.keys(SPECS)) {
     SPECS[k] = Object.assign({}, DRIVE, { DECK: RIDE.BED_Y, SEAT: [] }, SPECS[k]); SPECS[k].SEATS = SPECS[k].SEAT.length;
@@ -176,11 +183,12 @@ export function blendPose(cur, target, dt) {
     const k = 1 - Math.exp(-DRIVE.POSE_RATE * clamp(dt, 0, 0.2)); let dy = target.yaw - cur.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     return { x: cur.x + (target.x - cur.x) * k, z: cur.z + (target.z - cur.z) * k, yaw: cur.yaw + dy * k, v: cur.v + (target.v - cur.v) * k };
 }
-// Migawka swobodnych aut od hosta: [[auto, kierowca albo null, x, z, yaw, v], ...] -> [{ car, driver, pose }]; tylko znane auta (known: funkcja, zbiór albo tablica), jedna pozycja na auto, poza przez cleanPose, najwyżej 8 wpisów
+// Migawka swobodnych aut od hosta: [[auto, kierowca albo null, x, z, yaw, v], ...] -> [{ car, driver, pose }]; tylko znane auta (known: funkcja, zbiór albo tablica), jedna pozycja na auto, poza przez cleanPose, najwyżej MAX_FREE wpisów
+export const MAX_FREE = 64;   // najwięcej wpisów w migawce swobodnych aut (aut do kradzieży jest ok. 48; wpis ma 8 pól, więc najwyżej kilka kB)
 export function cleanFree(a, known) {
     if (!Array.isArray(a)) return [];
     const has = typeof known === 'function' ? known : (known instanceof Set ? (id) => known.has(id) : (id) => Array.isArray(known) && known.includes(id)), out = [], seen = new Set();
-    for (const e of a.slice(0, 24)) {
+    for (const e of a.slice(0, MAX_FREE)) {
         if (!Array.isArray(e) || typeof e[0] !== 'string' || !has(e[0]) || seen.has(e[0])) continue;
         const p = cleanPose({ car: e[0], x: e[2], z: e[3], yaw: e[4], v: e[5] }); if (!p) continue;
         const drv = typeof e[1] === 'string' ? e[1].replace(/[^\w:.-]/g, '').slice(0, 48) : '';
@@ -188,4 +196,22 @@ export function cleanFree(a, known) {
         seen.add(e[0]); out.push({ car: p.car, driver: drv || null, pass: pass, hp: fin(e[7]) ? clamp(e[7], 0, 100) : 100, pose: { x: p.x, z: p.z, yaw: p.yaw, v: p.v } });
     }
     return out;
+}
+// Kontrola miejsc parkowania aut do kradzieży (test): żadne auto nie stoi w bryle (okręgi + 0,3 m, drzwi i ciało też nie), jest w granicach miasta, co najmniej 5,5 m od obiektów świata (points: [{ x, z }]),
+// co najmniej 12 m od innego auta i da się z niego wyjechać (prosty przejazd 7 m do przodu albo do tyłu bez wejścia w bryłę).
+export function parkingProblems(boxes, bounds, points) {
+    const bad = [], hit = (c, bx, m) => Math.hypot(c.x - Math.min(bx.x1, Math.max(bx.x0, c.x)), c.z - Math.min(bx.z1, Math.max(bx.z0, c.z))) < c.r + m;
+    for (const fc of FREE_CARS) {
+        const q = specOf(fc.kind), car = { x: fc.park.x, z: fc.park.z, yaw: fc.park.yaw };
+        if (!SPECS[fc.kind]) { bad.push(fc.id + ': unknown kind ' + fc.kind); continue; }
+        if (circles(car, q).some(c => boxes.some(bx => hit(c, bx, 0.3)))) bad.push(fc.id + ' stands inside a building');
+        const d = doorPoint(car, q), b = bodyPos(car, q);
+        if (boxes.some(bx => d.x > bx.x0 - 0.6 && d.x < bx.x1 + 0.6 && d.z > bx.z0 - 0.6 && d.z < bx.z1 + 0.6) || boxes.some(bx => b.x > bx.x0 - 0.3 && b.x < bx.x1 + 0.3 && b.z > bx.z0 - 0.3 && b.z < bx.z1 + 0.3)) bad.push(fc.id + ': the door or the seat is blocked');
+        if (!(fc.park.x > bounds.x0 + 3 && fc.park.x < bounds.x1 - 3 && fc.park.z > bounds.z0 + 3 && fc.park.z < bounds.z1 - 3)) bad.push(fc.id + ' is outside the city');
+        if (points.some(p => Math.hypot(p.x - fc.park.x, p.z - fc.park.z) < 5.5)) bad.push(fc.id + ' is too close to a world object');
+        if (FREE_CARS.some(o => o !== fc && Math.hypot(o.park.x - fc.park.x, o.park.z - fc.park.z) < 12)) bad.push(fc.id + ' is too close to another car');
+        const out = (dir) => { for (let t = 0.5; t <= 7; t += 0.5) { const c2 = { x: car.x + Math.sin(car.yaw) * dir * t, z: car.z + Math.cos(car.yaw) * dir * t, yaw: car.yaw }; if (circles(c2, q).some(c => boxes.some(bx => hit(c, bx, 0.1))) || c2.x < bounds.x0 + 2 || c2.x > bounds.x1 - 2 || c2.z < bounds.z0 + 2 || c2.z > bounds.z1 - 2) return false; } return true; };
+        if (!out(1) && !out(-1)) bad.push(fc.id + ' cannot drive out (blocked ahead and behind)');
+    }
+    return bad;
 }

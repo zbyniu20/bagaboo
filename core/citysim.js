@@ -65,9 +65,9 @@ export function createCitySim(o) {
         const dir = new THREE.Vector3(r.B[0] - r.A[0], r.B[1] - r.A[1], r.B[2] - r.A[2]), len = dir.length(), cable = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.02, 0.02, len, 5)), steel);
         cable.position.set((r.A[0] + r.B[0]) / 2, (r.A[1] + r.B[1]) / 2, (r.A[2] + r.B[2]) / 2); cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); L.root.add(cable);
         const h = new THREE.Group(); const bar = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8)), gold); bar.rotation.z = Math.PI / 2; bar.position.y = -0.2; h.add(bar); L.root.add(h);
-        const l = new THREE.PointLight(0xffc050, 12, 14, 2); l.position.set(r.A[0], r.A[1] - 1, r.A[2]); L.root.add(l);
+        if (!r.extra) { const l = new THREE.PointLight(0xffc050, 12, 14, 2); l.position.set(r.A[0], r.A[1] - 1, r.A[2]); L.root.add(l); }   // dodatkowe linie (wieże i dźwigi nowych dzielnic) bez światła: pula świateł i budżet rysowania
         const a1 = new THREE.Mesh(geo(new THREE.BoxGeometry(0.14, 2.4, 0.14)), steel); a1.position.set(r.A[0], r.A[1] - 1, r.A[2] - 0.8); L.root.add(a1);
-        G.rails.push({ r: r, st: Z.newZip(), h: h, pos: r.A.slice(), ret: 1, rides: 0 });
+        G.rails.push({ r: r, st: Z.newZip(), h: h, pos: r.A.slice(), ret: 1, rides: 0, objs: r.extra ? [cable, h, a1] : null });   // objs: elementy dodatkowych linii chowane poza zasięgiem (C.railNear)
     }
     // ----- API -----
     G.addEvent = (kind, x, z) => G.events.push({ kind: kind, x: x, z: z, t: 0 });
@@ -96,10 +96,11 @@ export function createCitySim(o) {
         return done;
     };
     G.despawn = (c) => { c.active = false; c.m.group.visible = false; c.cone.visible = false; };
-    const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s1 = new THREE.Vector3(1, 1, 1), _s0 = new THREE.Vector3(0, 0, 0), _c = new THREE.Color();
+    const _cw = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s1 = new THREE.Vector3(1, 1, 1), _s0 = new THREE.Vector3(0, 0, 0), _c = new THREE.Color();
     // wybiera dla każdego policjanta pełny model, sylwetkę albo nic (core/coplod.js) i ustawia siatkę sylwetek; wołane tuż przed syncCones, także u gościa (puppet)
     G.syncLod = () => {
-        const list = G.cops.map((c, i) => ({ i: i, d: c.active ? Math.hypot(c.bot.x - camera.position.x, c.bot.z - camera.position.z) : 1e9, active: c.active })), r = CL.pickLod(list, G.lodPrev);
+        camera.getWorldPosition(_cw);   // kamera jest dzieckiem platformy gracza: camera.position to pozycja lokalna (blisko zera), więc LOD liczy się ze świata (w dużym mieście policja daleko od początku układu była wyłączana)
+        const list = G.cops.map((c, i) => ({ i: i, d: c.active ? Math.hypot(c.bot.x - _cw.x, c.bot.z - _cw.z) : 1e9, active: c.active })), r = CL.pickLod(list, G.lodPrev);
         G.lodPrev = r.full; G.lodLast = r;
         G.cops.forEach((c, i) => {
             const full = r.full.has(i), far = r.far.has(i), b = c.bot; c.show = full ? 'full' : (far ? 'far' : 'off'); c.m.group.visible = c.active && full;
@@ -176,7 +177,7 @@ function update(G, dt, players, rand) {
         stepBot(b, dt, tx, tz, 0, speed, dcs.mode === 'chase');
         if (c.drop > 0) c.drop -= dt;   // SWAT zjeżdża z helikoptera: model opada z wysokości, a w tym czasie nie łapie
         c.m.group.position.set(b.x, b.y + Math.max(0, c.drop || 0) * 14, b.z); c.m.group.rotation.y = b.dir; c.cone.visible = true; c.cone.material.opacity = dcs.mode === 'chase' ? 0.16 : 0.1;
-        if (b.y < -3 || Math.abs(b.x) > 90 || b.z > 80) G.despawn(c);
+        if (b.y < -3 || b.x < C.CITY.X0 - 12 || b.x > C.CITY.X1 + 12 || b.z < C.CITY.Z0 - 12 || b.z > C.CITY.Z1 + 5) G.despawn(c);   // poza mapą (dawny limit |x| > 90 wycinałby policję we wschodnich dzielnicach)
         if (!(c.drop > 0.3)) for (const p of live) if (!p.riding && G.starsOf(p.id) > 0 && AI.caughtBy({ x: b.x, z: b.z, y: b.y }, p)) { out.busts.push({ id: p.id, reason: 'cop', x: p.x, z: p.z }); G.stat.caught++; G.resetCopsNear(p.x, p.z, 30); break; }
     }
     for (const id in G.extSeen) seenNow[id] = true; G.extSeen = {};   // widziany przez helikopter też odnawia ciepło
@@ -203,6 +204,11 @@ export function updateRails(G, dt, force) {
     let res = null;
     for (let i = 0; i < G.rails.length; i++) {
         const R = G.rails[i], r = R.r;
+        if (R.objs) {   // dodatkowa linia: poza zasięgiem (C.RAIL_VIS) nie jest rysowana ani liczona, o ile nikt jej nie używa
+            const vis = R.st.ph === 'ride' || force === i || C.railNear(r, playerBody.position.x, playerBody.position.z);
+            if (R.objs[0].visible !== vis) for (const o of R.objs) o.visible = vis;
+            if (!vis) continue;
+        }
         let near = force === i;
         if (!near && R.st.ph === 'idle' && R.st.cd <= 0) for (const h of [hands.L, hands.R]) { if (!h) continue; h.getWorldPosition(_w); if (Math.hypot(_w.x - r.A[0], _w.y - (r.A[1] - 0.2), _w.z - r.A[2]) < 0.55) near = true; }
         const s = Z.railStep(r, R.st, near, dt); R.st = s.st;

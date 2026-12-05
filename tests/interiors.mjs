@@ -39,7 +39,7 @@ const info = () => ev(async () => { const G = await import('./levels/scarygta.js
 const w = (ms) => page.waitForTimeout(ms);
 await ev(async () => { (await import('./levels/scarygta.js')).debugGtaNight('calm', 1e9); });
 const cityInfo = await ev(async () => { const G = await import('./levels/scarygta.js'); return { b: G.debugBuildings().filter(b => b.interior), boxes: G.debugBoxes() }; });
-ok('the city has four interiors (casino, motel, shop, warehouse) with doors, and the occluders come from the hollow walls', cityInfo.b.length === 4 && cityInfo.b.map(b => b.interior).sort().join() === 'casino,motel,shop,warehouse' && cityInfo.b.every(b => b.hollow && b.door) && cityInfo.boxes > 60, cityInfo);
+ok('the city has 21 interiors (casino, motel, shop, warehouse, ammu; the old five plus those of the new districts) with doors, and the occluders come from the hollow walls', cityInfo.b.length === 21 && [...new Set(cityInfo.b.map(b => b.interior))].sort().join() === 'ammu,casino,motel,shop,warehouse' && cityInfo.b.every(b => b.hollow && b.door) && cityInfo.boxes > 60, cityInfo);
 // wejście do każdego wnętrza przez drzwi
 const walkRes = await ev(async (list) => {
     const P = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms)), out = {};
@@ -55,7 +55,7 @@ const walkRes = await ev(async (list) => {
     }
     return out;
 }, cityInfo.b);
-ok('the player walks through the door into every interior and is not pushed out (more than 1.2 m deep, past the wall, on the floor)', Object.values(walkRes).length === 4 && Object.values(walkRes).every(v => v.depth > 1.2 && v.y < 2.5), walkRes);
+ok('the player walks through the door into every interior and is not pushed out (more than 1.2 m deep, past the wall, on the floor)', Object.values(walkRes).length === 5 && Object.values(walkRes).every(v => v.depth > 1.2 && v.y < 2.5), walkRes);
 // strzał z wnętrza przez drzwi trafia, przez ścianę nie
 const shotRes = await ev(async (list) => {
     const N = await import('./core/network.js'), G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), E = await import('./core/engine.js'), w = (ms) => new Promise(r => setTimeout(r, ms));

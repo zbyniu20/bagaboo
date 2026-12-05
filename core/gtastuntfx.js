@@ -37,7 +37,8 @@ export function createGtaStunts(o) {
         const r = markStunt(id); if (!r.isNew) return; G.done.add(id); G.log.push(id);
         const e = sp.find(q => q.id === id);
         toast('Stunt jump: ' + e.name + '! ' + r.state.done.length + '/' + X.DEFS.length + ' (+' + r.bones + ' Bagabucks)', '#7fff90'); SFX.bell && SFX.bell();
-        if (r.all) { unlockAchievement('gta_stunts'); toast('All stunt jumps landed! Stunt goggles unlocked.', '#ffd23a'); }
+        if (r.all) { unlockAchievement('gta_stunts'); toast('All five old-town stunt jumps landed! Stunt goggles unlocked.', '#ffd23a'); }
+        if (r.allNew) toast('All five tower stunt jumps landed! Bonus +' + X.STUNT.NEW_BONUS + ' Bagabucks.', '#ffd23a');   // nowy komplet: sama premia, bez nowego przedmiotu
     };
     function update(dt, c) {
         const grounded = c.grounded !== undefined ? c.grounded : isGrounded(), r = X.stuntStep(G.st, dt, { x: c.x, y: c.y, z: c.z, grounded: grounded }, sp);

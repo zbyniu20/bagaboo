@@ -1,10 +1,11 @@
 // ==========================================
-// POZIOM: SCARY GTA (nocne, neonowe miasto w stylu Florydy, 160 x 150 m, ok. 24 000 m^2 = 2x Maze). Układ w czystym core/citylayout.js (testy: tests/logic.mjs, tests/city.mjs).
+// POZIOM: SCARY GTA (nocne, neonowe miasto w stylu Florydy, 480 x 305 m, ok. 146 000 m^2 = 4x dawne 240 x 150 m; dawne miasto jest w południowo-zachodnim rogu). Układ w czystym core/citylayout.js (testy: tests/logic.mjs, tests/city.mjs).
 // Etap 1: miasto z chunków (kwartał = jedna scalona siatka, wyłączana poza CITY.VIS_R), neony, latarnie, samochody i palmy (instancje), marina z jachtem, plaża z pirsem,
 // sześć toreb łupu (jubiler, bank, kasyno na dachu, stacja benzynowa, wieża radiowa na szczycie, jacht) i wyjście łodzią z pirsu (drzwi EXIT, wymaga co najmniej jednej torby).
 // Ruch jak w lobby (L.moveScale = PACE), także z torbą. Kolejne etapy: policja i gwiazdki, online i strzelanie graczy, helikopter, nowy potwór.
 // ==========================================
-import { THREE, CANNON, L, scene, camera, renderer, addStaticBody } from '../core/engine.js';
+import { THREE, CANNON, L, scene, camera, renderer, addStaticBody, world } from '../core/engine.js';
+import { makeStaticSweep } from '../core/staticsweep.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { levelReward, diffOf, unlockAchievement, recordTime, addBones, dailyDate } from '../core/economy.js';
 import { getGta, setGta, earnBucks, getBucks, setArms, getArms } from '../core/gtastore.js';
@@ -39,6 +40,8 @@ import * as PU from '../core/punchlogic.js';
 import * as WP from '../core/gtaweapons.js';
 import { createGtaHeists } from '../core/gtaheistfx.js';
 import * as HS from '../core/gtaheists.js';
+import * as SH from '../core/gtashops.js';
+import { createLazyPanels } from '../core/gtalazy.js';
 import { createGtaEggs } from '../core/gtaeggfx.js';
 import { createGtaStunts } from '../core/gtastuntfx.js';
 import { createGtaMystery } from '../core/gtamysteryfx.js';
@@ -68,7 +71,8 @@ import * as CTm from '../core/gtacontracts.js';
 
 export const info = { id: 'scarygta', name: 'Scary GTA', spawn: [0, 1, 56] };   // = CITY.SPAWN (test w tests/logic.mjs pilnuje zgodności)
 const TILE = 8, NEON = [0xff2a9a, 0x20e0ff, 0xff8a20, 0xa050ff, 0x40ff80, 0xff3050];
-const ROLE_TINT = { downtown: [0.5, 0.58, 0.72], casino: [0.62, 0.42, 0.74], old: [0.74, 0.58, 0.46], motel: [0.78, 0.5, 0.56], industrial: [0.5, 0.52, 0.5], warehouse: [0.46, 0.5, 0.56], plaza: [0.6, 0.6, 0.55], marina: [0.5, 0.45, 0.38] };
+const ROLE_TINT = { downtown: [0.5, 0.58, 0.72], casino: [0.62, 0.42, 0.74], old: [0.74, 0.58, 0.46], motel: [0.78, 0.5, 0.56], industrial: [0.5, 0.52, 0.5], warehouse: [0.46, 0.5, 0.56], plaza: [0.6, 0.6, 0.55], marina: [0.5, 0.45, 0.38],
+    suburb: [0.76, 0.66, 0.55], mall: [0.66, 0.54, 0.78], docks: [0.46, 0.52, 0.54], park: [0.3, 0.52, 0.3] };   // nowe dzielnice: osiedle, centra handlowe, port towarowy, park (zielona podstawa)
 let S = null;
 const _p = new THREE.Vector3(), _d = new THREE.Vector3();
 
@@ -118,7 +122,9 @@ export function build() {
     L.bounds = { minX: CI.X0 + 0.6, maxX: CI.X1 - 0.6, minZ: CI.Z0 + 0.6, maxZ: CI.Z1 - 0.6, maxY: CI.MAX_H + 6 };
     L.ballBounds = { minX: CI.X0 + 0.3, maxX: CI.X1 - 0.3, minZ: CI.Z0 + 0.3, maxZ: CI.Z1 - 0.3, maxY: CI.MAX_H + 6 };   // piłki i torby nie są teleportowane do pokoju 30 x 30 (core/engine.js: containBall)
     scene.fog.density = 0.024;
-    S = { neonMeshes: [], nlights: [], lampMesh: null, geos: [], mats: [], texs: [], chunks: [], bags: [], got: 0, clock: 0, visT: 0, hudT: 0, leaving: false, buildings: C.cityWithInteriors(1337) };
+    S = { neonMeshes: [], nlights: [], lampMesh: null, cells: [], geos: [], mats: [], texs: [], chunks: [], bags: [], got: 0, clock: 0, visT: 0, hudT: 0, leaving: false, buildings: C.cityWithInteriors(1337) };
+    // około 800 statycznych brył miasta: domyślny SAP porównywał je ze sobą (1,35 ms na krok zamiast 0,17), więc w tym poziomie pary szuka się tylko dla ciał ruchomych (core/staticsweep.js); dispose przywraca SAP
+    S.prevBP = world.broadphase; world.broadphase = new (makeStaticSweep(CANNON))(world);
     const geo = (g) => { S.geos.push(g); return g; }, mat = (m) => { S.mats.push(m); return m; };
     const [wt, et] = windowTextures(); S.texs.push(wt, et);
     const facade = mat(new THREE.MeshStandardMaterial({ map: wt, emissiveMap: et, emissive: 0xffffff, emissiveIntensity: 1.1, vertexColors: true, roughness: 0.78, metalness: 0.08 }));
@@ -131,7 +137,7 @@ export function build() {
     const sea = new THREE.Mesh(geo(new THREE.PlaneGeometry(CI.X1 - CI.X0 + 60, CI.Z1 - CI.SEA_Z + 40)), mat(new THREE.MeshStandardMaterial({ color: 0x06121e, roughness: 0.12, metalness: 0.5 })));
     sea.rotation.x = -Math.PI / 2; sea.position.set((CI.X0 + CI.X1) / 2, -0.5, (CI.SEA_Z + CI.Z1 + 40) / 2); L.root.add(sea);
     addStaticBody((CI.X0 + CI.X1) / 2, -0.5, (CI.Z0 + CI.Z1) / 2, new CANNON.Box(new CANNON.Vec3((CI.X1 - CI.X0) / 2 + 2, 0.5, (CI.Z1 - CI.Z0) / 2 + 2)), ground, false);
-    for (const sx of [-1, 1]) { const w = (CI.X1 - CI.PIER.w / 2 - 0.5) / 2 + 0.2, cx = sx * (CI.PIER.w / 2 + w); addStaticBody(cx, 1.5, CI.SEA_Z + 0.5, new CANNON.Box(new CANNON.Vec3(w, 1.5, 0.3)), ground, false); }   // barierka od morza po obu stronach pirsu
+    for (const [xa, xb] of [[CI.X0 - 1, CI.PIER.x - CI.PIER.w / 2], [CI.PIER.x + CI.PIER.w / 2, CI.X1 + 1]]) addStaticBody((xa + xb) / 2, 1.5, CI.SEA_Z + 0.5, new CANNON.Box(new CANNON.Vec3((xb - xa) / 2, 1.5, 0.3)), ground, false);   // barierka od morza po obu stronach pirsu (na całej szerokości mapy)
     // ----- chunki: kwartały z budynkami, rusztowaniami, neonami i podstawą chodnika -----
     for (const ch of C.cityChunks()) {
         const geos = [], neon = [], blk = C.blockRect(ch.i, ch.j), rt = ROLE_TINT[ch.role];
@@ -177,11 +183,11 @@ export function build() {
         vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
         eggs: () => secretsInfo()
     } });
-    S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const b = S.buildings.find(q => q.name === id), c = b ? HS.centerOf(b) : null; S.sim.addHeat('me', HS.HEIST.HEAT[id]); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist' }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
-    S.shotSpot = WP.shotgunSpot(S.buildings); S.gunAsk = -9; S.sgCrate = null;
-    if (S.shotSpot) {   // skrzynia ze strzelbą w magazynie: jedna prosta bryła (+1 wywołanie rysowania), bez kolizji
-        const geo = new THREE.BoxGeometry(0.9, 0.45, 0.5), mat = new THREE.MeshStandardMaterial({ color: 0x4a3018, emissive: 0x401008, roughness: 0.8 }), m = new THREE.Mesh(geo, mat);
-        m.position.set(S.shotSpot.x, 0.23, S.shotSpot.z); m.rotation.y = 0.5; L.root.add(m); S.sgCrate = { m, geo, mat };
+    S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const sp = S.heists && S.heists.spots()[id], c = sp ? HS.centerOf(sp.b) : null; S.sim.addHeat('me', HS.payoutOf(id).heat); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist', id: id }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
+    S.shotSpots = WP.shotgunSpots(S.buildings); S.shotSpot = S.shotSpots[0] || null; S.gunAsk = -9; S.sgCrate = null;
+    if (S.shotSpots.length) {   // skrzynie ze strzelbą w KAŻDYM magazynie z wnętrzem: jedna scalona bryła (+1 wywołanie rysowania), bez kolizji
+        const gs = S.shotSpots.map(sp => new THREE.BoxGeometry(0.9, 0.45, 0.5).rotateY(0.5).translate(sp.x, 0.23, sp.z)), geo = mergeGeometries(gs), mat = new THREE.MeshStandardMaterial({ color: 0x4a3018, emissive: 0x401008, roughness: 0.8 }), m = new THREE.Mesh(geo, mat);
+        for (const g of gs) g.dispose(); L.root.add(m); S.sgCrate = { m, geo, mat };
     }
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
     const secApi = { night: () => S.nightPh, storm: () => !!S.wx && S.wx.state === 'storm' };
@@ -204,10 +210,17 @@ export function build() {
     toast('Steal the bags. Reach the pier. Walls are slippery: climb the scaffolds.', '#ff7ac8');
 }
 
-// ----- ulice: oznaczenia pasów (jedna siatka), latarnie (jedna siatka) -----
+// ----- ulice: oznaczenia pasów i latarnie (scalone w siatki po komórkach 96 m, żeby dalekie komórki znikały z renderu) -----
+const CELL = 96;
+function cellMeshes(parts, material, geo) {
+    const cells = new Map(), grp = new THREE.Group();
+    for (const g of parts) { g.computeBoundingBox(); const bb = g.boundingBox, key = Math.floor((bb.min.x + bb.max.x) / 2 / CELL) + ',' + Math.floor((bb.min.z + bb.max.z) / 2 / CELL); if (!cells.has(key)) cells.set(key, []); cells.get(key).push(g); }
+    for (const [key, list] of cells) { const [a, b] = key.split(',').map(Number), m = new THREE.Mesh(geo(mergeGeometries(list)), material); m.userData.cell = [(a + 0.5) * CELL, (b + 0.5) * CELL]; grp.add(m); S.cells.push(m); }
+    L.root.add(grp); return grp;
+}
 function buildStreets(geo, mat, R) {
     const CI = C.CITY, lines = [], lamps = [], lineMat = mat(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })), lampMat = mat(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-    const vx = Array.from({ length: CI.COLS - 1 }, (_, i) => i).map(i => C.blockRect(i, 0).x1 + CI.STREET / 2), hz = [0, 1].map(j => C.blockRect(0, j).z1 + CI.STREET / 2), bz = (CI.BLV[0] + CI.BLV[1]) / 2;
+    const vx = AI2.STREET_V().slice(1, -1), hz = AI2.STREET_H().slice(1, -1), bz = (CI.BLV[0] + CI.BLV[1]) / 2;   // ulice między kolumnami (11) i między wierszami kwartałów (6) plus bulwar
     const dash = (x, z, w, d) => add(lines, paint(new THREE.BoxGeometry(w, 0.02, d).translate(x, 0.04, z), 1.4, 1.2, 0.5));
     for (const x of vx) for (let z = CI.Z0 + 4; z < CI.BLV[0]; z += 6) dash(x, z, 0.2, 3);
     for (const z of hz.concat([bz])) for (let x = CI.X0 + 4; x < CI.X1 - 2; x += 6) dash(x, z, 3, 0.2);
@@ -215,8 +228,8 @@ function buildStreets(geo, mat, R) {
     const post = (x, z) => { add(lamps, paint(new THREE.CylinderGeometry(0.09, 0.11, 6.2, 6).translate(x, 3.1, z), 0.08, 0.08, 0.1)); add(lamps, paint(new THREE.BoxGeometry(0.7, 0.18, 0.4).translate(x, 6.25, z), 2, 1.6, 1)); };
     for (const x of vx) for (let z = CI.Z0 + 8; z < CI.BLV[0] - 4; z += 19) { post(x - 6.5, z); post(x + 6.5, z + 9); }
     for (const z of hz.concat([bz])) for (let x = CI.X0 + 10; x < CI.X1 - 6; x += 19) { post(x, z - 6.5); post(x + 9, z + 6.5); }
-    const lm = new THREE.Mesh(geo(mergeGeometries(lines)), lineMat); L.root.add(lm);
-    const pm = new THREE.Mesh(geo(mergeGeometries(lamps)), lampMat); L.root.add(pm); S.lampMesh = pm;
+    cellMeshes(lines, lineMat, geo);
+    S.lampMesh = cellMeshes(lamps, lampMat, geo);   // grupa komórek: applyLights gasi ją w blackoucie jednym przełącznikiem
 }
 // ----- pirs: deski, słupki, łódź na końcu -----
 function buildPier(geo, mat) {
@@ -244,25 +257,38 @@ function buildMarina(geo, mat) {
     const l = new THREE.PointLight(0x40ffb0, 12, 26, 2); l.position.set(Y.x, 6, Y.z); L.root.add(l);
 }
 // ----- rekwizyty: samochody (instancje + kolizje), palmy (instancje) -----
+// Dawne miasto (x do 150, z od -65) układa się TYMI SAMYMI losowaniami co przed rozbudową (ciąg R: pierwsze 60 aut i palmy w dawnych granicach), a nowe dzielnice dostają osobny generator R2 (nie przesuwa dawnego ciągu).
 function buildProps(geo, mat, R) {
-    const CI = C.CITY, cars = [], palms = [], vSpots = VL.VEHICLES.map(v => VL.startPoint(v.id)).concat(VL.FREE_CARS.map(v => v.park));   // zaparkowane auta nie stoją przy stanowiskach pojazdów ucieczki (ten sam ciąg losowy: 3 losowania)
+    const CI = C.CITY, OLD_X = 150, cars = [], palms = [], vSpots = VL.VEHICLES.map(v => VL.startPoint(v.id)).concat(VL.FREE_CARS.map(v => v.park)), R2 = rng(5151), NEW_CARS = 110, NEW_PALMS = 330;   // zaparkowane auta nie stoją przy stanowiskach pojazdów ucieczki (ten sam ciąg losowy: 3 losowania)
     const body = paint(new THREE.BoxGeometry(2, 0.7, 4.3).translate(0, 0.55, 0), 1, 1, 1), cab = paint(new THREE.BoxGeometry(1.7, 0.6, 2.2).translate(0, 1.15, -0.2), 0.45, 0.5, 0.55);
-    const carG = geo(mergeGeometries([body, cab])), carI = new THREE.InstancedMesh(carG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.6 })), 60);
-    let n = 0; const col = new THREE.Color(), dummy = new THREE.Object3D(), put = (x, z, alongZ) => { if (n >= 60) return; if (vSpots.some(s => Math.hypot(s.x - x, s.z - z) < 6)) { R(); R(); R(); return; } dummy.position.set(x, 0, z); dummy.rotation.set(0, alongZ ? 0 : Math.PI / 2, (R() - 0.5) * 0.04); dummy.updateMatrix(); carI.setMatrixAt(n, dummy.matrix); col.setHSL(R(), 0.55, 0.28 + R() * 0.2); carI.setColorAt(n, col); n++; addStaticBody(x, 0.7, z, new CANNON.Box(new CANNON.Vec3(alongZ ? 1.0 : 2.15, 0.7, alongZ ? 2.15 : 1.0)), carI, false); };
-    const vx = Array.from({ length: CI.COLS - 1 }, (_, i) => i).map(i => C.blockRect(i, 0).x1 + CI.STREET / 2), hz = [0, 1].map(j => C.blockRect(0, j).z1 + CI.STREET / 2);
-    for (const x of vx) for (let z = CI.Z0 + 10; z < CI.BLV[0] - 6; z += 23) if (R() < 0.55) put(x + (R() < 0.5 ? -4.2 : 4.2), z + R() * 6, true);
-    for (const z of hz) for (let x = CI.X0 + 12; x < CI.X1 - 10; x += 27) if (R() < 0.45) put(x + R() * 6, z + (R() < 0.5 ? -4.2 : 4.2), false);
-    for (let x = CI.X0 + 14; x < CI.X1 - 10; x += 21) if (R() < 0.6) put(x, CI.BLV[0] + 3 + (R() < 0.5 ? 0 : 12), false);
-    carI.count = n; carI.instanceMatrix.needsUpdate = true; if (carI.instanceColor) carI.instanceColor.needsUpdate = true; L.root.add(carI);
-    S.carCount = n;
+    const carG = geo(mergeGeometries([body, cab])), carI = new THREE.InstancedMesh(carG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.6 })), 60 + NEW_CARS);
+    let n = 0, nNew = 0; const col = new THREE.Color(), dummy = new THREE.Object3D();
+    const inOld = (x, z) => x <= OLD_X && z >= -70;   // obszar, który dawniej obsługiwały pętle poniżej
+    const put = (x, z, alongZ, Rn, isNew) => { if (isNew ? nNew >= NEW_CARS : n >= 60) return; if (vSpots.some(s => Math.hypot(s.x - x, s.z - z) < 6)) { Rn(); Rn(); Rn(); return; } dummy.position.set(x, 0, z); dummy.rotation.set(0, alongZ ? 0 : Math.PI / 2, (Rn() - 0.5) * 0.04); dummy.updateMatrix(); const idx = n + nNew; carI.setMatrixAt(idx, dummy.matrix); col.setHSL(Rn(), 0.55, 0.28 + Rn() * 0.2); carI.setColorAt(idx, col); if (isNew) nNew++; else n++; addStaticBody(x, 0.7, z, new CANNON.Box(new CANNON.Vec3(alongZ ? 1.0 : 2.15, 0.7, alongZ ? 2.15 : 1.0)), carI, false); };
+    // dawne miasto: dokładnie jak przed rozbudową (pięć ulic N-S, dwie ulice W-E, bulwar do x = 150)
+    const vxOld = AI2.STREET_V().slice(1, 6), hzOld = AI2.STREET_H().slice(5, 7);
+    for (const x of vxOld) for (let z = -75 + 10; z < CI.BLV[0] - 6; z += 23) if (R() < 0.55) put(x + (R() < 0.5 ? -4.2 : 4.2), z + R() * 6, true, R, false);
+    for (const z of hzOld) for (let x = CI.X0 + 12; x < 160 - 10; x += 27) if (R() < 0.45) put(x + R() * 6, z + (R() < 0.5 ? -4.2 : 4.2), false, R, false);
+    for (let x = CI.X0 + 14; x < 160 - 10; x += 21) if (R() < 0.6) put(x, CI.BLV[0] + 3 + (R() < 0.5 ? 0 : 12), false, R, false);
+    // nowe dzielnice: wszystkie ulice poza dawnym obszarem, ruchome auta (gtacrowd) jeżdżą po tych samych ulicach
+    const vx = AI2.STREET_V().slice(1, -1), hz = AI2.STREET_H().slice(1, -1);
+    for (const x of vx) for (let z = CI.Z0 + 10; z < CI.BLV[0] - 6; z += 23) if (R2() < 0.4) { const px = x + (R2() < 0.5 ? -4.2 : 4.2), pz = z + R2() * 6; if (!inOld(px, pz)) put(px, pz, true, R2, true); }
+    for (const z of hz) for (let x = CI.X0 + 12; x < CI.X1 - 10; x += 27) if (R2() < 0.35) { const px = x + R2() * 6, pz = z + (R2() < 0.5 ? -4.2 : 4.2); if (!inOld(px, pz)) put(px, pz, false, R2, true); }
+    for (let x = CI.X0 + 14; x < CI.X1 - 10; x += 21) if (R2() < 0.4) { const pz = CI.BLV[0] + 3 + (R2() < 0.5 ? 0 : 12); if (!inOld(x, pz)) put(x, pz, false, R2, true); }
+    carI.count = n + nNew; carI.instanceMatrix.needsUpdate = true; if (carI.instanceColor) carI.instanceColor.needsUpdate = true; L.root.add(carI);
+    S.carCount = n + nNew;
     const trunk = paint(new THREE.CylinderGeometry(0.12, 0.2, 5, 6).translate(0, 2.5, 0), 0.32, 0.22, 0.12), fr = [trunk];
     for (let k = 0; k < 6; k++) { const f = paint(new THREE.BoxGeometry(2.6, 0.05, 0.55).translate(1.3, 0, 0), 0.08, 0.35, 0.12); f.rotateZ(-0.35); f.rotateY(k * Math.PI / 3); f.translate(0, 5, 0); fr.push(f); }
-    const palmG = geo(mergeGeometries(fr)), palmI = new THREE.InstancedMesh(palmG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })), 120);
-    let m = 0; const putP = (x, z) => { if (m >= 120) return; dummy.position.set(x, 0, z); dummy.rotation.set(0, R() * 6.28, 0); const s = 0.8 + R() * 0.5; dummy.scale.set(s, s, s); dummy.updateMatrix(); palmI.setMatrixAt(m++, dummy.matrix); dummy.scale.set(1, 1, 1); };
-    for (let x = CI.X0 + 6; x < CI.X1 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2); putP(x + 4, CI.BLV[1] - 1.2); }
-    for (let x = CI.X0 + 8; x < CI.X1 - 4; x += 12) putP(x + R() * 3, CI.BEACH_Z + 2 + R() * 4);
-    const pz = C.blockRect(1, 2); for (const [x, z] of [[pz.x0 + 3, pz.z0 + 3], [pz.x1 - 3, pz.z0 + 3], [pz.x0 + 3, pz.z1 - 3], [pz.x1 - 3, pz.z1 - 3]]) putP(x, z);
-    palmI.count = m; palmI.instanceMatrix.needsUpdate = true; L.root.add(palmI);
+    const palmG = geo(mergeGeometries(fr)), palmI = new THREE.InstancedMesh(palmG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })), 120 + NEW_PALMS);
+    let m = 0, mNew = 0; const putP = (x, z, Rn, isNew) => { if (isNew ? mNew >= NEW_PALMS : m >= 120) return; dummy.position.set(x, 0, z); dummy.rotation.set(0, Rn() * 6.28, 0); const sc = 0.8 + Rn() * 0.5; dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); palmI.setMatrixAt(isNew ? m + mNew++ : m++, dummy.matrix); dummy.scale.set(1, 1, 1); };
+    for (let x = CI.X0 + 6; x < 160 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R, false); putP(x + 4, CI.BLV[1] - 1.2, R, false); }
+    for (let x = CI.X0 + 8; x < 160 - 4; x += 12) putP(x + R() * 3, CI.BEACH_Z + 2 + R() * 4, R, false);
+    const pz = C.blockRect(1, 2); for (const [x, z] of [[pz.x0 + 3, pz.z0 + 3], [pz.x1 - 3, pz.z0 + 3], [pz.x0 + 3, pz.z1 - 3], [pz.x1 - 3, pz.z1 - 3]]) putP(x, z, R, false);
+    // nowe dzielnice: palmy wzdłuż bulwaru i plaży na całej szerokości oraz w parkach
+    for (let x = CI.X0 + 6 + 9 * 26; x < CI.X1 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R2, true); putP(x + 4, CI.BLV[1] - 1.2, R2, true); }
+    for (let x = CI.X0 + 8 + 12 * 19; x < CI.X1 - 4; x += 12) putP(x + R2() * 3, CI.BEACH_Z + 2 + R2() * 4, R2, true);
+    for (const ch of C.cityChunks()) if (ch.role === 'park') { const b = C.blockRect(ch.i, ch.j); for (let q = 0; q < 7; q++) putP(b.x0 + 3 + R2() * (C.CITY.BLOCK - 6), b.z0 + 3 + R2() * (C.CITY.BLOCK - 6), R2, true); }
+    palmI.count = m + mNew; palmI.instanceMatrix.needsUpdate = true; L.root.add(palmI);
 }
 // ----- torby łupu: worek, pierścień i słup światła widoczny z daleka -----
 function buildBags(geo, mat) {
@@ -327,7 +353,8 @@ export function update(dt, t, ctx) {
     S.weather.update(S.wx, WX.weatherStep(S.wx, dt), dt);
     camera.getWorldDirection(_d); S.gx.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), yaw: Math.atan2(_d.x, _d.z), pitchDown: Math.asin(Math.max(-1, Math.min(1, -_d.y))) });
     S.heists.update(dt, S.clock);
-    if (S.shotSpot && S.busted < 0 && S.clock - S.gunAsk > 2 && touching(S.shotSpot.x, S.shotSpot.y, S.shotSpot.z, WP.SHOTGUN.TOUCH)) { S.gunAsk = S.clock; if (isAuth()) hostGun('me', headOf('me')); else send({ k: 'ev', kind: 'gun' }); }
+    { const hh = headOf('me'); if (hh && S.lazy) S.lazy.update(dt, hh.x, hh.z); }   // panele Ammu-Nation tylko z bliska (core/gtalazy.js)
+    if (S.shotSpots.length && S.busted < 0 && S.clock - S.gunAsk > 2 && S.shotSpots.some(sp => touching(sp.x, sp.y, sp.z, WP.SHOTGUN.TOUCH))) { S.gunAsk = S.clock; if (isAuth()) hostGun('me', headOf('me')); else send({ k: 'ev', kind: 'gun' }); }
     S.eggs.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), dx: _d.x, dy: _d.y, dz: _d.z, mic: SFX.voiceSpeaking && SFX.voiceSpeaking() ? 0 : (SFX.micLevel ? SFX.micLevel() : 0) });
     S.bb.update(dt);
     S.life.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dz: _d.z });
@@ -342,7 +369,8 @@ export function update(dt, t, ctx) {
     if (S.busted >= 0) { S.busted += dt; netStep(dt, p, 0); S.heliV.update(S.heli, dt); if (S.busted > 4.5) respawn(); S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.3; drawHud(p); } return; }
     L.moveScale = PACE;   // ruch jak w lobby także z torbą (wcześniej ciężar łupu zabierał 8%)
     S.visT -= dt;
-    if (S.visT <= 0) { S.visT = 0.3; camera.getWorldPosition(_p); for (const c of S.chunks) c.g.visible = Math.hypot(_p.x - c.c[0], _p.z - c.c[1]) < C.CITY.VIS_R + 20; }   // chunki poza zasięgiem znikają z renderu
+    // worek, supeł i pierścień toreb toną w mgle już od ok. 130 m (wiązka-latarnia ma fog: false i zostaje): na dużej mapie to 3 wywołania rysowania na torbę
+    if (S.visT <= 0) { S.visT = 0.3; camera.getWorldPosition(_p); for (const c of S.chunks) c.g.visible = Math.hypot(_p.x - c.c[0], _p.z - c.c[1]) < C.CITY.VIS_R + 20; for (const b of S.bags) { const far = Math.hypot(_p.x - b.ox, _p.z - b.oz) > 130; for (let q = 0; q < 3; q++) if (b.g.children[q]) b.g.children[q].visible = !far; } for (const m of S.cells) m.visible = Math.hypot(_p.x - m.userData.cell[0], _p.z - m.userData.cell[1]) < C.CITY.VIS_R + 20 + CELL * 0.75; }   // chunki i komórki ulic poza zasięgiem znikają z renderu
     for (const b of S.bags) {
         if (b.got) continue;
         b.g.rotation.y = t * 1.4; b.g.position.y = b.y + Math.sin(t * 2 + b.x) * 0.07;
@@ -918,24 +946,24 @@ export const debugWeather = () => S ? { state: S.wx.state, rain: +S.wx.rain.toFi
 export const debugWx = (state, flash) => { if (!S) return; if (state) { S.wx.state = state; S.wx.hold = 1e6; } if (flash) { S.wx.flash = WX.WX.FLASH; S.weather.pending.push(0.1); S.weather.bolts++; } };
 // ---------- AMMU-NATION I GRANATY (core/ammulogic.js): sklep za Bucks, broń i granaty przyznaje HOST, klient płaci lokalnie ----------
 function buildAmmu() {
-    S.ammuSpot = null; S.ammuMsg = 'Pick a weapon. Step up to the counter.'; S.armAt = -99; S.ammuT = null;
-    const b = S.buildings.find(q => q.name === 'ammu'); if (!b) return;
-    const t = C.CITY.WALL_T, wx = b.x1 - t - 0.05, cz = (b.z0 + b.z1) / 2; S.ammuSpot = { x: b.x1 - t - 2.6, z: cz };
-    S.ammuT = new Terminal((tm) => {
-        tm.background(); tm.header('AMMU-NATION', AM.money(getBucks()), OK_COL);
-        const arms = getArms(), ids = AM.ITEM_IDS;
-        ids.forEach((id, i) => { const it = AM.AMMU.ITEMS[id], own = it.kind === 'weapon' && arms.owned.includes(id); tm.btn('a' + id, 24, 76 + i * 62, 380, 54, (own ? 'EQUIP ' : '') + it.name + '  ' + AM.money(own ? it.refill : it.price), () => armBuy(id), { size: 24, active: own }); tm.text(it.blurb, 420, 104 + i * 62, 18, AMBER_DIM, 'left'); });
-        tm.text(S.ammuMsg, 24, 346, 20, AMBER, 'left'); tm.text('Grenades: ' + arms.gren + ' in pocket', 24, 376, 20, '#9aff60', 'left');
-        tm.scanlines();
-    }, 640, 420);
-    const scr = S.ammuT.createMesh(1.7, 1.115); scr.position.set(wx, 1.7, cz); scr.rotation.y = -Math.PI / 2; L.root.add(scr); S.ammuT.dirty = true;
+    S.ammuSpots = SH.ammuSpots(S.buildings); S.ammuSpot = S.ammuSpots[0] || null; S.ammuMsg = 'Pick a weapon. Step up to the counter.'; S.armAt = -99; S.ammuT = null; S.lazy = createLazyPanels();
+    for (const sp of S.ammuSpots) S.lazy.add({ key: 'ammu:' + sp.id, x: sp.panel.x, z: sp.panel.z, make: () => {   // lada w każdym sklepie, ale panel (Terminal) powstaje tylko, gdy gracz jest blisko
+        const tm = new Terminal((tm) => {
+            tm.background(); tm.header('AMMU-NATION', AM.money(getBucks()), OK_COL);
+            const arms = getArms(), ids = AM.ITEM_IDS;
+            ids.forEach((id, i) => { const it = AM.AMMU.ITEMS[id], own = it.kind === 'weapon' && arms.owned.includes(id); tm.btn('a' + id, 24, 76 + i * 62, 380, 54, (own ? 'EQUIP ' : '') + it.name + '  ' + AM.money(own ? it.refill : it.price), () => armBuy(id), { size: 24, active: own }); tm.text(it.blurb, 420, 104 + i * 62, 18, AMBER_DIM, 'left'); });
+            tm.text(S.ammuMsg, 24, 346, 20, AMBER, 'left'); tm.text('Grenades: ' + arms.gren + ' in pocket', 24, 376, 20, '#9aff60', 'left');
+            tm.scanlines();
+        }, 640, 420);
+        const scr = tm.createMesh(1.7, 1.115); scr.position.set(sp.panel.x, sp.panel.y, sp.panel.z); scr.rotation.y = sp.panel.rot; tm.dirty = true; S.ammuT = tm; return tm;
+    } });
 }
-function ammuSay(t) { S.ammuMsg = t; if (S.ammuT) S.ammuT.dirty = true; }
+function ammuSay(t) { S.ammuMsg = t; if (S.lazy) S.lazy.dirtyAll(); }
 // Zakup: klient sprawdza odległość i odnowienie, płaci lokalnie (portfel jest lokalny) i prosi hosta o przyznanie przedmiotu; host sprawdza odległość z WŁASNEGO widoku głowy gracza
 function armBuy(id) {
-    if (!S || !S.ammuSpot || S.busted >= 0) return;
-    camera.getWorldPosition(_p);
-    if (Math.hypot(_p.x - S.ammuSpot.x, _p.z - S.ammuSpot.z) > AM.AMMU.REACH) { ammuSay('Step closer to the counter.'); return; }
+    if (!S || !S.ammuSpots || !S.ammuSpots.length || S.busted >= 0) return;
+    camera.getWorldPosition(_p); const nr = SH.nearestOf(S.ammuSpots, _p.x, _p.z);   // najbliższa lada ze wszystkich sklepów
+    if (!nr || nr.d > AM.AMMU.REACH) { ammuSay('Step closer to the counter.'); return; }
     const wait = AM.AMMU.COOLDOWN - (S.clock - S.armAt); if (wait > 0) { ammuSay('Wait ' + Math.ceil(wait) + ' s.'); return; }
     const r = AM.buyItem(getArms(), getBucks(), id);
     if (!r.ok) { ammuSay(r.reason === 'poor' ? 'Not enough Bucks.' : r.reason === 'full' ? 'Pockets full.' : 'Not available.'); return; }
@@ -944,8 +972,8 @@ function armBuy(id) {
     ammuSay((r.reason === 'refill' ? 'Re-armed: ' : 'Bought: ') + AM.AMMU.ITEMS[id].name + ' (-' + AM.money(r.paid) + ')'); buzz('both', 0.4, 60);
 }
 function hostArm(id, item, head) {
-    if (!S.ammuSpot) return; const st = S.gunS[id] || (S.gunS[id] = GU.newShooter());
-    if (!AM.claimCheck(st.gunAt, item, head, S.ammuSpot, S.clock, st.deadUntil).ok) return;
+    if (!S.ammuSpots || !S.ammuSpots.length) return; const st = S.gunS[id] || (S.gunS[id] = GU.newShooter()), nr = SH.nearestOf(S.ammuSpots, head && head.x, head && head.z); if (!nr) return;   // lada NAJBLIŻSZEGO sklepu, odległość z widoku hosta
+    if (!AM.claimCheck(st.gunAt, item, head, nr.spot, S.clock, st.deadUntil).ok) return;
     const it = AM.AMMU.ITEMS[item]; if (it.kind === 'gren') st.gren = Math.min(AM.AMMU.GREN_MAX, (st.gren || 0) + it.qty); else GU.grantWeapon(st, item, S.clock);
     st.gunAt = S.clock; if (id === 'me' && it.kind !== 'gren') toast(it.name.toUpperCase() + '! ' + st.shells + ' rounds.', '#ffb060');
 }
@@ -1009,8 +1037,8 @@ function grenTick(dt) {
 }
 // Host (albo solo): podniesienie skrzyni ze strzelbą, tylko z bliska (z WŁASNEGO widoku głowy gracza) i raz na minutę; broń przyznaje i trzyma host, goście dostają liczbę naboi w migawce (`sg`)
 function hostGun(id, head) {
-    if (!S.shotSpot) return; const st = S.gunS[id] || (S.gunS[id] = GU.newShooter());
-    if (!GU.pickupCheck(st, head, S.shotSpot, S.clock, WP.SHOTGUN.REACH, WP.SHOTGUN.COOLDOWN).ok) return;
+    if (!S.shotSpots || !S.shotSpots.length) return; const st = S.gunS[id] || (S.gunS[id] = GU.newShooter()), nr = SH.nearestOf(S.shotSpots, head && head.x, head && head.z); if (!nr) return;   // odległość liczy się od NAJBLIŻSZEJ skrzyni z widoku hosta
+    if (!GU.pickupCheck(st, head, nr.spot, S.clock, WP.SHOTGUN.REACH, WP.SHOTGUN.COOLDOWN).ok) return;
     GU.grantShotgun(st, S.clock); if (id === 'me') toast('SHOTGUN! 8 shells. Hold the trigger hand like a pistol.', '#ffb060');
 }
 function hostExtra(g, kind, rq) {
@@ -1020,10 +1048,10 @@ function hostExtra(g, kind, rq) {
     if (kind === 'drive') { if (rq.route === 'drive') hostFree(g.id, rq.car, g.head); else hostDrive(g.id, rq.car, rq.route, g.head); return; }
     if (kind === 'dismount') { S.fleet = VL.endDriveBy(S.fleet, g.id); S.vehs.releaseDriver(g.id); S.vehs.removePass(g.id); return; }
     if (kind === 'deliver') { modeDeliver(g.id, S.bags.filter(b => b.holder === g.id).length); return; }
-    const near = (pts, r) => pts.some(q => Math.hypot(g.head.x - q.x, g.head.z - q.z) < r), id = g.id, bank = S.buildings.find(b => b.name === 'bank'), ps = X.powerSpot();
+    const near = (pts, r) => pts.some(q => Math.hypot(g.head.x - q.x, g.head.z - q.z) < r), id = g.id, bank = S.buildings.filter(b => b.name === 'bank' && b.hollow), ps = X.powerSpot();
     if (kind === 'spray' && near(X.SPRAY.SPOTS, X.SPRAY.R + 3) && (S.sprayAt[id] || 0) <= S.clock) { S.sprayAt[id] = S.clock + 60; S.sim.heats[id] = { v: 0, seenT: 99 }; }
-    else if (kind === 'alarm' && bank && near([{ x: (bank.x0 + bank.x1) / 2, z: (bank.z0 + bank.z1) / 2 }], 20) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT); }
-    else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const hb = HS.HEIST.IDS.map(n => S.buildings.find(q => q.name === n)).filter(Boolean).find(q => near([HS.centerOf(q)], HS.HEIST.ALARM_R)); if (hb) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.HEIST.HEAT[hb.name]); S.sim.addEvent('alarm', HS.centerOf(hb).x, HS.centerOf(hb).z); } }
+    else if (kind === 'alarm' && bank.some(bk => near([{ x: (bk.x0 + bk.x1) / 2, z: (bk.z0 + bk.z1) / 2 }], 20)) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT); }
+    else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const all = S.heists ? HS.heistList(S.heists.spots()) : [], pick = rq.id ? all.filter(q => q.id === rq.id) : all, hb = pick.find(q => near([HS.centerOf(q.b)], HS.HEIST.ALARM_R)); if (hb) { const hc = HS.centerOf(hb.b); S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.payoutOf(hb.id).heat); S.sim.addEvent('alarm', hc.x, hc.z); } }   // napad: id z żądania sprawdzone przez cleanRequest, odległość 20 m z widoku hosta
     else if (kind === 'dis' && near(C.SAFEHOUSES, X.DISGUISE.R + 3)) { S.disUntil[id] = S.clock + X.DISGUISE.FOR; }
     else if (kind === 'power' && near([ps], 4) && S.powerLeft <= 0 && S.powerCd <= S.clock) { S.powerCd = S.clock + X.POWER.COOLDOWN + X.POWER.DARK_FOR; powerZone(X.POWER.DARK_FOR); S.powerOn = true; applyLights(); }
 }
@@ -1035,7 +1063,9 @@ export const debugDriveInput = (gas, brake, steer) => { if (S) S.dbgIn = gas ===
 export const debugStartFree = (carId, who) => S ? hostFree(who || 'me', carId, who && who !== 'me' ? null : (camera.getWorldPosition(_p), { x: _p.x, z: _p.z })) : false;
 export const debugPunch = (hand) => { if (!S || !S.punch) return null; S.punch.hands = hand ? [hand] : []; if (hand && S.life) { const k = S.life.punch(hand); if (k) S.punch.hits++; return !!k; } return null; };   // test: uderzenie z podanej dłoni
 export const debugArm = (id) => { if (!S) return null; armBuy(id); return { arms: getArms(), bucks: getBucks(), weapon: S.gunS.me.weapon, shells: S.gunS.me.shells, gren: S.gunS.me.gren, msg: S.ammuMsg }; };
-export const debugAmmu = () => S ? { spot: S.ammuSpot, bucks: getBucks(), arms: getArms(), gr: S.gr ? { thrown: S.gr.thrown, blasts: S.gr.blasts, live: S.gr.live.length } : null } : null;
+export const debugLazy = (x, z) => { if (!S) return null; if (x !== undefined) { if (S.lazy) S.lazy.update(0, x, z, true); if (S.gx && S.gx.lazyNow) S.gx.lazyNow(x, z); } return { ammu: S.lazy ? S.lazy.active() : [], gx: S.gx ? S.gx.debug().lazy : [], spots: (S.ammuSpots || []).map(a => ({ id: a.id, x: a.x, z: a.z, panel: a.panel })) }; };   // test (tests/ammus.mjs): wymusza leniwe panele dla pozycji
+export const debugShotSpots = () => S ? (S.shotSpots || []).map(q => ({ id: q.id, x: q.x, y: q.y, z: q.z })) : null;
+export const debugAmmu = () => S ? { spot: S.ammuSpot, spots: (S.ammuSpots || []).length, bucks: getBucks(), arms: getArms(), gr: S.gr ? { thrown: S.gr.thrown, blasts: S.gr.blasts, live: S.gr.live.length } : null } : null;
 export const debugThrow = () => { if (S) throwGrenade(); return S && S.gr ? S.gr.thrown : null; };
 export const debugRequestFree = (carId) => { if (S) requestFree(carId); };   // test: dotknięcie drzwi kierowcy (prośba o kradzież, host rozstrzyga)
 export const debugRequestBoard = (carId) => { if (S) requestBoard(carId); };   // test: dotknięcie miejsca pasażera
@@ -1086,7 +1116,7 @@ export const debugHeists = () => S && S.heists ? S.heists.debug() : null;   // t
 export const debugHeistStep = (n, dt) => { if (!S || !S.heists) return null; for (let i = 0; i < n; i++) { S.clock += dt; S.heists.update(dt, S.clock); } return S.heists.debug(); };
 export const debugHeistSpots = () => S && S.heists ? S.heists.spots() : null;
 export const debugEggStep = (n, dt, c) => { if (!S || !S.eggs) return null; for (let i = 0; i < n; i++) S.eggs.update(dt, c); return S.eggs.debug(); };   // test: krokuje jajka deterministycznie z podanym wejściem (x, y, z, speed, dx, dy, dz, mic, stars, ride, night)
-export const debugGtaKey = (k) => { if (S && S.gx && S.gx.press) S.gx.press(k); };
+export const debugGtaKey = (k, bank) => { if (S && S.gx && S.gx.press) S.gx.press(k, bank); };   // test: klawisz sejfu (opcjonalnie konkretnego banku)
 export const debugHeli = () => S ? { mode: S.heli.mode, y: +S.heli.y.toFixed(1), x: +S.heli.x.toFixed(1), z: +S.heli.z.toFixed(1), eye: S.eyeOnMe, vis: S.heliV.root.visible, lx: +S.heli.lx.toFixed(1), lz: +S.heli.lz.toFixed(1) } : null;
 export const debugGun = () => S ? { mesh: S.gunMesh ? { pistol: S.gunMesh.g.visible, sg: S.gunMesh.sg.visible } : null, weapon: S.gunS.me.weapon, shells: S.gunS.me.shells, spot: S.shotSpot ? { x: S.shotSpot.x, y: S.shotSpot.y, z: S.shotSpot.z } : null, hp: S.gunS.me.hp, ammo: S.gunS.me.ammo, mode: S.mode, shooters: Object.keys(S.gunS), feed: S.feed.map(f => f.s), hurt: S.hurtT } : null;
 export const debugShoot = (id, o, d) => { if (S) hostShot(id, { o, d }, false); };   // test: strzał jakby oddał go gracz `id` (host sprawdza jak dla prawdziwego)
@@ -1094,6 +1124,7 @@ export function debugRide(i) { if (S) S.forceRail = i; }
 export function debugSpawnCop(x, z) { if (!S) return false; const c = S.sim.cops.find(q => !q.active); if (!c) return false; S.sim.spawnCop(c, AI2.nearestNode(S.sim.graph, x, z)); c.bot.x = x; c.bot.z = z; return true; }
 export function debugTakeBag(id) { const b = S && S.bags.find(q => q.id === id && !q.got); if (!b) return false; giveBag(b, 'me'); return true; }
 export function dispose() {
+    if (S && S.prevBP) { const bp = world.broadphase; world.removeEventListener('addBody', bp._addBodyHandler); world.removeEventListener('removeBody', bp._removeBodyHandler); world.broadphase = S.prevBP; S.prevBP.setWorld(world); }   // z powrotem domyślny SAP (odpina nasłuchiwacze broadphase poziomu)
     N.onLevelMsg(null); L.onTrigger = null;
     if (S && S.heliV) S.heliV.dispose();
     if (S && S.weather) S.weather.dispose();
@@ -1115,7 +1146,7 @@ export function dispose() {
     if (S && S.mterm) { const i = terminals.indexOf(S.mterm); if (i >= 0) terminals.splice(i, 1); S.mterm.tex.dispose(); }
     if (S && S.sgCrate) { S.sgCrate.m.removeFromParent(); S.sgCrate.geo.dispose(); S.sgCrate.mat.dispose(); S.sgCrate = null; }
     if (S && S.gr) { for (const q of S.gr.pool) { q.g.removeFromParent(); q.b.removeFromParent(); } for (const g of S.gr.geos) g.dispose(); for (const m of S.gr.mats) m.dispose(); S.gr = null; }
-    if (S && S.ammuT) { const i = terminals.indexOf(S.ammuT); if (i >= 0) terminals.splice(i, 1); S.ammuT.tex.dispose(); }
+    if (S && S.lazy) { S.lazy.dispose(); S.lazy = null; S.ammuT = null; }
     if (S && S.gunMesh) { S.gunMesh.g.removeFromParent(); S.gunMesh.sg.removeFromParent(); S.gunMesh.smg.removeFromParent(); S.gunMesh.rifle.removeFromParent(); for (const g of S.gunMesh.geos) g.dispose(); for (const m of S.gunMesh.mats) m.dispose(); }
     if (S) for (const f of S.fx) { f.l.geometry.dispose(); f.l.material.dispose(); }
     if (S) { S.sim.dispose(); S.scare.dispose(); S.hud.dispose(); for (const g of S.geos) g.dispose(); for (const m of S.mats) m.dispose(); for (const x of S.texs) x.dispose(); }
