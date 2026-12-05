@@ -430,6 +430,7 @@ export const ACHIEVEMENTS = [
     { id: 'nm_catacombs', name: 'Bone collector', desc: 'Escape The Catacombs on Nightmare', reward: ['hat', 'skullcrown'], rewardName: 'Skull crown' },
     { id: 'nm_room000', name: 'Inmate 000', desc: 'Escape Room 000 on Nightmare', reward: ['hat', 'prisoncap'], rewardName: 'Prisoner cap' },
     { id: 'nm_mine', name: 'Deep digger', desc: 'Escape The Mine on Nightmare', reward: ['hat', 'minerhelmet'], rewardName: 'Miner helmet' },
+    { id: 'nm_metro', name: 'Last train', desc: 'Escape the Flooded Metro on Nightmare', reward: ['hat', 'metrolamp'], rewardName: 'Metro lamp helmet' },
     { id: 'nm_biolab', name: 'Specimen zero', desc: 'Escape the LAB on Nightmare', reward: ['glasses', 'labgoggles'], rewardName: 'Lab goggles' },
     { id: 'nm_scarygta', name: 'Ghost in the city', desc: 'Leave Scary GTA with a bag on Nightmare', reward: ['glasses', 'neonshades'], rewardName: 'Neon shades' },
     { id: 'gta_boss', name: 'Night collector', desc: 'Defeat The Collector, the boss of the Scary GTA night', reward: ['hat', 'bosscrown'], rewardName: 'Collector crown' },
