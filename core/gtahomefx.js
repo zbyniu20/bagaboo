@@ -2,10 +2,10 @@
 // SCARY GTA: WŁASNA KRYJÓWKA, CZĘŚĆ 3D I INTERAKCJE (reguły w czystym core/gtahome.js; testy: tests/gtahome.mjs, tests/logic.mjs blok "kryjówka GTA").
 // (1) PANELE ZAKUPU (Terminal) przy wejściu każdej nieruchomości: leniwe (core/gtalazy.js: powstają bliżej niż LAZY.ON m, znikają dalej niż LAZY.OFF m), więc nie kosztują wywołań rysowania z daleka.
 // (2) MEBLE właściciela: JEDNA scalona siatka (+1 wywołanie rysowania), bez kolizji (dekoracja), powstaje przy głowie bliżej niż LAZY.ON m i znika dalej niż LAZY.OFF m; przebudowa po zmianie poziomu.
-// (3) GARAŻ: auta przypisane do garażu mają lokalnie nadpisane miejsce parkowania (`setParkOverride`), ale TYLKO gdy klient jest autorytetem (solo albo host: host sprawdza kradzież względem swojego miejsca parkowania);
+// (3) GARAŻ: auta przypisane do garaży WSZYSTKICH graczy z listy `homes()` mają lokalnie nadpisane miejsce parkowania (`setParkOverride`; każdy klient liczy to samo z tej samej listy: `garageMap`);
 //     własne auto ma od początku wybitą szybę i start z garażu nie jest kradzieżą (bez alarmu: `owns`, patrz hostFree).
 // (4) UKRYCIE: `hidden(p)` mówi, że gracz jest głęboko we własnej kryjówce (hak `homeHide` w citysim.js). (5) ODRODZENIE: `spawn()` to kandydat dla `pickSafehouse`.
-// Wszystko LOKALNE: host i inni gracze o niczym nie wiedzą, nic nie idzie przez sieć, nic nie daje Bucks (zakup to wydatek).
+// Zakup lokalny; kryjówkę gościa host poznaje przez `ev home` (patrz core/gtahome.js, sekcja SIEĆ), nic nie daje Bucks (zakup to wydatek).
 // ==========================================
 import { THREE, L } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -17,10 +17,10 @@ import * as VL from './vehiclelogic.js';
 import { getHome, buyHome, setHomeCar, getBucks } from './gtastore.js';
 import { money } from './ammulogic.js';
 
-// api: { head() -> { x, y, z } | null, isAuth() -> bool, cars() -> lista aut z core/vehicles.js, toast(tekst, kolor), buzz() }
+// api: { head() -> { x, y, z } | null, homes() -> lista kryjówek wszystkich graczy (host: rozstrzygnięta lista, gość: `hm` z migawki), cars() -> lista aut z core/vehicles.js, toast(tekst, kolor), buzz() }
 export function createGtaHome({ buildings, api }) {
     const spots = HM.homeSpots(buildings), panels = createLazyPanels();
-    let msg = '', furn = null, furnKey = '', t = 0, applied = [];
+    let homesKey = '', msg = '', furn = null, furnKey = '', t = 0, applied = [];
     const say = (s) => { msg = s; panels.dirtyAll(); };
     const spotOf = (id) => spots.find(s => s.id === id) || null;
     const carName = (id) => (id ? VL.carName(id) : '-');
@@ -28,13 +28,14 @@ export function createGtaHome({ buildings, api }) {
 
     // ----- garaż -----
     function sync() {
-        const home = getHome(), want = {}, auth = api.isAuth(), sp = home.level > 0 ? spotOf(home.id) : null;
-        if (auth && sp) HM.ownCars(home).forEach((id, i) => { want[id] = sp.garage[id === home.car ? 0 : 1]; });
+        const home = getHome(), map = HM.garageMap(buildings, api.homes()), want = {};
+        for (const id of Object.keys(map)) want[id] = map[id].pose;
         for (const id of applied) if (!want[id]) VL.setParkOverride(id, null);
         for (const id of Object.keys(want)) VL.setParkOverride(id, want[id]);
         applied = Object.keys(want);
-        for (const id of applied) { const c = api.cars().find(q => q.id === id); if (c && c.pane && !c.broken && !c.free) { c.broken = true; c.pane.visible = false; } }   // własne auto: szyba od początku wybita
+        for (const id of HM.ownCars(home)) { if (!map[id] || map[id].id !== home.id) continue; const c = api.cars().find(q => q.id === id); if (c && c.pane && !c.broken && !c.free) { c.broken = true; c.pane.visible = false; } }   // własne auto: szyba od początku wybita
     }
+    const ownsBy = (home, carId) => { const h = HM.normalizeHome(home), m = HM.garageMap(buildings, api.homes())[carId]; return !!m && h.level > 0 && m.id === h.id && HM.ownCars(h).includes(carId); };
     // ----- meble -----
     function freeFurn() { if (!furn) return; furn.removeFromParent(); furn.geometry.dispose(); furn.material.dispose(); furn = null; furnKey = ''; }
     function buildFurn(home) {
@@ -54,6 +55,7 @@ export function createGtaHome({ buildings, api }) {
     }
     // ----- panel zakupu -----
     function buy(sp, level) {
+        if (HM.takenByOther(api.homes(), sp.id, getHome())) { say('Taken by another player.'); return; }
         const r = buyHome(sp.id, level);
         if (!r.ok) { say(r.reason === 'poor' ? 'Not enough Bucks.' : r.reason === 'moved' ? 'You already own a place elsewhere.' : 'Not available.'); return; }
         say('Bought: ' + HM.levelInfo(level).name + ' (-' + money(r.paid) + ')'); api.toast(HM.levelInfo(level).name + ' is yours. You respawn here and the police lose you inside.', '#9ad0ff'); api.buzz(); sync(); furnTick(api.head());
@@ -68,7 +70,8 @@ export function createGtaHome({ buildings, api }) {
     function draw(tm, sp) {
         tm.background(); const home = getHome(), offer = HM.offerFor(home, sp.id, getBucks());
         tm.header(offer.kind === 'own' ? 'YOUR PLACE' : offer.kind === 'sale' ? 'FOR SALE' : 'SOLD', money(getBucks()), OK_COL);
-        if (offer.kind === 'sale') {
+        if (offer.kind === 'sale' && HM.takenByOther(api.homes(), sp.id, home)) { tm.text('TAKEN', 24, 120, 30, AMBER, 'left'); tm.text('Another player owns this place.', 24, 168, 22, AMBER_DIM, 'left'); }
+        else if (offer.kind === 'sale') {
             offer.options.forEach((o, i) => { tm.btn('b' + o.level, 24, 80 + i * 70, 380, 60, o.name + '  ' + money(o.price), () => buy(sp, o.level), { size: 26, disabled: !o.enabled }); tm.text(o.furniture + ' furniture, garage for ' + o.cars + (o.cars > 1 ? ' cars' : ' car'), 420, 110 + i * 70, 17, AMBER_DIM, 'left'); });
             tm.text('Respawn here. Hide from the police inside.', 24, 310, 18, AMBER, 'left');
         } else if (offer.kind === 'other') {
@@ -79,7 +82,7 @@ export function createGtaHome({ buildings, api }) {
             for (let s = 1; s <= offer.slots; s++) { tm.btn('c' + s, 24, 120 + (s - 1) * 62, 380, 54, 'PARK NEAREST CAR HERE', () => assign(sp, s), { size: 22 }); tm.text('Garage ' + s + ': ' + carName(offer.cars[s - 1]), 420, 148 + (s - 1) * 62, 19, AMBER_DIM, 'left'); }
             if (offer.upgrade) { const u = offer.upgrade; tm.btn('up', 24, 250, 380, 54, 'UPGRADE ' + u.name + '  ' + money(u.price), () => buy(sp, u.level), { size: 20, disabled: !u.enabled }); }
         }
-        tm.text(msg || (api.isAuth() ? '' : 'Garage works in solo or when you host.'), 24, 346, 19, AMBER, 'left'); tm.scanlines();
+        tm.text(msg, 24, 346, 19, AMBER, 'left'); tm.scanlines();
     }
     for (const sp of spots) panels.add({ key: 'home:' + sp.id, x: sp.panel.x, z: sp.panel.z, make: () => {
         const tm = new Terminal((q) => draw(q, sp), 640, 420), scr = tm.createMesh(sp.panel.w, sp.panel.h); scr.position.set(sp.panel.x, sp.panel.y, sp.panel.z); scr.rotation.y = sp.panel.rot; tm.dirty = true; return tm;
@@ -88,11 +91,12 @@ export function createGtaHome({ buildings, api }) {
     return {
         update(dt) {
             const head = api.head(); if (head) { panels.update(dt, head.x, head.z); }
-            t -= dt; if (t <= 0) { t = 0.25; furnTick(head); sync(); }
+            t -= dt; if (t <= 0) { t = 0.25; const k = JSON.stringify(api.homes()); if (k !== homesKey) { homesKey = k; panels.dirtyAll(); } furnTick(head); sync(); }
         },
         hidden: (p) => HM.homeHidden(buildings, getHome(), p),
         spawn: () => HM.spawnOf(buildings, getHome()),
-        owns: (carId) => HM.ownCars(getHome()).includes(carId),
+        owns: (carId) => ownsBy(getHome(), carId),
+        ownsBy: ownsBy,
         sync: sync,
         // test: wymusza leniwe panele i meble dla pozycji
         lazyNow(x, z) { panels.update(0, x, z, true); furnTick({ x: x, z: z }); },

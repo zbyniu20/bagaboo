@@ -4,8 +4,8 @@
 // Trzy poziomy (Studio, Apartment, Penthouse: 15 000 / 40 000 / 90 000 $; podniesienie poziomu kosztuje różnicę): 2, 3 i 4 meble oraz garaż na 1, 1 i 2 auta.
 // Co daje: (1) miejsce odrodzenia (preferowane, gdy czyste: `pickSafehouse` z 5. argumentem), (2) schronienie przed policją (głęboko w środku policja traci gracza z oczu jak przy śmietniku; z ulicy przez drzwi nadal widzi),
 // (3) garaż: auto z FREE_CARS (nie policyjne) parkuje na stałe przy kryjówce i tam wraca (`setParkOverride` w core/vehiclelogic.js), (4) meble (dekoracja bez kolizji).
-// ZAUFANIE: wszystko jest LOKALNE u właściciela (portfel i zapis są lokalne, jak w sklepie Become the Monster); host o niczym nie wie, nic nie idzie przez sieć. Garaż działa tylko tam, gdzie klient jest autorytetem
-// (solo albo host), bo host sprawdza kradzież względem swojego miejsca parkowania; ukrycie przed policją też liczy host, więc dotyczy hosta i solo. Nic tu nie daje Bucks (to wydatek, nie zarobek).
+// ZAUFANIE: zakup i zapis są LOKALNE u właściciela (portfel jest lokalny, jak w sklepie Become the Monster). Gość wysyła hostowi swoją kryjówkę (`ev home`, `cleanHomeMsg`), host rozstrzyga konflikty (`resolveHomes`), ukrywa gościa przed policją
+// z JEGO widoku głowy i rozsyła listę `hm` w migawce; garaże (`garageMap`) ustawia każdy klient z tej samej listy. Host nie dowodzi płatności (nic tu nie daje Bucks: to wydatek, nie zarobek).
 // Zapis: SAVE.gta.home { id, level, car, car2 } zawsze przez normalizeHome (jawna lista w `normalizeGta`).
 // ==========================================
 import { CITY, INTERIORS, blockRect, bagSpots, hideSpots, SAFEHOUSES, RAILS, cityWithInteriors, doorOut } from './citylayout.js';
@@ -116,6 +116,33 @@ export function homeHidden(B, homeRaw, p) {
     const depth = it.door === 'N' ? p.z - (b.z0 + t) : it.door === 'S' ? (b.z1 - t) - p.z : it.door === 'W' ? p.x - (b.x0 + t) : (b.x1 - t) - p.x;
     return depth >= HOME.HIDE_DEPTH;
 }
+// ----- SIEĆ: kryjówki wszystkich graczy (gość wysyła swoją hostowi, host rozsyła rozstrzygniętą listę w migawce `hm`) -----
+// Zapis idzie jako [id, poziom, auto, auto2]; każdy odbiór przechodzi przez `normalizeHome` (nieznane id, poziom i auta odpadają). Zakup jest lokalny (portfel gościa jest lokalny), więc host
+// nie dowodzi płatności: kryjówka daje tylko ukrycie przed policją, miejsce odrodzenia (liczy je gość) i garaż, nic nie płaci.
+export const NET_MAX = 12;
+export const homeToNet = (h) => { const n = normalizeHome(h); return [n.id, n.level, n.car, n.car2]; };
+export const homeFromNet = (a) => (Array.isArray(a) ? normalizeHome({ id: a[0], level: a[1], car: a[2], car2: a[3] }) : newHome());
+export const cleanHomeMsg = (m) => (m && typeof m === 'object' && m.k === 'ev' && m.kind === 'home' ? { k: 'ev', kind: 'home', h: homeToNet(homeFromNet(m.h)) } : null);
+export const cleanHomes = (list) => (Array.isArray(list) ? list.slice(0, NET_MAX).map(homeFromNet).filter(h => h.level > 0) : []);
+// Rozstrzygnięcie konfliktów w kolejności listy (host pierwszy, potem goście w kolejności dołączenia): nieruchomość ma jednego właściciela, auto jedno miejsce; przegrana kryjówka staje się pusta (indeksy zostają)
+export function resolveHomes(list) {
+    const props = new Set(), cars = new Set();
+    return (Array.isArray(list) ? list : []).map(raw => {
+        const h = normalizeHome(raw); if (h.level < 1 || props.has(h.id)) return newHome();
+        props.add(h.id); const out = Object.assign({}, h);
+        if (out.car && cars.has(out.car)) out.car = ''; if (out.car) cars.add(out.car);
+        if (out.car2 && (cars.has(out.car2) || out.car2 === out.car)) out.car2 = ''; if (out.car2) cars.add(out.car2);
+        return out;
+    });
+}
+// Mapa auto -> { id nieruchomości, poza } dla garaży z listy (ten sam wynik u każdego klienta z tej samej listy)
+export function garageMap(B, list) {
+    const out = {}, spots = homeSpots(B);
+    for (const h of resolveHomes(list)) { if (h.level < 1) continue; const sp = spots.find(q => q.id === h.id); if (!sp) continue; ownCars(h).forEach(c => { out[c] = { id: h.id, pose: sp.garage[c === h.car ? 0 : 1] }; }); }
+    return out;
+}
+// Nieruchomość zajęta przez kogoś innego niż ja (lista rozstrzygnięta, `own` to moja kryjówka)
+export const takenByOther = (list, id, own) => normalizeHome(own).id !== id && resolveHomes(list).some(h => h.id === id);
 // Najbliższe auto z listy w zasięgu (poz: [{ id, x, z }]) do przypisania do garażu: { id, d } albo null
 export function nearestHomeCar(cars, x, z) {
     if (!Array.isArray(cars) || !fin(x) || !fin(z)) return null; let best = null;
