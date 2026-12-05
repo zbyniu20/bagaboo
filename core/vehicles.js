@@ -18,6 +18,22 @@ import * as DL from './drivelogic.js';
 
 const paint = (g, r, gr, b) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gr; a[i * 3 + 2] = b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const box = (w, h, d, x, y, z, c) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c[0], c[1], c[2]);
+// SZYBY: w geometriach aut szkło to bryły w jednym kolorze wierzchołków (GLASS_RGB), scalone z karoserią. Rozdzielamy je na osobną siatkę z półprzezroczystym materiałem,
+// żeby przez szyby było widać wnętrze i świat (czysta funkcja na atrybutach, wynik cache'owany po geometrii)
+const GLASS_RGB = [0.08, 0.14, 0.2], _splitCache = new WeakMap();
+export function splitGlass(g) {
+    if (_splitCache.has(g)) return _splitCache.get(g);
+    const idx = g.index, pos = g.attributes.position, col = g.attributes.color, nor = g.attributes.normal, uv = g.attributes.uv, n = idx ? idx.count : pos.count;
+    const isGlass = (v) => Math.abs(col.getX(v) - GLASS_RGB[0]) < 1e-4 && Math.abs(col.getY(v) - GLASS_RGB[1]) < 1e-4 && Math.abs(col.getZ(v) - GLASS_RGB[2]) < 1e-4;
+    const acc = { body: { p: [], n: [], u: [], c: [] }, glass: { p: [], n: [], u: [], c: [] } };
+    for (let t = 0; t < n; t += 3) {
+        const a = idx ? idx.getX(t) : t, d = isGlass(a) ? acc.glass : acc.body;
+        for (let k = 0; k < 3; k++) { const v = idx ? idx.getX(t + k) : t + k; d.p.push(pos.getX(v), pos.getY(v), pos.getZ(v)); if (nor) d.n.push(nor.getX(v), nor.getY(v), nor.getZ(v)); if (uv) d.u.push(uv.getX(v), uv.getY(v)); d.c.push(col.getX(v), col.getY(v), col.getZ(v)); }
+    }
+    const make = (d) => { if (!d.p.length) return null; const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); if (d.n.length) o.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3)); if (d.u.length) o.setAttribute('uv', new THREE.Float32BufferAttribute(d.u, 2)); o.setAttribute('color', new THREE.Float32BufferAttribute(d.c, 3)); return o; };
+    const out = { body: make(acc.body), glass: make(acc.glass) };
+    _splitCache.set(g, out); return out;
+}
 const BODY = { bank: [0.9, 0.15, 0.15], casino: [0.55, 0.15, 0.8], motel: [0.15, 0.55, 0.75], oldtown: [0.2, 0.55, 0.38], uptown: [0.9, 0.52, 0.1], suburb: [0.3, 0.32, 0.85], eastside: [0.8, 0.22, 0.55] };
 const wheel = (r, w, x, y, z) => { const g = new THREE.CylinderGeometry(r, r, w, 12); g.rotateZ(Math.PI / 2); g.translate(x, y, z); return paint(g, 0.04, 0.04, 0.05); };
 // Platforma towarowa: kabina z przodu, długi pokład 1 m nad ziemią (stoi się na nim), niskie burty
@@ -112,6 +128,9 @@ export function createVehicles(api) {
     const G = { geos: [], mats: [], cars: [], ride: null, drv: null, pass: null, lastReq: -9, hold: 0, arrived: false, boards: 0, dismounts: 0, bumps: 0, ranOver: 0, lastPose: 0 };
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.5 }); G.mats.push(mat);
     // SZYBA: cienka tafla w oknie kierowcy każdego auta z kabiną (OPEN: buggy i motocykl jej nie mają); wybita pięścią znika, a odłamki lecą z jednej instancjonowanej siatki (+1 wywołanie rysowania)
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x7fb8d8, transparent: true, opacity: 0.26, roughness: 0.05, metalness: 0.3, side: THREE.DoubleSide, depthWrite: false }); G.mats.push(glassMat);   // szyby kabiny: przezroczyste (jedno wywołanie rysowania na widoczne auto)
+    // Siatka auta: karoseria + osobna przezroczysta siatka szkła (jeśli geometria ma szyby); pierwotna geometria zostaje w G.geos, wynik podziału też
+    const carMesh = (g) => { const sp = splitGlass(g); if (!sp.glass || !sp.body) return new THREE.Mesh(g, mat); if (!G.split) G.split = new Set(); if (!G.split.has(sp.body)) { G.split.add(sp.body); G.geos.push(sp.body, sp.glass); } const m = new THREE.Mesh(sp.body, mat), gl = new THREE.Mesh(sp.glass, glassMat); gl.renderOrder = 2; m.add(gl); return m; };
     const paneGeo = new THREE.PlaneGeometry(0.85, 0.42); paneGeo.rotateY(Math.PI / 2); G.geos.push(paneGeo);
     const paneMat = new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false }); G.mats.push(paneMat);
     const addPane = (car) => { if (!DL.needsSmash(car.spec)) return; const q = car.spec, p = new THREE.Mesh(paneGeo, paneMat); p.position.set(q.DOOR.SIDE - 0.2, q.WINDOW.y, q.DOOR.FWD); car.m.add(p); car.pane = p; car.broken = false; };
@@ -126,13 +145,13 @@ export function createVehicles(api) {
     };
     for (const v of VL.VEHICLES) {
         const g = carGeometry(BODY[v.id] || [0.5, 0.5, 0.5]); G.geos.push(g);
-        const m = new THREE.Mesh(g, mat); const pp = VL.parkedPose(v.id); m.position.set(pp.x, 0, pp.z); m.rotation.y = pp.yaw; L.root.add(m);
+        const m = carMesh(g); const pp = VL.parkedPose(v.id); m.position.set(pp.x, 0, pp.z); m.rotation.y = pp.yaw; L.root.add(m);
         const c0 = { id: v.id, m: m, handles: VL.handlePoints(v.id), yaw: pp.yaw, free: null, spec: DL.specOf('pickup') }; G.cars.push(c0); addPane(c0);
     }
     const gcache = new Map();
     for (const v of VL.FREE_CARS) {   // auta tylko do swobodnej jazdy: bez klamek jazdy po szynach
         const col = colorOf(v), key = v.kind + '|' + v.id.replace(/\d+$/, '') + '|' + col.join(','); let g = gcache.get(key); if (!g) { g = GEO[v.id](col); gcache.set(key, g); G.geos.push(g); }   // auta tego samego rodzaju i koloru dzielą geometrię
-        const m = new THREE.Mesh(g, mat); m.position.set(v.park.x, 0, v.park.z); m.rotation.y = v.park.yaw; L.root.add(m);
+        const m = carMesh(g); m.position.set(v.park.x, 0, v.park.z); m.rotation.y = v.park.yaw; L.root.add(m);
         const c1 = { id: v.id, m: m, handles: [], yaw: v.park.yaw, free: null, spec: DL.specOf(v.kind) }; G.cars.push(c1); addPane(c1);
     }
     // fleet: tablica { id, occ, route, t0 } od poziomu; c: { clock }

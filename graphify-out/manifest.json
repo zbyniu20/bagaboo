@@ -36,9 +36,9 @@
     "semantic_hash": "d5d631eabcc794a6df15b9a02d235980"
   },
   "core/config.js": {
-    "mtime": 1796495433.812296,
-    "seen": 1796495983.435557,
-    "ast_hash": "d37eb80d9fc251dc2c76dd620dc7b192",
+    "mtime": 1796510716.431763,
+    "seen": 1796511243.2103348,
+    "ast_hash": "57ac926f7806dc9aa54e8ea65382ece6",
     "semantic_hash": ""
   },
   "core/cosmetics.js": {
@@ -84,9 +84,9 @@
     "semantic_hash": "cf2aaa4822beaa982090fd4c2f6b5ac4"
   },
   "core/engine.js": {
-    "mtime": 1796495152.5379882,
-    "seen": 1796495983.4357111,
-    "ast_hash": "19286ec91e0c0a5c93514bbf1c9d41fd",
+    "mtime": 1796510716.4347699,
+    "seen": 1796511243.2103987,
+    "ast_hash": "3c8c4ebcae8f3ab7be897815f9ace79f",
     "semantic_hash": ""
   },
   "core/envcapture.js": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "core/player.js": {
-    "mtime": 1796495152.5539882,
-    "seen": 1796495983.436035,
-    "ast_hash": "e2107b307a4fea4ab901e3e4173e32ed",
+    "mtime": 1796510710.1674461,
+    "seen": 1796511243.2106774,
+    "ast_hash": "d3ee0c1001c734ac30980e98986beeab",
     "semantic_hash": ""
   },
   "core/presence.js": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796497283.2797837,
-    "seen": 1796497293.2341561,
-    "ast_hash": "3622ea7850de5479d12d1f73ad6af89f",
+    "mtime": 1796511054.3981097,
+    "seen": 1796511243.211511,
+    "ast_hash": "d29a6f71b773cff2d5ed24998cf07cc2",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1796496980.5834503,
-    "seen": 1796497293.2334876,
-    "ast_hash": "99c198429f539202d5a5f115345c5b20",
+    "mtime": 1796510801.0225291,
+    "seen": 1796511243.211048,
+    "ast_hash": "506f67fec4d23c3040cf6d5d896c4253",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10980,9 +10980,9 @@
     "semantic_hash": ""
   },
   "core/vehicles.js": {
-    "mtime": 1796495152.5579882,
-    "seen": 1796495983.4361176,
-    "ast_hash": "970f2b557d3fb6547ad52f404872b7a0",
+    "mtime": 1796510755.9535043,
+    "seen": 1796511243.210798,
+    "ast_hash": "478840f9e80036ed53bac1af7ff57954",
     "semantic_hash": ""
   },
   "tests/vehicles.mjs": {
