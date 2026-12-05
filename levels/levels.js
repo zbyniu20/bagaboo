@@ -25,7 +25,7 @@ export const info = { id: 'levels', name: 'Levels', spawn: [0, 1.0, 5.2] };
 // Po powrocie z poziomu stajesz przed terminalem (wszystkie poziomy wracają w to samo miejsce)
 const AR = [0, 1.2, -3.3];
 export const ARRIVAL_FROM_MAZE = AR, ARRIVAL_FROM_SILENCE = AR, ARRIVAL_FROM_WELL = AR, ARRIVAL_FROM_LAUNDRY = AR, ARRIVAL_FROM_MEMORY = AR, ARRIVAL_FROM_HOSPITAL = AR,
-    ARRIVAL_FROM_CEMETERY = AR, ARRIVAL_FROM_CATACOMBS = AR, ARRIVAL_FROM_NURSERY = AR, ARRIVAL_FROM_HOTEL = AR, ARRIVAL_FROM_FURAS = AR, ARRIVAL_FROM_ROOM000 = AR, ARRIVAL_FROM_MINE = AR, ARRIVAL_FROM_SCARYGTA = AR, ARRIVAL_FROM_BIOLAB = AR;
+    ARRIVAL_FROM_CEMETERY = AR, ARRIVAL_FROM_CATACOMBS = AR, ARRIVAL_FROM_NURSERY = AR, ARRIVAL_FROM_HOTEL = AR, ARRIVAL_FROM_FURAS = AR, ARRIVAL_FROM_ROOM000 = AR, ARRIVAL_FROM_MINE = AR, ARRIVAL_FROM_SCARYGTA = AR, ARRIVAL_FROM_BIOLAB = AR, ARRIVAL_FROM_METRO = AR;
 
 // Poziomy na liście (kolejność = numery na terminalu). rec: klucz rekordu w zapisie, threat 1-5, daily: ma Daily Run
 const LV = [
@@ -44,6 +44,7 @@ const LV = [
     { target: 'mine', rec: 'mine', label: 'THE MINE', type: 'CLIMB', threat: 4, msg: 'Keep your lamp low. It sees light...', desc: ['Find 3 power cells in the side', 'chambers, then climb to the exit.', 'The Digger sees light, hears noise.'] },
     { target: 'scarygta', rec: 'scarygta', label: 'SCARY GTA', type: 'HEIST', threat: 5, msg: 'Welcome to the night shift...', desc: ['A huge neon city. Steal 6 bags,', 'slip past the dead cops and reach', 'the pier. Walls are slippery.'] },
     { target: 'biolab', rec: 'biolab', label: 'BIO LAB', type: 'INFILTRATE', threat: 5, msg: 'The lights are still on in there...', desc: ['Find 3 access cards on 3 floors of', 'an abandoned server lab. Use stairs', 'and ladders. A red Specimen hunts.'] },
+    { target: 'metro', rec: 'metro', label: 'FLOODED METRO', type: 'SURVIVAL', threat: 4, msg: 'Do not splash. It is listening...', desc: ['Find 3 fuses in stalled wagons.', 'Platforms are quiet, the water is fast', 'but loud. The Conductor hears it all.'] },
     { secret: true, label: 'LAB', type: 'UNKNOWN', threat: 5, msg: 'It was never on the list.', desc: ['No one has opened this door.', 'It opens from the other side.', 'Do not knock twice.'] }
 ];
 // Stanowiska terminala: x, z, obrót ekranu (rotY=0: patrzy na +z, czyli z północnej ściany do wnętrza; pi/2: z zachodniej ściany; -pi/2: ze wschodniej)
@@ -92,7 +93,7 @@ function drawScreen(t) {
     tx(c, 'BAGABOO', 30, 24, 28, BLOOD, 'left', MONO, 8); tx(c, 'VISITOR TERMINAL // LEVEL ACCESS // 03:07', 168, 24, 22, AMBD);
     tx(c, 'PRESENCE BEHIND TERMINAL', W2 - 150, 24, 20, AMBD, 'right'); tx(c, PROX[dread], W2 - 30, 24, 24, BLOOD, 'right', MONO, 8);
     // lista poziomów na CAŁY ekran terminala: duże nazwy; opis poziomu jest tylko na ekranie nad terminalami (drawWall)
-    const RH = 31, LY = 68;   // 16 wierszy (z ukrytym LAB) mieści się nad paskiem trudności
+    const RH = 29, LY = 68;   // 17 wierszy (z ukrytym LAB) mieści się nad paskiem trudności
     tx(c, '> SELECT A DOOR' + (Math.floor(now * 2) % 2 ? '_' : ' '), 30, 58, 20, AMBD);
     const gl = Math.floor(now * 10) % 61 === 0 || nm;   // kopie chromatyczne wybranej nazwy w Nightmare i krótkie zakłócenia co kilka sekund
     LV.forEach((l, i) => {
