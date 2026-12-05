@@ -190,8 +190,8 @@ export function createVehicles(api) {
             if (!fr || !fr.driver || fr.driver === api.myKey || fr.pass[d.k] !== api.myKey) G.endPass(false);
             else {
                 const step = Math.min(dt, 0.1), base = fr.target ? DL.extrapolate(fr.target, now - (fr.tAt || now)) : fr.pose, seat = DL.seatPos(base, car.spec, d.k);
-                const px = d.shown.x + d.vx * step, pz = d.shown.z + d.vz * step, ex = seat.x - px, ez = seat.z - pz, big = Math.hypot(ex, ez) > 0.03, al = big ? 1 - Math.exp(-step / 0.18) : 1;
-                const nx = px + ex * al, nz = pz + ez * al; d.vx = (nx - d.shown.x) / Math.max(step, 1e-3); d.vz = (nz - d.shown.z) / Math.max(step, 1e-3); d.shown.x = nx; d.shown.z = nz;
+                const fw = Math.sin(base.yaw), fz = Math.cos(base.yaw), cv = fr.target && Number.isFinite(fr.target.v) ? fr.target.v : 0, nxt = DL.followStep({ x: d.shown.x, z: d.shown.z, vx: d.vx, vz: d.vz }, seat, { x: fw * cv, z: fz * cv }, step);
+                const nx = nxt.x, nz = nxt.z; d.vx = nxt.vx; d.vz = nxt.vz; d.shown.x = nx; d.shown.z = nz;
                 playerBody.position.set(nx, seatBodyY(DL.eyeOf(car.spec) - 0.05), nz); playerBody.velocity.set(d.vx, 0, d.vz);
                 d.hold = gripDown(0) && gripDown(1) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.DISMOUNT_HOLD || (api.drive.wantExit && api.drive.wantExit())) G.endPass(true);
             }

@@ -83,6 +83,15 @@ export const BOARD = { R: 3.4, V: 2, TOUCH_R: 0.7, MAX_AGE: 0.35 };
 export const seatPos = (car, sp, k) => { const q = sp || DRIVE, st = q.SEAT && q.SEAT[k]; if (!st) return null; const f = forward(car.yaw), s = lateral(car.yaw); return { x: car.x - f.x * st.back + s.x * st.side, z: car.z - f.z * st.back + s.z * st.side }; };
 // Poza auta przesunięta o `age` s do przodu wg prędkości (dla pasażera: 8 Hz migawki bez schodków), najwyżej BOARD.MAX_AGE
 export const extrapolate = (p, age) => { const a = clamp(fin(age) ? age : 0, 0, BOARD.MAX_AGE), f = forward(p.yaw), v = fin(p.v) ? p.v : 0; return { x: p.x + f.x * v * a, z: p.z + f.z * v * a, yaw: p.yaw, v: v }; };
+// Ciało pasażera podąża za miejscem bez piłokształtnej prędkości: prędkość docelowa = prędkość auta + poprawka błędu (najwyżej FOLLOW.CORR), a zmiana prędkości ciała jest ograniczona do FOLLOW.ACC (pod progiem komfortu 6 m/s^2), więc skok pozy z sieci nie robi szarpnięcia; błąd większy niż FOLLOW.SNAP to teleport (po przerwie w łączu)
+export const FOLLOW = { ACC: 3.5, CORR: 1.5, TAU: 0.4, SNAP: 2.5 };
+export function followStep(st, seat, carV, dt) {
+    const d = clamp(fin(dt) ? dt : 0, 0, 0.1), ex = seat.x - st.x, ez = seat.z - st.z, err = Math.hypot(ex, ez);
+    if (err > FOLLOW.SNAP) return { x: seat.x, z: seat.z, vx: carV.x, vz: carV.z };
+    const c = Math.min(FOLLOW.CORR, err / FOLLOW.TAU), k = err > 1e-6 ? c / err : 0, tx = carV.x + ex * k, tz = carV.z + ez * k;
+    let dx = tx - st.vx, dz = tz - st.vz; const dm = Math.hypot(dx, dz), mx = FOLLOW.ACC * d; if (dm > mx && dm > 0) { dx *= mx / dm; dz *= mx / dm; }
+    const vx = st.vx + dx, vz = st.vz + dz; return { x: st.x + vx * d, z: st.z + vz * d, vx, vz };
+}
 // Czy `who` może wsiąść: o = { car: { pose: {x,z,yaw,v}, driver, pass: [id|null...], spec }, who, head: {x,z}, busy } -> { ok, reason, seat }. Pierwsze wolne miejsce, głowa najwyżej BOARD.R od niego (z widoku hosta), auto jedzie wolniej niż BOARD.V
 export function boardCheck(o) {
     const c = o && o.car; if (!c || !c.pose || !c.spec) return { ok: false, reason: 'unknown', seat: -1 };
