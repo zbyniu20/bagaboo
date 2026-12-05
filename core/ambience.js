@@ -8,7 +8,8 @@ import { familyName } from './artlogic.js';
 import { silenceStep, newSilence, silenceAllowed } from './silencelogic.js';
 import { THREE, camera, scene, lighting, L, tex } from './engine.js';
 import { buildMannequin, addMonsterFace } from './mannequin.js';
-import { voiceLevel, voiceSmooth, voiceHeard } from './hauntlogic.js';
+import { hapticPlay } from './haptics.js';
+import { voiceLevel, voiceSmooth, voiceHeard, newTell, tellStep } from './hauntlogic.js';
 import { toast } from './terminal.js';
 import { LEVEL_DEFS } from './registry.js';
 import { mutFactor } from './mutators.js';
@@ -93,9 +94,9 @@ setInterval(tick, 250);
 // Wyłączone w BagaBoo Games (GAMES_CALM). Rejestracja jest ważna tylko dla poziomu, który ją zrobił (id z L.levelId).
 let dread = null;
 let lastDuck = 1; const SIL = newSilence(), VST = newVoiceState();   // cisza (core/silencelogic.js): stan okien ciszy
-const _dp = new THREE.Vector3(), _fw = new THREE.Vector3(), dst = { scaredT: 0, blackT: 0, hideFn: null, stepT: [], last: [], breathT: 3, growlT: 6, whisperT: 8, stutter: 0, mul: 1, lampDirty: false, fogDirty: false };
+const _dp = new THREE.Vector3(), _fw = new THREE.Vector3(), dst = { scaredT: 0, blackT: 0, hideFn: null, stepT: [], last: [], tell: [], breathT: 3, growlT: 6, whisperT: 8, stutter: 0, mul: 1, lampDirty: false, fogDirty: false };
 // opts: { hide(on): chowa/pokazuje potwory (znikają na czas jumpscare'a), apparitions: false wyłącza zjawy (Memory, Cisza, Room 000 mają własne) }
-export function setDread(fn, opts) { dread = fn ? { id: L.levelId, fn: fn, hide: opts && opts.hide, app: !(opts && opts.apparitions === false), calm: !!(opts && opts.calm) } : null; }   // calm: true = działa też w BagaBoo Games (kroki, oddech, latarka, mgła; bez jumpscare'ów i zjaw)
+export function setDread(fn, opts) { dst.tell = []; dread = fn ? { id: L.levelId, fn: fn, hide: opts && opts.hide, app: !(opts && opts.apparitions === false), calm: !!(opts && opts.calm) } : null; }   // calm: true = działa też w BagaBoo Games (kroki, oddech, latarka, mgła; bez jumpscare'ów i zjaw)
 // Wołane przez createJumpscare().trigger(): potwory znikają na ok. 2,8 s, latarka gaśnie na pół sekundy, a ambient milknie (cisza po ataku)
 export function dreadScared() {
     if (!dread || dread.id !== L.levelId || GAMES_CALM.on) return;
@@ -144,6 +145,8 @@ export function dreadUpdate(dt) {
         const m = list[i]; if (!m) continue;
         const d = Math.hypot(m.x - _dp.x, m.z - _dp.z);
         if (d < near) { near = d; nearM = m; }
+        const tl = dst.tell[i] || (dst.tell[i] = newTell());
+        if (!GAMES_CALM.on && dst.scaredT <= 0 && tellStep(tl, d, dt)) { try { growl({ x: m.x, y: (m.y || 0) + 1.4, z: m.z }); hapticPlay('heartbeat', 0.9, 'both'); } catch (e) {} }
         // kroki: ciężkie, gdy potwór się przemieszcza
         const lp = dst.last[i]; dst.last[i] = { x: m.x, z: m.z };
         if (lp && d < 24) { const sp = Math.hypot(m.x - lp.x, m.z - lp.z) / Math.max(dt, 0.001); if (sp > 0.6 && sp < 14) { dst.stepT[i] = (dst.stepT[i] || 0) - dt; if (dst.stepT[i] <= 0) { dst.stepT[i] = Math.max(0.28, 0.75 - sp * 0.07); step(Math.max(0.15, Math.min(1, 1.3 - d / 20)), { x: m.x, y: m.y || 0, z: m.z }); } } }

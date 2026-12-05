@@ -85,3 +85,17 @@ export function voiceRange(level) { if (!num(level) || level <= 0) return 0; ret
 // Wygładzanie poziomu: szybko rośnie (ATTACK s), wolno opada (RELEASE s), żeby pauzy w mowie nie gasiły głosu natychmiast
 export function voiceSmooth(prev, now, dt) { const p = num(prev) ? prev : 0, n = num(now) ? now : 0, k = Math.min(1, dt / (n > p ? VOICE.ATTACK : VOICE.RELEASE)); return p + (n - p) * (num(dt) && dt > 0 ? k : 0); }
 export function voiceHeard(level, dist, mult) { return num(dist) && voiceRange(level) > 0 && dist < voiceRange(level) * (num(mult) ? mult : 1); }
+
+// Telegraf pościgu: potwór, który przez chwilę szybko się zbliża (ponad 3 m/s) z 6-18 m, daje jednorazowy sygnał (ryk i bicie serca w kontrolerach),
+// zanim dobiegnie. Z odnowieniem, żeby nie powtarzać go co sekundę. `st` to stan jednego potwora: { prev, t, cool }.
+export const TELL = { SPEED: 3.0, HOLD: 0.35, MIN: 6, MAX: 18, COOLDOWN: 10 };
+export const newTell = () => ({ prev: null, t: 0, cool: 0 });
+export function tellStep(st, d, dt) {
+    st.cool = Math.max(0, st.cool - dt);
+    const prev = st.prev; st.prev = d;
+    if (prev === null || dt <= 0) return false;
+    const closing = (prev - d) / dt;
+    if (d >= TELL.MIN && d <= TELL.MAX && closing > TELL.SPEED && closing < 14) st.t += dt; else st.t = 0;
+    if (st.t >= TELL.HOLD && st.cool <= 0) { st.t = 0; st.cool = TELL.COOLDOWN; return true; }
+    return false;
+}

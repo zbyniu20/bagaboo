@@ -50,3 +50,19 @@ export function mixHex(a, b, t) {
     const f = (s) => Math.round(lerp(a >> s & 255, b >> s & 255, k));
     return (f(16) << 16) | (f(8) << 8) | f(0);
 }
+
+// Dźwięk dotyku dłoni zależny od materiału: przeszkoda może mieć pole `mat`, inaczej materiał wynika z rodziny poziomu.
+// Parametry to krótki stuk: częstotliwość filtru szumu, czas zaniku i głośność bazowa (miękki jest cichy, metal dźwięczy).
+export const HAND_MATS = {
+    stone: { f: 900, q: 0.8, decay: 0.07, gain: 0.5, ring: 0 },
+    wood: { f: 420, q: 1.6, decay: 0.09, gain: 0.55, ring: 0 },
+    metal: { f: 2400, q: 6, decay: 0.16, gain: 0.45, ring: 1 },
+    soft: { f: 300, q: 0.6, decay: 0.05, gain: 0.3, ring: 0 },
+};
+const FAMILY_MAT = { neutral: 'stone', clinical: 'stone', crypt: 'stone', industrial: 'metal', hotel: 'wood', dread: 'wood', arcade: 'soft' };
+export function handMat(obstacleMat, levelId) {
+    if (obstacleMat && HAND_MATS[obstacleMat]) return obstacleMat;
+    return FAMILY_MAT[familyName(levelId)] || 'stone';
+}
+// Siła stuku z prędkości dłoni (0..1): delikatne dotknięcie ledwo słychać, uderzenie jest wyraźne
+export const tapStrength = (speed) => Math.max(0, Math.min(1, (speed - 0.3) / 3));

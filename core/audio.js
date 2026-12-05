@@ -9,6 +9,7 @@ import { attenuate, sideOf } from './hapticlogic.js';
 import { buildVoice } from './voice.js';
 import { VOICE, micGated } from './voicelogic.js';
 import { LEVEL_DEFS } from './registry.js';
+import { HAND_MATS } from './artlogic.js';
 import { occludedFilter, occludedGain } from './acousticlogic.js';
 import { tensionSmooth, tensionParams, hushMul } from './musiclogic.js';
 let duck = 1, ambBus = null, ctx = null, master = null, droneGain = null, scareBus = null, shaper = null, droneLp = null, tensGain = null, tensLfoG = null, tensLfo = null, tens = 0;
@@ -333,6 +334,18 @@ export function boom(pos) {
     const ng = ctx.createGain(); env(ng, t0, 0.9, 0.003, 1.2); n.connect(lp); lp.connect(ng); ng.connect(dst); n.start(t0);
 }
 // Głuche uderzenie pięścią w ciało (krótki spadek tonu i stłumiony szum)
+// Krótki stuk dłoni o powierzchnię (materiał z `handMat`): filtrowany szum, dla metalu dodatkowo cichy dźwięczący ton. Stała liczba węzłów.
+let lastTapAt = 0;
+export function handTap(mat, strength, pos) {
+    if (!ctx || strength <= 0.02) return;
+    const now = ctx.currentTime; if (now - lastTapAt < 0.05) return; lastTapAt = now;
+    const m = HAND_MATS[mat] || HAND_MATS.stone, dst = outAt(pos);
+    const n = ctx.createBufferSource(); n.buffer = noiseBuffer(0.25);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = m.f; bp.Q.value = m.q;
+    const g = ctx.createGain(); env(g, now, m.gain * strength, 0.002, m.decay);
+    n.connect(bp); bp.connect(g); g.connect(dst); n.start(now);
+    if (m.ring) { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 780 + 260 * strength; const og = ctx.createGain(); env(og, now, 0.12 * strength, 0.002, m.decay * 1.6); o.connect(og); og.connect(dst); o.start(now); o.stop(now + 0.4); }
+}
 export function thud(pos) {
     if (!ctx) return;
     hapticAt('knock', 1, pos, 6, 0.5);

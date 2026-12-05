@@ -8,6 +8,8 @@ import { track } from './economy.js';
 import { initPointers, clickPointer } from './terminal.js';
 import { sendObjectMove } from './network.js';
 import { buzz } from './haptics.js';
+import { handTap } from './audio.js';
+import { handMat, tapStrength } from './artlogic.js';
 import { MOD, BOOST_MULT, FLY_SPEED, PERSONAL, capMul } from './modstate.js';   // BagaBooModMenu: boost, fly, noclip i size (domyślnie wyłączone)
 import { SPEC } from './spectatelogic.js';
 import { TUT } from './tutoriallogic.js';
@@ -254,6 +256,7 @@ function clampHand(controller, hand) {
     }
 }
 
+const tapMatNow = [undefined, undefined];   // materiał ostatnio dotkniętej przeszkody (pole `mat`) dla dźwięku dotyku
 // Zwraca true, gdy dłoń dotyka podłoża albo ściany
 function handleMovement(i, dt) {
     const controller = controllers[i], hand = i === 0 ? hands.L : hands.R, prev = prevLocal[i];
@@ -264,13 +267,14 @@ function handleMovement(i, dt) {
         const delta = _delta.subVectors(current, prev);
         const hw = hand.position;
         let ground = false, wall = false, grip = 1;
+        tapMatNow[i] = undefined;
         if (hw.y <= 0.1) ground = true;   // podłoga: tylko gdy dłoń naprawdę jej dotyka (opuszczone ręce nie łapią podłogi)
         else {
             // Najlepszy chwyt spośród dotykanych powierzchni (śliskie ściany mają grip < 1)
             let best = null, bestGrip = -1;
             for (const o of L.obstacles) if (o.box3.distanceToPoint(hw) <= 0.3) { const g = o.grip === undefined ? 1 : o.grip; if (g > bestGrip) { best = o; bestGrip = g; } }
             // Górna ścianka przeszkody (podłoga, półka, kamień) to podłoże; bok i spód to ściana
-            if (best) { if (hw.y >= best.box3.max.y - 0.06) { if (hw.y - best.box3.max.y <= 0.12) ground = true; } else wall = true; grip = bestGrip; }
+            if (best) { if (hw.y >= best.box3.max.y - 0.06) { if (hw.y - best.box3.max.y <= 0.12) ground = true; } else wall = true; grip = bestGrip; tapMatNow[i] = best.mat; }
         }
         for (const t of L.trampolines) {
             if (t.box3.distanceToPoint(hw) <= 0.25) {
@@ -298,6 +302,7 @@ function handleMovement(i, dt) {
         if (!touching) anchorVel[i] = null;
     }
     // Wibracja przy dotknięciu powierzchni: mocniejsza przy mocniejszym uderzeniu
+    if (touching && !wasTouch[i]) handTap(handMat(tapMatNow[i], L.levelId), tapStrength(Math.max(spd, lastSpd[i])), hand.position);
     if (touching && !wasTouch[i]) buzz(i, 0.12 + Math.min(0.6, Math.max(spd, lastSpd[i]) * 0.15), 30);
     // Hałas rąk dla poziomów, które go słuchają (L.onNoise): uderzenie przy dotknięciu i mocne szuranie
     if (L.onNoise) {
