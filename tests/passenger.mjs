@@ -49,7 +49,7 @@ const R = await ev(async () => { try {
     out.boarded = { passing: st().passing, pass: pass('hauler') };
     pose.v = 5; await w(1200); const samples = []; const t0 = performance.now(); let lv = null, lt = 0, maxA = 0, maxDist = 0;
     while (performance.now() - t0 < 3500) { await new Promise(r => requestAnimationFrame(r)); const v = P.playerBody.velocity, t = performance.now(), cs = free('hauler'); const pi = st().passing; if (lv && t > lt) maxA = Math.max(maxA, Math.hypot(v.x - lv.x, v.z - lv.z) / ((t - lt) / 1000)); lv = { x: v.x, z: v.z }; lt = t; if (pi && cs) { const sp = DR.seatPos({ x: cs[1], z: cs[2], yaw: pose.yaw }, q, 0); maxDist = Math.max(maxDist, Math.hypot(pi.x - pose.x - 0, 0) * 0); } }
-    const pi = st().passing, pb = P.playerBody.position; out.ride = { maxA, y: pb.y, deck: q.DECK, near: pi ? Math.hypot(pb.x - (pose.x - Math.sin(pose.yaw) * 2.4 + Math.cos(pose.yaw) * -0.55), pb.z - (pose.z - Math.cos(pose.yaw) * 2.4 - Math.sin(pose.yaw) * -0.55)) : -1, speed: Math.hypot(P.playerBody.velocity.x, P.playerBody.velocity.z) };
+    const pi = st().passing, pb = P.playerBody.position; out.ride = { maxA, y: pb.y, deck: q.DECK, near: pi ? (() => { const sp = DR.seatPos(pose, q, 0); return Math.hypot(pb.x - sp.x, pb.z - sp.z); })() : -1, speed: Math.hypot(P.playerBody.velocity.x, P.playerBody.velocity.z) };
     // wysiadam sam (X): ciało na ziemi, miejsce zwolnione
     pose.v = 0; await w(1500); G.debugDriveExit(true); await w(700); G.debugDriveExit(false); out.exitSelf = { passing: st().passing, pass: pass('hauler'), y: P.playerBody.position.y };
     // wsiadam ponownie, a kierowca wysiada: jazda się kończy
