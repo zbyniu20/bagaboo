@@ -563,7 +563,7 @@ export function extraGlasses(id) {
         const slit = at(new THREE.SphereGeometry(0.012, 8, 6), pupil, 0, 0.045, -0.2); slit.scale.set(0.4, 1.8, 0.4); g.add(slit);
         g.add(at(new THREE.TorusGeometry(0.052, 0.008, 6, 20), lid, 0, 0.045, -0.145));
     } else if (id === 'neongoggles') {   // gogle nocnego metra: różowe i błękitne neonowe soczewki
-        const band = mat({ color: 0x14141c, roughness: 0.6 }), pink = new THREE.MeshBasicMaterial({ color: 0xff3aa8 }), cyan = new THREE.MeshBasicMaterial({ color: 0x30e8ff });
+        const band = mat({ color: 0x14141c, roughness: 0.6 }), pink = new THREE.MeshBasicMaterial({ color: 0xff3aa8, transparent: true, opacity: 0.28, depthWrite: false }), cyan = new THREE.MeshBasicMaterial({ color: 0x30e8ff, transparent: true, opacity: 0.28, depthWrite: false });   // półprzezroczyste soczewki: widać przez nie oczy i świat
         g.add(at(new THREE.BoxGeometry(0.21, 0.014, 0.02), band, 0, 0.03, -0.135));
         for (const [sd, c] of [[-1, pink], [1, cyan]]) { g.add(at(new THREE.TorusGeometry(0.036, 0.007, 6, 18), band, sd * 0.05, 0.03, -0.145)); g.add(at(new THREE.CircleGeometry(0.032, 16), c, sd * 0.05, 0.03, -0.147).rotateY(Math.PI)); }
         g.add(at(new THREE.BoxGeometry(0.014, 0.01, 0.17), band, -0.105, 0.03, -0.05)); g.add(at(new THREE.BoxGeometry(0.014, 0.01, 0.17), band, 0.105, 0.03, -0.05));

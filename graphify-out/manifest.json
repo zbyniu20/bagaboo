@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "core/cosmetics.js": {
-    "mtime": 1796495420.9340043,
-    "seen": 1796495983.4355671,
-    "ast_hash": "a758bfe5228c4c44c51941fc23c17e57",
+    "mtime": 1796496937.309122,
+    "seen": 1796497293.2328186,
+    "ast_hash": "76dcfcea7502c614360b09754c10c203",
     "semantic_hash": ""
   },
   "core/debug.js": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796495862.7220304,
-    "seen": 1796495983.436797,
-    "ast_hash": "23b51f02099066516a009bfdb51fd02f",
+    "mtime": 1796497283.2797837,
+    "seen": 1796497293.2341561,
+    "ast_hash": "3622ea7850de5479d12d1f73ad6af89f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1796495420.9380043,
-    "seen": 1796495983.436331,
-    "ast_hash": "7f5c5e326a351f29e5db13c7456cd5f7",
+    "mtime": 1796496980.5834503,
+    "seen": 1796497293.2334876,
+    "ast_hash": "99c198429f539202d5a5f115345c5b20",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10608,15 +10608,15 @@
     "semantic_hash": ""
   },
   "core/bestiary.js": {
-    "mtime": 1796495152.5303519,
-    "seen": 1796495983.435517,
-    "ast_hash": "476ebeffa0c25c63b0534e73ef26ed2b",
+    "mtime": 1796496937.3072526,
+    "seen": 1796497293.2327626,
+    "ast_hash": "33f8422e6684b688a8a12db976c61c29",
     "semantic_hash": ""
   },
   "core/bestiarylogic.js": {
-    "mtime": 1796495152.5303519,
-    "seen": 1796495983.4355204,
-    "ast_hash": "3999216fa226d6041ed4fc0da28de9fa",
+    "mtime": 1796496937.306984,
+    "seen": 1796497293.2327669,
+    "ast_hash": "6355d71dfd48a00c1ee865a8f1281706",
     "semantic_hash": ""
   },
   "core/chestlogic.js": {
@@ -10644,9 +10644,9 @@
     "semantic_hash": ""
   },
   "tests/lobbyextras.mjs": {
-    "mtime": 1796495152.6179883,
-    "seen": 1796495983.436329,
-    "ast_hash": "e5f19af3326b6f08b0070df102af40b2",
+    "mtime": 1796496937.3213491,
+    "seen": 1796497293.233485,
+    "ast_hash": "491ff3e2f651d929c4af0ded333bda97",
     "semantic_hash": ""
   },
   "core/egglogic.js": {

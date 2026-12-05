@@ -1,7 +1,7 @@
 # Graph Report - bagaboo-metro  (2026-12-05)
 
 ## Corpus Check
-- 763 files · ~1,755,798 words
+- 763 files · ~1,755,894 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: .glb 13, (none) 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `54e2be2c`
+- Built from commit: `4590b06c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -319,16 +319,16 @@
 10. `L` - 96 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Zasady pracy w tym repozytorium` --references--> `daysToRare()`  [INFERRED]
-  CLAUDE.md → core/chestlogic.js
-- `Zasady pracy w tym repozytorium` --references--> `sweepHz()`  [INFERRED]
-  CLAUDE.md → core/helilogic.js
-- `Zasady pracy w tym repozytorium` --references--> `hideInvite()`  [INFERRED]
-  CLAUDE.md → core/invite.js
-- `Zasady pracy w tym repozytorium` --references--> `tierOf()`  [INFERRED]
-  CLAUDE.md → core/minelogic.js
 - `Zasady pracy w tym repozytorium` --references--> `onFollow()`  [INFERRED]
   CLAUDE.md → core/network.js
+- `Zasady pracy w tym repozytorium` --references--> `onNoob()`  [INFERRED]
+  CLAUDE.md → core/network.js
+- `Zasady pracy w tym repozytorium` --references--> `setAvatarDead()`  [INFERRED]
+  CLAUDE.md → core/network.js
+- `Zasady pracy w tym repozytorium` --references--> `gardenProblems()`  [INFERRED]
+  CLAUDE.md → core/statuelogic.js
+- `Zasady pracy w tym repozytorium` --references--> `tierOf()`  [INFERRED]
+  CLAUDE.md → core/minelogic.js
 
 ## Import Cycles
 - None detected.
@@ -1465,7 +1465,7 @@ Cohesion: 0.53
 Nodes (5): checkTick(), favorite(), MEMORY, newMemory(), wait()
 
 ## Knowledge Gaps
-- **70 isolated node(s):** `./levels/metro.js`, `./core/metrologic.js`, `./core/annexlayout.js`, `./core/botkit.js`, `./core/glblogic.js` (+65 more)
+- **70 isolated node(s):** `./core/nightchest.js`, `./core/secrets.js`, `./core/annexlayout.js`, `./core/glblogic.js`, `./core/glbmonster.js` (+65 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3072 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1473,15 +1473,15 @@ Nodes (5): checkTick(), favorite(), MEMORY, newMemory(), wait()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Zasady pracy w tym repozytorium` connect `scarygta.js` to `network.js`, `economy.js`, `textures.js`, `silence.js`, `audio.js`, `gtaextras.js`, `pet.js`, `annexplay.js`, `mine.js`, `Monster`, `dodgeball.js`, `lobby.js`, `room000.js`, `auth.js`, `glb.mjs`, `home.js`, `room000map.js`, `config.js`, `metrologic.js`, `engine.js`, `avatar.js`, `nightchest.js`, `vehiclelogic.js`, `lightbake.js`, `gtagangs.js`, `puzzlelogic.js`, `hotel.js`, `dreadUpdate`, `gtacrowd.js`, `gtamissions.js`, `gtamonsters.js`, `drivelogic.js`, `staffkey.js`, `staff.js`, `lobby-door.js`, `gtaeggs.js`, `games.js`, `addCrispBlock`, `gtamystery.js`, `cardamage.js`, `monstermaps.js`, `pause.js`, `staff.js`, `toast`, `netStep`, `updateAnnexPlay`, `petnest.js`, `annexlayout.js`, `biolablogic.js`, `damagelogic.js`, `gtahome.js`, `onNet`, `workshop.js`, `Monster`, `gtagate.mjs`, `beep`, `update`, `cosmetics.js`, `gtaheists.js`, `citylayout.js`, `graffiti.js`, `levels.js`, `props.py`, `lobbygames.js`, `G`, `gtadj.js`, `minelogic.js`, `glbmonster.js`, `vehicles.js`, `petlogic.js`, `onGraffitiMsg`, `netStep`, `tutorial.js`, `L`, `annexgallery.js`, `cityai.js`, `gtastunts.js`, `monster.js`, `xrperf.js`, `gtaencounters.js`, `sleep`, `home.js`, `gtashops.js`, `mshoplogic.js`, `spectate.js`, `humanoid_clips`, `decallogic.js`, `petmodel.js`, `build`, `invite.js`, `core/kit.js`, `props.js`, `Terminal`, `lobbylogic.js`, `acoustics.js`, `mutators.js`, `tickHunt`, `monsterskins.js`, `heightlogic.js`, `stationmap.js`, `gtastore.js`, `settings.js`, `bestiary.js`, `draw`, `createWeather`, `./core/player.js`, `nursery.js`, `main.js`, `ref_three`, `helilogic.js`, `punchlogic.js`, `haptics.js`, `labmonster.js`, `glidelogic.js`, `memorylogic.js`?**
-  _High betweenness centrality (0.320) - this node is a cross-community bridge._
+  _High betweenness centrality (0.325) - this node is a cross-community bridge._
 - **Are the 854 inferred relationships involving `Zasady pracy w tym repozytorium` (e.g. with `hiddenNow()` and `blendRoom()`) actually correct?**
   _`Zasady pracy w tym repozytorium` has 854 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `./levels/metro.js`, `./core/metrologic.js`, `./core/annexlayout.js` to the rest of the system?**
+- **What connects `./core/nightchest.js`, `./core/secrets.js`, `./core/annexlayout.js` to the rest of the system?**
   _70 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `network.js` be split into smaller, more focused modules?**
   _Cohesion score 0.034451801144652676 - nodes in this community are weakly interconnected._
 - **Why does `hiddenNow()` connect `sleep` to `scarygta.js`, `consistency.mjs`?**
-  _High betweenness centrality (0.118) - this node is a cross-community bridge._
+  _High betweenness centrality (0.112) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `lib()` (e.g. with `arrive()` and `audit()`) actually correct?**
   _`lib()` has 51 INFERRED edges - model-reasoned connections that need verification._
 - **Should `economy.js` be split into smaller, more focused modules?**

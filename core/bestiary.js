@@ -46,7 +46,7 @@ function labelTexture(name, known) {
 
 // Miejsca witryn względem środka (dx, dz) i obrót: 12 w dwóch rzędach po sześć, Policjant na końcu pierwszego rzędu, potem trzy uliczne potwory GTA:
 // koniec drugiego rzędu (wschód), początek drugiego rzędu (zachód, obok witryny YOU z pierwszego) i osobna witryna przy południowej ścianie (przód do niej)
-const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }];
+const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }];
 export function slotOf(i) {
     if (i < 6) return { dx: (i - 2.5), dz: -1.9, rot: 0 };
     if (i < 12) return { dx: (i % 6 - 2.5), dz: 1.9, rot: Math.PI };
@@ -116,7 +116,7 @@ function ensureYou() {
 function draw(t) {
     const st = getBestiary(), c = t.ctx; t.background();
     t.header('BESTIARY', B.seenCount(st) + ' / ' + B.BEASTS.length, B.isComplete(st) ? OK_COL : AMBER_DIM);
-    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * 34, 330, 32, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 16 wierszy po 34 px mieści się w panelu 640 px
+    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * 32, 330, 30, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 17 wierszy po 32 px mieści się w panelu 640 px
     const b = B.BEASTS[G.sel], known = B.isSeen(st, b.id), X = 390;
     c.fillStyle = '#1c1208'; c.fillRect(X - 14, 86, 624, 478);
     t.text(known ? b.name : '???', X, 126, 40, known ? GOLD : '#6a5a40', 'left', true);
