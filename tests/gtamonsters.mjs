@@ -49,7 +49,7 @@ const P = await ev(async ([bx, bz]) => { const GT = await import('./levels/scary
     for (let k = 0; k < 64; k++) { D.setDesktopFacing(k * Math.PI / 32); await new Promise(r => setTimeout(r, 30)); const f = GT.debugMonFace(); if (f.fx / Math.hypot(f.fx, f.fz) > 0.98) { best = 1; break; } }
     return { free: true, faced: best, face: GT.debugMonFace() }; }, [BX, BZ]);
 ok('the player stands on the free beach and faces east', P.free === true && P.faced === 1, P);
-const sp = { x: BX + 12, z: BZ };
+const sp = { x: BX + 6, z: BZ };
 // ----- STALKER: patrzysz = stoi; odwracasz się = się skrada; dotknięcie = 30% -----
 await ev(async ([x, z]) => { const GT = await import('./levels/scarygta.js'), D = await import('./core/desktop.js'); GT.debugMonSpawn('stalker', x, z); }, [sp.x, sp.z]);
 await page.waitForTimeout(300);
@@ -65,15 +65,17 @@ await ev(async ([bx, bz]) => { const GT = await import('./levels/scarygta.js'); 
 const hit1 = await wait(async () => { const g = await gun(); return g.hp < hp0 ? g.hp : null; }, 20000);
 ok('touching the Stalker costs exactly 30% and does not kill', hit1 === hp0 - 30, [hp0, hit1]);
 const sf = await at('stalker'); ok('after the touch the Stalker retreats (flee)', sf && sf.st === 'flee', sf);
+await ev(async () => { (await import('./levels/scarygta.js')).debugMonSet('stalker', { cd: 999 }); });   // dalej nie bije, żeby nie zabił gracza w teście
 // ----- THE COLLECTOR -----
 await ev(async ([x, z, bx, bz]) => { const GT = await import('./levels/scarygta.js'), PL = await import('./core/player.js'); PL.setPlayerPosition(bx, 1.2, bz); GT.debugMonSpawn('collector', x, z); GT.debugMonSet('collector', { cd: 0 }); }, [sp.x, sp.z, BX, BZ]);
-const tele = await wait(async () => { const m = await at('collector'); return m && m.st === 'tele' ? m : null; }, 60000);
-ok('the Collector walks up and telegraphs its swing', !!tele, tele);
-const fxd = await ev(async () => (await import('./levels/scarygta.js')).debugMonDraw());
+// obserwacja w stronie (bez opóźnień zapytań): kiedy zaczyna się telegraf, czy jest znacznik, kiedy spada HP; po pierwszym trafieniu bossowi blokujemy kolejne ciosy
+const SEQ = (id) => ev(async (id) => { const GT = await import('./levels/scarygta.js'), sl = (ms) => new Promise(r => setTimeout(r, ms)); const hp0 = GT.debugGun().hp, t0 = Date.now(); let tele = null, maxTt = 0, fxd = null;
+    while (Date.now() - t0 < 600000) { const m = GT.debugMon().list.find(q => q.id === id), g = GT.debugGun(); if (m && m.st === 'tele') { if (!tele) tele = { tx: m.tx, tz: m.tz }; maxTt = Math.max(maxTt, m.tt); if (!fxd || fxd.rings < 1) fxd = GT.debugMonDraw(); }
+        if (g.hp < hp0) { GT.debugMonSet(id, { cd: 999 }); return { tele, maxTt, fxd, hp0, hp: g.hp }; } await sl(15); } return null; }, id);
+const sq = await SEQ('collector'), tele = sq && sq.tele, fxd = sq && sq.fxd, hit2 = sq && sq.hp, hp1 = sq && sq.hp0;
+ok('the Collector walks up and telegraphs its swing', !!tele, sq);
 ok('a red ground marker is drawn during the telegraph and the draw calls stay within 8', fxd && fxd.rings >= 1 && fxd.calls <= 8, fxd);
-const hp1 = (await gun()).hp;
-const hit2 = await wait(async () => { const g = await gun(); return g.hp < hp1 ? g.hp : null; }, 20000);
-ok('the swing lands only after the telegraph and costs 40%', hit2 === hp1 - 40, [hp1, hit2]);
+ok('the swing lands only after the telegraph (it ran about 1.2 s) and costs 40%', hit2 === hp1 - 40 && sq.maxTt >= 1.0, sq);
 await ev(async () => { (await import('./levels/scarygta.js')).debugMonSet('collector', { cd: 999 }); });
 const col = await at('collector'), hp300 = col.hp;
 const shot = await ev(async () => { const GT = await import('./levels/scarygta.js'), E = await import('./core/engine.js'), V = new E.THREE.Vector3(); E.camera.getWorldPosition(V); const m = GT.debugMon().list.find(q => q.id === 'collector'); const o = [V.x, V.y, V.z], t = [m.x, 1.4, m.z], d = [t[0] - o[0], t[1] - o[1], t[2] - o[2]], l = Math.hypot(...d); GT.debugShoot('me', o, d.map(v => v / l)); return { dist: Math.hypot(m.x - V.x, m.z - V.z) }; });
@@ -97,11 +99,9 @@ const rew2 = await ev(async () => (await import('./core/gtastore.js')).getBucks(
 ok('a second Collector kill the same day pays nothing', rew2 === rew1.b, [rew2, rew1.b]);
 // ----- WARDEN OF THE PIER -----
 await ev(async () => { const GT = await import('./levels/scarygta.js'), PL = await import('./core/player.js'), M = await import('./core/gtamonsters.js'); PL.setPlayerPosition(0.5, 1.2, 56); const w = M.wardenSpot(); GT.debugMonSpawn('warden', w.x, w.z); GT.debugMonSet('warden', { cd: 0 }); });
-const wt = await wait(async () => { const m = await at('warden'); return m && m.st === 'tele' ? m : null; }, 40000);
-ok('the Warden telegraphs on the pier where the player stands', wt && Math.hypot(wt.tx - 0.5, wt.tz - 56) < 1.5, wt);
-const whp = (await gun()).hp, whit = await wait(async () => { const g = await gun(); return g.hp < whp ? g.hp : null; }, 20000);
-ok('the Warden strike costs 25% after the telegraph', whit === whp - 25, [whp, whit]);
-await ev(async () => { (await import('./levels/scarygta.js')).debugMonSet('warden', { cd: 999 }); });
+const sw = await SEQ('warden'), wt = sw && sw.tele;
+ok('the Warden telegraphs on the pier where the player stands', wt && Math.hypot(wt.tx - 0.5, wt.tz - 56) < 1.5, sw);
+ok('the Warden strike costs 25% only after the telegraph', sw && sw.hp === sw.hp0 - 25 && sw.maxTt >= 1.0 && sw.fxd && sw.fxd.rings >= 1, sw);
 const wd = await at('warden'); ok('the Warden stays on its spot (it never walks)', wd && Math.abs(wd.z - 66) < 0.01, wd);
 // ----- wszystkie trzy naraz: koszt rysowania -----
 await ev(async ([BX, BZ]) => { const GT = await import('./levels/scarygta.js'); GT.debugMonSpawn('stalker', BX, BZ + 2); GT.debugMonSpawn('collector', BX + 4, BZ - 2); GT.debugMonSet('collector', { cd: 999, hp: 300, st: 'walk', n: 90 }); GT.debugMonSet('stalker', { cd: 999 }); }, [BX, BZ]);

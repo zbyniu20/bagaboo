@@ -680,8 +680,8 @@ function monReward(v) {
     toast(name + ' defeated! +' + r.bucks + ' Bucks, +' + r.bones + ' Bagabucks', '#7fff90'); SFX.bell && SFX.bell();
 }
 function monCue(id, st, x, z, prev) {
-    const at = [x, id === 'stalker' ? 1.6 : 2.2, z];
-    if (st === 'tele') SFX.growl && SFX.growl(at); else if (st === 'rec' && prev === 'tele') SFX.thud && SFX.thud([x, 0.3, z]);
+    const at = { x: x, y: id === 'stalker' ? 1.6 : 2.2, z: z };   // źródło dźwięku to obiekt { x, y, z } (outAt)
+    if (st === 'tele') SFX.growl && SFX.growl(at); else if (st === 'rec' && prev === 'tele') SFX.thud && SFX.thud({ x: x, y: 0.3, z: z });
     else if (st === 'flee' && id === 'stalker') SFX.whisper && SFX.whisper(at); else if (st === 'dead') SFX.roar && SFX.roar(0.6, at);
 }
 function monFxTick(dt) {
