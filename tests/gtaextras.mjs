@@ -138,6 +138,6 @@ const mut = await ev(async () => { const M = await import('./core/mutators.js');
 ok('Scary GTA accepts mutators (dark and loud)', mut === true);
 // ----- dźwig: lina dźwigu istnieje -----
 const crane = await ev(async () => { const G = await import('./levels/scarygta.js'); return G.debugSim().rails.length; });
-ok('the crane rail exists besides the casino and bank rails (at least 3 rails)', crane >= 3, crane);
+ok('the crane rail exists besides the casino and bank rails (18 rails in all)', crane === 18, crane);
 ok('no page errors', errors.length === 0, errors);
 console.log(fails ? 'FAILED: ' + fails : 'gtaextras: all checks passed'); await browser.close(); server.close(); process.exit(fails ? 1 : 0);

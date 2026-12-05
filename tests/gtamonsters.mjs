@@ -71,7 +71,7 @@ await ev(async ([x, z, bx, bz]) => { const GT = await import('./levels/scarygta.
 // obserwacja w stronie (bez opóźnień zapytań): kiedy zaczyna się telegraf, czy jest znacznik, kiedy spada HP; po pierwszym trafieniu bossowi blokujemy kolejne ciosy
 const SEQ = (id) => ev(async (id) => { const GT = await import('./levels/scarygta.js'), sl = (ms) => new Promise(r => setTimeout(r, ms)); const hp0 = GT.debugGun().hp, t0 = Date.now(); let tele = null, maxTt = 0, fxd = null;
     while (Date.now() - t0 < 90000) { const m = GT.debugMon().list.find(q => q.id === id), g = GT.debugGun(); if (m && m.st === 'tele') { if (!tele) tele = { tx: m.tx, tz: m.tz }; maxTt = Math.max(maxTt, m.tt); if (!fxd || fxd.rings < 1) fxd = GT.debugMonDraw(); }
-        if (g.hp < hp0) { GT.debugMonSet(id, { cd: 999 }); return { tele, maxTt, fxd, hp0, hp: g.hp }; } await sl(15); } return { timeout: true, m: GT.debugMon().list.find(q => q.id === id) || null, g: GT.debugGun(), bus: GT.testState().busted, pos: (() => { const p = window.__pb; return p; })(), pb: (await import('./core/player.js')).playerBody.position.toArray ? (await import('./core/player.js')).playerBody.position.toArray() : null, gm: GT.testState().gm || null }; }, id);
+        if (g.hp < hp0) { GT.debugMonSet(id, { cd: 999 }); return { tele, maxTt, fxd, hp0, hp: g.hp }; } await sl(15); } return { timeout: true, m: GT.debugMon().list.find(q => q.id === id) || null, g: GT.debugGun() }; }, id);
 const sq = await SEQ('collector'), tele = sq && sq.tele, fxd = sq && sq.fxd, hit2 = sq && sq.hp, hp1 = sq && sq.hp0;
 ok('the Collector walks up and telegraphs its swing', !!tele, sq);
 ok('a red ground marker is drawn during the telegraph and the draw calls stay within 8', fxd && fxd.rings >= 1 && fxd.calls <= 8, fxd);
@@ -98,6 +98,7 @@ await page.waitForTimeout(1500);
 const rew2 = await ev(async () => (await import('./core/gtastore.js')).getBucks());
 ok('a second Collector kill the same day pays nothing', rew2 === rew1.b, [rew2, rew1.b]);
 // ----- WARDEN OF THE PIER -----
+await ev(async () => { const GT = await import('./levels/scarygta.js'), w0 = (ms) => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 300 && GT.testState().busted >= 0; i++) await w0(100); });   // po Zbieraczu gracz może jeszcze czekać na odrodzenie: teleport w tym czasie kończyłby się odrodzeniem poza areną
 await ev(async () => { const GT = await import('./levels/scarygta.js'), PL = await import('./core/player.js'), M = await import('./core/gtamonsters.js'); PL.setPlayerPosition(0.5, 1.2, 56); const w = M.wardenSpot(); GT.debugMonSpawn('warden', w.x, w.z); GT.debugMonSet('warden', { cd: 0 }); });
 const sw = await SEQ('warden'), wt = sw && sw.tele;
 ok('the Warden telegraphs on the pier where the player stands', wt && Math.hypot(wt.tx - 0.5, wt.tz - 56) < 1.5, sw);

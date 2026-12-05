@@ -918,7 +918,7 @@ function punchTick(dt) {
     for (const h of list) {
         if (!PU.isPunch(h) || P.st.cd[h.i] > 0) continue;
         const k = S.life.punch(h); if (!k) continue; PU.usePunch(P.st, h.i); P.hits++;
-        S.corp.spawn('ped' + (S.pedN = (S.pedN || 0) + 1), k.x, k.z, { kind: 'ped', yaw: k.yaw }); SFX.thud([k.x, 1.2, k.z]); buzz(h.i === 0 ? 0 : 1, 0.7, 90);
+        S.corp.spawn('ped' + (S.pedN = (S.pedN || 0) + 1), k.x, k.z, { kind: 'ped', yaw: k.yaw }); SFX.thud({ x: k.x, y: 1.2, z: k.z }); buzz(h.i === 0 ? 0 : 1, 0.7, 90);
     }
 }
 function onSmash(carId, x, y, z) { SFX.glass({ x, y, z }); buzz('both', 0.8, 140); if (S.sim) { S.sim.addEvent('alarm', x, z); } toast('Window smashed. Climb in!', '#7ad0ff'); }
