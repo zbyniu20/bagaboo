@@ -8,7 +8,7 @@
 // ==========================================
 import { streetGraph, nearestNode, findPath } from './cityai.js';
 import { CD, cruiserMul, cleanHp } from './cardamage.js';
-export const CC = { V: 5.5, ACC: 2.5, BRAKE: 4, ALAT: 3, L: 2.8, STEER_MAX: 0.6, LOOK: 8, STOP_GAP: 3.8, FOLLOW_GAP: 6, R: 1.1, HALF: 1.25, SPAWN_MIN: 70, SPAWN_MAX: 135, MAX: 3, WANT: { 4: 1, 5: 2 }, WANT_MIN_STARS: 4, KEEP_STARS: 3, LEAVE_T: 14, LEAVE_DIST: 80, LEAVE_MAX: 40, SPAWN_CD: 8, REPATH: 1.2, DIRECT: 18, ARRIVE_FOOT: 9, UNLOAD_N: 2, UNLOAD_CD: 25, PIN_R: 5.6, PIN_V: 1.2, PIN_T: 2, MAX_COORD: 400, MAX_DT: 0.1 };
+export const CC = { V: 5.5, ACC: 2.5, BRAKE: 4, ALAT: 3, L: 2.8, STEER_MAX: 0.6, LOOK: 8, STOP_GAP: 3.8, FOLLOW_GAP: 6, R: 1.1, HALF: 1.25, SPAWN_MIN: 70, SPAWN_MAX: 135, MAX: 3, WANT: { 4: 1, 5: 2 }, WANT_MIN_STARS: 4, KEEP_STARS: 3, LEAVE_T: 14, LEAVE_DIST: 80, LEAVE_MAX: 40, SPAWN_CD: 8, REPATH: 1.2, DIRECT: 18, ARRIVE_FOOT: 9, UNLOAD_N: 2, UNLOAD_CD: 25, PIN_R: 5.6, PIN_V: 1.2, PIN_T: 2, MAX_COORD: 700, MAX_DT: 0.1 };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let GR = null; const graph = () => GR || (GR = streetGraph());

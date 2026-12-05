@@ -4,6 +4,7 @@
 // przy kasynie, wspinaczkowy dźwig oraz telefon z mapą (pojawia się, gdy spojrzysz w dół). Statyczne elementy to JEDNA scalona siatka, paczki to jedna InstancedMesh.
 // Dłonie liczy hands (core/player.js); testy podstawiają własne punkty przez debugTouchProbe.
 // ==========================================
+import * as GG from './gtagangs.js';
 import { THREE, CANNON, L, camera, addStaticBody } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Terminal, toast, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from './terminal.js';
@@ -102,7 +103,9 @@ export function createGtaProps(o) {
     G.phone = cameraPanel(X.PHONE.SIZE, X.PHONE.SIZE, 0.34, 0.34, -0.14, -0.55, 992); G.phone.mesh.visible = false;
     function drawPhone(c) {
         const x = G.phone.ctx, S = X.PHONE.SIZE; panelBg(G.phone, 'rgba(8,10,18,0.9)', '#20e0ff');
+        if (api.gangs) for (const t of GG.blockTints()) { const a = X.mapXY(t.x0, t.z0), z = X.mapXY(t.x1, t.z1); x.fillStyle = GG.tintRgba(t.gang, 0.2); x.fillRect(a[0], a[1], z[0] - a[0], z[1] - a[1]); }   // terytoria gangów: kolorowa tinta kwartałów
         for (const b of B) { const a = X.mapXY(b.x0, b.z0), z = X.mapXY(b.x1, b.z1); x.fillStyle = b.name ? '#4a5368' : '#262c3a'; x.fillRect(a[0], a[1], z[0] - a[0], z[1] - a[1]); }
+        if (api.gangs) { const gi = api.gangs(); if (gi) { x.textAlign = 'left'; x.font = 'bold 14px monospace'; x.fillStyle = gi.gang !== GG.NEUTRAL && GG.gangById(gi.gang) ? GG.gangById(gi.gang).color : '#8a93a6'; x.fillText(GG.phoneLine(gi.gang, gi.rep), 14, 94); } }
         const dot = (px, pz, col, r, ch) => { const p = X.mapXY(px, pz); x.fillStyle = col; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill(); if (ch) { x.fillStyle = '#000'; x.font = 'bold 12px monospace'; x.textAlign = 'center'; x.fillText(ch, p[0], p[1] + 4); } };
         for (const s of C.SAFEHOUSES) dot(s.x, s.z, '#4a9aff', 6, 'S');
         for (const s of X.SPRAY.SPOTS) dot(s.x, s.z, '#40ff80', 6, 'P');
@@ -115,6 +118,11 @@ export function createGtaProps(o) {
             const tg = CTm.contractTargets(deal.id, { climbs: spots.climb.map(q => ({ x: q.pad[0], z: q.pad[2] })).concat(C.CRANES.map(cr => ({ x: cr.x, z: cr.z }))), pickups: api.pickups ? api.pickups() : [], bags: api.bags() });
             x.strokeStyle = '#00ffd0'; x.lineWidth = 2; for (const t of tg) { const p = X.mapXY(t.x, t.z); x.beginPath(); x.arc(p[0], p[1], 12, 0, 7); x.stroke(); x.beginPath(); x.arc(p[0], p[1], 17, 0, 7); x.stroke(); }
             x.textAlign = 'left'; x.fillStyle = '#00ffd0'; x.font = '13px monospace'; x.fillText('DEAL: ' + deal.text.slice(0, 54), 14, 74);
+        }
+        const ms = api.mission && api.mission();   // aktywna misja fabularna: pomarańczowe pierścienie na celu i dwie linie opisu (tytuł i krok)
+        if (ms) {
+            x.strokeStyle = '#ff9a30'; x.lineWidth = 3; for (const t of ms.points) { const p = X.mapXY(t.x, t.z); x.beginPath(); x.arc(p[0], p[1], 10, 0, 7); x.stroke(); x.beginPath(); x.arc(p[0], p[1], 16, 0, 7); x.stroke(); }
+            x.textAlign = 'left'; x.fillStyle = '#ff9a30'; x.font = 'bold 13px monospace'; x.fillText('MISSION ' + (ms.n + 1) + '/' + ms.total + ': ' + ms.title.toUpperCase() + ' (' + ms.step + '/' + ms.steps + ')', 14, 44); x.font = '13px monospace'; x.fillText(ms.text.slice(0, 54), 14, 59);
         }
         const me = c;
         for (const q of api.cops()) if (Math.hypot(q.x - me.x, q.z - me.z) < 45) dot(q.x, q.z, '#ff3a3a', 4);

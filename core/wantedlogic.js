@@ -32,10 +32,13 @@ export const heatBar = (h) => h.v / HEAT.MAX;
 // Odrodzenie po śmierci w BEZPIECZNYM miejscu: z listy kryjówek bierze najbliższą graczowi (`from`), która jest "czysta" (policjant dalej niż COP_CLEAR m, zabójca dalej niż KILLER_CLEAR m);
 // gdy żadna nie jest czysta, bierze tę, która jest najdalej od zagrożeń (zamiast pierwszej z listy, która mogła stać tuż przy policji). cops/killer: [{x, z}] / {x, z} | null.
 export const SPAWN_CLEAR = { COP: 25, KILLER: 40 };
-export function pickSafehouse(houses, from, cops, killer) {
-    const list = (Array.isArray(houses) ? houses : []).filter(h => h && Number.isFinite(h.x) && Number.isFinite(h.z)); if (!list.length) return null;
+// `own` (opcjonalnie): własna kryjówka właściciela (core/gtahome.js, { id, x, z }); jest PREFEROWANA, gdy jest czysta (spełnia te same warunki co każda kryjówka), a gdy nie, bierze udział w zwykłym wyborze jako kolejny kandydat
+export function pickSafehouse(houses, from, cops, killer, own) {
+    const base = (Array.isArray(houses) ? houses : []), mine = own && Number.isFinite(own.x) && Number.isFinite(own.z) ? own : null;
+    const list = base.concat(mine ? [mine] : []).filter(h => h && Number.isFinite(h.x) && Number.isFinite(h.z)); if (!list.length) return null;
     const cs = (Array.isArray(cops) ? cops : []).filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.z)), f = from && Number.isFinite(from.x) && Number.isFinite(from.z) ? from : { x: 0, z: 0 };
     const danger = (h) => Math.min(cs.reduce((m, c) => Math.min(m, Math.hypot(c.x - h.x, c.z - h.z)), Infinity) / SPAWN_CLEAR.COP, killer && Number.isFinite(killer.x) && Number.isFinite(killer.z) ? Math.hypot(killer.x - h.x, killer.z - h.z) / SPAWN_CLEAR.KILLER : Infinity);
+    if (mine && danger(mine) >= 1) return mine;
     let best = null, bd = Infinity;
     for (const h of list) if (danger(h) >= 1) { const d = Math.hypot(h.x - f.x, h.z - f.z); if (d < bd) { bd = d; best = h; } }
     if (best) return best;

@@ -4,7 +4,7 @@
 // Tryb: łatwy poziom = CO-OP (bez ognia przyjacielskiego), normalny i koszmar = FFA (wszyscy do wszystkich). Testy: tests/logic.mjs (blok "etap 3b").
 // ==========================================
 import { lineBlocked } from './cityai.js';
-export const GUN = { HP: 100, DMG: 25, HEAD_MUL: 2, RATE: 0.28, MAG: 12, RELOAD: 1.6, RANGE: 60, HEAD_R: 0.2, TORSO_R: 0.34, LEG_R: 0.3, ORIGIN_TOL: 2.5, RESPAWN: 5, PROTECT: 3, COP_EYE: 1.7, COP_HP: 100, MAX_COORD: 400 };
+export const GUN = { HP: 100, DMG: 25, HEAD_MUL: 2, RATE: 0.28, MAG: 12, RELOAD: 1.6, RANGE: 60, HEAD_R: 0.2, TORSO_R: 0.34, LEG_R: 0.3, ORIGIN_TOL: 2.5, RESPAWN: 5, PROTECT: 3, COP_EYE: 1.7, COP_HP: 100, MAX_COORD: 700 };
 // Bronie: pistolet (domyślny) i strzelba (z skrzyni w magazynie; 8 naboi, 2 w komorze, 6 pocisków na strzał). Parametry czyta host (tempo, magazynek, przeładowanie) i klient (ten sam wzór w lokalnym `shotCheck`).
 export const WEAPONS = {
     pistol: { id: 'pistol', rate: GUN.RATE, mag: GUN.MAG, reload: GUN.RELOAD, pellets: 1 },
@@ -59,7 +59,8 @@ export function resolveShot(o, d, targets, boxes, shooterId) {
     for (const tg of targets) {
         if (tg.id === shooterId || tg.ignore) continue;
         let h = null;
-        if (tg.kind === 'cop') h = playerHit(o, d, { x: tg.pos.x, y: GUN.COP_EYE, z: tg.pos.z });   // policjant ma te same strefy co gracz (głowa 1,7 m)
+        if (tg.hit) h = tg.hit(o, d);   // cel z własnym walcem trafień (boss)
+        else if (tg.kind === 'cop' || tg.kind === 'gang') h = playerHit(o, d, { x: tg.pos.x, y: GUN.COP_EYE, z: tg.pos.z });   // policjant ma te same strefy co gracz (głowa 1,7 m)
         else h = playerHit(o, d, tg.head);
         if (!h || h.t > GUN.RANGE || (best && h.t >= best.t)) continue;
         const e = [o[0] + d[0] * h.t, o[1] + d[1] * h.t, o[2] + d[2] * h.t];

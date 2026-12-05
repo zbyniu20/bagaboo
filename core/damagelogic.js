@@ -5,7 +5,7 @@
 // a jego ciało leży w miejscu śmierci. Wszystko wizualne i lokalne: reguły życia i śmierci zostają po stronie hosta (core/gunlogic.js, levels/scarygta.js).
 // 3D: core/gtacorpsefx.js. Testy: tests/logic.mjs (blok "obrażenia"), w przeglądarce tests/gtadamage.mjs.
 // ==========================================
-export const DMG = { MAX_HP: 100, FALL: 0.75, POOL_DELAY: 0.45, POOL_GROW: 5, POOL_R: 1.05, LINGER: 16, FADE: 3, HIDE_AVATAR: 5, MAX_CORPSES: 10, MAX_PEDS: 12, HIT_SHOW: 0.9, MAX_COORD: 400 };
+export const DMG = { MAX_HP: 100, FALL: 0.75, POOL_DELAY: 0.45, POOL_GROW: 5, POOL_R: 1.05, LINGER: 16, FADE: 3, HIDE_AVATAR: 5, MAX_CORPSES: 10, MAX_PEDS: 12, HIT_SHOW: 0.9, MAX_COORD: 700 };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Procent obrażeń z zdrowia: 100 HP = 0%, 0 HP = 100%; śmieci dają 0%

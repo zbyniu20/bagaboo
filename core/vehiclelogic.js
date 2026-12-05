@@ -16,7 +16,11 @@ export const VEHICLES = [
     { id: 'oldtown', name: 'Old-town runner', at: [-38, -134], routes: [{ id: 'east', name: 'To the north-center streets', to: [114, -153] }, { id: 'south', name: 'To the old town gate', to: [-38, -1] }] },
     { id: 'uptown', name: 'Uptown cruiser', at: [76, -172], routes: [{ id: 'west', name: 'To the north-west corner', to: [-38, -191] }, { id: 'south', name: 'To the downtown towers', to: [76, -77] }] },
     { id: 'suburb', name: 'Suburb shuttle', at: [304, -96], routes: [{ id: 'north', name: 'To the north-east suburbs', to: [342, -153] }, { id: 'south', name: 'To the east boulevard', to: [304, -1] }] },
-    { id: 'eastside', name: 'Eastside express', at: [266, 19.5], routes: [{ id: 'north', name: 'To the dock streets', to: [266, -77] }, { id: 'east', name: 'To the east ring road', to: [342, -1] }] }
+    { id: 'eastside', name: 'Eastside express', at: [266, 19.5], routes: [{ id: 'north', name: 'To the dock streets', to: [266, -77] }, { id: 'east', name: 'To the east ring road', to: [342, -1] }] },
+    // druga rozbudowa: trzy kolejne pickupy (lotnisko, kampus, port kontenerowy), trasy po grafie ulic jak dotąd
+    { id: 'airport', name: 'Airport shuttle', at: [418, -229], routes: [{ id: 'north', name: 'To the far runway', to: [532, -267] }, { id: 'south', name: 'To the stadium district', to: [380, -115] }] },
+    { id: 'campus', name: 'Campus cruiser', at: [190, -267], routes: [{ id: 'west', name: 'To the north-west gate', to: [76, -305] }, { id: 'east', name: 'To the hospital row', to: [304, -229] }] },
+    { id: 'harbor', name: 'Container carrier', at: [494, -1], routes: [{ id: 'beach', name: 'To the east beach road', to: [573, 40] }, { id: 'north', name: 'To the container yard', to: [494, -115] }] }
 ];
 // Auta tylko do swobodnej jazdy (bez tras po szynach): stoją przy krawężnikach, każde ma rodzaj z SPECS w core/drivelogic.js (wolniejsze albo zwrotniejsze niż pickup, nigdy poza limitem komfortu RIDE).
 // To osobne obiekty (nie auta z ruchu ulicznego, które są instancjami z kolizjami), więc nie ma starego pudła kolizji, które kolidowałoby z kradzionym autem.
@@ -72,7 +76,54 @@ export const FREE_CARS = [
     { id: 'truck3', name: 'Box truck', kind: 'truck', park: { x: 299, z: -134, yaw: 0 } },
     { id: 'buggy3', name: 'Beach buggy', kind: 'buggy', park: { x: 337, z: -96, yaw: 0 } },
     { id: 'coupe5', name: 'Midnight coupe', kind: 'coupe', park: { x: 19, z: -196, yaw: 1.5708 } },
-    { id: 'sedan7', name: 'Suburban sedan', kind: 'sedan', park: { x: -19, z: -120, yaw: 1.5708 } }
+    { id: 'sedan7', name: 'Suburban sedan', kind: 'sedan', park: { x: -19, z: -120, yaw: 1.5708 } },
+    // DRUGA ROZBUDOWA: 46 aut przy krawężnikach ulic we wschodnich kolumnach (12-16) i północnych wierszach (7-9), wybranych zachłannie najdalej od siebie i od dawnych aut; `parkingProblems()` pilnuje tych samych zasad co wyżej.
+    { id: 'taxi11', name: 'Yellow cab', kind: 'taxi', park: { x: 552.5, z: -310, yaw: 1.5708 } },
+    { id: 'coupe11', name: 'Midnight coupe', kind: 'coupe', park: { x: 552.5, z: -82, yaw: 1.5708 } },
+    { id: 'truck11', name: 'Box truck', kind: 'truck', park: { x: 233, z: -323.5, yaw: 0 } },
+    { id: 'cross11', name: 'Dirt bike', kind: 'cross', park: { x: -43, z: -323.5, yaw: 0 } },
+    { id: 'sedan11', name: 'Suburban sedan', kind: 'sedan', park: { x: 413, z: -323.5, yaw: 0 } },
+    { id: 'quad11', name: 'Quad bike', kind: 'quad', park: { x: 475, z: -196, yaw: 1.5708 } },
+    { id: 'jeep11', name: 'Dune jeep', kind: 'jeep', park: { x: 109, z: -323.5, yaw: 0 } },
+    { id: 'van11', name: 'City van', kind: 'van', park: { x: 475, z: 4, yaw: 1.5708 } },
+    { id: 'buggy11', name: 'Beach buggy', kind: 'buggy', park: { x: 451, z: -96, yaw: 0 } },
+    { id: 'sport11', name: 'Night racer', kind: 'sport', park: { x: 323, z: -300, yaw: 1.5708 } },
+    { id: 'moto11', name: 'Grave rider', kind: 'moto', park: { x: 399, z: -234, yaw: 1.5708 } },
+    { id: 'cross12', name: 'Dirt bike', kind: 'cross', park: { x: 33, z: -286, yaw: 0 } },
+    { id: 'taxi12', name: 'Yellow cab', kind: 'taxi', park: { x: 552.5, z: -224, yaw: 1.5708 } },
+    { id: 'coupe12', name: 'Midnight coupe', kind: 'coupe', park: { x: 171, z: -272, yaw: 1.5708 } },
+    { id: 'truck12', name: 'Box truck', kind: 'truck', park: { x: 552.5, z: 4, yaw: 1.5708 } },
+    { id: 'cross13', name: 'Dirt bike', kind: 'cross', park: { x: 475, z: -272, yaw: 1.5708 } },
+    { id: 'sedan12', name: 'Suburban sedan', kind: 'sedan', park: { x: 261, z: -248, yaw: 0 } },
+    { id: 'quad12', name: 'Quad bike', kind: 'quad', park: { x: -43, z: -248, yaw: 0 } },
+    { id: 'jeep12', name: 'Dune jeep', kind: 'jeep', park: { x: 552.5, z: -158, yaw: 1.5708 } },
+    { id: 'van12', name: 'City van', kind: 'van', park: { x: 413, z: -20, yaw: 0 } },
+    { id: 'buggy12', name: 'Beach buggy', kind: 'buggy', park: { x: 413, z: -172, yaw: 0 } },
+    { id: 'sport12', name: 'Night racer', kind: 'sport', park: { x: 95, z: -262, yaw: 1.5708 } },
+    { id: 'moto12', name: 'Grave rider', kind: 'moto', park: { x: 513, z: -120, yaw: 1.5708 } },
+    { id: 'cross14', name: 'Dirt bike', kind: 'cross', park: { x: 513, z: -44, yaw: 1.5708 } },
+    { id: 'taxi13', name: 'Yellow cab', kind: 'taxi', park: { x: 337, z: -248, yaw: 0 } },
+    { id: 'coupe13', name: 'Midnight coupe', kind: 'coupe', park: { x: 209, z: -234, yaw: 1.5708 } },
+    { id: 'truck13', name: 'Box truck', kind: 'truck', park: { x: 375, z: -286, yaw: 0 } },
+    { id: 'cross15', name: 'Dirt bike', kind: 'cross', park: { x: 489, z: -323.5, yaw: 0 } },
+    { id: 'sedan13', name: 'Suburban sedan', kind: 'sedan', park: { x: 185, z: -323.5, yaw: 0 } },
+    { id: 'quad13', name: 'Quad bike', kind: 'quad', park: { x: 475, z: -148, yaw: 1.5708 } },
+    { id: 'jeep13', name: 'Dune jeep', kind: 'jeep', park: { x: 513, z: -234, yaw: 1.5708 } },
+    { id: 'van13', name: 'City van', kind: 'van', park: { x: 423, z: -134, yaw: 0 } },
+    { id: 'buggy13', name: 'Beach buggy', kind: 'buggy', park: { x: 271, z: -286, yaw: 0 } },
+    { id: 'sport13', name: 'Night racer', kind: 'sport', park: { x: 437, z: -262, yaw: 1.5708 } },
+    { id: 'moto13', name: 'Grave rider', kind: 'moto', park: { x: 513, z: -186, yaw: 1.5708 } },
+    { id: 'cross16', name: 'Dirt bike', kind: 'cross', park: { x: 223, z: -286, yaw: 0 } },
+    { id: 'taxi14', name: 'Yellow cab', kind: 'taxi', park: { x: 437, z: -224, yaw: 1.5708 } },
+    { id: 'coupe14', name: 'Midnight coupe', kind: 'coupe', park: { x: 475, z: -44, yaw: 1.5708 } },
+    { id: 'truck14', name: 'Box truck', kind: 'truck', park: { x: 513, z: -6, yaw: 1.5708 } },
+    { id: 'cross17', name: 'Dirt bike', kind: 'cross', park: { x: 513, z: -82, yaw: 1.5708 } },
+    { id: 'sedan14', name: 'Suburban sedan', kind: 'sedan', park: { x: 133, z: -262, yaw: 1.5708 } },
+    { id: 'quad14', name: 'Quad bike', kind: 'quad', park: { x: 413, z: -58, yaw: 0 } },
+    { id: 'jeep14', name: 'Dune jeep', kind: 'jeep', park: { x: -5, z: -248, yaw: 0 } },
+    { id: 'van14', name: 'City van', kind: 'van', park: { x: 299, z: -248, yaw: 0 } },
+    { id: 'buggy14', name: 'Beach buggy', kind: 'buggy', park: { x: 513, z: -272, yaw: 1.5708 } },
+    { id: 'sport14', name: 'Night racer', kind: 'sport', park: { x: 552.5, z: -34, yaw: 1.5708 } }
 ];
 // Auta rysowane są tylko w zasięgu (CAR_VIS.SHOW m od gracza, z histerezą CAR_VIS.HIDE), a dotyk drzwi, szyby i miejsc sprawdza się tylko w CAR_VIS.TOUCH m: ponad 50 aut w scenie nie kosztuje wywołań rysowania ani pętli dłoni.
 export const CAR_VIS = { SHOW: 110, HIDE: 120, TOUCH: 14 };
@@ -166,7 +217,11 @@ export function rideStats(ride) {
     return { vmax: vmax, amax: amax, lat: lat };
 }
 // Postój: pozycja i kierunek z początku trasy 0; klamki z obu boków (trasa 0 z lewej, trasa 1 z prawej)
-export function parkedPose(carId) { const fc = FREE_CARS.find(v => v.id === carId); if (fc) return { x: fc.park.x, z: fc.park.z, yaw: fc.park.yaw }; const r = buildRide(carId, VEHICLES.find(v => v.id === carId).routes[0].id), p = startPoint(carId); return { x: p.x, z: p.z, yaw: posAt(r, 0.01).yaw }; }
+// Garaż właściciela (core/gtahome.js): lokalne nadpisanie miejsca parkowania auta z FREE_CARS ({ x, z, yaw } albo null); `returnStep` oddaje wtedy auto do garażu zamiast na dawny parking
+const PARK_OVR = /** @type {Record<string, {x:number,z:number,yaw:number}>} */ ({});
+export function setParkOverride(carId, pose) { if (typeof carId !== 'string' || !FREE_CARS.some(v => v.id === carId)) return; if (pose && Number.isFinite(pose.x) && Number.isFinite(pose.z) && Number.isFinite(pose.yaw)) PARK_OVR[carId] = { x: pose.x, z: pose.z, yaw: pose.yaw }; else delete PARK_OVR[carId]; }
+export const clearParkOverrides = () => { for (const k of Object.keys(PARK_OVR)) delete PARK_OVR[k]; };
+export function parkedPose(carId) { if (PARK_OVR[carId]) return Object.assign({}, PARK_OVR[carId]); const fc = FREE_CARS.find(v => v.id === carId); if (fc) return { x: fc.park.x, z: fc.park.z, yaw: fc.park.yaw }; const r = buildRide(carId, VEHICLES.find(v => v.id === carId).routes[0].id), p = startPoint(carId); return { x: p.x, z: p.z, yaw: posAt(r, 0.01).yaw }; }
 export function handlePoints(carId) {
     const pp = parkedPose(carId), sx = Math.cos(pp.yaw), sz = -Math.sin(pp.yaw);   // wektor w prawo od kierunku jazdy
     return [{ route: 0, x: pp.x - sx * 1.1, y: 1.0, z: pp.z - sz * 1.1 }, { route: 1, x: pp.x + sx * 1.1, y: 1.0, z: pp.z + sz * 1.1 }];

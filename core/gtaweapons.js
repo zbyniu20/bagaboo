@@ -1,11 +1,11 @@
 // ==========================================
 // SCARY GTA: SKRZYNIA ZE STRZELBĄ (czysta logika układu, bez THREE i sieci; reguły broni w core/gunlogic.js (WEAPONS, grantShotgun, pelletDirs), testy: tests/logic.mjs (blok "strzelba"), w przeglądarce tests/shotgun.mjs).
-// Skrzynie stoją w KAŻDYM magazynie z wnętrzem (`SHOTGUN.BUILDINGS`: dawny `3,2,0` i trzy nowe) i są liczone z ich układów: najdalszy od drzwi punkt wolny od mebli (min. SHOTGUN.CLEAR m od brył), poza korytarzem drzwi, na torbie, kryjówce i schronie.
+// Skrzynie stoją w KAŻDYM magazynie z wnętrzem (`SHOTGUN.BUILDINGS`: dawny `3,2,0`, trzy z pierwszej rozbudowy i trzy z drugiej) i są liczone z ich układów: najdalszy od drzwi punkt wolny od mebli (min. SHOTGUN.CLEAR m od brył), poza korytarzem drzwi, na torbie, kryjówce i schronie.
 // Podniesienie to dotyk dłonią (po stronie gracza) i żądanie `ev gun` do hosta: host sprawdza odległość z WŁASNEGO widoku głowy (`pickupCheck`) i sam przyznaje broń; klient nigdy nie mówi, jaką ma broń.
 // ==========================================
 import { frame, furniture } from './interiorlogic.js';
 import { INTERIORS } from './citylayout.js';
-export const SHOTGUN = { BUILDING: '3,2,0', BUILDINGS: ['3,2,0', '3,5,0', '1,6,2', '8,2,3'], CLEAR: 1.2, TOUCH: 0.7, REACH: 3.4, COOLDOWN: 60, Y: 0.5 };
+export const SHOTGUN = { BUILDING: '3,2,0', BUILDINGS: ['3,2,0', '3,5,0', '1,6,2', '8,2,3', '2,8,0', '3,9,2', '16,2,2'], CLEAR: 1.2, TOUCH: 0.7, REACH: 3.4, COOLDOWN: 60, Y: 0.5 };
 // Skrzynia w jednym magazynie (id budynku z INTERIORS): najdalszy od drzwi wolny punkt albo null
 function spotIn(B, id) {
     const b = (Array.isArray(B) ? B : []).find(q => q && q.id === id), it = INTERIORS[id]; if (!b || !it) return null;

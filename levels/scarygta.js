@@ -1,5 +1,5 @@
 // ==========================================
-// POZIOM: SCARY GTA (nocne, neonowe miasto w stylu Florydy, 480 x 305 m, ok. 146 000 m^2 = 4x dawne 240 x 150 m; dawne miasto jest w południowo-zachodnim rogu). Układ w czystym core/citylayout.js (testy: tests/logic.mjs, tests/city.mjs).
+// POZIOM: SCARY GTA (nocne, neonowe miasto w stylu Florydy, 670 x 419 m, ok. 280 700 m^2 = 8x dawne 240 x 150 m; dawne miasto jest w południowo-zachodnim rogu). Układ w czystym core/citylayout.js (testy: tests/logic.mjs, tests/city.mjs).
 // Etap 1: miasto z chunków (kwartał = jedna scalona siatka, wyłączana poza CITY.VIS_R), neony, latarnie, samochody i palmy (instancje), marina z jachtem, plaża z pirsem,
 // sześć toreb łupu (jubiler, bank, kasyno na dachu, stacja benzynowa, wieża radiowa na szczycie, jacht) i wyjście łodzią z pirsu (drzwi EXIT, wymaga co najmniej jednej torby).
 // Ruch jak w lobby (L.moveScale = PACE), także z torbą. Kolejne etapy: policja i gwiazdki, online i strzelanie graczy, helikopter, nowy potwór.
@@ -8,7 +8,7 @@ import { THREE, CANNON, L, scene, camera, renderer, addStaticBody, world } from 
 import { makeStaticSweep } from '../core/staticsweep.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { levelReward, diffOf, unlockAchievement, recordTime, addBones, dailyDate } from '../core/economy.js';
-import { getGta, setGta, earnBucks, getBucks, setArms, getArms } from '../core/gtastore.js';
+import { getGta, setGta, earnBucks, getBucks, setArms, getArms, markMission, finishMission } from '../core/gtastore.js';
 import * as AM from '../core/ammulogic.js';
 import { toast, Terminal, terminals, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from '../core/terminal.js';
 import * as GM from '../core/gtamodes.js';
@@ -42,11 +42,16 @@ import { createGtaHeists } from '../core/gtaheistfx.js';
 import * as HS from '../core/gtaheists.js';
 import * as SH from '../core/gtashops.js';
 import { createLazyPanels } from '../core/gtalazy.js';
+import * as HM from '../core/gtahome.js';   // własna kryjówka gracza (apartament z garażem)
+import { createGtaHome } from '../core/gtahomefx.js';
 import { createGtaEggs } from '../core/gtaeggfx.js';
 import { createGtaStunts } from '../core/gtastuntfx.js';
 import { createGtaMystery } from '../core/gtamysteryfx.js';
 import { createGtaEncounters } from '../core/gtaencountersfx.js';
 import { createGtaLife } from '../core/gtacrowdfx.js';
+import { createGtaGangs } from '../core/gtagangsfx.js';   // gangi i dzielnice (core/gtagangs.js)
+import * as GA from '../core/gtagangs.js';
+import { gangRep, markRep, decayGangRep } from '../core/gtastore.js';
 import * as DJM from '../core/gtadj.js';
 import { createGtaBillboards } from '../core/gtabillboardfx.js';
 import * as X from '../core/gtaextras.js';
@@ -65,14 +70,21 @@ import * as BL from '../core/gtaroadblock.js';
 import { createGtaRoadblocks } from '../core/gtaroadblockfx.js';
 import { createGtaCopMarks } from '../core/gtacopmarkfx.js';
 import { createGtaCorpses } from '../core/gtacorpsefx.js';
+import * as MN from '../core/gtamonsters.js';
+import { createGtaMonsters } from '../core/gtamonsterfx.js';
 import { SETTINGS } from '../core/settings.js';
 import * as DL from '../core/damagelogic.js';
 import * as CTm from '../core/gtacontracts.js';
+import { createStreamer } from '../core/gtastream.js';
+import { STREAM } from '../core/streamlogic.js';
+import * as MSN from '../core/gtamissions.js';
+import * as MYS from '../core/gtamystery.js';
 
 export const info = { id: 'scarygta', name: 'Scary GTA', spawn: [0, 1, 56] };   // = CITY.SPAWN (test w tests/logic.mjs pilnuje zgodności)
 const TILE = 8, NEON = [0xff2a9a, 0x20e0ff, 0xff8a20, 0xa050ff, 0x40ff80, 0xff3050];
 const ROLE_TINT = { downtown: [0.5, 0.58, 0.72], casino: [0.62, 0.42, 0.74], old: [0.74, 0.58, 0.46], motel: [0.78, 0.5, 0.56], industrial: [0.5, 0.52, 0.5], warehouse: [0.46, 0.5, 0.56], plaza: [0.6, 0.6, 0.55], marina: [0.5, 0.45, 0.38],
-    suburb: [0.76, 0.66, 0.55], mall: [0.66, 0.54, 0.78], docks: [0.46, 0.52, 0.54], park: [0.3, 0.52, 0.3] };   // nowe dzielnice: osiedle, centra handlowe, port towarowy, park (zielona podstawa)
+    suburb: [0.76, 0.66, 0.55], mall: [0.66, 0.54, 0.78], docks: [0.46, 0.52, 0.54], park: [0.3, 0.52, 0.3],   // nowe dzielnice: osiedle, centra handlowe, port towarowy, park (zielona podstawa)
+    airport: [0.58, 0.6, 0.66], runway: [0.2, 0.21, 0.24], stadium: [0.7, 0.4, 0.4], hospital: [0.78, 0.82, 0.84], campus: [0.62, 0.52, 0.42], container: [0.55, 0.38, 0.28], farm: [0.38, 0.45, 0.2] };   // druga rozbudowa: lotnisko, pas startowy, stadion, szpital, uniwersytet, port kontenerowy, pola
 let S = null;
 const _p = new THREE.Vector3(), _d = new THREE.Vector3();
 
@@ -117,7 +129,7 @@ function windowTextures() {
 const add = (arr, g) => { arr.push(g); return g; };
 
 export function build() {
-    const CI = C.CITY, R = rng(4242);
+    const CI = C.CITY, R = rng(4242), tBuild0 = performance.now();
     L.spawn = CI.SPAWN.slice();
     L.bounds = { minX: CI.X0 + 0.6, maxX: CI.X1 - 0.6, minZ: CI.Z0 + 0.6, maxZ: CI.Z1 - 0.6, maxY: CI.MAX_H + 6 };
     L.ballBounds = { minX: CI.X0 + 0.3, maxX: CI.X1 - 0.3, minZ: CI.Z0 + 0.3, maxZ: CI.Z1 - 0.3, maxY: CI.MAX_H + 6 };   // piłki i torby nie są teleportowane do pokoju 30 x 30 (core/engine.js: containBall)
@@ -139,9 +151,31 @@ export function build() {
     addStaticBody((CI.X0 + CI.X1) / 2, -0.5, (CI.Z0 + CI.Z1) / 2, new CANNON.Box(new CANNON.Vec3((CI.X1 - CI.X0) / 2 + 2, 0.5, (CI.Z1 - CI.Z0) / 2 + 2)), ground, false);
     for (const [xa, xb] of [[CI.X0 - 1, CI.PIER.x - CI.PIER.w / 2], [CI.PIER.x + CI.PIER.w / 2, CI.X1 + 1]]) addStaticBody((xa + xb) / 2, 1.5, CI.SEA_Z + 0.5, new CANNON.Box(new CANNON.Vec3((xb - xa) / 2, 1.5, 0.3)), ground, false);   // barierka od morza po obu stronach pirsu (na całej szerokości mapy)
     // ----- chunki: kwartały z budynkami, rusztowaniami, neonami i podstawą chodnika -----
+    // STRUMIENIOWANIE (core/streamlogic.js, core/gtastream.js): siatka, ciała fizyki i meble kwartału powstają dopiero blisko gracza (buildChunk) i są zwalniane daleko (freeChunk).
+    // Wstępny przebieg po WSZYSTKICH kwartałach robi to, co ma być stałe: losowania neonów w dawnej kolejności ciągu R (układ miasta i dalsze losowania bez zmian),
+    // światła (pula świateł rejestruje je raz po zbudowaniu poziomu) oraz pełną listę brył kolizji S.allBoxes (tanie dane dla sprawdzania póz aut przez hosta).
+    const plan = new Map(); S.allBoxes = []; S.plan = plan;
     for (const ch of C.cityChunks()) {
-        const geos = [], neon = [], blk = C.blockRect(ch.i, ch.j), rt = ROLE_TINT[ch.role];
+        for (const b of S.buildings.filter(q => q.i === ch.i && q.j === ch.j)) {
+            const pl = { neon: null }; plan.set(b, pl);
+            if (b.h >= 8 && !b.tower) { const nc = NEON[(R() * NEON.length) | 0], sz = R() < 0.5, zc = sz ? b.z1 + 0.12 : b.z0 - 0.12, sw = 3 + R() * 3, xc = (b.x0 + b.x1) / 2 + (R() - 0.5) * 2; pl.neon = { nc: nc, zc: zc, sw: sw, xc: xc, y: 4.6 + R() * 2 }; }   // te same losowania i ich kolejność co dawniej
+            for (const q of (b.hollow ? C.hollowBoxes(b) : [{ x0: b.x0, x1: b.x1, y0: 0, y1: b.h, z0: b.z0, z1: b.z1 }])) S.allBoxes.push(q);
+            if (b.scaffold) S.allBoxes.push(C.scaffoldBox(b));
+            if (b.interior) for (const m of IL.furniture(b)) if (m.solid) S.allBoxes.push(m);
+            if (b.hollow) { const lc = b.interior ? IL.LIGHT[b.interior] : null, l = new THREE.PointLight(lc ? lc[0] : 0xffc880, lc ? lc[1] : 11, lc ? lc[2] : 16, 2); l.position.set((b.x0 + b.x1) / 2, Math.min(b.hollow.baseH, 6) - 1.4, (b.z0 + b.z1) / 2); L.root.add(l); }   // światła pustych budynków są stałe (pula świateł)
+        }
+        const nl = new THREE.PointLight(NEON[(ch.i + ch.j * 3) % NEON.length], 16, 34, 2); nl.position.set(ch.center[0], 7, ch.center[1]); L.root.add(nl); S.nlights.push({ l: nl, base: 16, chunk: ch.id });
+        const bl = C.blockRect(ch.i, ch.j); S.chunks.push({ id: ch.id, c: ch.center, g: null, rect: bl, ch: ch });
+    }
+    const buildChunk = (cd) => {
+        const ch = cd.ch, geos = [], neon = [], blk = C.blockRect(ch.i, ch.j), rt = ROLE_TINT[ch.role], o0 = L.obstacles.length, b0 = L.bodies.length;
         add(geos, boxGeo({ x0: blk.x0, x1: blk.x1, y0: 0, y1: 0.16, z0: blk.z0, z1: blk.z1 }, [rt[0] * 0.8, rt[1] * 0.8, rt[2] * 0.8]));   // chodnik (bez kolizji, tylko wygląd)
+        if (ch.role === 'runway') {   // pas startowy: przerywana linia środkowa wzdłuż x, poprzeczne pasy progu na obu końcach rzędu i boczne linie krawędzi (część scalonej siatki kwartału: bez dodatkowych wywołań rysowania)
+            const zc = (blk.z0 + blk.z1) / 2;
+            for (let x = blk.x0 + 1; x < blk.x1 - 2; x += 5) add(geos, boxGeo({ x0: x, x1: x + 2.6, y0: 0.16, y1: 0.18, z0: zc - 0.3, z1: zc + 0.3 }, [1.9, 1.9, 1.7]));
+            for (const zz of [blk.z0 + 2.2, blk.z1 - 2.2]) add(geos, boxGeo({ x0: blk.x0, x1: blk.x1, y0: 0.16, y1: 0.18, z0: zz - 0.15, z1: zz + 0.15 }, [1.5, 1.5, 1.4]));
+            if (ch.i === C.CITY.COLS_P1 || ch.i === C.CITY.COLS - 1) for (let q = 0; q < 6; q++) add(geos, boxGeo({ x0: ch.i === C.CITY.COLS_P1 ? blk.x0 + 1 : blk.x1 - 3, x1: ch.i === C.CITY.COLS_P1 ? blk.x0 + 3 : blk.x1 - 1, y0: 0.16, y1: 0.18, z0: blk.z0 + 3.5 + q * 3, z1: blk.z0 + 5.5 + q * 3 }, [1.9, 1.9, 1.7]));
+        }
         for (const b of S.buildings.filter(q => q.i === ch.i && q.j === ch.j)) {
             const tn = 0.78 + b.tint * 0.35, col = [rt[0] * tn, rt[1] * tn, rt[2] * tn];
             const boxes = b.hollow ? C.hollowBoxes(b) : [{ x0: b.x0, x1: b.x1, y0: 0, y1: b.h, z0: b.z0, z1: b.z1 }];
@@ -152,16 +186,28 @@ export function build() {
             }
             if (b.scaffold) { const s = C.scaffoldBox(b); add(geos, boxGeo(s, [0.28, 0.3, 0.34])); addStaticBody((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2, (s.z0 + s.z1) / 2, new CANNON.Box(new CANNON.Vec3((s.x1 - s.x0) / 2, (s.y1 - s.y0) / 2, (s.z1 - s.z0) / 2)), ground, false); }
             if (b.interior) for (const m of IL.furniture(b)) { add(geos, solidGeo(m, m.c)); if (m.solid) addStaticBody((m.x0 + m.x1) / 2, (m.y0 + m.y1) / 2, (m.z0 + m.z1) / 2, new CANNON.Box(new CANNON.Vec3((m.x1 - m.x0) / 2, (m.y1 - m.y0) / 2, (m.z1 - m.z0) / 2)), ground, false); }   // meble wnętrza: w siatce kwartału, duże z kolizją
-            if (b.hollow) { const lc = b.interior ? IL.LIGHT[b.interior] : null, l = new THREE.PointLight(lc ? lc[0] : 0xffc880, lc ? lc[1] : 11, lc ? lc[2] : 16, 2); l.position.set((b.x0 + b.x1) / 2, Math.min(b.hollow.baseH, 6) - 1.4, (b.z0 + b.z1) / 2); L.root.add(l); }
-            // neon na ścianie od strony ulicy (południe albo północ), 5 m nad chodnikiem
-            if (b.h >= 8 && !b.tower) { const nc = NEON[(R() * NEON.length) | 0], sz = R() < 0.5, zc = sz ? b.z1 + 0.12 : b.z0 - 0.12, sw = 3 + R() * 3, xc = (b.x0 + b.x1) / 2 + (R() - 0.5) * 2; add(neon, paint(new THREE.BoxGeometry(sw, 0.9, 0.2).translate(xc, 4.6 + R() * 2, zc), ((nc >> 16) & 255) / 255 * 1.6, ((nc >> 8) & 255) / 255 * 1.6, (nc & 255) / 255 * 1.6)); }
+            // neon na ścianie od strony ulicy (południe albo północ), 5 m nad chodnikiem (parametry z wstępnego przebiegu: losowania w dawnej kolejności)
+            const nn = plan.get(b).neon; if (nn) { const nc = nn.nc; add(neon, paint(new THREE.BoxGeometry(nn.sw, 0.9, 0.2).translate(nn.xc, nn.y, nn.zc), ((nc >> 16) & 255) / 255 * 1.6, ((nc >> 8) & 255) / 255 * 1.6, (nc & 255) / 255 * 1.6)); }
         }
-        const grp = new THREE.Group(); L.root.add(grp);
-        const fm = new THREE.Mesh(mergeGeometries(geos), facade); geo(fm.geometry); fm.castShadow = false; fm.receiveShadow = false; grp.add(fm);
-        if (neon.length) { const nm = new THREE.Mesh(mergeGeometries(neon), neonMat); geo(nm.geometry); grp.add(nm); S.neonMeshes.push({ m: nm, chunk: ch.id }); }
-        const nl = new THREE.PointLight(NEON[(ch.i + ch.j * 3) % NEON.length], 16, 34, 2); nl.position.set(ch.center[0], 7, ch.center[1]); L.root.add(nl); S.nlights.push({ l: nl, base: 16, chunk: ch.id });
-        S.chunks.push({ id: ch.id, c: ch.center, g: grp });
-    }
+        const grp = new THREE.Group(); L.root.add(grp); const rec = { id: ch.id, g: grp, geos: [], neon: null, obs: L.obstacles.slice(o0), bodies: L.bodies.slice(b0) };
+        for (const o of rec.obs) o.chunk = ch.id;   // znacznik: kolizje kwartału (driveWorld bierze pełną listę z S.allBoxes, nie z załadowanych)
+        const fm = new THREE.Mesh(mergeGeometries(geos), facade); rec.geos.push(fm.geometry); fm.castShadow = false; fm.receiveShadow = false; grp.add(fm);
+        if (neon.length) { const nm = new THREE.Mesh(mergeGeometries(neon), neonMat); rec.geos.push(nm.geometry); grp.add(nm); nm.visible = !(S.nightPh === 'blackout' || (S.powerOn && ch.id === '2,0')); rec.neon = { m: nm, chunk: ch.id }; S.neonMeshes.push(rec.neon); }   // neon od razu we właściwym stanie (blackout, prąd przy kasynie)
+        S.chunks.find(q => q.id === ch.id).g = grp; return rec;
+    };
+    // zwolnienie kwartału: siatki i geometrie, ciała statyczne z fizyki, wpisy w L.obstacles i L.bodies (final = poziom jest sprzątany: ciała i przeszkody zwalnia clearLevel)
+    const freeChunk = (rec, final) => {
+        rec.g.removeFromParent(); for (const g of rec.geos) g.dispose();
+        if (rec.neon) { const i = S.neonMeshes.indexOf(rec.neon); if (i >= 0) S.neonMeshes.splice(i, 1); }
+        S.chunks.find(q => q.id === rec.id).g = null;
+        if (final) return;
+        const bs = new Set(rec.bodies), os = new Set(rec.obs);
+        for (const b of rec.bodies) world.removeBody(b);
+        for (let i = L.bodies.length - 1; i >= 0; i--) if (bs.has(L.bodies[i])) L.bodies.splice(i, 1);
+        for (let i = L.obstacles.length - 1; i >= 0; i--) if (os.has(L.obstacles[i])) L.obstacles.splice(i, 1);
+    };
+    S.stream = createStreamer({ chunks: S.chunks.map(c => ({ id: c.id, rect: c.rect, ch: c.ch })), build: buildChunk, free: freeChunk, opt: (typeof location !== 'undefined' && /[?&]stream=0/.test(location.search)) ? { BUILD_R: 1e9, FREE_R: 2e9 } : {} });   // ?stream=0: wszystkie kwartały od razu jak dawniej (porównania i test tests/streaming.mjs)
+    S.stream.sync({ x: CI.SPAWN[0], z: CI.SPAWN[2] });   // bezpieczny start: wszystko w promieniu budowy od punktu startu powstaje synchronicznie, reszta w tle
     buildStreets(geo, mat, R); buildPier(geo, mat); buildMarina(geo, mat);
     buildProps(geo, mat, R);
     buildBags(geo, mat);
@@ -180,8 +226,9 @@ export function build() {
         addHeat: (v) => { if (isAuth()) S.sim.addHeat('me', v); else send({ k: 'ev', kind: 'alarm' }); },
         setSight: (m) => { if (isAuth()) S.sim.sightMul.me = m; else { if (m < 1 && !S.disSent) send({ k: 'ev', kind: 'dis' }); S.disSent = m < 1; } },
         setPower: (on) => { if (on !== S.powerOn) { S.powerOn = on; applyLights(); if (isAuth()) powerZone(on ? 45 : 0); else if (on) send({ k: 'ev', kind: 'power' }); } },
-        vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
-        eggs: () => secretsInfo()
+        vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], mission: () => S.mis ? missionPhone() : null, deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
+        eggs: () => secretsInfo(),
+        gangs: () => S && S.gangT ? { gang: S.gangT.gang, rep: gangRep() } : null   // telefon: tinta terytoriów i linia TURF
     } });
     S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const sp = S.heists && S.heists.spots()[id], c = sp ? HS.centerOf(sp.b) : null; S.sim.addHeat('me', HS.payoutOf(id).heat); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist', id: id }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
     S.shotSpots = WP.shotgunSpots(S.buildings); S.shotSpot = S.shotSpots[0] || null; S.gunAsk = -9; S.sgCrate = null;
@@ -192,7 +239,9 @@ export function build() {
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
     const secApi = { night: () => S.nightPh, storm: () => !!S.wx && S.wx.state === 'storm' };
     S.stunts = createGtaStunts({ buildings: S.buildings }); S.mystery = createGtaMystery({ buildings: S.buildings, api: secApi }); S.enc = createGtaEncounters({ api: secApi });
-    S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles } }); S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
+    S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles } });
+    decayGangRep(GA.REP.DECAY); S.gangT = { gang: GA.NEUTRAL, t: 0, state: '', said: '', repT: 0, repSent: '' }; S.repOf = {}; S.gangs = createGtaGangs({ api: { hurt: gangHurt, shot: (x, z) => { camera.getWorldPosition(_p); if (Math.hypot(_p.x - x, _p.z - z) < 45) SFX.shot(); } } });   // gangi: wrogość maleje raz na wejście do poziomu
+    S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
     S.bb = createGtaBillboards({ buildings: S.buildings, api: { night: () => S.nightPh } });
     S.fdLast = {}; S.fdBad = {}; S.fdSeen = 0; S.fdIgnoreUntil = 0; S.peakStars = 0; S.track = {}; S.bustUntil = {}; S.rideUntil = {}; S.shoutAt = {}; S.netT = 0; S.lastHostMsg = 0; S.snap = null; S.sent = []; S.takeCd = {}; S.rideT = 0; S.gotPrev = 0;
     N.onLevelMsg(onNet);
@@ -200,6 +249,7 @@ export function build() {
     S.radio = RD.newRadio(); S.fleetEv = RD.newFleetEvents(); S.patrolEv = RD.newPatrolEvents(); S.radioText = null; S.radioEnd = 0; S.flags = { swat: false, shot: false, busted: false, block: false };
     S.heli = HL.newHeli(); S.heliV = createHeli(); S.eyeOnMe = false;
     S.gunS = { me: GU.newShooter() }; S.mode = GU.modeFor(df.id); S.fx = []; S.feed = []; S.hurtT = 0; S.killer = null; S.gunMesh = null;
+    S.home = createGtaHome({ buildings: S.buildings, api: { head: () => headOf('me'), isAuth: () => isAuth(), cars: () => S.vehs.cars, toast: toast, buzz: () => buzz('both', 0.4, 60) } }); S.sim.homeHide = (pl) => pl.id === 'me' && !!S.home && S.home.hidden(pl);   // własna kryjówka (core/gtahome.js)
     buildFx(); buildAmmu(); buildGren(); L.onTrigger = (i) => { if (i === 0) throwGrenade(); else fire(i); };
     setDread(() => S.sim.copPositions());   // reżyser grozy: kroki, oddech i napięcie od policjantów
     // drzwi: wyjście na pirsie (wymaga torby) i powrót do Levels na plaży
@@ -207,6 +257,7 @@ export function build() {
         portal: { target: 'levels', spawn: ARRIVAL_FROM_SCARYGTA, cond: () => S && S.got > 0, deny: 'Take at least one bag before you leave.', onEnter: finish } });
     buildDoor({ x: -7, z: CI.BEACH_Z + 1, rotY: 0, label: 'LEVELS', color: '#bfe8ff', wood: 0x3a3228, collider: true, portal: { target: 'levels', spawn: ARRIVAL_FROM_SCARYGTA, onEnter: () => toast('Back to the levels') } });
     S.hud = cameraPanel(1024, 300, 0.42, 0.123, 0.2, -0.75, 990);
+    S.buildMs = performance.now() - tBuild0;   // czas samego build() (JS): pomiar strumieniowania; reszta loadLevel to kompilacja shaderów i zdjęcie odbić
     toast('Steal the bags. Reach the pier. Walls are slippery: climb the scaffolds.', '#ff7ac8');
 }
 
@@ -220,7 +271,7 @@ function cellMeshes(parts, material, geo) {
 }
 function buildStreets(geo, mat, R) {
     const CI = C.CITY, lines = [], lamps = [], lineMat = mat(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })), lampMat = mat(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-    const vx = AI2.STREET_V().slice(1, -1), hz = AI2.STREET_H().slice(1, -1), bz = (CI.BLV[0] + CI.BLV[1]) / 2;   // ulice między kolumnami (11) i między wierszami kwartałów (6) plus bulwar
+    const vx = AI2.STREET_V().slice(1, -1), hz = AI2.STREET_H().slice(1, -1), bz = (CI.BLV[0] + CI.BLV[1]) / 2;   // ulice między kolumnami (16) i między wierszami kwartałów (9) plus bulwar
     const dash = (x, z, w, d) => add(lines, paint(new THREE.BoxGeometry(w, 0.02, d).translate(x, 0.04, z), 1.4, 1.2, 0.5));
     for (const x of vx) for (let z = CI.Z0 + 4; z < CI.BLV[0]; z += 6) dash(x, z, 0.2, 3);
     for (const z of hz.concat([bz])) for (let x = CI.X0 + 4; x < CI.X1 - 2; x += 6) dash(x, z, 3, 0.2);
@@ -259,36 +310,45 @@ function buildMarina(geo, mat) {
 // ----- rekwizyty: samochody (instancje + kolizje), palmy (instancje) -----
 // Dawne miasto (x do 150, z od -65) układa się TYMI SAMYMI losowaniami co przed rozbudową (ciąg R: pierwsze 60 aut i palmy w dawnych granicach), a nowe dzielnice dostają osobny generator R2 (nie przesuwa dawnego ciągu).
 function buildProps(geo, mat, R) {
-    const CI = C.CITY, OLD_X = 150, cars = [], palms = [], vSpots = VL.VEHICLES.map(v => VL.startPoint(v.id)).concat(VL.FREE_CARS.map(v => v.park)), R2 = rng(5151), NEW_CARS = 110, NEW_PALMS = 330;   // zaparkowane auta nie stoją przy stanowiskach pojazdów ucieczki (ten sam ciąg losowy: 3 losowania)
+    const CI = C.CITY, OLD_X = 150, cars = [], palms = [], vSpots = VL.VEHICLES.map(v => VL.startPoint(v.id)).concat(VL.FREE_CARS.map(v => v.park)).concat(HM.allGarage(S.buildings)), R2 = rng(5151), R3 = rng(7373), NEW_CARS = 110, NEW_PALMS = 330, P2_CARS = 150, P2_PALMS = 330;   // zaparkowane auta nie stoją przy stanowiskach pojazdów ucieczki (ten sam ciąg losowy: 3 losowania)
     const body = paint(new THREE.BoxGeometry(2, 0.7, 4.3).translate(0, 0.55, 0), 1, 1, 1), cab = paint(new THREE.BoxGeometry(1.7, 0.6, 2.2).translate(0, 1.15, -0.2), 0.45, 0.5, 0.55);
-    const carG = geo(mergeGeometries([body, cab])), carI = new THREE.InstancedMesh(carG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.6 })), 60 + NEW_CARS);
-    let n = 0, nNew = 0; const col = new THREE.Color(), dummy = new THREE.Object3D();
+    const carG = geo(mergeGeometries([body, cab])), carI = new THREE.InstancedMesh(carG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.6 })), 60 + NEW_CARS + P2_CARS);
+    let n = 0, nNew = 0, n2 = 0; const col = new THREE.Color(), dummy = new THREE.Object3D();
     const inOld = (x, z) => x <= OLD_X && z >= -70;   // obszar, który dawniej obsługiwały pętle poniżej
-    const put = (x, z, alongZ, Rn, isNew) => { if (isNew ? nNew >= NEW_CARS : n >= 60) return; if (vSpots.some(s => Math.hypot(s.x - x, s.z - z) < 6)) { Rn(); Rn(); Rn(); return; } dummy.position.set(x, 0, z); dummy.rotation.set(0, alongZ ? 0 : Math.PI / 2, (Rn() - 0.5) * 0.04); dummy.updateMatrix(); const idx = n + nNew; carI.setMatrixAt(idx, dummy.matrix); col.setHSL(Rn(), 0.55, 0.28 + Rn() * 0.2); carI.setColorAt(idx, col); if (isNew) nNew++; else n++; addStaticBody(x, 0.7, z, new CANNON.Box(new CANNON.Vec3(alongZ ? 1.0 : 2.15, 0.7, alongZ ? 2.15 : 1.0)), carI, false); };
+    const put = (x, z, alongZ, Rn, isNew) => { if (isNew === 2 ? n2 >= P2_CARS : (isNew ? nNew >= NEW_CARS : n >= 60)) return; if (vSpots.some(s => Math.hypot(s.x - x, s.z - z) < 6)) { Rn(); Rn(); Rn(); return; } dummy.position.set(x, 0, z); dummy.rotation.set(0, alongZ ? 0 : Math.PI / 2, (Rn() - 0.5) * 0.04); dummy.updateMatrix(); const idx = n + nNew + n2; carI.setMatrixAt(idx, dummy.matrix); col.setHSL(Rn(), 0.55, 0.28 + Rn() * 0.2); carI.setColorAt(idx, col); if (isNew === 2) n2++; else if (isNew) nNew++; else n++; addStaticBody(x, 0.7, z, new CANNON.Box(new CANNON.Vec3(alongZ ? 1.0 : 2.15, 0.7, alongZ ? 2.15 : 1.0)), carI, false); };
     // dawne miasto: dokładnie jak przed rozbudową (pięć ulic N-S, dwie ulice W-E, bulwar do x = 150)
     const vxOld = AI2.STREET_V().slice(1, 6), hzOld = AI2.STREET_H().slice(5, 7);
     for (const x of vxOld) for (let z = -75 + 10; z < CI.BLV[0] - 6; z += 23) if (R() < 0.55) put(x + (R() < 0.5 ? -4.2 : 4.2), z + R() * 6, true, R, false);
     for (const z of hzOld) for (let x = CI.X0 + 12; x < 160 - 10; x += 27) if (R() < 0.45) put(x + R() * 6, z + (R() < 0.5 ? -4.2 : 4.2), false, R, false);
     for (let x = CI.X0 + 14; x < 160 - 10; x += 21) if (R() < 0.6) put(x, CI.BLV[0] + 3 + (R() < 0.5 ? 0 : 12), false, R, false);
-    // nowe dzielnice: wszystkie ulice poza dawnym obszarem, ruchome auta (gtacrowd) jeżdżą po tych samych ulicach
-    const vx = AI2.STREET_V().slice(1, -1), hz = AI2.STREET_H().slice(1, -1);
-    for (const x of vx) for (let z = CI.Z0 + 10; z < CI.BLV[0] - 6; z += 23) if (R2() < 0.4) { const px = x + (R2() < 0.5 ? -4.2 : 4.2), pz = z + R2() * 6; if (!inOld(px, pz)) put(px, pz, true, R2, true); }
-    for (const z of hz) for (let x = CI.X0 + 12; x < CI.X1 - 10; x += 27) if (R2() < 0.35) { const px = x + R2() * 6, pz = z + (R2() < 0.5 ? -4.2 : 4.2); if (!inOld(px, pz)) put(px, pz, false, R2, true); }
-    for (let x = CI.X0 + 14; x < CI.X1 - 10; x += 21) if (R2() < 0.4) { const pz = CI.BLV[0] + 3 + (R2() < 0.5 ? 0 : 12); if (!inOld(x, pz)) put(x, pz, false, R2, true); }
-    carI.count = n + nNew; carI.instanceMatrix.needsUpdate = true; if (carI.instanceColor) carI.instanceColor.needsUpdate = true; L.root.add(carI);
-    S.carCount = n + nNew;
+    // nowe dzielnice (pierwsza rozbudowa, kolumny 0-11 do z = -230): wszystkie ulice poza dawnym obszarem, ruchome auta (gtacrowd) jeżdżą po tych samych ulicach. Ciąg R2 jest ten sam co przed drugą rozbudową
+    const vxAll = AI2.STREET_V().slice(1, -1), hzAll = AI2.STREET_H().slice(1, -1), vx = vxAll.slice(0, CI.COLS_P1 - 1), hz = hzAll.slice(3);   // pierwsze 11 ulic N-S i sześć ulic W-E na południe od z = -230 (j6..j1; trzy północne, j9..j7, należą do drugiej rozbudowy)
+    for (const x of vx) for (let z = CI.P1.Z0 + 10; z < CI.BLV[0] - 6; z += 23) if (R2() < 0.4) { const px = x + (R2() < 0.5 ? -4.2 : 4.2), pz = z + R2() * 6; if (!inOld(px, pz)) put(px, pz, true, R2, true); }
+    for (const z of hz) for (let x = CI.X0 + 12; x < CI.P1.X1 - 10; x += 27) if (R2() < 0.35) { const px = x + R2() * 6, pz = z + (R2() < 0.5 ? -4.2 : 4.2); if (!inOld(px, pz)) put(px, pz, false, R2, true); }
+    for (let x = CI.X0 + 14; x < CI.P1.X1 - 10; x += 21) if (R2() < 0.4) { const pz = CI.BLV[0] + 3 + (R2() < 0.5 ? 0 : 12); if (!inOld(x, pz)) put(x, pz, false, R2, true); }
+    // druga rozbudowa (kolumny 12-16 i wiersze 7-9): te same wzory z osobnym ciągiem R3, tylko poza obszarem pierwszej rozbudowy (x >= 392 albo z < -232)
+    const inP2 = (x, z) => x >= CI.P1.X1 - 8 || z < CI.P1.Z0 - 2, inP2v = (x, z) => x > 360 || z < CI.P1.Z0 - 2;   // ulice N-S pierwszej rozbudowy kończą się na x = 342, więc od 360 jest już teren drugiej
+    for (const x of vxAll) for (let z = CI.Z0 + 10; z < CI.BLV[0] - 6; z += 23) if (R3() < 0.4) { const px = x + (R3() < 0.5 ? -4.2 : 4.2), pz = z + R3() * 6; if (inP2v(px, pz)) put(px, pz, true, R3, 2); }
+    for (const z of hzAll) for (let x = CI.X0 + 12; x < CI.X1 - 10; x += 27) if (R3() < 0.35) { const px = x + R3() * 6, pz = z + (R3() < 0.5 ? -4.2 : 4.2); if (inP2(px, pz)) put(px, pz, false, R3, 2); }
+    for (let x = CI.X0 + 14; x < CI.X1 - 10; x += 21) if (R3() < 0.4) { const pz = CI.BLV[0] + 3 + (R3() < 0.5 ? 0 : 12); if (inP2(x, pz)) put(x, pz, false, R3, 2); }
+    carI.count = n + nNew + n2; carI.instanceMatrix.needsUpdate = true; if (carI.instanceColor) carI.instanceColor.needsUpdate = true; L.root.add(carI);
+    S.carCount = n + nNew + n2;
     const trunk = paint(new THREE.CylinderGeometry(0.12, 0.2, 5, 6).translate(0, 2.5, 0), 0.32, 0.22, 0.12), fr = [trunk];
     for (let k = 0; k < 6; k++) { const f = paint(new THREE.BoxGeometry(2.6, 0.05, 0.55).translate(1.3, 0, 0), 0.08, 0.35, 0.12); f.rotateZ(-0.35); f.rotateY(k * Math.PI / 3); f.translate(0, 5, 0); fr.push(f); }
-    const palmG = geo(mergeGeometries(fr)), palmI = new THREE.InstancedMesh(palmG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })), 120 + NEW_PALMS);
-    let m = 0, mNew = 0; const putP = (x, z, Rn, isNew) => { if (isNew ? mNew >= NEW_PALMS : m >= 120) return; dummy.position.set(x, 0, z); dummy.rotation.set(0, Rn() * 6.28, 0); const sc = 0.8 + Rn() * 0.5; dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); palmI.setMatrixAt(isNew ? m + mNew++ : m++, dummy.matrix); dummy.scale.set(1, 1, 1); };
+    const palmG = geo(mergeGeometries(fr)), palmI = new THREE.InstancedMesh(palmG, mat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })), 120 + NEW_PALMS + P2_PALMS);
+    let m = 0, mNew = 0, m2 = 0; const putP = (x, z, Rn, isNew) => { if (isNew === 2 ? m2 >= P2_PALMS : (isNew ? mNew >= NEW_PALMS : m >= 120)) return; dummy.position.set(x, 0, z); dummy.rotation.set(0, Rn() * 6.28, 0); const sc = 0.8 + Rn() * 0.5; dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); palmI.setMatrixAt(isNew === 2 ? m + mNew + m2++ : (isNew ? m + mNew++ : m++), dummy.matrix); dummy.scale.set(1, 1, 1); };
     for (let x = CI.X0 + 6; x < 160 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R, false); putP(x + 4, CI.BLV[1] - 1.2, R, false); }
     for (let x = CI.X0 + 8; x < 160 - 4; x += 12) putP(x + R() * 3, CI.BEACH_Z + 2 + R() * 4, R, false);
     const pz = C.blockRect(1, 2); for (const [x, z] of [[pz.x0 + 3, pz.z0 + 3], [pz.x1 - 3, pz.z0 + 3], [pz.x0 + 3, pz.z1 - 3], [pz.x1 - 3, pz.z1 - 3]]) putP(x, z, R, false);
     // nowe dzielnice: palmy wzdłuż bulwaru i plaży na całej szerokości oraz w parkach
-    for (let x = CI.X0 + 6 + 9 * 26; x < CI.X1 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R2, true); putP(x + 4, CI.BLV[1] - 1.2, R2, true); }
-    for (let x = CI.X0 + 8 + 12 * 19; x < CI.X1 - 4; x += 12) putP(x + R2() * 3, CI.BEACH_Z + 2 + R2() * 4, R2, true);
-    for (const ch of C.cityChunks()) if (ch.role === 'park') { const b = C.blockRect(ch.i, ch.j); for (let q = 0; q < 7; q++) putP(b.x0 + 3 + R2() * (C.CITY.BLOCK - 6), b.z0 + 3 + R2() * (C.CITY.BLOCK - 6), R2, true); }
-    palmI.count = m + mNew; palmI.instanceMatrix.needsUpdate = true; L.root.add(palmI);
+    for (let x = CI.X0 + 6 + 9 * 26; x < CI.P1.X1 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R2, true); putP(x + 4, CI.BLV[1] - 1.2, R2, true); }
+    for (let x = CI.X0 + 8 + 12 * 19; x < CI.P1.X1 - 4; x += 12) putP(x + R2() * 3, CI.BEACH_Z + 2 + R2() * 4, R2, true);
+    for (const ch of C.cityChunks()) if (ch.role === 'park' && !C.isP2Block(ch.i, ch.j)) { const b = C.blockRect(ch.i, ch.j); for (let q = 0; q < 7; q++) putP(b.x0 + 3 + R2() * (C.CITY.BLOCK - 6), b.z0 + 3 + R2() * (C.CITY.BLOCK - 6), R2, true); }
+    // druga rozbudowa: palmy wzdłuż bulwaru i plaży dalej na wschód (od x = 396) oraz w parkach nowych kolumn i wierszy; farmy dostają kilka drzew na skraju pola
+    for (let x = CI.X0 + 6 + 9 * 53; x < CI.X1 - 4; x += 9) { putP(x, CI.BLV[0] + 1.2, R3, 2); putP(x + 4, CI.BLV[1] - 1.2, R3, 2); }
+    for (let x = CI.X0 + 8 + 12 * 20; x < CI.X1 - 4; x += 12) putP(x + R3() * 3, CI.BEACH_Z + 2 + R3() * 4, R3, 2);
+    for (const ch of C.cityChunks()) if (C.isP2Block(ch.i, ch.j) && (ch.role === 'park' || ch.role === 'farm')) { const b = C.blockRect(ch.i, ch.j); for (let q = 0; q < (ch.role === 'park' ? 7 : 3); q++) putP(b.x0 + 3 + R3() * (C.CITY.BLOCK - 6), b.z0 + 3 + R3() * (C.CITY.BLOCK - 6), R3, 2); }
+    palmI.count = m + mNew + m2; palmI.instanceMatrix.needsUpdate = true; L.root.add(palmI);
 }
 // ----- torby łupu: worek, pierścień i słup światła widoczny z daleka -----
 function buildBags(geo, mat) {
@@ -349,11 +409,12 @@ function drawHud(p) {
 export function update(dt, t, ctx) {
     if (!S || S.leaving) return;
     S.clock += dt; const p = ctx.body.position, v = ctx.body.velocity, speed = Math.hypot(v.x, v.z); _bp = { x: p.x, z: p.z };
+    S.stream.update(_bp);   // strumieniowanie kwartałów: budowa przed graczem i zwalnianie za nim (core/streamlogic.js)
     S.scare.update(dt);
     S.weather.update(S.wx, WX.weatherStep(S.wx, dt), dt);
     camera.getWorldDirection(_d); S.gx.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), yaw: Math.atan2(_d.x, _d.z), pitchDown: Math.asin(Math.max(-1, Math.min(1, -_d.y))) });
     S.heists.update(dt, S.clock);
-    { const hh = headOf('me'); if (hh && S.lazy) S.lazy.update(dt, hh.x, hh.z); }   // panele Ammu-Nation tylko z bliska (core/gtalazy.js)
+    { const hh = headOf('me'); if (hh && S.lazy) S.lazy.update(dt, hh.x, hh.z); if (S.home) S.home.update(dt); }   // panele Ammu-Nation tylko z bliska (core/gtalazy.js)
     if (S.shotSpots.length && S.busted < 0 && S.clock - S.gunAsk > 2 && S.shotSpots.some(sp => touching(sp.x, sp.y, sp.z, WP.SHOTGUN.TOUCH))) { S.gunAsk = S.clock; if (isAuth()) hostGun('me', headOf('me')); else send({ k: 'ev', kind: 'gun' }); }
     S.eggs.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), dx: _d.x, dy: _d.y, dz: _d.z, mic: SFX.voiceSpeaking && SFX.voiceSpeaking() ? 0 : (SFX.micLevel ? SFX.micLevel() : 0) });
     S.bb.update(dt);
@@ -363,14 +424,14 @@ export function update(dt, t, ctx) {
     S.mystery.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dz: _d.z });
     S.enc.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dy: _d.y, dz: _d.z });
     nightTick(dt);
-    radioTick(dt); contractTick(dt, ctx.body.position.y);
+    gangTurfTick(dt); radioTick(dt); contractTick(dt, ctx.body.position.y); missionTick(dt, ctx.body.position);
     for (const f of S.fx) if (f.l.visible) { f.t -= dt; if (f.t <= 0) f.l.visible = false; }
-    S.hurtT = Math.max(0, S.hurtT - dt); S.hitMark.t = Math.max(0, S.hitMark.t - dt); S.corp.update(dt); { const au = isAuth(); S.ccfx.update(au ? S.ccF.cars : S.ccSnap, dt, !au); S.smoke.update(smokeList(), dt); }
+    S.hurtT = Math.max(0, S.hurtT - dt); S.hitMark.t = Math.max(0, S.hitMark.t - dt); S.corp.update(dt); { const au = isAuth(); S.ccfx.update(au ? S.ccF.cars : S.ccSnap, dt, !au); S.smoke.update(smokeList(), dt); } monFxTick(dt);
     if (S.busted >= 0) { S.busted += dt; netStep(dt, p, 0); S.heliV.update(S.heli, dt); if (S.busted > 4.5) respawn(); S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.3; drawHud(p); } return; }
     L.moveScale = PACE;   // ruch jak w lobby także z torbą (wcześniej ciężar łupu zabierał 8%)
     S.visT -= dt;
     // worek, supeł i pierścień toreb toną w mgle już od ok. 130 m (wiązka-latarnia ma fog: false i zostaje): na dużej mapie to 3 wywołania rysowania na torbę
-    if (S.visT <= 0) { S.visT = 0.3; camera.getWorldPosition(_p); for (const c of S.chunks) c.g.visible = Math.hypot(_p.x - c.c[0], _p.z - c.c[1]) < C.CITY.VIS_R + 20; for (const b of S.bags) { const far = Math.hypot(_p.x - b.ox, _p.z - b.oz) > 130; for (let q = 0; q < 3; q++) if (b.g.children[q]) b.g.children[q].visible = !far; } for (const m of S.cells) m.visible = Math.hypot(_p.x - m.userData.cell[0], _p.z - m.userData.cell[1]) < C.CITY.VIS_R + 20 + CELL * 0.75; }   // chunki i komórki ulic poza zasięgiem znikają z renderu
+    if (S.visT <= 0) { S.visT = 0.3; camera.getWorldPosition(_p); for (const c of S.chunks) if (c.g) c.g.visible = Math.hypot(_p.x - c.c[0], _p.z - c.c[1]) < C.CITY.VIS_R + 20; for (const b of S.bags) { const far = Math.hypot(_p.x - b.ox, _p.z - b.oz) > 130; for (let q = 0; q < 3; q++) if (b.g.children[q]) b.g.children[q].visible = !far; } for (const m of S.cells) m.visible = Math.hypot(_p.x - m.userData.cell[0], _p.z - m.userData.cell[1]) < C.CITY.VIS_R + 20 + CELL * 0.75; }   // chunki i komórki ulic poza zasięgiem znikają z renderu
     for (const b of S.bags) {
         if (b.got) continue;
         b.g.rotation.y = t * 1.4; b.g.position.y = b.y + Math.sin(t * 2 + b.x) * 0.07;
@@ -425,7 +486,7 @@ function dropBags(who, x, y, z) {
     S.got = S.bags.filter(q => q.holder === 'me').length;
 }
 function respawn() {
-    const p = playerBodyPos(), cops = S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), best = WL.pickSafehouse(C.SAFEHOUSES, p, cops, S.killer) || C.SAFEHOUSES[0];   // najbliższa CZYSTA kryjówka, a gdy żadna nie jest, najdalsza od policji i zabójcy
+    const p = playerBodyPos(), cops = S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), best = WL.pickSafehouse(C.SAFEHOUSES, p, cops, S.killer, S.home ? S.home.spawn() : null) || C.SAFEHOUSES[0];   // najbliższa CZYSTA kryjówka, a gdy żadna nie jest, najdalsza od policji i zabójcy
     GU.revive(S.gunS.me, S.clock); S.killer = null;
     setPlayerPosition(best.x, 1.1, best.z); S.busted = -1; S.sim.resetCopsNear(p.x, p.z, 40); S.sim.resetCopsNear(best.x, best.z, 30); toast('You got away to safe house ' + best.id + '. Lie low.', '#9ad0ff');
 }
@@ -483,6 +544,8 @@ function hostShot(id, sh, checked, wId) {
         for (const g of remotes()) { const gs = S.gunS[g.id] || (S.gunS[g.id] = GU.newShooter()); if (GM.canHurt(S.gm, id, g.id, fr)) targets.push({ id: g.id, kind: 'player', head: g.head, ignore: (S.bustUntil[g.id] || 0) > S.clock || S.clock < gs.protectUntil || S.clock < gs.deadUntil }); }
     }
     S.sim.cops.forEach((c, k) => { if (c.active) targets.push({ id: 'c' + k, kind: 'cop', pos: { x: c.bot.x, z: c.bot.z } }); });
+    for (const m of S.mon.list) if (m.kind !== 'stalker' && m.st !== 'dead') targets.push({ id: 'm:' + m.id, kind: 'boss', hit: (o2, d2) => MN.bossHit(o2, d2, m) });   // bossowie to cele z własnym walcem trafień
+    for (const gt of S.gangs.targets()) targets.push(gt);   // gangsterzy (HP 60) są celami jak policjanci
     const dirs = wp.pellets > 1 ? GU.pelletDirs(sh.d, wp.pellets, wp.spread, Math.floor(S.clock * 1000) + (S.pelletSeq = (S.pelletSeq || 0) + 1)) : [sh.d];
     const yawShot = Math.atan2(sh.d[0], sh.d[2]);   // ciało pada w kierunku strzału (od strzelca)
     const acc = [], ends = []; let carDone = false;
@@ -505,9 +568,12 @@ function hostShot(id, sh, checked, wId) {
         const res = a.res, zone = a.head ? 'head' : 'body';
         if (a.dmg <= 0) continue;   // pociski strzelby spoza zasięgu nic nie robią
         let k = false, bd = null, l = false;
-        if (res.kind === 'cop') {
+        if (res.kind === 'boss') { const br = monShot(res.id.slice(2), a.dmg, id); l = !!br; k = !!(br && br.killed); }
+        else if (res.kind === 'cop') {
             const c = S.sim.cops[+res.id.slice(1)]; c.hp = (c.hp === undefined ? GU.GUN.COP_HP : c.hp) - a.dmg; l = true;
             if (c.hp <= 0) { k = true; bd = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +yawShot.toFixed(2)]; S.corp.spawn(res.id, c.bot.x, c.bot.z, { kind: 'cop', yaw: yawShot }); S.sim.despawn(c); S.sim.addHeat(id, WL.eventHeat('kill')); }
+        } else if (res.kind === 'gang') {
+            l = true; k = gangShot(id, res, a.dmg, yawShot);
         } else {
             const vs = S.gunS[res.id] || (S.gunS[res.id] = GU.newShooter()), r = GU.hurt(vs, a.dmg, S.clock);
             if (!r.ignored) {
@@ -541,6 +607,91 @@ function policeCarGuard() {
         if (c.free.driver && roleOf(c.free.driver) !== 'cop') { const d = c.free.driver; if (d === 'me') S.vehs.endFree(); S.vehs.releaseDriver(d); }
         for (let k = 0; k < c.free.pass.length; k++) { const p = c.free.pass[k]; if (p && roleOf(p) !== 'cop') S.vehs.removePass(p); }
     }
+}
+// ---------- POTWORY ULICZNE I BOSSOWIE (core/gtamonsters.js, core/gtamonsterfx.js): host albo solo liczy Stalkera, The Collector i Warden of the Pier z własnego widoku głów, goście dostają migawkę `mn` ----------
+const _mq = new THREE.Quaternion(), _mv = new THREE.Vector3();
+const monFree = (x, z, r) => MN.pointFree(S.boxes, x, z, r);
+function facingOf(id) {   // kierunek patrzenia gracza w poziomie (stalker staje, gdy ktoś na niego patrzy)
+    if (id === 'me') { camera.getWorldDirection(_mv); return { fx: _mv.x, fz: _mv.z }; }
+    const a = N.remoteAvatars && N.remoteAvatars[id]; if (!a || !a.head) return {};
+    a.head.getWorldQuaternion(_mq); _mv.set(0, 0, -1).applyQuaternion(_mq); return { fx: _mv.x, fz: _mv.z };
+}
+function monLights() {   // źródła światła, przed którymi Stalker ucieka: radiowozy, reflektor helikoptera, latarki policji
+    const out = []; for (const c of cruisers()) if (c.hp === undefined || c.hp > 0) out.push({ x: c.x, z: c.z, r: 16 });
+    if (S.heli && S.heli.mode !== 'away' && S.heli.mode !== 'leave') out.push({ x: S.heli.lx, z: S.heli.lz, r: 9 });
+    for (const c of S.sim.activeCops()) out.push({ x: c.bot.x, z: c.bot.z, r: 7 });
+    return out;
+}
+function spawnMon(kind, players) {
+    const live = players.filter(p => !p.busted); if (!live.length) return false;
+    const M = S.mon;
+    if (kind === 'warden') { const w = MN.wardenSpot(), b = MN.newBoss('warden', w.x, w.z, ++M.d.serial); b.yaw = 0; M.list.push(b); return true; }
+    const t = live[Math.floor(Math.random() * live.length)], P = kind === 'stalker' ? MN.MON.STALKER : MN.MON.COLLECTOR, f = facingOf(t.id);
+    const spot = MN.pickSpot(t, Math.random, (x, z) => monFree(x, z, kind === 'collector' ? 1.4 : 0.6), P.spawn[0], P.spawn[1], f.fx !== undefined ? { x: f.fx, z: f.fz } : null);
+    if (!spot) return false;
+    const n = ++M.d.serial; M.list.push(kind === 'stalker' ? MN.newStalker(spot.x, spot.z, n) : MN.newBoss(kind, spot.x, spot.z, n)); return true;
+}
+function monTick(dt, players) {
+    const M = S.mon; if (!M) return;
+    M.solvedT -= dt; if (M.solvedT <= 0) { M.solvedT = 3; M.solved = getGta().mystery.clues.includes('case'); }
+    const has = {}; for (const m of M.list) has[m.kind] = true;
+    const r = MN.directorStep(M.d, { phase: S.nightPh, has: has, clock: S.clock, caseSolved: M.solved }); const ser = M.d.serial; M.d = r.d; M.d.serial = ser;
+    for (const k of r.spawn) M.pend.push(k);
+    M.pendT -= dt; if (M.pend.length && M.pendT <= 0) { if (spawnMon(M.pend[0], players)) M.pend.shift(); else M.pendT = 0.5; }
+    if (!M.list.length) return;
+    const ppl = players.map(p => Object.assign({}, p, facingOf(p.id))), lights = monLights(), next = [];
+    for (const m of M.list) {
+        let res;
+        if (m.kind === 'stalker') {
+            const f = MN.stalkerStep(m, dt, ppl, { free: (x, z) => monFree(x, z, 0.6), lights: lights, phase: S.nightPh, blocked: (p, st) => AI2.lineBlocked([p.x, (p.y || 1) + 0.6, p.z], [st.x, 1.4, st.z], S.boxes) });
+            res = { b: f.s, hits: f.hits, events: f.events };
+        } else res = MN.bossStep(m, dt, ppl, { free: monFree });
+        for (const h of res.hits) monHit(h, m);
+        if (res.b) next.push(res.b);
+    }
+    M.list = next;
+}
+// Trafienie potwora w gracza: zwykłe obrażenia procentowe (powód `shot`), jumpscare u Collectora; ochrona po odrodzeniu działa jak zawsze
+function monHit(h, m) {
+    const vs = S.gunS[h.victim] || (S.gunS[h.victim] = GU.newShooter()), r = GU.hurt(vs, h.pct, S.clock); if (r.ignored) return;
+    if (h.victim === 'me') { S.hurtT = 0.45; buzz('both', 0.9, 160); S.killer = { x: m.x, z: m.z }; if (h.jump) S.scare.trigger(); }
+    if (r.dead) {
+        const line = nameOf(h.victim) + ' was caught by ' + MN.MON.NAMES[h.kind]; pushFeed(line); send({ k: 'feed', t: line });
+        const hv = headOf(h.victim), px = hv ? hv.x : 0, pz = hv ? hv.z : 0, py = hv ? GN.bodyY(hv.y) : 0;
+        if (h.victim === 'me') bust({ reason: 'shot', x: px, z: pz, y: py, yaw: m.yaw }); else hostBust({ id: h.victim, reason: 'shot', x: px, z: pz, yaw: m.yaw });
+    } else vs.protectUntil = Math.max(vs.protectUntil, S.clock + 1.2);   // chwila ochrony, żeby dwa potwory nie zdjęły dwóch trafień naraz
+    send({ k: 'hit', v: toNet(h.victim), by: 'mon', p: h.pct, kill: r.dead, cb: null, j: h.jump ? 1 : 0 });
+}
+// Strzał w bossa (host): obrażenia, a po zabiciu alarm (ciepło) u strzelca; poza tym potwory nie ruszają ciepła
+function monShot(mid, dmg, shooter) {
+    const i = S.mon.list.findIndex(m => m.id === mid); if (i < 0) return null;
+    const r = MN.bossDamage(S.mon.list[i], dmg); S.mon.list[i] = r.b;
+    if (r.killed) S.sim.addHeat(shooter, WL.eventHeat('alarm'));
+    return r;
+}
+// Nagroda za bossa: lokalna u każdego, kto był w pobliżu (150 m), raz na dobę na bossa, nigdy z mutatorem ani w rundzie trybu
+function monReward(v) {
+    const key = v.id + '#' + v.n; if (S.monPaid.has(key)) return; S.monPaid.add(key);
+    const name = MN.MON.NAMES[v.id]; camera.getWorldPosition(_p); if (Math.hypot(_p.x - v.x, _p.z - v.z) > 150) return;
+    if (mutatorActive() || (S.gm && S.gm.phase === 'run')) { toast(name + ' defeated (no reward in this mode)', '#9ad0ff'); return; }
+    const g = getGta(), r = MN.claimBoss(g.boss, v.id, dailyDate());
+    if (!r.paid) { toast(name + ' defeated. Today\'s reward is already taken.', '#9ad0ff'); return; }
+    setGta(Object.assign({}, g, { boss: r.save })); earnBucks(r.bucks); addBones(r.bones, name); if (r.ach) unlockAchievement(r.ach);
+    toast(name + ' defeated! +' + r.bucks + ' Bucks, +' + r.bones + ' Bagabucks', '#7fff90'); SFX.bell && SFX.bell();
+}
+function monCue(id, st, x, z, prev) {
+    const at = [x, id === 'stalker' ? 1.6 : 2.2, z];
+    if (st === 'tele') SFX.growl && SFX.growl(at); else if (st === 'rec' && prev === 'tele') SFX.thud && SFX.thud([x, 0.3, z]);
+    else if (st === 'flee' && id === 'stalker') SFX.whisper && SFX.whisper(at); else if (st === 'dead') SFX.roar && SFX.roar(0.6, at);
+}
+function monFxTick(dt) {
+    if (!S.monfx || !S.mon) return;
+    for (const v of S.mon.list) {
+        const key = v.id + '#' + v.n;
+        if (!S.monSeen.has(key)) { S.monSeen.add(key); if (v.id === 'collector') toast('The Collector walks the streets. Shoot it, but never turn your back.', '#ffb040'); else if (v.id === 'warden') toast('Something stirs at the end of the pier...', '#40ffe0'); }
+        if (v.st === 'dead') monReward(v);
+    }
+    S.monfx.update(S.mon.list, dt, S.clock);
 }
 function cruiserTick(dt, players, maxStars) {
     let lead = null, best = -1; for (const pl of players) { if (pl.busted) continue; const st = S.sim.starsOf(pl.id); if (st > best) { best = st; lead = pl; } }
@@ -615,6 +766,7 @@ function radioTick(dt) {
     const line = RD.radioStep(S.radio, dt, c);
     if (!line) {   // radio miejskie: DJ Hollow mówi tylko wtedy, gdy policja milczy i nic nie jest na ekranie (niższy priorytet)
         const busy = S.radioEnd > 0 || (S.radioText && S.clock < S.radioText.until) || S.radio.queue.length > 0, m = S.mystery ? S.mystery.info() : { n: 0, total: 6 };
+        if (!busy && S.mis && S.mis.say.length) { const ml = S.mis.say.shift(); S.radioText = { t: ml, until: S.clock + RD.RADIO.SHOW }; SFX.beep(1100, 0.04, 0.05); const dur = SFX.speak(textToEvents(ml, DJ_VOICE), DJ_VOICE, undefined, 0.4); S.radioEnd = S.clock + (dur || 2) + 0.1; return; }   // linie misji: niższy priorytet niż policja, tak jak DJ
         const dj = DJM.djStep(S.dj, dt, { night: S.nightPh, storm: !!S.wx && S.wx.state === 'storm', stars: c.stars, caseOn: m.n > 0 && m.n < m.total, busy: busy, nick: sanitizeName(SAVE.profile.name || '') || 'friend' });
         S.dj = dj.st;
         if (dj.line) { S.radioText = { t: dj.line, until: S.clock + DJM.DJ.SHOW }; SFX.beep(900, 0.04, 0.05); const dur = SFX.speak(textToEvents(dj.line, DJ_VOICE), DJ_VOICE, undefined, 0.4); S.radioEnd = S.clock + (dur || 2) + 0.1; }
@@ -700,18 +852,48 @@ function contractTick(dt, y, evIn) {
         toast('Contract done: ' + CTm.textOf(id) + '. +' + res.reward + (res.all ? ' and +' + res.bonus + ' for all three!' : ''), '#ffd27a');
     }
 }
+// Misje fabularne (core/gtamissions.js): lokalne detektory z danych znanych klientowi; postęp zapisuje się przy zmianie kroku; bez nagrody i bez postępu przy mutatorze albo w rundzie trybu
+const missionGated = () => mutatorActive() || !!(S.gm && S.gm.phase === 'run');
+function missionApply(ev, dt) {   // jeden krok maszyny stanów + skutki (zapis kroku, radio, nagroda); wołają go missionTick i hak testowy
+    const M = S.mis, r = MSN.missionStep(M.run, ev, dt); M.run = r.run;
+    for (const e of r.events) {
+        if (e.say) M.say.push(e.say);
+        if (e.t === 'fail') { markMission(e.id, e.step); toast('Mission failed: ' + (e.why === 'time' ? 'out of time' : e.why === 'heat' ? 'too much heat' : 'you lost the bag') + '. Back to step ' + (e.step + 1) + '.', '#ff7a7a'); }
+        else if (e.t === 'step') { markMission(e.id, e.step); toast('Mission: ' + MSN.missionInfo(getGta()).text, '#ffd27a'); }
+        else if (e.t === 'done') {
+            const res = finishMission(e.id); if (!res.bucks && !res.bones) continue;
+            toast('MISSION COMPLETE: ' + MSN.defOf(e.id).title + '. +' + res.bones + ' Bagabucks, +' + AM.money(res.bucks) + ' Bucks' + (res.all ? ' (campaign bonus!)' : ''), '#7fff90');
+            if (res.all) { unlockAchievement('gta_campaign'); M.say.push('That is the last of them. Radio Hollow signs off. Stay out of the dark.'); }
+            M.run = MSN.newRun(getGta().missions); M.started = false;
+        }
+    }
+    return r;
+}
+function missionTick(dt, pos) {
+    const M = S.mis; if (!M || !pos) return;
+    if (missionGated()) { if (!M.warned && MSN.missionInfo(getGta()).id) { M.warned = true; toast('Missions are paused (mutator or round).', '#9a8aa8'); } return; }
+    M.warned = false;
+    const g = getGta(), mi = MSN.missionInfo(g); if (!mi.id) return;
+    if (M.run.id !== mi.id) M.run = MSN.newRun(g.missions);
+    if (!M.started) { M.started = true; M.say.push(MSN.defOf(mi.id).brief); }
+    const off = cruisers().filter(c => c && typeof c.hp === 'number' && c.hp <= 0).length, down = Math.max(0, off - M.prevOff); M.prevOff = off;
+    const car = S.vehs && S.vehs.driving() ? S.vehs.driveCar() : null;
+    missionApply({ stars: S.sim.starsOf('me'), x: pos.x, z: pos.z, car: car ? car.id : '', bags: S.bags.filter(b => b.holder === 'me').map(b => b.id), caseSolved: MYS.solved(g.mystery), down: down, busted: S.busted >= 0, targets: M.T }, dt);
+}
+function missionPhone() { const mi = MSN.missionInfo(getGta()); if (!mi.id) return null; return { title: mi.title, text: mi.text, step: mi.step + 1, steps: mi.steps, n: mi.n, total: mi.total, points: MSN.missionPoints(mi.id, mi.step, S.mis.T) }; }
 function secretsInfo() {
     if (!S || !S.eggs) return null;
     const e = S.eggs.info(), st = S.stunts.info(), m = S.mystery.info(), en = S.enc.info();
     const ci = CTm.contractInfo(getGta(), dailyDate());
-    return { line: 'EGGS ' + e.n + '/' + e.total + ' JUMPS ' + st.n + '/' + st.total + ' CASE ' + m.n + '/' + m.total + ' SEEN ' + en.n + '/' + en.total + ' DEALS ' + ci.n + '/' + ci.total, hint: m.note || e.hint || st.hint || (ci.next ? 'DEAL: ' + ci.next : '') };
+    return { line: 'EGGS ' + e.n + '/' + e.total + ' JUMPS ' + st.n + '/' + st.total + ' CASE ' + m.n + '/' + m.total + ' SEEN ' + en.n + '/' + en.total + ' DEALS ' + ci.n + '/' + ci.total, hint: m.note || e.hint || st.hint || (ci.next ? 'DEAL: ' + ci.next : '') };   // (misje: osobna linia w telefonie, `missionPhone`)
 }
 // Przeszkody dla ruchu ulicznego (tylko wizualnego): pickupy i policjanci; gracz jest dodawany w module
 function lifeObstacles() { return (S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : []).concat(cruisers().map(c => ({ x: c.x, z: c.z })), S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), S.blocks ? S.blocks.nodes.map(i => BL.nodePos(i)).filter(Boolean) : []); }
 function eggRide() { const f = S.fleet && S.fleet.find(q => q.occ === 'me'); if (!f || !S.vehs) return null; const c = S.vehs.cars.find(q => q.id === f.id); return c ? { x: c.m.position.x, z: c.m.position.z, yaw: c.m.rotation.y } : null; }
 // ---------- SWOBODNA JAZDA (core/drivelogic.js): kradzież auta dotknięciem drzwi kierowcy; kierowca liczy auto lokalnie ----------
 function driveWorld(dyn) {   // przeszkody dla auta: bryły z L.obstacles na wysokości auta (bez krawężników i rusztowań nad głową) i barykady; dyn = także ruchome radiowozy (tylko lokalna jazda i auto-hamowanie, nigdy sprawdzanie pozy przez hosta)
-    const boxes = []; for (const o of L.obstacles) { const b = o.box3; if (b.max.y < 0.45 || b.min.y > 1.4) continue; boxes.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); }
+    const boxes = []; for (const o of L.obstacles) { if (o.chunk) continue; const b = o.box3; if (b.max.y < 0.45 || b.min.y > 1.4) continue; boxes.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); }
+    for (const b of S.allBoxes) { if (b.y1 < 0.45 || b.y0 > 1.4) continue; boxes.push({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 }); }   // bryły KWARTAŁÓW z pełnej listy (kwartały są strumieniowane, a host sprawdza pozy gości także daleko od siebie)
     for (const i of (S.blocks ? S.blocks.nodes : [])) { const p = BL.nodePos(i); if (!p) continue; const ax = BL.streetAlongX(i); boxes.push(ax ? { x0: p.x - 0.5, x1: p.x + 0.5, z0: p.z - 4.4, z1: p.z + 4.4 } : { x0: p.x - 4.4, x1: p.x + 4.4, z0: p.z - 0.5, z1: p.z + 0.5 }); }   // barykada stoi w poprzek ulicy (8,8 m): pojazdy ją omijają, piesi nie
     return { boxes: boxes, bounds: { x0: C.CITY.X0, x1: C.CITY.X1, z0: C.CITY.Z0, z1: 52 }, blockers: dyn ? CCl.blockersOf(cruisers()) : [] };
 }
@@ -749,7 +931,7 @@ function hostFree(who, carId, head) {
     if (VL.isPolice(carId) && roleOf(who) !== 'cop') return false;   // patrolowy pickup tylko dla policjanta-gracza w rundzie
     if (S.fleet.some(f => f.id === carId && f.occ) || S.fleet.some(f => f.occ === who) || S.vehs.freeDriver(carId)) return false;
     const pose = car.free ? car.free.pose : VL.parkedPose(carId), door = DRV.doorPoint(pose, car.spec); if (Math.hypot(head.x - door.x, head.z - door.z) > VL.RIDE.START_R) return false;
-    const fresh = !car.free || car.free.remote;   // start z miejsca parkowania (albo cudze porzucone auto) to kradzież: alarm
+    const fresh = (!car.free || car.free.remote) && !(who === 'me' && S.home && S.home.owns(carId));   // własne auto z garażu to nie kradzież (bez alarmu)   // start z miejsca parkowania (albo cudze porzucone auto) to kradzież: alarm
     if (who === 'me') { if (!S.vehs.beginFree(carId)) return false; }
     else { S.vehs.setRemote(carId, who, { x: pose.x, z: pose.z, yaw: pose.yaw, v: 0 }); S.fdLast[carId] = { t: S.clock, pose: { x: pose.x, z: pose.z, yaw: pose.yaw, v: 0 } }; S.fdBad[who] = 0; }   // gość jedzie: host zna go jako kierowcę, a pozę dostaje od niego (hostPose)
     if (fresh) { S.sim.addHeat(who, WL.eventHeat('alarm')); S.sim.addEvent('alarm', door.x, door.z); }
@@ -834,6 +1016,7 @@ function netStep(dt, p, speed) {
         let seenAny = false, lead = null, maxStars = 0;
         for (const pl of players) { if (pl.busted) continue; const hid = !!S.sim.hiddenNow[pl.id], blocked = AI2.lineBlocked([S.heli.x, S.heli.y, S.heli.z], [pl.x, pl.y + 0.5, pl.z], S.boxes); if (HL.heliSees(S.heli, pl, { hidden: hid, blocked })) { S.sim.extSeen[pl.id] = true; S.sim.addHeat(pl.id, WL.eventHeat('heli', dt)); seenAny = true; } }
         runOverTick(players);
+        gangStep(dt, players);
         const out = S.sim.update(dt, players);
         // tryby: czas rundy, łapanie złodziei przez policjantów-graczy, wspólne ciepło w co-opie
         if (S.gm.phase === 'run') {
@@ -848,7 +1031,7 @@ function netStep(dt, p, speed) {
         modePhaseToast();
         for (const pl of players) { if (pl.busted) continue; const st = S.sim.starsOf(pl.id); if (st > maxStars || (st === maxStars && !lead)) { maxStars = st; lead = { x: pl.x, z: pl.z }; } }
         { const br = BL.blockStep(S.blocks, dt, { stars: maxStars, lead: lead }); S.blocks = br.st; if (br.placed.length) { S.flags.block = true; } }
-        cruiserTick(dt, players, maxStars); policeCarGuard();
+        cruiserTick(dt, players, maxStars); policeCarGuard(); monTick(dt, players);
         const ev = HL.heliStep(S.heli, dt, { stars: maxStars, lead: maxStars > 0 ? lead : null, seen: seenAny });
         if (ev.spawn) toast('A police helicopter is coming. Get under cover!', '#ff6a6a');
         if (ev.swat) S.flags.swat = true;
@@ -858,16 +1041,59 @@ function netStep(dt, p, speed) {
     } else {
         // gość: policja i ciepło z migawki; tylko aligatory liczy lokalnie (zgłasza własne złapanie)
         const sn = S.snap; if (sn) S.sim.applyCops(sn.cops, dt);
+        gangGuest(dt);
         const out = S.sim.update(dt, [{ id: 'me', x: p.x, y: p.y, z: p.z, speed: ridingAny(S.sim) ? 0 : speed, busted: S.busted >= 0, carrying: S.got }]);
         for (const b of out.busts) if (b.reason === 'gator') { bust(b, true); send({ k: 'gbust' }); break; }
         S.micCd = Math.max(0, S.micCd);
         S.rideT -= dt; if (ridingAny(S.sim) && S.rideT <= 0) { S.rideT = 0.4; send({ k: 'ev', kind: 'ride' }); }
     }
 }
+// ---------- GANGI I DZIELNICE (core/gtagangs.js, core/gtagangsfx.js): host albo solo symuluje gangsterów i strzela z własnego widoku głów; goście rysują migawkę `gg` ----------
+function gangStep(dt, players) {
+    camera.getWorldPosition(_p);
+    const list = players.map(pl => ({ id: pl.id, x: pl.x, y: pl.y, z: pl.z, head: headOf(pl.id), rep: pl.id === 'me' ? gangRep() : S.repOf[pl.id], busted: !!pl.busted }));
+    S.gangs.update(dt, { players: list, boxes: S.boxes, cam: { x: _p.x, z: _p.z } });
+    for (const id of Object.keys(S.repOf)) if (!players.some(q => q.id === id)) delete S.repOf[id];
+}
+function gangGuest(dt) { camera.getWorldPosition(_p); S.gangs.apply(S.gangSnap || [], dt, { x: _p.x, z: _p.z }); }
+// Obrażenia od gangsterów (tylko host albo solo): ta sama ścieżka co potrącenie autem (hurt -> bust z powodem `shot`), bez ciepła i bez Bagabucksów
+function gangHurt(id, dmg, from, gang) {
+    if (!isAuth()) return;
+    const vs = S.gunS[id] || (S.gunS[id] = GU.newShooter()), r = GU.hurt(vs, dmg, S.clock); if (r.ignored) return;
+    if (id === 'me') { S.hurtT = 0.45; buzz('both', 0.7, 120); S.killer = { x: from.x, z: from.z }; }
+    if (r.dead) {
+        const line = GA.gangName(gang) + ' killed ' + nameOf(id); pushFeed(line); send({ k: 'feed', t: line });
+        const hv = headOf(id), px = hv ? hv.x : 0, pz = hv ? hv.z : 0, py = hv ? GN.bodyY(hv.y) : 0, yaw = Math.atan2(px - from.x, pz - from.z);
+        if (id === 'me') bust({ reason: 'shot', x: px, z: pz, y: py, yaw: yaw }); else hostBust({ id: id, reason: 'shot', x: px, z: pz, yaw: yaw });
+    }
+    send({ k: 'hit', v: toNet(id), by: 'gang', p: dmg, kill: r.dead, cb: null });
+}
+// Członek gangu trafiony z broni gracza (host): obrażenia, ciało i wrogość zabójcy (własny gracz od razu, gość dostaje `gk`)
+function gangShot(shooter, res, dmg, yaw) {
+    const r = S.gangs.damage(res.id, dmg); if (!r) return false;
+    if (r.dead) {
+        const m = r.m; S.corp.spawn('gk' + m.x.toFixed(1) + ',' + m.z.toFixed(1), m.x, m.z, { kind: 'ped', yaw: yaw });
+        if (shooter === 'me') markRep({ type: 'kill', gang: m.gang });
+        send({ k: 'gk', g: m.gang, x: +m.x.toFixed(2), z: +m.z.toFixed(2), a: +yaw.toFixed(2), by: toNet(shooter) });
+    }
+    return r.dead;
+}
+// Terytorium pod graczem: napis w HUD przy wejściu i zmianie nastawienia gangu (radio), a gość raz na 6 s zgłasza hostowi swoją wrogość
+function gangTurfTick(dt) {
+    const T = S.gangT; T.t -= dt; if (T.t > 0) return; T.t = 0.5;
+    camera.getWorldPosition(_p); const gang = GA.territoryAt(_p.x, _p.z), rep = gangRep(), st = gang === GA.NEUTRAL ? '' : GA.repState(rep[gang]);
+    T.gang = gang; T.state = st;   // telefon czyta T.gang od razu; napis w radiu ponawia się, dopóki inny napis (misje, DJ) go wypiera
+    const key = gang === GA.NEUTRAL ? '' : gang + ':' + st;
+    if (key !== T.said) {
+        if (!key) T.said = '';
+        else if (S.busted < 0 && !(S.radioText && S.clock < S.radioText.until)) { const line = GA.turfLine(gang, rep[gang]); T.said = key; if (line) { S.radioText = { t: line, until: S.clock + 4 }; SFX.beep(st === 'hostile' ? 520 : 1100, 0.05, 0.06); } }
+    }
+    if (!isAuth()) { T.repT -= 0.5; const key = JSON.stringify(rep); if (key !== T.repSent && T.repT <= 0) { T.repT = 6; T.repSent = key; send({ k: 'ev', kind: 'rep', r: rep }); } }
+}
 function broadcastState(players) {
     const heats = {}; for (const pl of players) heats[toNet(pl.id)] = [+S.sim.heatOf(pl.id).v.toFixed(1), S.sim.hiddenNow[pl.id] ? 1 : 0];
     const hp = {}, sg = {}, wk = {}, gc = {}; for (const pl of players) { const q = S.gunS[pl.id] || (S.gunS[pl.id] = GU.newShooter()); hp[toNet(pl.id)] = q.hp; if (q.weapon !== 'pistol' && q.shells > 0) { sg[toNet(pl.id)] = q.shells; wk[toNet(pl.id)] = q.weapon; } if (q.gren > 0) gc[toNet(pl.id)] = q.gren; }
-    send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(b => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), b.holder ? toNet(b.holder) : null]), heats, hp, sg, wk, gc, m: S.mode, hl: HL.heliSnap(S.heli), pc: CCl.snap(S.ccF), fd: S.vehs.freePoses().map(f => [f.car, f.driver ? toNet(f.driver) : null, f.x, f.z, f.yaw, f.v, f.pass.map(q => q ? toNet(q) : null), f.hp]), nt: S.nightPh, rb: S.blocks.nodes, pw: S.powerLeft > 0 ? 1 : 0, gm: modeSnapNet(), veh: VL.fleetSnap(S.fleet.map(c => c.occ ? Object.assign({}, c, { occ: toNet(c.occ) }) : c), S.clock) });
+    send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(b => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), b.holder ? toNet(b.holder) : null]), heats, hp, sg, wk, gc, m: S.mode, hl: HL.heliSnap(S.heli), gg: S.gangs.snap(), pc: CCl.snap(S.ccF), mn: MN.snapMon(S.mon.list), fd: S.vehs.freePoses().map(f => [f.car, f.driver ? toNet(f.driver) : null, f.x, f.z, f.yaw, f.v, f.pass.map(q => q ? toNet(q) : null), f.hp]), nt: S.nightPh, rb: S.blocks.nodes, pw: S.powerLeft > 0 ? 1 : 0, gm: modeSnapNet(), veh: VL.fleetSnap(S.fleet.map(c => c.occ ? Object.assign({}, c, { occ: toNet(c.occ) }) : c), S.clock) });
 }
 function hostBust(b) {
     const g = guestOf(b.id); if (!g || (S.bustUntil[b.id] || 0) > S.clock) return;
@@ -888,6 +1114,7 @@ function onNet(msg, from) {
         const rq = GN.cleanRequest(msg, BAG_IDS()); if (!g || !rq) return;
         if (rq.k === 'take') { const b = S.bags.find(q => q.id === rq.b); if (b && !b.got && roleOf(g.id) !== 'cop' && (S.bustUntil[g.id] || 0) <= S.clock && GN.validTake(b, g.head, b.holder)) { giveBag(b, g.id); send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(q => [q.id, q.x, q.y, q.z, q.holder ? toNet(q.holder) : null]), heats: {} }); } }
         else if (rq.k === 'ev' && rq.kind === 'shout') { if ((S.shoutAt[g.id] || 0) <= S.clock) { S.shoutAt[g.id] = S.clock + GN.GN.SHOUT_GAP; S.sim.addEvent('shout', g.head.x, g.head.z); S.sim.addHeat(g.id, WL.eventHeat('shout')); } }
+        else if (rq.k === 'ev' && rq.kind === 'rep') S.repOf[g.id] = rq.r;   // wrogość gangów gościa (po cleanRepMsg): tylko liczba patroli wokół niego
         else if (rq.k === 'ev' && rq.kind === 'ride') S.rideUntil[g.id] = S.clock + 1;
         else if (rq.k === 'ev') hostExtra(g, rq.kind, rq);
         else if (rq.k === 'gbust') hostBust({ id: g.id, reason: 'gator', x: g.head.x, z: g.head.z });
@@ -897,7 +1124,7 @@ function onNet(msg, from) {
     if (msg.k === 'st') {
         S.lastHostMsg = S.clock;
         const cops = GN.cleanCops(msg.cops), bags = GN.cleanBags(msg.bags, BAG_IDS()), heats = GN.cleanHeats(msg.heats);
-        S.snap = { cops }; S.ccSnap = CCl.cleanCruisers(msg.pc);
+        S.snap = { cops }; S.ccSnap = CCl.cleanCruisers(msg.pc); S.mon.list = MN.cleanBoss(msg.mn); S.gangSnap = GA.cleanGangs(msg.gg);   // gangsterzy hosta: gość ich tylko rysuje
         for (const e of bags) { const b = S.bags.find(q => q.id === e.id); if (!b) continue; const mine = e.holder === N.myId(); b.holder = e.holder ? (mine ? 'me' : e.holder) : null; b.got = !!e.holder; b.x = e.x; b.y = e.y; b.z = e.z; b.g.visible = !e.holder; b.g.position.set(e.x, e.y, e.z); }
         if (bags.length) { const was = S.got; S.got = S.bags.filter(q => q.holder === 'me').length; if (S.got > was) { const nb = S.bags.find(q => q.holder === 'me'); if (nb) bagToast(nb); } }
         const hl = GN.cleanHeli(msg.hl); if (hl) { const h = S.heli; h.x = hl.x; h.y = hl.y; h.z = hl.z; h.yaw = hl.yaw; h.lx = hl.lx; h.lz = hl.lz; h.mode = hl.mode; } else if (msg.hl === null) S.heli.mode = 'away';
@@ -922,9 +1149,13 @@ function onNet(msg, from) {
         if (fx.body) S.corp.spawn('c' + fx.body[0].toFixed(1) + ',' + fx.body[1].toFixed(1), fx.body[0], fx.body[1], { kind: 'cop', yaw: fx.body[2] });
     } else if (msg.k === 'hit') {   // potrącenie autem (host): czerwony błysk ofiary, znacznik RUN OVER u sprawcy, ciało zabitego policjanta
         const ht = GU.cleanHit(msg); if (!ht) return;
-        if (ht.victim === N.myId()) { S.hurtT = 0.45; buzz('both', 0.7, 120); }
+        if (ht.victim === N.myId()) { S.hurtT = 0.45; buzz('both', 0.7, 120); if (msg.j === 1) S.scare.trigger(); }
         if (fromNet(ht.by) === 'me') S.hitMark = { t: DL.DMG.HIT_SHOW, text: DL.hitText('run', ht.pct, ht.kill) };
         if (ht.body) S.corp.spawn('c' + ht.body[0].toFixed(1) + ',' + ht.body[1].toFixed(1), ht.body[0], ht.body[1], { kind: 'cop', yaw: ht.body[2] });
+    } else if (msg.k === 'gk') {   // śmierć członka gangu (host): ciało u każdego klienta, wrogość tylko u zabójcy
+        const gk = GA.cleanGangKill(msg); if (!gk) return;
+        S.corp.spawn('gk' + gk.x.toFixed(1) + ',' + gk.z.toFixed(1), gk.x, gk.z, { kind: 'ped', yaw: gk.yaw });
+        if (fromNet(gk.by) === 'me') markRep({ type: 'kill', gang: gk.gang });
     } else if (msg.k === 'feed') {
         if (typeof msg.t === 'string') pushFeed(msg.t);
     } else if (msg.k === 'bust') {
@@ -934,7 +1165,9 @@ function onNet(msg, from) {
 }
 export const debugFinish = (stars) => { if (!S) return false; if (stars !== undefined) S.peakStars = stars; finish(); return true; };
 export const testState = () => S;   // dla testów
-export const debugCity = () => S ? { chunks: S.chunks.length, visible: S.chunks.filter(c => c.g.visible).length, bags: S.bags.length, got: S.got, moveScale: L.moveScale, cars: S.carCount, buildings: S.buildings.length } : null;
+export const debugStream = () => S && S.stream ? Object.assign(S.stream.stats(), { buildMs: S.buildMs, busted: S.busted, bodies: world.bodies.filter(b => b.mass === 0).length, obstacles: L.obstacles.length, chunkObs: L.obstacles.filter(o => o.chunk).length, allBoxes: S.allBoxes.length, rootChildren: L.root.children.length, ids: S.stream.ids() }) : null;   // test: tests/streaming.mjs
+export const debugStreamFlush = (x, z, tight) => S && S.stream ? S.stream.flush({ x: x, z: z }, tight ? { FREE_R: STREAM.BUILD_R } : null) : 0;   // test: zbuduj od razu wszystko w promieniu budowy od (x, z) i zwolnij daleko
+export const debugCity = () => S ? { chunks: S.chunks.length, loaded: S.stream ? S.stream.count() : S.chunks.length, visible: S.chunks.filter(c => c.g && c.g.visible).length, bags: S.bags.length, got: S.got, moveScale: L.moveScale, cars: S.carCount, buildings: S.buildings.length } : null;
 export const debugSim = () => S ? { stars: S.sim.starsOf('me'), heat: S.sim.heatOf('me').v, cops: S.sim.activeCops().length, modes: S.sim.activeCops().map(c => c.st.mode), busted: S.busted, busts: S.busts, hidden: S.hidden, got: S.got, gators: S.sim.gators.length, rails: S.sim.rails.map(r => r.st.ph), events: S.sim.events.length } : null;
 export function debugBustAs(reason) { if (S) bust({ id: 'me', reason: reason, x: 0, z: 0, yaw: 0 }); }   // test: śmierć albo areszt z podanym powodem
 export function debugCopAt(x, z, dir) { if (!S) return -1; const c = S.sim.cops.find(q => !q.active); if (!c) return -1; S.sim.spawnCop(c, 0); c.bot.x = x; c.bot.z = z; c.bot.dir = dir || 0; return S.sim.cops.indexOf(c); }   // test: policjant w wybranym miejscu
@@ -1065,6 +1298,8 @@ export const debugPunch = (hand) => { if (!S || !S.punch) return null; S.punch.h
 export const debugArm = (id) => { if (!S) return null; armBuy(id); return { arms: getArms(), bucks: getBucks(), weapon: S.gunS.me.weapon, shells: S.gunS.me.shells, gren: S.gunS.me.gren, msg: S.ammuMsg }; };
 export const debugLazy = (x, z) => { if (!S) return null; if (x !== undefined) { if (S.lazy) S.lazy.update(0, x, z, true); if (S.gx && S.gx.lazyNow) S.gx.lazyNow(x, z); } return { ammu: S.lazy ? S.lazy.active() : [], gx: S.gx ? S.gx.debug().lazy : [], spots: (S.ammuSpots || []).map(a => ({ id: a.id, x: a.x, z: a.z, panel: a.panel })) }; };   // test (tests/ammus.mjs): wymusza leniwe panele dla pozycji
 export const debugShotSpots = () => S ? (S.shotSpots || []).map(q => ({ id: q.id, x: q.x, y: q.y, z: q.z })) : null;
+// test (tests/gtahome.mjs): kryjówka gracza; op: 'info' | 'lazy' (x, z) | 'buy' (id, poziom) | 'assign' (id, slot) | 'hidden' (x, y, z) | 'spawn' | 'fresh' (auto)
+export const debugHome = (op, a, b, c) => { if (!S || !S.home) return null; if (op === 'lazy') S.home.lazyNow(a, b); else if (op === 'buy') S.home.buy(a, b); else if (op === 'assign') S.home.assign(a, b); else if (op === 'hidden') return S.home.hidden({ x: a, y: b, z: c }); else if (op === 'spawn') return S.home.spawn(); else if (op === 'owns') return S.home.owns(a); return Object.assign(S.home.debug(), { bucks: getBucks() }); };
 export const debugAmmu = () => S ? { spot: S.ammuSpot, spots: (S.ammuSpots || []).length, bucks: getBucks(), arms: getArms(), gr: S.gr ? { thrown: S.gr.thrown, blasts: S.gr.blasts, live: S.gr.live.length } : null } : null;
 export const debugThrow = () => { if (S) throwGrenade(); return S && S.gr ? S.gr.thrown : null; };
 export const debugRequestFree = (carId) => { if (S) requestFree(carId); };   // test: dotknięcie drzwi kierowcy (prośba o kradzież, host rozstrzyga)
@@ -1084,6 +1319,13 @@ export const debugAddPed = (x, z) => !!S && S.life.add(x, z);   // tylko dla tes
 export const debugCopMarks = () => S ? S.cmark.debug() : null;
 export const debugCorpses = () => S ? Object.assign(S.corp.debug(), { hit: S.hitMark.text, hitT: S.hitMark.t }) : null;   // dla testów
 export const debugCorpseAt = (id, x, z, kind, yaw) => { if (S) S.corp.spawn(id, x, z, { kind: kind || 'player', yaw: yaw || 0 }); };
+export const debugMission = (ev, dt) => {   // tylko testy: ev = pola zdarzenia (reszta neutralna); bramki mutatora i rundy działają jak w grze
+    if (!S) return null; const out = () => ({ run: S.mis.run, info: MSN.missionInfo(getGta()), missions: getGta().missions, targets: S.mis.T, say: S.mis.say.slice(), gated: missionGated() });
+    if (!ev || missionGated()) return out();
+    const mi = MSN.missionInfo(getGta()); if (S.mis.run.id !== mi.id) S.mis.run = MSN.newRun(getGta().missions);
+    const r = missionApply(Object.assign({ stars: 0, x: 1e5, z: 1e5, car: '', bags: [], caseSolved: false, down: 0, busted: false, targets: S.mis.T }, ev), dt === undefined ? 0.1 : dt);
+    return Object.assign(out(), { events: r.events });
+};
 export const debugContract = (ev) => { if (!S) return null; contractTick(0.1, 0, ev || undefined); const g = getGta(); return { picks: CTm.todayContracts(dailyDate()), done: g.contracts.done.slice(), date: g.contracts.date, run: S.ctr.run, info: CTm.contractInfo(g, dailyDate()) }; };
 export const debugRequestDrive = (car, idx) => { if (S) requestDrive(car, idx); };
 export const debugBlocks = (nodes) => { if (!S) return null; if (Array.isArray(nodes)) S.blocks = { nodes: BL.cleanBlocks(nodes), quiet: 0 }; return { nodes: S.blocks.nodes, quiet: S.blocks.quiet, fx: S.rbfx.debug() }; };
@@ -1097,6 +1339,13 @@ export const debugBillboards = () => S && S.bb ? S.bb.debug() : null;
 export const debugLife = () => S && S.life ? Object.assign(S.life.debug(), { esc: +S.esc.toFixed(3), fog: +DREAD.fogMul.toFixed(3), dj: S.dj ? S.dj.t : null }) : null;
 export const debugLifeStep = (n, dt, c) => { if (!S || !S.life) return null; for (let i = 0; i < n; i++) S.life.update(dt, c); return S.life.debug(); };   // test: krokuje żywe miasto z podanym wejściem (x, y, z, dx, dz)
 export const debugLifeSeed = (n) => { if (S && S.life) S.life.seed(n); };
+// Testy gangów (tests/gangs.mjs): stan, dodanie członka, krokowanie z podaną pozycją gracza, zdarzenie wrogości, trafienie gracza
+export const debugGangs = () => S && S.gangs ? Object.assign(S.gangs.debug(), { gang: S.gangT.gang, state: S.gangT.state, rep: gangRep(), snap: S.gangs.snap(), guestView: S.gangs.debug().view, text: S.radioText ? S.radioText.t : null }) : null;
+export const debugGangAdd = (gang, x, z, attack) => S && S.gangs ? S.gangs.add(gang, 'me', x, z, attack) : null;
+export const debugGangStep = (n, dt, pos) => { if (!S || !S.gangs) return null; for (let i = 0; i < n; i++) { S.clock += dt; S.gangs.update(dt, { players: [{ id: 'me', x: pos.x, y: pos.y || 1.6, z: pos.z, head: { x: pos.x, y: pos.y || 1.6, z: pos.z }, rep: gangRep(), busted: S.busted >= 0 }], boxes: pos.noBoxes ? [] : S.boxes, cam: { x: pos.x, z: pos.z } }); gangTurfTick(dt); } return S.gangs.debug(); };
+export const debugGangRep = (ev) => markRep(ev);
+export const debugGangHit = (dmg) => { gangHurt('me', dmg, { x: 0, z: 0 }, 'dockrats'); return S.gunS.me.hp; };
+export const debugGangApply = (list) => { if (S && S.gangs) { S.gangSnap = GA.cleanGangs(list); S.gangs.apply(S.gangSnap, 0.5, { x: 0, z: 0 }); return S.gangs.debug(); } return null; };
 export const debugDj = (night, stars, busy) => { if (!S) return null; const r = DJM.djStep(Object.assign({}, S.dj, { t: 0 }), 0.1, { night: night || 'calm', storm: false, stars: stars || 0, caseOn: false, busy: !!busy, nick: 'test' }); return r.line; };
 export const debugCops = () => S && S.sim ? Object.assign(S.sim.lodInfo(), { active: S.sim.activeCops().length, modes: S.sim.cops.map(c => c.show) }) : null;   // test i diagnostyka: ilu policjantów ma pełny model, sylwetkę i ile wywołań rysowania to kosztuje
 export const debugStunts = () => S && S.stunts ? S.stunts.debug() : null;
@@ -1119,6 +1368,12 @@ export const debugEggStep = (n, dt, c) => { if (!S || !S.eggs) return null; for 
 export const debugGtaKey = (k, bank) => { if (S && S.gx && S.gx.press) S.gx.press(k, bank); };   // test: klawisz sejfu (opcjonalnie konkretnego banku)
 export const debugHeli = () => S ? { mode: S.heli.mode, y: +S.heli.y.toFixed(1), x: +S.heli.x.toFixed(1), z: +S.heli.z.toFixed(1), eye: S.eyeOnMe, vis: S.heliV.root.visible, lx: +S.heli.lx.toFixed(1), lz: +S.heli.lz.toFixed(1) } : null;
 export const debugGun = () => S ? { mesh: S.gunMesh ? { pistol: S.gunMesh.g.visible, sg: S.gunMesh.sg.visible } : null, weapon: S.gunS.me.weapon, shells: S.gunS.me.shells, spot: S.shotSpot ? { x: S.shotSpot.x, y: S.shotSpot.y, z: S.shotSpot.z } : null, hp: S.gunS.me.hp, ammo: S.gunS.me.ammo, mode: S.mode, shooters: Object.keys(S.gunS), feed: S.feed.map(f => f.s), hurt: S.hurtT } : null;
+export const debugMon = () => S && S.mon ? { host: isAuth(), list: S.mon.list.map(m => Object.assign({}, m)), fx: S.monfx.debug(), d: Object.assign({}, S.mon.d), pend: S.mon.pend.slice() } : null;
+export const debugMonFree = (x, z, r) => S ? monFree(x, z, r || 0.6) : false;
+export const debugMonFace = () => facingOf('me');
+export const debugMonDraw = () => S && S.monfx ? S.monfx.debug() : null;
+export const debugMonSpawn = (kind, x, z) => { if (!S || !S.mon) return false; const n = ++S.mon.d.serial, b = kind === 'stalker' ? MN.newStalker(x, z, n) : MN.newBoss(kind, x, z, n); if (!b) return false; S.mon.list = S.mon.list.filter(m => m.id !== kind); S.mon.list.push(b); return true; };   // test: potwór w miejscu x, z
+export const debugMonSet = (kind, patch) => { if (!S || !S.mon) return false; const i = S.mon.list.findIndex(m => m.id === kind); if (i < 0) return false; S.mon.list[i] = Object.assign({}, S.mon.list[i], patch); return true; };
 export const debugShoot = (id, o, d) => { if (S) hostShot(id, { o, d }, false); };   // test: strzał jakby oddał go gracz `id` (host sprawdza jak dla prawdziwego)
 export function debugRide(i) { if (S) S.forceRail = i; }
 export function debugSpawnCop(x, z) { if (!S) return false; const c = S.sim.cops.find(q => !q.active); if (!c) return false; S.sim.spawnCop(c, AI2.nearestNode(S.sim.graph, x, z)); c.bot.x = x; c.bot.z = z; return true; }
@@ -1126,12 +1381,15 @@ export function debugTakeBag(id) { const b = S && S.bags.find(q => q.id === id &
 export function dispose() {
     if (S && S.prevBP) { const bp = world.broadphase; world.removeEventListener('addBody', bp._addBodyHandler); world.removeEventListener('removeBody', bp._removeBodyHandler); world.broadphase = S.prevBP; S.prevBP.setWorld(world); }   // z powrotem domyślny SAP (odpina nasłuchiwacze broadphase poziomu)
     N.onLevelMsg(null); L.onTrigger = null;
+    if (S && S.stream) S.stream.disposeAll();   // siatki i geometrie załadowanych kwartałów (ciała i przeszkody zwalnia clearLevel)
     if (S && S.heliV) S.heliV.dispose();
     if (S && S.weather) S.weather.dispose();
     if (S && S.bb) S.bb.dispose();
     if (S && S.life) S.life.dispose();
+    if (S && S.gangs) S.gangs.dispose();
     if (S && S.rbfx) S.rbfx.dispose();
     if (S && S.ccfx) S.ccfx.dispose();
+    if (S && S.monfx) S.monfx.dispose();
     if (S && S.smoke) S.smoke.dispose();
     if (S && S.cmark) S.cmark.dispose();
     if (S && S.corp) S.corp.dispose();
@@ -1147,6 +1405,7 @@ export function dispose() {
     if (S && S.sgCrate) { S.sgCrate.m.removeFromParent(); S.sgCrate.geo.dispose(); S.sgCrate.mat.dispose(); S.sgCrate = null; }
     if (S && S.gr) { for (const q of S.gr.pool) { q.g.removeFromParent(); q.b.removeFromParent(); } for (const g of S.gr.geos) g.dispose(); for (const m of S.gr.mats) m.dispose(); S.gr = null; }
     if (S && S.lazy) { S.lazy.dispose(); S.lazy = null; S.ammuT = null; }
+    if (S && S.home) { S.home.dispose(); S.home = null; }   // zwalnia meble i panele, zdejmuje nadpisania miejsc parkowania (stan globalny w vehiclelogic.js)
     if (S && S.gunMesh) { S.gunMesh.g.removeFromParent(); S.gunMesh.sg.removeFromParent(); S.gunMesh.smg.removeFromParent(); S.gunMesh.rifle.removeFromParent(); for (const g of S.gunMesh.geos) g.dispose(); for (const m of S.gunMesh.mats) m.dispose(); }
     if (S) for (const f of S.fx) { f.l.geometry.dispose(); f.l.material.dispose(); }
     if (S) { S.sim.dispose(); S.scare.dispose(); S.hud.dispose(); for (const g of S.geos) g.dispose(); for (const m of S.mats) m.dispose(); for (const x of S.texs) x.dispose(); }

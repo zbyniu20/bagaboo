@@ -77,6 +77,11 @@ export function extraHat(id) {
         g.add(at(new THREE.CylinderGeometry(0.115, 0.13, 0.1, 18), white, 0, 0.14, 0));
         for (const y of [0.12, 0.155]) g.add(at(new THREE.CylinderGeometry(0.1165, 0.1315, 0.016, 18), black, 0, y, 0));
         g.add(at(new THREE.BoxGeometry(0.2, 0.012, 0.07), white, 0, 0.1, -0.14));
+    } else if (id === 'bosscrown') {   // korona Kolekcjonera: ciemne złoto, ząbki z kości, czerwony kamień
+        const gold = mat({ color: 0x8a6a1c, metalness: 0.8, roughness: 0.4 }), bone = mat({ color: 0xd8d0b8, roughness: 0.8 }), gem = mat({ color: 0xd01020, emissive: 0xa00810, emissiveIntensity: 1.3 });
+        g.add(at(new THREE.CylinderGeometry(0.15, 0.16, 0.06, 18), gold, 0, 0.12, 0));
+        for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; g.add(at(new THREE.ConeGeometry(0.026, 0.12, 6), bone, Math.cos(a) * 0.14, 0.21, Math.sin(a) * 0.14)); }
+        g.add(at(new THREE.OctahedronGeometry(0.035), gem, 0, 0.14, -0.16));
     } else if (id === 'palmhat') {
         const straw = mat({ color: 0xd8b86a, roughness: 0.9 }), leaf = mat({ color: 0x2f8a3a, roughness: 0.8, side: THREE.DoubleSide });
         g.add(at(new THREE.CylinderGeometry(0.2, 0.2, 0.012, 20), straw, 0, 0.1, 0)); g.add(at(new THREE.CylinderGeometry(0.11, 0.12, 0.09, 16), straw, 0, 0.14, 0));
@@ -338,6 +343,13 @@ export function extraHat(id) {
         g.add(at(new THREE.CylinderGeometry(0.122, 0.126, 0.035, 20), band, 0, 0.125, 0));
         g.add(at(new THREE.BoxGeometry(0.06, 0.04, 0.004), card, 0.045, 0.19, -0.11).rotateX(0.2));
         const dent = at(new THREE.BoxGeometry(0.08, 0.02, 0.1), felt, 0, 0.235, 0); g.add(dent);
+    } else if (id === 'campaignhat') {   // Scary GTA (nagroda za kampanię Radio Hollow): czarna czapka z anteną i czerwoną lampką ON AIR
+        const cap = mat({ color: 0x14141c, roughness: 0.6 }), rod = mat({ color: 0x8a8f9a, roughness: 0.4, metalness: 0.7 });
+        g.add(at(new THREE.SphereGeometry(0.15, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), cap, 0, 0.1, 0));
+        g.add(at(new THREE.BoxGeometry(0.22, 0.012, 0.1), cap, 0, 0.1, 0.17));
+        g.add(at(new THREE.CylinderGeometry(0.006, 0.006, 0.3, 6), rod, 0.07, 0.3, 0));
+        g.add(at(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2020 }), 0.07, 0.46, 0));
+        g.add(at(new THREE.BoxGeometry(0.05, 0.03, 0.004), new THREE.MeshBasicMaterial({ color: 0xff3030 }), 0, 0.17, 0.148));
     }
     return g;
 }

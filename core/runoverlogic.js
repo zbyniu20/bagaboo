@@ -7,7 +7,7 @@
 // (GM.canHurt). Ofiary nie są popychane (komfort VR): tylko czerwony błysk, wibracja i obrażenia. Policjanci (AI) też są ofiarami (kind 'cop'), bez sprawdzania reguł trybu.
 // ==========================================
 import { runOverSpot, DRIVE } from './drivelogic.js';
-export const RUN = { MIN_V: 2.2, DMG_MIN: 12, DMG_MAX: 60, COOLDOWN: 1.5, BODY_R: 0.35, HEAD_MAX: 2.4, STEP: 0.4, MAX_COORD: 400 };
+export const RUN = { MIN_V: 2.2, DMG_MIN: 12, DMG_MAX: 60, COOLDOWN: 1.5, BODY_R: 0.35, HEAD_MAX: 2.4, STEP: 0.4, MAX_COORD: 700 };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Obrażenia (procent zdrowia 100) przy prędkości v: rośnie liniowo od MIN_V do prędkości maksymalnej; wolniej niż MIN_V nie ma obrażeń

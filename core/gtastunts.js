@@ -1,5 +1,5 @@
 // ==========================================
-// SCARY GTA: SKOKI KASKADERSKIE (czysta logika, bez THREE), jak "unique stunt jumps" z GTA: 10 skoków (5 dawnych w starym mieście i 5 z wież nowych dzielnic) z dachów, na które da się wejść bez skoku (wieża kasyna po rusztowaniu, wieża radiowa, wieże `tower`), oraz jeden
+// SCARY GTA: SKOKI KASKADERSKIE (czysta logika, bez THREE), jak "unique stunt jumps" z GTA: 15 skoków (5 dawnych w starym mieście, 5 z wież nowych dzielnic i 5 z wież drugiej rozbudowy) z dachów, na które da się wejść bez skoku (wieża kasyna po rusztowaniu, wieża radiowa, wieże `tower`), oraz jeden
 // "przeskok" między niskimi dachami, na które lądujesz po poprzednim skoku. Strefy wybicia i lądowania są WYLICZANE z układu miasta (citylayout): szczelina, spadek i zasięg balistyczny sprawdza
 // `stuntProblems()`. Dźwig odpada: stoi na pustym placu i nie ma w zasięgu żadnego dachu (wysięgnik nie ma kolizji). Brak obrażeń od upadku w tej grze, więc skok z 35 m jest bezpieczny.
 // Stan: SAVE.gta.stunts { done: [id] } (core/gtastore.js, zawsze przez normalizeGta -> normalizeStunts). Zaliczenie płaci raz (STUNT.REWARD), komplet daje bonus i osiągnięcie `gta_stunts`.
@@ -10,7 +10,7 @@ const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const dtOf = (dt) => Math.min(Math.max(+dt || 0, 0), 0.5);
 
 // STRIP: szerokość pasa wybicia przy krawędzi dachu; INSET: odstęp strefy lądowania od krawędzi; V i MARGIN: ostrożny wyrzut (m/s, ok. 80% limitu gry 8,6 m/s) i zapas przy sprawdzaniu zasięgu
-export const STUNT = { STRIP: 3, INSET: 0.8, MIN_GAP: 3, V: 7, MARGIN: 1.15, ABOVE: 2.4, BELOW: 0.4, MAX_AIR: 12, REWARD: 25, ALL_BONUS: 200, NEW_BONUS: 200, MAX_UP: 2.5, MIN_AREA: 6 };
+export const STUNT = { STRIP: 3, INSET: 0.8, MIN_GAP: 3, V: 7, MARGIN: 1.15, ABOVE: 2.4, BELOW: 0.4, MAX_AIR: 12, REWARD: 25, ALL_BONUS: 200, NEW_BONUS: 200, NEW2_BONUS: 200, MAX_UP: 2.5, MIN_AREA: 6 };
 // from/to: klucz budynku (nazwa albo id z przecinkami); after: skok wymaga wcześniejszego lądowania na tym dachu (łańcuch)
 export const DEFS = [
     { id: 'neonleap', name: 'Neon Leap', from: 'casino', to: '2,0,2', hint: 'Leap off the casino tower toward the near rooftop.' },
@@ -23,11 +23,18 @@ export const DEFS = [
     { id: 'uptownleap', name: 'Uptown Leap', from: '7,0,0', to: '7,0,2', hint: 'Climb the tower in the eastern towers district and jump across the alley.' },
     { id: 'westplunge', name: 'West Side Plunge', from: '0,3,0', to: '0,3,3', hint: 'The far west tower looks down on a low roof.' },
     { id: 'northfall', name: 'Northern Fall', from: '3,6,1', to: '3,6,0', hint: 'A tower at the northern edge of the map: a long way down.' },
-    { id: 'sunsetjump', name: 'Sunset Jump', from: '11,3,3', to: '11,3,0', hint: 'The eastern suburb tower is short, but the roof below is shorter.' }
+    { id: 'sunsetjump', name: 'Sunset Jump', from: '11,3,3', to: '11,3,0', hint: 'The eastern suburb tower is short, but the roof below is shorter.' },
+    // DRUGA ROZBUDOWA: pięć skoków z nowych wież (kolumny 12-16 i wiersze 7-9). Osobny komplet: STUNT.NEW2_BONUS
+    { id: 'penthouse', name: 'Penthouse Plunge', from: '1,7,0', to: '1,7,2', hint: 'The tallest tower of the far north-west has a mid-size neighbour in its own block.' },
+    { id: 'campusjump', name: 'Campus Cannonball', from: '14,0,0', to: '14,0,3', hint: 'Climb the tower on the east campus and jump to the low roof.' },
+    { id: 'clinicleap', name: 'Clinic Leap', from: '15,4,3', to: '15,4,2', hint: 'The hospital district has a tower and a lower wing right next to it.' },
+    { id: 'tarmacdrop', name: 'Tarmac Drop', from: '12,7,0', to: '12,7,1', hint: 'At the airport, the tower looks down on a hangar roof.' },
+    { id: 'controlfall', name: 'Control Tower Fall', from: '16,7,1', to: '16,7,0', hint: 'The far east control tower: a long way down to the next hangar.' }
 ];
 // Dawny komplet 5 skoków (daje bonus i osiągnięcie `gta_stunts` raz, jak dotąd: nowa pula NIE zalicza go wstecz) i nowy komplet 5 skoków z wież (osobny bonus, bez osiągnięcia)
 export const LEGACY_IDS = ['neonleap', 'casinodive', 'antennadive', 'longfall', 'rooftophop'];
-export const NEW_IDS = DEFS.map(d => d.id).filter(id => !LEGACY_IDS.includes(id));
+export const NEW_IDS = ['skylinedrop', 'uptownleap', 'westplunge', 'northfall', 'sunsetjump'];   // pierwsza rozbudowa (bez zmian)
+export const NEW2_IDS = ['penthouse', 'campusjump', 'clinicleap', 'tarmacdrop', 'controlfall'];   // druga rozbudowa
 export const STUNT_IDS = DEFS.map(d => d.id);
 export const isStunt = (id) => STUNT_IDS.includes(id);
 export const stuntByDef = (id) => DEFS.find(d => d.id === id) || null;
@@ -39,11 +46,11 @@ export function normalizeStunts(raw) {
     return out;
 }
 export function findStunt(st, id) {
-    if (!isStunt(id) || st.done.includes(id)) return { isNew: false, state: st, bones: 0, all: false, allNew: false };
+    if (!isStunt(id) || st.done.includes(id)) return { isNew: false, state: st, bones: 0, all: false, allNew: false, allNew2: false };
     const next = { done: st.done.concat(id) };
     // `all`: ten skok domknął dawny komplet 5 (raz, jak dotąd: bonus + osiągnięcie); `allNew`: domknął nowy komplet 5 z wież (osobny bonus, bez osiągnięcia)
-    const all = LEGACY_IDS.includes(id) && LEGACY_IDS.every(q => next.done.includes(q)), allNew = NEW_IDS.includes(id) && NEW_IDS.every(q => next.done.includes(q));
-    return { isNew: true, state: next, bones: STUNT.REWARD + (all ? STUNT.ALL_BONUS : 0) + (allNew ? STUNT.NEW_BONUS : 0), all: all, allNew: allNew };
+    const all = LEGACY_IDS.includes(id) && LEGACY_IDS.every(q => next.done.includes(q)), allNew = NEW_IDS.includes(id) && NEW_IDS.every(q => next.done.includes(q)), allNew2 = NEW2_IDS.includes(id) && NEW2_IDS.every(q => next.done.includes(q));
+    return { isNew: true, state: next, bones: STUNT.REWARD + (all ? STUNT.ALL_BONUS : 0) + (allNew ? STUNT.NEW_BONUS : 0) + (allNew2 ? STUNT.NEW2_BONUS : 0), all: all, allNew: allNew, allNew2: allNew2 };
 }
 export const nextStuntHint = (st) => { const d = DEFS.find(q => !st.done.includes(q.id)); return d ? d.hint : ''; };
 
@@ -100,7 +107,7 @@ export function stuntStep(st, dt, o, spots) {
 // ----- kontrola wykonalności i rozmieszczenia (używa jej test) -----
 export function stuntProblems() {
     const bad = [], B = cityWithInteriors(1337), sp = stuntSpots(B), ids = DEFS.map(d => d.id);
-    if (sp.length !== DEFS.length || new Set(ids).size !== ids.length || DEFS.length !== 10 || NEW_IDS.length !== 5) bad.push('stunt list is malformed');
+    if (sp.length !== DEFS.length || new Set(ids).size !== ids.length || DEFS.length !== 15 || NEW_IDS.length !== 5 || NEW2_IDS.length !== 5 || NEW2_IDS.some(id => !isStunt(id))) bad.push('stunt list is malformed');
     const reachable = new Set();   // klucze dachów, na które da się wejść bez skoku (rusztowanie, wieża) albo wylądować po wcześniejszym skoku
     for (const b of B) if ((b.scaffold || b.roofBag) && b.h >= 24) { reachable.add(b.name || b.id); reachable.add(b.id); }   // wieże mają wspólną nazwę `tower`, więc skoki z nich używają id
     for (const s of sp) {

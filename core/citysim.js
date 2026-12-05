@@ -147,7 +147,7 @@ function update(G, dt, players, rand) {
     if (G.evT <= 0) { G.evT = 0.5; for (const p of live) if (p.speed > RUN_SPEED && !G.hiddenNow[p.id] && p.y < 8 && WL.policeCares(G.starsOf(p.id), p.carrying)) G.addEvent('run', p.x, p.z); }   // bez gwiazdek i bez torby bieg nie zwabia policji
     for (const p of live) {
         const near = G.hides.some(h => Math.hypot(h.x - p.x, h.z - p.z) < HIDE_R) && p.speed < 0.7 && p.y < 2.6;
-        G.hiddenNow[p.id] = near;
+        G.hiddenNow[p.id] = near || !!(G.homeHide && G.homeHide(p));   // `homeHide(p)` (opcjonalny hak poziomu): głęboko we własnej kryjówce (core/gtahome.js) policja traci gracza z oczu
     }
     const maxStars = Math.max(0, ...live.map(p => G.starsOf(p.id)));
     const want = Math.min(POOL, Math.max(2, Math.round(WL.starRules(maxStars).maxCops * (DIFF_COPS[G.diff] || 1))) + (G.extraCops || 0));

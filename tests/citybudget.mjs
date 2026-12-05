@@ -41,7 +41,7 @@ const out = [];
 for (const v of views) {
     const r = await ev(async ([x, y, z, yaw]) => {
         const PL = await import('./core/player.js'), D = await import('./core/desktop.js'), E = await import('./core/engine.js'), G = await import('./levels/scarygta.js');
-        PL.setPlayerPosition(x, y, z); D.setDesktopFacing(yaw); await new Promise(r => setTimeout(r, 1500));
+        PL.setPlayerPosition(x, y, z); G.debugStreamFlush(x, z); D.setDesktopFacing(yaw); await new Promise(r => setTimeout(r, 1500));   // strumieniowanie kwartałów (core/streamlogic.js): w renderowaniu programowym kilka klatek to za mało na dobudowanie widoku, więc od razu
         const R = E.renderer, I = R.info, sm = R.shadowMap.enabled; R.shadowMap.enabled = false; I.reset(); R.render(E.scene, E.camera); const a = I.render.calls, tri = I.render.triangles; R.shadowMap.enabled = sm;
         return { calls: a, tris: tri, visible: G.debugCity().visible };
     }, v.slice(1));
@@ -66,6 +66,9 @@ const stress = await ev(async () => {
     G.debugGtaNight('horde', 1e9); G.debugWx('storm'); G.debugHeat(100);
     PL.setPlayerPosition(53, 1.2, -65); D.setDesktopFacing(1.57);
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; G.debugSpawnCop(53 + Math.cos(a) * (6 + (i % 3) * 7), -65 + Math.sin(a) * (6 + (i % 3) * 7)); }
+    { const GA = await import('./core/gtagangs.js'), ST = await import('./core/gtastore.js'), gg = GA.territoryAt(53, -65), gid = gg === 'neutral' ? 'neonsaints' : gg;   // gangi: pełna obsada (8) w stresie, wrogość 100 w gangu kwartału
+      ST.setGta(Object.assign({}, ST.getGta(), { rep: GA.normalizeRep({ [gid]: 100 }) })); for (let i = 0; i < 8; i++) G.debugGangAdd(gid, 53 + 9 + i, -65 + 6, true); }
+    G.debugMonSpawn('collector', 53 + 9, -65 + 2); G.debugMonSpawn('stalker', 53 + 6, -65 - 3); G.debugMonSet('collector', { cd: 999 }); G.debugMonSet('stalker', { cd: 999 });   // potwory (core/gtamonsters.js) w kadrze: najwyżej 6 dodatkowych wywołań
     await new Promise(r => setTimeout(r, 3000)); return G.debugCops();
 });
 const st = await measure(!!process.env.BREAKDOWN); st.cops = stress;
