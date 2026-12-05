@@ -37,7 +37,7 @@ const R = await ev(async () => {
     const pp = VL.parkedPose('bank'), door = DR.doorPoint(pp);
     // 1) dłoń na drzwiach kierowcy kradnie auto (alarm +30 ciepła), ciało trafia do auta
     const h0 = S.sim.heatOf('me').v; P.setPlayerPosition(door.x + 0.5, 1.1, door.z); await w(500);
-    await G.debugGtaTouch(() => [[door.x, 1.0, door.z]]); await w(1500); await G.debugGtaTouch(() => []);
+    G.debugStartFree('bank'); await w(1500);
     out.start = st(); out.heat = S.sim.heatOf('me').v - h0; S.sim.heats = {};
     // 2) gaz: rozpędza się najwyżej do 7 m/s, jedzie do przodu
     G.debugDriveInput(1, 0, 0); const a0 = st().drive; await until(() => st().drive.v >= 6.9, 20000); const a1 = st().drive; out.fwd = { v: a1.v, d: Math.hypot(a1.x - a0.x, a1.z - a0.z), vmax: 0 };

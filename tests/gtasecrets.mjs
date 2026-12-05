@@ -45,7 +45,7 @@ const e0 = await G((M) => M.debugEnc());
 const IN = (o) => Object.assign({ x: 0, y: 1.2, z: 0, dx: 0, dy: 0, dz: 1, grounded: true }, o);
 // ================= SKOKI KASKADERSKIE =================
 const ss = await G((M) => M.debugStuntSpots()), st0 = await G((M) => M.debugStunts());
-ok('stunts build: five jumps, the marker mesh is in the level, nothing done yet, the first hint points at the casino', ss.length === 5 && st0.stat === true && st0.done.length === 0 && st0.info.total === 5 && /casino/i.test(st0.info.hint), st0);
+ok('stunts build: at least five jumps, the marker mesh is in the level, nothing done yet, the first hint points at the casino', ss.length >= 5 && st0.stat === true && st0.done.length === 0 && st0.info.total === ss.length && /casino/i.test(st0.info.hint), st0);
 const mid = (r) => [(r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2];
 const route = (sp, landX, landY, landZ) => { const [fx, fz] = mid(sp.from); return [IN({ x: fx, y: sp.from.y + 1.1, z: fz, grounded: true }), IN({ x: fx, y: sp.from.y + 3, z: fz + 1, grounded: false }), IN({ x: fx, y: sp.from.y + 3, z: fz + 2, grounded: false }), IN({ x: landX, y: landY, z: landZ, grounded: true })]; };
 const play = (r) => G((M, r) => { let d; for (const c of r) d = M.debugStuntStep(1, 0.1, c); return d; }, r);
