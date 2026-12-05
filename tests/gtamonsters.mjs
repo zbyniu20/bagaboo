@@ -30,7 +30,9 @@ await page.waitForTimeout(1500);
 let fails = 0; const ok = (name, cond, extra) => { if (cond) console.log('ok  ', name); else { fails++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra)); } };
 const SP = process.env.SHOTDIR || '';
 const ev = (fn, arg) => page.evaluate(fn, arg);
-const G = (fn, arg) => ev(fn, arg);
+const wait2 = async (cond, retry) => { for (let i = 0; i < 60; i++) { if (await cond()) return true; await retry().catch(() => {}); await page.waitForTimeout(3000); } return false; };
+await wait2(() => ev(async () => (await import('./core/engine.js')).L.levelId === 'scarygta'), () => ev(async () => { const M = await import('./main.js'); await M.loadLevel('scarygta'); }));
+await page.waitForTimeout(3000);
 const mon = () => ev(async () => (await import('./levels/scarygta.js')).debugMon());
 const gun = () => ev(async () => (await import('./levels/scarygta.js')).debugGun());
 const wait = async (cond, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 60000)) { const v = await cond(); if (v) return v; await page.waitForTimeout(150); } return null; };
@@ -39,6 +41,8 @@ await ev(async () => { (await import('./levels/scarygta.js')).debugGtaNight('bla
 await page.waitForTimeout(500);
 // plaża przy starcie (z 50-56) jest wolna od budynków: tam stoi gracz, a potwory pojawiają się kilka metrów dalej
 const SC = await ev(async () => { const GT = await import('./levels/scarygta.js'); for (const bz of [53, 51, 55, 52, 54]) for (let bx = -30; bx <= 20; bx += 2) { let ok = true; for (let k = 0; k <= 12; k += 2) if (!GT.debugMonFree(bx + k, bz, 1.4)) ok = false; if (ok) return { BX: bx, BZ: bz }; } return null; });
+if (!SC) console.log('errors', JSON.stringify(errors).slice(0, 1500), 'level', await ev(async () => (await import('./core/engine.js')).L.levelId));
+if (!SC) console.log('diag', JSON.stringify(await ev(async () => { const GT = await import('./levels/scarygta.js'); return GT.debugMonBoxes(0, 53, 1.4); })));
 ok('there is a free 12 m strip on the beach for the monsters', !!SC, SC);
 const BX = SC.BX, BZ = SC.BZ;
 const P = await ev(async ([bx, bz]) => { const GT = await import('./levels/scarygta.js'), PL = await import('./core/player.js'), D = await import('./core/desktop.js'); PL.setPlayerPosition(bx, 1.2, bz); let best = 0;

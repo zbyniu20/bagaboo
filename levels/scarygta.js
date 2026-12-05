@@ -1370,6 +1370,7 @@ export const debugHeli = () => S ? { mode: S.heli.mode, y: +S.heli.y.toFixed(1),
 export const debugGun = () => S ? { mesh: S.gunMesh ? { pistol: S.gunMesh.g.visible, sg: S.gunMesh.sg.visible } : null, weapon: S.gunS.me.weapon, shells: S.gunS.me.shells, spot: S.shotSpot ? { x: S.shotSpot.x, y: S.shotSpot.y, z: S.shotSpot.z } : null, hp: S.gunS.me.hp, ammo: S.gunS.me.ammo, mode: S.mode, shooters: Object.keys(S.gunS), feed: S.feed.map(f => f.s), hurt: S.hurtT } : null;
 export const debugMon = () => S && S.mon ? { host: isAuth(), list: S.mon.list.map(m => Object.assign({}, m)), fx: S.monfx.debug(), d: Object.assign({}, S.mon.d), pend: S.mon.pend.slice() } : null;
 export const debugMonFree = (x, z, r) => S ? monFree(x, z, r || 0.6) : false;
+export const debugMonBoxes = (x, z, r) => S ? { n: S.boxes.length, hit: S.boxes.filter(q => q.y1 >= 0.6 && q.y0 <= 1.4 && x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r).slice(0, 4), ok: MN.pointFree([], x, z, r) } : null;
 export const debugMonFace = () => facingOf('me');
 export const debugMonDraw = () => S && S.monfx ? S.monfx.debug() : null;
 export const debugMonSpawn = (kind, x, z) => { if (!S || !S.mon) return false; const n = ++S.mon.d.serial, b = kind === 'stalker' ? MN.newStalker(x, z, n) : MN.newBoss(kind, x, z, n); if (!b) return false; S.mon.list = S.mon.list.filter(m => m.id !== kind); S.mon.list.push(b); return true; };   // test: potwór w miejscu x, z
