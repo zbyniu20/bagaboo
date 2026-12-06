@@ -3,7 +3,7 @@
 // a punkt kontrolny zalicza się WYŁĄCZNIE kierując swobodnie jadącym autem (`inCar`: kierowca skradzionego auta) przez pierścień o promieniu SR.R, w kolejności. Wygrywa pierwszy, kto zaliczy wszystkie;
 // po czasie wygrywa ten, kto zaliczył najwięcej. Liczy TYLKO host albo solo z własnego widoku głów (jak pierścienie napadu z planem); postęp idzie do gości w `score` migawki trybu (liczba zaliczonych
 // punktów), a sama trasa w polu `sr` migawki (`cleanCourse`: najwyżej SR.COUNT par skończonych liczb w granicach miasta). Nic nie płaci (jak inne rundy). Znaczniki rysuje createPlanMarks (bez nowych wywołań rysowania).
-// Testy: tests/logic.mjs (blok "wyścig uliczny"); w przeglądarce nie sprawdzano.
+// Testy: tests/logic.mjs (blok "wyścig uliczny"); w przeglądarce tests/gtaupdate.mjs.
 // ==========================================
 import { CITY } from './citylayout.js';
 

@@ -83,6 +83,7 @@ import * as CN from '../core/gtacontacts.js';
 import * as HP from '../core/gtaheistplan.js';
 import * as SRC from '../core/gtastreetrace.js';
 import * as SK from '../core/gtaspikes.js';
+import * as DAYL from '../core/gtadaylogic.js';
 import { createGtaSpikes } from '../core/gtaspikesfx.js';
 import { createPlanMarks } from '../core/gtaheistplanfx.js';
 import { createGtaMonsters } from '../core/gtamonsterfx.js';
@@ -266,7 +267,7 @@ export function build() {
     S.stunts = createGtaStunts({ buildings: S.buildings }); S.mystery = createGtaMystery({ buildings: S.buildings, api: secApi }); S.enc = createGtaEncounters({ api: secApi });
     S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles } });
     decayGangRep(GA.REP.DECAY); S.gangT = { gang: GA.NEUTRAL, t: 0, state: '', said: '', repT: 0, repSent: '' }; S.repOf = {}; S.homeOf = {}; S.homeSnap = []; S.homeSent = { t: 0, key: '' }; S.gangs = createGtaGangs({ api: { hurt: gangHurt, shot: (x, z) => { camera.getWorldPosition(_p); if (Math.hypot(_p.x - x, _p.z - z) < 45) SFX.shot(); } } });   // gangi: wrogość maleje raz na wejście do poziomu
-    S.job = null; S.jobFx = 0; S.calls = CN.newCalls(); S.callBeep = 0; S.out = OF.newOutfit(); S.outUntil = {}; S.outCd = {}; S.shops = OF.shopsOf(S.buildings); S.fuel = {}; S.refill = FU.newRefill(); S.fuelLow = {}; S.search = {}; S.searchPos = {}; S.scSnap = {}; S.scMine = false; S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.spk = { st: SK.newSpikes(), fx: createGtaSpikes(), loc: SK.newLocal(), prev: null, dir: null }; S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0, h: BT.newHunter(), hTarget: null }; S.plan = null; S.race = null; S.planFx = createPlanMarks(); S.bty = BT.newBounty(); S.btyLedger = {}; S.hnav = { t: -9, x: 0, z: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
+    S.job = null; S.jobFx = 0; S.calls = CN.newCalls(); S.callBeep = 0; S.out = OF.newOutfit(); S.outUntil = {}; S.outCd = {}; S.shops = OF.shopsOf(S.buildings); S.fuel = {}; S.refill = FU.newRefill(); S.fuelLow = {}; S.search = {}; S.searchPos = {}; S.scSnap = {}; S.scMine = false; S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.day = { t: 0, k: 0, base: null }; S.spk = { st: SK.newSpikes(), fx: createGtaSpikes(), loc: SK.newLocal(), prev: null, dir: null }; S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0, h: BT.newHunter(), hTarget: null }; S.plan = null; S.race = null; S.planFx = createPlanMarks(); S.bty = BT.newBounty(); S.btyLedger = {}; S.hnav = { t: -9, x: 0, z: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
     S.bb = createGtaBillboards({ buildings: S.buildings, api: { night: () => S.nightPh } });
     S.fdLast = {}; S.fdBad = {}; S.fdSeen = 0; S.fdIgnoreUntil = 0; S.peakStars = 0; S.track = {}; S.bustUntil = {}; S.rideUntil = {}; S.shoutAt = {}; S.netT = 0; S.lastHostMsg = 0; S.snap = null; S.sent = []; S.takeCd = {}; S.rideT = 0; S.gotPrev = 0;
     N.onLevelMsg(onNet);
@@ -454,7 +455,7 @@ export function update(dt, t, ctx) {
     S.eggs.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), dx: _d.x, dy: _d.y, dz: _d.z, mic: SFX.voiceSpeaking && SFX.voiceSpeaking() ? 0 : (SFX.micLevel ? SFX.micLevel() : 0) });
     S.bb.update(dt);
     S.life.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dz: _d.z });
-    S.esc = DJM.escalationStep(S.esc, DJM.escalationTarget(S.sim.starsOf('me'), S.nightPh), dt); DREAD.fogMul *= S.esc;   // eskalacja mgły przy 4-5 gwiazdkach składa się z pogodą przez mnożenie (pogoda ustawia DREAD.fogMul tuż wyżej)
+    S.esc = DJM.escalationStep(S.esc, DJM.escalationTarget(S.sim.starsOf('me'), S.nightPh), dt); DREAD.fogMul *= S.esc; dayTick(dt);   // eskalacja mgły przy 4-5 gwiazdkach składa się z pogodą przez mnożenie (pogoda ustawia DREAD.fogMul tuż wyżej)
     S.stunts.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z });
     S.mystery.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dz: _d.z });
     S.enc.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dy: _d.y, dz: _d.z });
@@ -678,6 +679,15 @@ function searchTick(dt, players) {
     if (lostAny && !players.some(p => S.sim.starsOf(p.id) > 0)) S.sim.calmCops();   // policja wraca do patrolu tylko, gdy nikt inny nie jest już ścigany
 }
 // Paliwo (core/gtafuel.js): lokalne u kierowcy; pusty bak tylko zwalnia auto (limit prędkości), tankowanie na stacji (stanie 3 s przy budynku) kosztuje Bucks GTA
+// Pora dnia (core/gtadaylogic.js): czysto wizualna; jedyny punkt nakładania: kolor mgły i tła oraz mnożnik gęstości mgły (po S.esc). `lighting.hemi` zostaje w spokoju (błysk burzy zapamiętuje jego bazę).
+function dayTick(dt) {
+    const d = S.day;
+    if (!d.base) d.base = { fog: scene.fog ? scene.fog.color.getHex() : null, sky: scene.background && scene.background.isColor ? scene.background.getHex() : null };   // bazowe kolory po applyArt (pierwsza klatka)
+    d.t = DAYL.advance(d.t, dt); d.k = DAYL.dayEase(d.k, DAYL.dayTarget(d.t, { blackout: S.nightPh === 'blackout', off: mutatorActive() }), dt);
+    if (d.base.fog !== null) scene.fog.color.setHex(DAYL.fogColor(d.base.fog, d.k));
+    if (d.base.sky !== null) scene.background.setHex(DAYL.skyColor(d.base.sky, d.k));
+    DREAD.fogMul *= DAYL.fogFactor(d.k);
+}
 // Kolczatki (core/gtaspikes.js): host kładzie pasy PRZED liderem (kierunek z jego ruchu między krokami, wygładzony), kierowca trafiony lokalnie ma niższy limit prędkości przez `vmul`
 function spikeDir(lead, dt) {
     const sp = S.spk, pv = sp.prev; sp.prev = lead ? { x: lead.x, z: lead.z } : null;
@@ -1337,7 +1347,7 @@ function homeFor(who) { if (!isAuth()) return who === 'me' ? getHome() : HM.norm
 function broadcastState(players) {
     const heats = {}; for (const pl of players) heats[toNet(pl.id)] = [+S.sim.heatOf(pl.id).v.toFixed(1), S.sim.hiddenNow[pl.id] ? 1 : 0];
     const hp = {}, sg = {}, wk = {}, gc = {}; for (const pl of players) { const q = S.gunS[pl.id] || (S.gunS[pl.id] = GU.newShooter()); hp[toNet(pl.id)] = q.hp; if (q.weapon !== 'pistol' && q.shells > 0) { sg[toNet(pl.id)] = q.shells; wk[toNet(pl.id)] = q.weapon; } if (q.gren > 0) gc[toNet(pl.id)] = q.gren; }
-    send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(b => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), b.holder ? toNet(b.holder) : null]), heats, hp, sg, wk, gc, m: S.mode, hl: HL.heliSnap(S.heli), gg: S.gangs.snap(), pc: CCl.snap(S.ccF), mn: MN.snapMon(S.mon.list), sc: Object.fromEntries(Object.entries(SR.snapSearch(S.search)).map(([k, v]) => [toNet(k), v])), bt: Object.fromEntries(Object.entries(BT.snapBounty(S.bty)).map(([k, v]) => [toNet(k), v])), fd: S.vehs.freePoses().map(f => [f.car, f.driver ? toNet(f.driver) : null, f.x, f.z, f.yaw, f.v, f.pass.map(q => q ? toNet(q) : null), f.hp]), nt: S.nightPh, hm: homeList().map(HM.homeToNet), rb: S.blocks.nodes, sp: S.spk.st.nodes, pw: S.powerLeft > 0 ? 1 : 0, gm: modeSnapNet(), hz: heistSnapNet(), sr: S.race && S.gm.phase === 'run' && S.gm.mode === 'street' ? SRC.snapCourse(S.race) : null, veh: VL.fleetSnap(S.fleet.map(c => c.occ ? Object.assign({}, c, { occ: toNet(c.occ) }) : c), S.clock) });
+    send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(b => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), b.holder ? toNet(b.holder) : null]), heats, hp, sg, wk, gc, m: S.mode, hl: HL.heliSnap(S.heli), gg: S.gangs.snap(), pc: CCl.snap(S.ccF), mn: MN.snapMon(S.mon.list), sc: Object.fromEntries(Object.entries(SR.snapSearch(S.search)).map(([k, v]) => [toNet(k), v])), bt: Object.fromEntries(Object.entries(BT.snapBounty(S.bty)).map(([k, v]) => [toNet(k), v])), fd: S.vehs.freePoses().map(f => [f.car, f.driver ? toNet(f.driver) : null, f.x, f.z, f.yaw, f.v, f.pass.map(q => q ? toNet(q) : null), f.hp]), nt: S.nightPh, hm: homeList().map(HM.homeToNet), rb: S.blocks.nodes, sp: S.spk.st.nodes, dn: +S.day.t.toFixed(1), pw: S.powerLeft > 0 ? 1 : 0, gm: modeSnapNet(), hz: heistSnapNet(), sr: S.race && S.gm.phase === 'run' && S.gm.mode === 'street' ? SRC.snapCourse(S.race) : null, veh: VL.fleetSnap(S.fleet.map(c => c.occ ? Object.assign({}, c, { occ: toNet(c.occ) }) : c), S.clock) });
 }
 function hostBust(b) {
     const g = guestOf(b.id); if (!g || (S.bustUntil[b.id] || 0) > S.clock) return;
@@ -1369,7 +1379,7 @@ function onNet(msg, from) {
     if (msg.k === 'st') {
         S.lastHostMsg = S.clock;
         const cops = GN.cleanCops(msg.cops), bags = GN.cleanBags(msg.bags, BAG_IDS()), heats = GN.cleanHeats(msg.heats);
-        S.snap = { cops }; S.ccSnap = CCl.cleanCruisers(msg.pc); S.mon.list = MN.cleanBoss(msg.mn); S.plan = heistFromNet(msg.hz); S.race = SRC.cleanCourse(msg.sr); S.spk.st = { nodes: SK.cleanSpikes(msg.sp), quiet: 0 }; S.scSnap = Object.fromEntries(Object.entries(SR.cleanSearch(msg.sc)).map(([k, v]) => [fromNet(k), v])); S.bty = Object.fromEntries(Object.entries(BT.cleanBounty(msg.bt)).map(([k, v]) => [fromNet(k), v])); S.gangSnap = GA.cleanGangs(msg.gg); S.homeSnap = HM.cleanHomes(msg.hm);   // gangsterzy hosta: gość ich tylko rysuje
+        S.snap = { cops }; S.ccSnap = CCl.cleanCruisers(msg.pc); S.mon.list = MN.cleanBoss(msg.mn); S.plan = heistFromNet(msg.hz); S.race = SRC.cleanCourse(msg.sr); S.spk.st = { nodes: SK.cleanSpikes(msg.sp), quiet: 0 }; if (typeof msg.dn === 'number') S.day.t = DAYL.cleanDay(msg.dn); S.scSnap = Object.fromEntries(Object.entries(SR.cleanSearch(msg.sc)).map(([k, v]) => [fromNet(k), v])); S.bty = Object.fromEntries(Object.entries(BT.cleanBounty(msg.bt)).map(([k, v]) => [fromNet(k), v])); S.gangSnap = GA.cleanGangs(msg.gg); S.homeSnap = HM.cleanHomes(msg.hm);   // gangsterzy hosta: gość ich tylko rysuje
         for (const e of bags) { const b = S.bags.find(q => q.id === e.id); if (!b) continue; const mine = e.holder === N.myId(); b.holder = e.holder ? (mine ? 'me' : e.holder) : null; b.got = !!e.holder; b.x = e.x; b.y = e.y; b.z = e.z; b.g.visible = !e.holder; b.g.position.set(e.x, e.y, e.z); }
         if (bags.length) { const was = S.got; S.got = S.bags.filter(q => q.holder === 'me').length; if (S.got > was) { const nb = S.bags.find(q => q.holder === 'me'); if (nb) bagToast(nb); } }
         const hl = GN.cleanHeli(msg.hl); if (hl) { const h = S.heli; h.x = hl.x; h.y = hl.y; h.z = hl.z; h.yaw = hl.yaw; h.lx = hl.lx; h.lz = hl.lz; h.mode = hl.mode; } else if (msg.hl === null) S.heli.mode = 'away';
@@ -1581,6 +1591,7 @@ export const debugMission = (ev, dt) => {   // tylko testy: ev = pola zdarzenia 
 };
 export const debugContract = (ev) => { if (!S) return null; contractTick(0.1, 0, ev || undefined); const g = getGta(); return { picks: CTm.todayContracts(dailyDate()), done: g.contracts.done.slice(), date: g.contracts.date, run: S.ctr.run, info: CTm.contractInfo(g, dailyDate()) }; };
 export const debugRequestDrive = (car, idx) => { if (S) requestDrive(car, idx); };
+export const debugDay = (t) => { if (!S) return null; if (typeof t === 'number') S.day.t = DAYL.cleanDay(t); return { t: +S.day.t.toFixed(1), k: +S.day.k.toFixed(3), phase: DAYL.phaseOf(S.day.t), fog: scene.fog.color.getHex(), sky: scene.background.getHex(), fogMul: +DREAD.fogMul.toFixed(3) }; };
 export const debugSpikes = (nodes) => { if (!S) return null; if (Array.isArray(nodes)) S.spk.st = { nodes: SK.cleanSpikes(nodes), quiet: 0 }; return { nodes: S.spk.st.nodes, slow: S.spk.loc.slow, mul: SK.speedMul(S.spk.loc.slow), fx: S.spk.fx.debug() }; };
 export const debugBlocks = (nodes) => { if (!S) return null; if (Array.isArray(nodes)) S.blocks = { nodes: BL.cleanBlocks(nodes), quiet: 0 }; return { nodes: S.blocks.nodes, quiet: S.blocks.quiet, fx: S.rbfx.debug() }; };
 export const debugDriveAs = (who, car, route, head) => { if (S) hostDrive(who, car, route, head); };
@@ -1651,6 +1662,7 @@ export function dispose() {
     if (S && S.gangs) S.gangs.dispose();
     if (S && S.rbfx) S.rbfx.dispose();
     if (S && S.spk) S.spk.fx.dispose();
+    if (S && S.day && S.day.base) { if (S.day.base.fog !== null) scene.fog.color.setHex(S.day.base.fog); if (S.day.base.sky !== null) scene.background.setHex(S.day.base.sky); }
     if (S && S.ccfx) S.ccfx.dispose();
     if (S && S.monfx) S.monfx.dispose();
     if (S && S.planFx) S.planFx.dispose();
