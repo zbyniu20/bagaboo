@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796548612.9622889,
-    "seen": 1796548620.3651025,
-    "ast_hash": "1c10570da07311a40c6b11137514d745",
+    "mtime": 1796557819.3531747,
+    "seen": 1796558518.5587306,
+    "ast_hash": "f2b5c754a834f4f80e5c71ea15680406",
     "semantic_hash": ""
   },
   "README.md": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1796548108.681617,
-    "seen": 1796548620.3651116,
-    "ast_hash": "797bc563e153e7206d78153a30764901",
+    "mtime": 1796557386.9315457,
+    "seen": 1796558518.5587456,
+    "ast_hash": "f9bde10b7b283b0b55b70020983dbae5",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1796548549.1045172,
-    "seen": 1796548620.3647895,
-    "ast_hash": "bb79dacb837cf4cf256606a106ae18b4",
+    "mtime": 1796557516.910384,
+    "seen": 1796558518.5581667,
+    "ast_hash": "7ee37aad4f0130164f9b20b9fc6aa622",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10038,9 +10038,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1796548108.685617,
-    "seen": 1796548620.364853,
-    "ast_hash": "3cf5d79cb14b9348f2daaeccbf42c667",
+    "mtime": 1796557386.934309,
+    "seen": 1796558518.5582845,
+    "ast_hash": "9087ae18b8efd9e8fdeaa3baad3bd404",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10806,9 +10806,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1796548546.6964817,
-    "seen": 1796548620.3647134,
-    "ast_hash": "5eeff1c79d4b6ac3b08af4dbc31a5bed",
+    "mtime": 1796557724.2409446,
+    "seen": 1796558518.5579853,
+    "ast_hash": "97ff3cdc10fe345c62cebf0d85b0260c",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10830,9 +10830,9 @@
     "semantic_hash": ""
   },
   "core/citysim.js": {
-    "mtime": 1796492208.3155508,
-    "seen": 1796541879.6899781,
-    "ast_hash": "e406107bcb724f42a0fb10c3703ccf95",
+    "mtime": 1796555315.9279366,
+    "seen": 1796557279.3892536,
+    "ast_hash": "fd84e9e86fc5280a302cb61083af62db",
     "semantic_hash": ""
   },
   "core/wantedlogic.js": {
@@ -10848,9 +10848,9 @@
     "semantic_hash": ""
   },
   "core/gtanet.js": {
-    "mtime": 1796541926.0763435,
-    "seen": 1796542863.5791075,
-    "ast_hash": "f77ad5732e89fab7c1e88da04e331a4e",
+    "mtime": 1796555309.9077454,
+    "seen": 1796557279.3895006,
+    "ast_hash": "c4e0ec0151b3a0990018909d6abb522d",
     "semantic_hash": ""
   },
   "tests/gtanet.mjs": {
@@ -10908,15 +10908,15 @@
     "semantic_hash": ""
   },
   "core/gtaextras.js": {
-    "mtime": 1796492208.3875508,
-    "seen": 1796541879.6900692,
-    "ast_hash": "6bf1698367819e1603edbffd6a46a98a",
+    "mtime": 1796557415.6139572,
+    "seen": 1796558518.5573947,
+    "ast_hash": "21a26c08c08afa33161d7545738cacb4",
     "semantic_hash": ""
   },
   "core/gtaprops.js": {
-    "mtime": 1796548108.662746,
-    "seen": 1796548620.3645027,
-    "ast_hash": "8e027e03e67f50b2ce6dda94102ba3c0",
+    "mtime": 1796557415.6179638,
+    "seen": 1796558518.5574615,
+    "ast_hash": "dbbffc195b81bbcfadd9d7f578038cea",
     "semantic_hash": ""
   },
   "core/gtastore.js": {
@@ -10926,15 +10926,15 @@
     "semantic_hash": ""
   },
   "tests/gtaextras.mjs": {
-    "mtime": 1796492208.4435508,
-    "seen": 1796541879.6903641,
-    "ast_hash": "be1108b3fa62ff5e08031d0cc7bf74ec",
+    "mtime": 1796556752.989132,
+    "seen": 1796557279.3899436,
+    "ast_hash": "bda07243bc6232969798d24ae91e6ba9",
     "semantic_hash": ""
   },
   "core/gtamodes.js": {
-    "mtime": 1796396489.37726,
-    "seen": 1796541879.6900947,
-    "ast_hash": "e781c37f67263ac4123961c44801c94b",
+    "mtime": 1796549972.7178724,
+    "seen": 1796550657.9091535,
+    "ast_hash": "5ff584fe46e1e0d86cbf74ab64af7411",
     "semantic_hash": ""
   },
   "tests/gtamodes.mjs": {
@@ -10980,9 +10980,9 @@
     "semantic_hash": ""
   },
   "core/vehicles.js": {
-    "mtime": 1796548546.695522,
-    "seen": 1796548620.36467,
-    "ast_hash": "cd626860db776c811d4a635e82f449a4",
+    "mtime": 1796554735.3683867,
+    "seen": 1796555226.5655413,
+    "ast_hash": "1864ba7873e881523e05ada266d625ca",
     "semantic_hash": ""
   },
   "tests/vehicles.mjs": {
@@ -11922,15 +11922,15 @@
     "semantic_hash": ""
   },
   "core/gtamonsterfx.js": {
-    "mtime": 1796492208.3915508,
-    "seen": 1796541879.6900961,
-    "ast_hash": "3500e65f1e5f0e5cca10a8ecedba971e",
+    "mtime": 1796549462.6809013,
+    "seen": 1796549884.2318606,
+    "ast_hash": "b010b2d641b8731b952f51a37acecd64",
     "semantic_hash": ""
   },
   "core/gtamonsters.js": {
-    "mtime": 1796492208.3915508,
-    "seen": 1796541879.6900978,
-    "ast_hash": "e58c1a49bf4b237d44aee9663d300035",
+    "mtime": 1796549453.6459403,
+    "seen": 1796549884.2318995,
+    "ast_hash": "10ba2584438c0419660a80338218cf74",
     "semantic_hash": ""
   },
   "core/gtastream.js": {
@@ -12030,9 +12030,9 @@
     "semantic_hash": ""
   },
   "core/hintlogic.js": {
-    "mtime": 1796547412.96073,
-    "seen": 1796548032.1619241,
-    "ast_hash": "9687f9d7278fa2002c6bf50ebe8aa033",
+    "mtime": 1796548660.4916728,
+    "seen": 1796549884.231976,
+    "ast_hash": "15d31c0a19aa418e04e54a3d774da194",
     "semantic_hash": ""
   },
   "core/hints.js": {
@@ -12042,9 +12042,93 @@
     "semantic_hash": ""
   },
   "tests/hints.mjs": {
-    "mtime": 1796547719.2788615,
-    "seen": 1796548032.1621058,
-    "ast_hash": "034952b2ce9f667e79c0c210a1a19faf",
+    "mtime": 1796548667.2134118,
+    "seen": 1796549884.2324488,
+    "ast_hash": "8c6106ae6c4df12d3d90beb6c26515fe",
+    "semantic_hash": ""
+  },
+  "core/gtabounty.js": {
+    "mtime": 1796549440.2082133,
+    "seen": 1796549884.2317824,
+    "ast_hash": "f95037f560f01b65f4295739c32237a6",
+    "semantic_hash": ""
+  },
+  "tests/bounty.mjs": {
+    "mtime": 1796549761.5785384,
+    "seen": 1796549884.2323594,
+    "ast_hash": "62153778479992092d37e12605f8844d",
+    "semantic_hash": ""
+  },
+  "core/gtaheistplan.js": {
+    "mtime": 1796550044.3090918,
+    "seen": 1796550657.909133,
+    "ast_hash": "a9973669c8a24dc24616f16913149405",
+    "semantic_hash": ""
+  },
+  "core/gtaheistplanfx.js": {
+    "mtime": 1796557415.6142359,
+    "seen": 1796558518.5574176,
+    "ast_hash": "c5896ec0809a194188fbc713e70e192b",
+    "semantic_hash": ""
+  },
+  "tests/crewheist.mjs": {
+    "mtime": 1796552309.057206,
+    "seen": 1796552382.2127776,
+    "ast_hash": "d0d31333fd0456c4f29e8c0d23a44685",
+    "semantic_hash": ""
+  },
+  "core/gtasearch.js": {
+    "mtime": 1796554029.0192711,
+    "seen": 1796554672.495192,
+    "ast_hash": "cf58b8cbf9c1091fa09e39332a978228",
+    "semantic_hash": ""
+  },
+  "tests/search.mjs": {
+    "mtime": 1796557220.6883557,
+    "seen": 1796557279.390055,
+    "ast_hash": "9dffbdff93b7e2dc6264f4a7048ec706",
+    "semantic_hash": ""
+  },
+  "core/gtafuel.js": {
+    "mtime": 1796554713.7052555,
+    "seen": 1796555226.5652094,
+    "ast_hash": "21d1fd1d1faddd2358bd6bad7347be00",
+    "semantic_hash": ""
+  },
+  "tests/fuel.mjs": {
+    "mtime": 1796555020.8570027,
+    "seen": 1796555226.565716,
+    "ast_hash": "6741deeaf4ae3cd0c623651d2a14265f",
+    "semantic_hash": ""
+  },
+  "core/gtaoutfit.js": {
+    "mtime": 1796555378.2856674,
+    "seen": 1796557279.3895037,
+    "ast_hash": "d9af62d335b5169d8a68a0dc0fa11ef0",
+    "semantic_hash": ""
+  },
+  "tests/outfit.mjs": {
+    "mtime": 1796556351.4682987,
+    "seen": 1796557279.3900242,
+    "ast_hash": "9aa34489b5dcb5923fbab24c10daa249",
+    "semantic_hash": ""
+  },
+  "core/gtacontacts.js": {
+    "mtime": 1796557386.9289265,
+    "seen": 1796558518.5573568,
+    "ast_hash": "5ab0098a55e62a3a7641b4444fd5d453",
+    "semantic_hash": ""
+  },
+  "core/gtajobs.js": {
+    "mtime": 1796557386.9246383,
+    "seen": 1796558518.55743,
+    "ast_hash": "095fac182227d0b2951aa43e704bb2b0",
+    "semantic_hash": ""
+  },
+  "tests/jobs.mjs": {
+    "mtime": 1796557566.8010962,
+    "seen": 1796558518.5581493,
+    "ast_hash": "f5067a14f309bd0128e2b5950d9ba019",
     "semantic_hash": ""
   },
   "package-lock.json": {

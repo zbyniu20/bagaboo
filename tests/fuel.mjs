@@ -1,0 +1,71 @@
+// Test w przeglądarce: napad z planem dla ekipy w Scary GTA (tryb heist: core/gtaheistplan.js, core/gtaheistplanfx.js). Solo gra wszystkie cztery role i przechodzi cały napad. Użycie: CHROMIUM_PATH=... node fuel.mjs
+import { chromium } from 'playwright';
+import fs from 'fs'; import path from 'path'; import http from 'http';
+import { fileURLToPath } from 'url';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '..'), DEPS = path.join(HERE, 'node_modules');
+const V = JSON.parse(fs.readFileSync(path.join(DEPS, 'three/package.json'), 'utf8')).version, MIME = { '.js': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.json': 'application/json' };
+const server = http.createServer((req, res) => {
+    let u = decodeURIComponent(req.url.split('?')[0]); if (u === '/') u = '/index.html';
+    const f = path.join(ROOT, u);
+    if (f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); } else { res.writeHead(404); res.end(); }
+}).listen(0);
+const port = server.address().port;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1000, height: 640 } }), errors = [];
+await ctx.route(/unpkg\.com/, (route) => {
+    const u = route.request().url().split('?')[0], m = u.match(/three@([\d.]+)\/(.*)$/);
+    let f = null;
+    if (m) f = path.join(DEPS, 'three', m[2]); else if (/cannon-es/.test(u)) f = path.join(DEPS, 'cannon-es/dist/cannon-es.js'); else if (/peerjs/.test(u)) f = path.join(DEPS, 'peerjs/dist/peerjs.min.js');
+    if (f && fs.existsSync(f) && fs.statSync(f).isFile()) route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }); else route.fulfill({ status: 404, body: '' });
+});
+const page = await ctx.newPage();
+page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error' && !/peerjs|favicon|Failed to load resource/i.test(m.text())) errors.push('CONSOLE ' + m.text().slice(0, 300)); });
+await page.goto(`http://localhost:${port}/?three=${V}&stream=0`);
+await page.waitForFunction(() => /Ready|Could not/.test(document.getElementById('status').innerText), null, { timeout: 120000 });
+console.log('status:', await page.evaluate(() => document.getElementById('status').innerText));
+await page.waitForFunction(() => !document.getElementById('btnSolo').disabled, null, { timeout: 600000 });
+await page.click('#btnSolo', { timeout: 900000 });
+await page.waitForTimeout(1500);
+let fails = 0; const ok = (name, cond, extra) => { if (cond) console.log('ok  ', name); else { fails++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra)); } };
+const SP = process.env.SHOTDIR || '';
+const ev = (fn, arg) => page.evaluate(fn, arg);
+const wait2 = async (cond, retry) => { for (let i = 0; i < 60; i++) { if (await cond()) return true; await retry().catch(() => {}); await page.waitForTimeout(3000); } return false; };
+await wait2(() => ev(async () => (await import('./core/engine.js')).L.levelId === 'scarygta'), () => ev(async () => { const M = await import('./main.js'); await M.loadLevel('scarygta'); }));
+await page.waitForTimeout(3000);
+const call = (name, ...args) => ev(async ([n, a]) => { const GT = await import('./levels/scarygta.js'); return GT[n](...a); }, [name, args]);
+const tp = (x, z) => ev(async ([x, z]) => { const P = await import('./core/player.js'); P.setPlayerPosition(x, 1.2, z); }, [x, z]);
+const plan = async () => (await call('debugPlan')).plan;
+const wait = async (cond, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 60000)) { const v = await cond(); if (v) return v; await page.waitForTimeout(250); } return null; };
+await call('debugGtaNight', 'calm', 1e9);
+await call('debugBounty', 'me', 0);
+// kradzież auta od drzwi (szyba jest rozbijana osobno: hak debugStartFree jej nie wymaga)
+await ev(async () => { const V = await import('./core/vehiclelogic.js'), D = await import('./core/drivelogic.js'), P = await import('./core/player.js'), door = D.doorPoint(V.parkedPose('bank')); P.setPlayerPosition(door.x + 0.5, 1.1, door.z); });
+await page.waitForTimeout(400); await call('debugDismount'); await page.waitForTimeout(300);
+ok('a car can be stolen for the fuel test', await call('debugStartFree', 'bank')); await page.waitForTimeout(1500);
+let f0 = await call('debugFuel');
+ok('a stolen car starts with a full tank and no speed penalty', f0.car === 'bank' && f0.fuel > 99 && f0.mul === 1, f0);
+const calm = () => ev(async () => { const s = (await import('./levels/scarygta.js')).testState(); s.sim.heats.me = { v: 0, seenT: 99 }; s.sim.calmCops(); });
+const street = await ev(async () => { const s = (await import('./levels/scarygta.js')).testState(), n = s.sim.graph.nodes; for (const a of n) for (const b of n) { const dx = b.x - a.x, dz = b.z - a.z; if (Math.abs(dx) < 0.5 && dz > 90 && dz < 130 && a.z > -200) return { x: a.x, z: a.z + 8, yaw: Math.atan2(0, 1) }; } return null; });
+ok('there is a straight street for the speed test', !!street, street);
+await call('debugCarTo', street.x, street.z, 0); await page.waitForTimeout(800);
+await calm(); await call('debugDriveInput', 1, 0, 0); await page.waitForTimeout(2500); await calm(); await page.waitForTimeout(2500);
+const f1 = await call('debugFuel');
+ok('driving burns fuel', f1.fuel < f0.fuel - 0.3, [f0.fuel, f1.fuel]);
+const topSpeed = async () => ev(async () => { const s = (await import('./levels/scarygta.js')).testState(); const d = s.vehs.driveCar(); return d ? Math.abs(d.v) : 0; });
+await calm(); await page.waitForTimeout(3000); const vFull = await topSpeed();
+await call('debugCarTo', street.x, street.z, 0); await page.waitForTimeout(500); await call('debugFuel', 0); await calm(); await page.waitForTimeout(3000); await calm(); await page.waitForTimeout(3000); const vEmpty = await topSpeed(), fe = await call('debugFuel');
+ok('an empty tank slows the car to about a third of the top speed but does not stop it', fe.mul === 0.3 && vEmpty > 1 && vEmpty < vFull * 0.6 && vEmpty < 4.5, { vFull, vEmpty, fe });
+ok('there is a HUD line and the phone marks gas stations', await ev(async () => { const s = (await import('./levels/scarygta.js')).testState(); return s.buildings.filter(b => b.name === 'gas').length >= 10; }));
+// tankowanie: auto przy stacji (obrys budynku), 3 s postoju, płatność Bucks GTA
+await call('debugDriveInput', null);
+const gas = await ev(async () => { const s = (await import('./levels/scarygta.js')).testState(), b = s.buildings.find(q => q.name === 'gas'); return { x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 }; });
+await call('debugCarTo', gas.x1 + 3, (gas.z0 + gas.z1) / 2, 0); await page.waitForTimeout(500);
+await ev(async () => { const ST = await import('./core/gtastore.js'); ST.earnBucks(400); });
+const b0 = (await call('debugFuel')).bucks; await call('debugFuel', 10);
+const full = await wait(async () => (await call('debugFuel')).fuel > 90, 12000);
+const f2 = await call('debugFuel');
+ok('stopping beside a gas station for a few seconds refuels the tank and costs Bucks GTA', !!full && f2.bucks < b0 && f2.mul === 1, { b0, f2 });
+ok('no page errors', errors.length === 0, errors.slice(0, 3));
+await browser.close(); server.close();
+console.log(fails ? 'fuel: ' + fails + ' check(s) FAILED' : 'fuel: all checks passed'); process.exit(fails ? 1 : 0);

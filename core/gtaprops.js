@@ -123,6 +123,7 @@ export function createGtaProps(o) {
         for (const s of X.SPRAY.SPOTS) dot(s.x, s.z, '#40ff80', 6, 'P');
         dot(spots.power.x, spots.power.z, '#ffe040', 5, '!');
         for (const cr of C.CRANES) dot(cr.x, cr.z, '#ffb020', 6, 'C');
+        if (api.stations) for (const st of api.stations()) dot(st.x, st.z, '#ff8a30', 6, 'F');   // stacje benzynowe (tankowanie, core/gtafuel.js)
         for (const b of api.bags()) if (!b.got) dot(b.x, b.z, '#ffd060', 7, '$');
         if (api.vehicles) for (const v of api.vehicles()) dot(v.x, v.z, '#7ad0ff', 6, 'V');
         const deal = api.deal && api.deal();   // cele najbliższego niezaliczonego zlecenia: dwa jasne pierścienie na mapie i skrót zlecenia
@@ -137,6 +138,8 @@ export function createGtaProps(o) {
             x.textAlign = 'left'; x.fillStyle = '#ff9a30'; x.font = 'bold 13px monospace'; x.fillText('MISSION ' + (ms.n + 1) + '/' + ms.total + ': ' + ms.title.toUpperCase() + ' (' + ms.step + '/' + ms.steps + ')', 14, 44); x.font = '13px monospace'; x.fillText(ms.text.slice(0, 54), 14, 59);
         }
         const me = c;
+        const jb = api.job && api.job(); if (jb) { for (const q of (api.jobCars ? api.jobCars() : [])) dot(q.x, q.z, '#ffd040', 5, 'J'); const pj = X.mapXY(jb.t.x, jb.t.z); x.strokeStyle = jb.ph === 'pickup' ? '#ffd040' : '#40ff90'; x.lineWidth = 3; x.beginPath(); x.arc(pj[0], pj[1], 11, 0, 7); x.stroke(); x.beginPath(); x.arc(pj[0], pj[1], 16, 0, 7); x.stroke(); x.textAlign = 'left'; x.fillStyle = '#ffd27a'; x.font = '13px monospace'; x.fillText('JOB: ' + jb.text.slice(0, 52), 14, 94); }   // praca dorywcza (core/gtajobs.js)
+        const sc = api.search && api.search(); if (sc) { const p0 = X.mapXY(sc.x, sc.z), p1 = X.mapXY(sc.x + sc.r, sc.z); x.fillStyle = 'rgba(255,200,40,0.14)'; x.strokeStyle = '#ffd040'; x.lineWidth = 2; x.beginPath(); x.arc(p0[0], p0[1], Math.abs(p1[0] - p0[0]), 0, 7); x.fill(); x.stroke(); }   // okrąg poszukiwań (core/gtasearch.js)
         for (const q of api.cops()) if (Math.hypot(q.x - me.x, q.z - me.z) < 45) dot(q.x, q.z, '#ff3a3a', 4);
         const h = api.heli(); if (h) dot(h.x, h.z, '#ff3a3a', 8, 'H');
         const pp = X.mapXY(me.x, me.z); x.save(); x.translate(pp[0], pp[1]); x.rotate(Math.PI - me.yaw); x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(0, -11); x.lineTo(7, 8); x.lineTo(-7, 8); x.closePath(); x.fill(); x.restore();

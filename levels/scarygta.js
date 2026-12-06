@@ -8,10 +8,10 @@ import { THREE, CANNON, L, scene, camera, renderer, addStaticBody, world } from 
 import { makeStaticSweep } from '../core/staticsweep.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { levelReward, diffOf, unlockAchievement, recordTime, addBones, dailyDate } from '../core/economy.js';
-import { getGta, setGta, earnBucks, getBucks, setArms, getArms, markMission, finishMission } from '../core/gtastore.js';
+import { getGta, setGta, earnBucks, spendBucks, getBucks, setArms, getArms, markMission, finishMission } from '../core/gtastore.js';
 import * as AM from '../core/ammulogic.js';
 import { hintState } from '../core/hints.js';
-import { toast, Terminal, terminals, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from '../core/terminal.js';
+import { toast, Terminal, wrapText, terminals, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from '../core/terminal.js';
 import * as GM from '../core/gtamodes.js';
 import { createVehicles } from '../core/vehicles.js';
 import * as VL from '../core/vehiclelogic.js';
@@ -74,6 +74,14 @@ import { createGtaRoadblocks } from '../core/gtaroadblockfx.js';
 import { createGtaCopMarks } from '../core/gtacopmarkfx.js';
 import { createGtaCorpses } from '../core/gtacorpsefx.js';
 import * as MN from '../core/gtamonsters.js';
+import * as BT from '../core/gtabounty.js';
+import * as SR from '../core/gtasearch.js';
+import * as FU from '../core/gtafuel.js';
+import * as OF from '../core/gtaoutfit.js';
+import * as JB from '../core/gtajobs.js';
+import * as CN from '../core/gtacontacts.js';
+import * as HP from '../core/gtaheistplan.js';
+import { createPlanMarks } from '../core/gtaheistplanfx.js';
 import { createGtaMonsters } from '../core/gtamonsterfx.js';
 import { SETTINGS } from '../core/settings.js';
 import * as DL from '../core/damagelogic.js';
@@ -220,16 +228,20 @@ export function build() {
     S.sim = createCitySim({ boxes: S.boxes, diff: df.id }); S.scare = createJumpscare({ seed: 4040, variant: 'warden' });
     S.busted = -1; S.micCd = 0; S.busts = 0; S.runHeatT = 0;
     // dodatki (core/gtaprops.js): kabiny, przebranie, wspinaczki, paczki, manekiny, sejf, prąd, dźwig, telefon; noc (blackout i horda)
-    S.gm = GM.newModeState(); S.gmPhase = 'idle'; buildModePanel();
-    S.punch = { st: PU.newTracker(), hands: [], hKey: false, hits: 0 }; S.fleet = VL.newFleet(); S.vehs = createVehicles({ clock: () => S.clock, myKey: 'me', hands: () => S.punch.hands, requestStart: requestDrive, onBoard: (car, route) => toast(VL.routeOf(car, route).name + '.', '#7ad0ff'), onArrive: () => { toast('You arrived.', '#7ad0ff'); const f = S.fleet && S.fleet.find(q => q.occ === 'me'); if (S.ctr && !(f && f.stop)) S.ctr.arrived = true; }, dismount: dismountMe, drive: { onSmash: onSmash, requestFree: requestFree, world: () => driveWorld(true), input: driveInput, align: () => (renderer.xr.isPresenting || !!S.dbgAlign) && SETTINGS.driveAlign, wantExit: () => !!S.dbgExit || (!renderer.xr.isPresenting && driveKeys().exit), onStart: (car) => toast('Driving the ' + VL.carName(car) + '.', '#7ad0ff'), auth: () => isAuth(), onPose: sendPose, onStop: () => { toast('You got out.', '#7ad0ff'); if (!isAuth()) { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } }, onBump: (imp) => buzz('both', Math.min(0.8, 0.25 + imp * 0.12), 120), onRunOver: runOverPeds, onDamage: (wt, hp) => { toast(wt === 'fail' ? 'Engine failing! Get out or limp away.' : 'The engine is smoking. You are losing power.', '#ff9a4a'); buzz('both', 0.5, 140); }, requestBoard: requestBoard, onPassStart: (car) => toast('You are riding on the ' + VL.carName(car) + '.', '#7ad0ff'), onPassStop: (car, notify) => { if (notify) { if (isAuth()) S.vehs.removePass('me'); else { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } } toast(notify ? 'You got off.' : 'The ride is over.', '#7ad0ff'); } } });
+    S.gm = GM.newModeState(); S.gmPhase = 'idle'; buildModePanel(); buildCallPanel();
+    S.punch = { st: PU.newTracker(), hands: [], hKey: false, hits: 0 }; S.fleet = VL.newFleet(); S.vehs = createVehicles({ clock: () => S.clock, myKey: 'me', hands: () => S.punch.hands, requestStart: requestDrive, onBoard: (car, route) => toast(VL.routeOf(car, route).name + '.', '#7ad0ff'), onArrive: () => { toast('You arrived.', '#7ad0ff'); const f = S.fleet && S.fleet.find(q => q.occ === 'me'); if (S.ctr && !(f && f.stop)) S.ctr.arrived = true; }, dismount: dismountMe, drive: { fuelMul: (id) => FU.fuelMul(S.fuel[id]), onSmash: onSmash, requestFree: requestFree, world: () => driveWorld(true), input: driveInput, align: () => (renderer.xr.isPresenting || !!S.dbgAlign) && SETTINGS.driveAlign, wantExit: () => !!S.dbgExit || (!renderer.xr.isPresenting && driveKeys().exit), onStart: (car) => toast('Driving the ' + VL.carName(car) + '.', '#7ad0ff'), auth: () => isAuth(), onPose: sendPose, onStop: () => { toast('You got out.', '#7ad0ff'); if (!isAuth()) { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } }, onBump: (imp) => buzz('both', Math.min(0.8, 0.25 + imp * 0.12), 120), onRunOver: runOverPeds, onDamage: (wt, hp) => { toast(wt === 'fail' ? 'Engine failing! Get out or limp away.' : 'The engine is smoking. You are losing power.', '#ff9a4a'); buzz('both', 0.5, 140); }, requestBoard: requestBoard, onPassStart: (car) => toast('You are riding on the ' + VL.carName(car) + '.', '#7ad0ff'), onPassStop: (car, notify) => { if (notify) { if (isAuth()) S.vehs.removePass('me'); else { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } } toast(notify ? 'You got off.' : 'The ride is over.', '#7ad0ff'); } } });
     S.sim.hearMul = mutatorActive() ? mutFactor('hear') : 1; S.night = X.newNight(); S.nightPh = 'calm'; S.powerOn = false; S.sprayAt = {}; S.alarmAt = {}; S.disUntil = {}; S.powerLeft = 0; S.powerCd = 0; S.disSent = false; S.powerSent = false;
     S.gx = createGtaProps({ buildings: S.buildings, api: {
         stars: () => S.sim.starsOf('me'), seenT: () => S.sim.heatOf('me').seenT,
         clearHeat: () => { if (isAuth()) S.sim.heats.me = { v: 0, seenT: 99 }; else send({ k: 'ev', kind: 'spray' }); },
         addHeat: (v) => { if (isAuth()) S.sim.addHeat('me', v); else send({ k: 'ev', kind: 'alarm' }); },
-        setSight: (m) => { if (isAuth()) S.sim.sightMul.me = m; else { if (m < 1 && !S.disSent) send({ k: 'ev', kind: 'dis' }); S.disSent = m < 1; } },
+        setSight: (m) => { if (isAuth()) S.sim.sightMul.me = OF.sightOf(m, S.out.left); else { if (m < 1 && !S.disSent) send({ k: 'ev', kind: 'dis' }); S.disSent = m < 1; } },
         setPower: (on) => { if (on !== S.powerOn) { S.powerOn = on; applyLights(); if (isAuth()) powerZone(on ? 45 : 0); else if (on) send({ k: 'ev', kind: 'power' }); } },
         vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], mission: () => S.mis ? missionPhone() : null, deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
+        stations: () => S.buildings.filter(b => b.name === 'gas').map(b => ({ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 })),
+        job: () => S.job ? { ph: S.job.ph, t: JB.target(S.job), text: JB.jobText(S.job) } : null,
+        jobCars: () => S.job && S.job.ph === 'pickup' && S.vehs ? S.vehs.cars.filter(c => !c.free && JB.rightCar(S.job.type, VL.kindOf(c.id))).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [],
+        search: () => { const o = mySearch(); return o ? { x: o.x, z: o.z, r: SR.radiusNow(o) } : null; },
         eggs: () => secretsInfo(),
         gangs: () => S && S.gangT ? { gang: S.gangT.gang, rep: gangRep() } : null   // telefon: tinta terytoriów i linia TURF
     } });
@@ -242,6 +254,8 @@ export function build() {
     {   // podpowiedzi interakcji (core/hints.js): najbliższa torba i skrzynia ze strzelbą
         const hv = new THREE.Vector3(), near = (list, r) => { camera.getWorldPosition(hv); let b = null, bd = r * r; for (const q of list) { const d = (q.x - hv.x) ** 2 + (q.z - hv.z) ** 2; if (d < bd) { bd = d; b = q; } } return b; };
         L.hints.push({ dyn: () => { if (!S || !S.bags) return null; const b = near(S.bags.filter(q => !q.got && !q.holder), 9); return b ? { id: 'gta:bag', group: 'gta-bag', x: b.x, y: b.y + 0.5, z: b.z, r: 9, pri: 3, vr: 'Touch the bag to grab it, then run to the EXIT door on the pier', pc: 'Touch the bag to grab it, then run to the EXIT door on the pier' } : null; } });
+        L.hints.push({ dyn: () => { if (!S || !S.plan || S.gm.phase !== 'run') return null; camera.getWorldPosition(_p); const m = HP.markers(S.plan).map(q => Object.assign({ d: Math.hypot(q.x - _p.x, q.z - _p.z) }, q)).sort((a, b) => a.d - b.d)[0]; if (!m) return null; const t = m.role ? HP.DESC[m.role] : (m.kind === 'vault' ? 'Everyone stand here until the vault opens' : 'Everyone gather here'); return { id: 'gta:crew-task', group: 'crew-task', x: m.x, y: 1.2, z: m.z, r: 14, pri: 4, vr: t, pc: t, view: false, fatigue: 1e9 }; } });
+        L.hints.push({ dyn: () => { if (!S || !S.shops) return null; camera.getWorldPosition(_p); const b = OF.nearShop(S.shops, _p.x, _p.z, 1); const t = 'Stand still in the shop for ' + OF.OUTFIT.HOLD + ' s to change clothes (' + OF.OUTFIT.COST + ' Bucks): cops see you less'; return b ? { id: 'gta:outfit', group: 'gta-outfit', x: b.x, y: 1.2, z: b.z, r: OF.OUTFIT.R + 1, pri: 2, vr: t, pc: t, view: false } : null; } });
         L.hints.push({ dyn: () => { if (!S || !S.shotSpots) return null; const b = near(S.shotSpots, 7); return b ? { id: 'gta:shotgun', group: 'gta-shotgun', x: b.x, y: 0.5, z: b.z, r: 7, pri: 3, vr: 'Touch the crate to take a shotgun (once a minute)', pc: 'Touch the crate to take a shotgun (once a minute)' } : null; } });
     }
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
@@ -249,7 +263,7 @@ export function build() {
     S.stunts = createGtaStunts({ buildings: S.buildings }); S.mystery = createGtaMystery({ buildings: S.buildings, api: secApi }); S.enc = createGtaEncounters({ api: secApi });
     S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles } });
     decayGangRep(GA.REP.DECAY); S.gangT = { gang: GA.NEUTRAL, t: 0, state: '', said: '', repT: 0, repSent: '' }; S.repOf = {}; S.homeOf = {}; S.homeSnap = []; S.homeSent = { t: 0, key: '' }; S.gangs = createGtaGangs({ api: { hurt: gangHurt, shot: (x, z) => { camera.getWorldPosition(_p); if (Math.hypot(_p.x - x, _p.z - z) < 45) SFX.shot(); } } });   // gangi: wrogość maleje raz na wejście do poziomu
-    S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
+    S.job = null; S.jobFx = 0; S.calls = CN.newCalls(); S.callBeep = 0; S.out = OF.newOutfit(); S.outUntil = {}; S.outCd = {}; S.shops = OF.shopsOf(S.buildings); S.fuel = {}; S.refill = FU.newRefill(); S.fuelLow = {}; S.search = {}; S.searchPos = {}; S.scSnap = {}; S.scMine = false; S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0, h: BT.newHunter(), hTarget: null }; S.plan = null; S.planFx = createPlanMarks(); S.bty = BT.newBounty(); S.btyLedger = {}; S.hnav = { t: -9, x: 0, z: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
     S.bb = createGtaBillboards({ buildings: S.buildings, api: { night: () => S.nightPh } });
     S.fdLast = {}; S.fdBad = {}; S.fdSeen = 0; S.fdIgnoreUntil = 0; S.peakStars = 0; S.track = {}; S.bustUntil = {}; S.rideUntil = {}; S.shoutAt = {}; S.netT = 0; S.lastHostMsg = 0; S.snap = null; S.sent = []; S.takeCd = {}; S.rideT = 0; S.gotPrev = 0;
     N.onLevelMsg(onNet);
@@ -390,6 +404,7 @@ function arrowTo(px, pz, tx, tz) {
     camera.getWorldDirection(_d); const head = Math.atan2(_d.x, _d.z), brg = Math.atan2(tx - px, tz - pz);
     let rel = brg - head; rel = Math.atan2(Math.sin(rel), Math.cos(rel)); return ARROWS[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8];   // kierunek w lewo to dodatni kąt w tym układzie, więc strzałki są lustrzane do bearingu
 }
+const mySearch = () => { const o = isAuth() ? S.search.me : S.scSnap.me; return o && o.on ? o : null; };
 function drawHud(p) {
     const x = S.hud.ctx; panelBg(S.hud, S.hurtT > 0 ? 'rgba(90,10,14,0.82)' : 'rgba(12,8,20,0.74)', S.hurtT > 0 ? '#ff2a2a' : '#ff2a9a');
     x.textBaseline = 'middle'; x.textAlign = 'left';
@@ -399,7 +414,8 @@ function drawHud(p) {
     x.fillStyle = '#2a2030'; x.fillRect(520, 90, 460, 14); x.fillStyle = stars >= 4 ? '#ff2a2a' : '#ff9a3a'; x.fillRect(520, 90, 460 * WL.heatBar(heat), 14);
     let best = null, bd = 1e9; for (const b of S.bags) if (!b.got) { const d = Math.hypot(b.x - p.x, b.z - p.z); if (d < bd) { bd = d; best = b; } }
     x.font = 'bold 28px "Courier New", monospace'; x.fillStyle = '#ffd27a';
-    if (best) x.fillText('NEAREST ' + arrowTo(p.x, p.z, best.x, best.z) + ' ' + Math.round(bd) + ' m   (' + best.id.toUpperCase() + ')', 30, 112);
+    if (S.gm.phase === 'run' && S.gm.mode === 'heist' && S.plan) { x.font = 'bold 24px "Courier New", monospace'; x.fillStyle = '#8ad0ff'; x.fillText(HP.taskText(S.plan, HP.rolesOf(S.gm.roles.me)), 30, 112); }
+    else if (best) x.fillText('NEAREST ' + arrowTo(p.x, p.z, best.x, best.z) + ' ' + Math.round(bd) + ' m   (' + best.id.toUpperCase() + ')', 30, 112);
     const ex = C.CITY.EXIT; x.fillStyle = S.got > 0 ? '#7fff90' : '#8a8090'; x.fillText('PIER ' + arrowTo(p.x, p.z, ex[0], ex[2]) + ' ' + Math.round(Math.hypot(ex[0] - p.x, ex[2] - p.z)) + ' m' + (S.got > 0 ? '  (carrying: slower)' : ''), 30, 152);
     const cops = S.sim.activeCops(), near = cops.filter(c => Math.hypot(c.bot.x - p.x, c.bot.z - p.z) < 30), chasing = cops.some(c => c.st.mode === 'chase');
     x.font = 'bold 26px "Courier New", monospace'; x.fillStyle = S.eyeOnMe ? '#ff2a2a' : S.hidden ? '#9ad0ff' : (chasing ? '#ff4a2a' : (near.length ? '#ffb030' : '#8a8090'));
@@ -409,6 +425,12 @@ function drawHud(p) {
     x.font = 'bold 28px "Courier New", monospace'; const dmgP = DL.damagePct(gs.hp); x.fillStyle = DL.damageColor(dmgP); x.fillText('DAMAGE ' + dmgP + '%' + (dmgP >= 100 ? ' DEAD' : ''), 30, 270);
     x.fillStyle = ready ? '#ffd27a' : '#ff9a3a'; { const wpn = GU.weaponOf(gs); x.fillText(ready ? (wpn.id !== 'pistol' ? wpn.id.toUpperCase() + ' ' + (gs.reloadAt >= 0 ? Math.min(wpn.mag, gs.shells) : gs.ammo) + '/' + wpn.mag + ' (' + gs.shells + ')' : 'AMMO ' + (gs.reloadAt >= 0 ? GU.GUN.MAG : gs.ammo) + '/' + GU.GUN.MAG) : 'RELOADING', 330, 270); }
     x.font = 'bold 24px "Courier New", monospace'; x.fillStyle = '#9aff60'; x.fillText(AM.money(getBucks()) + ' BUCKS' + (gs.gren > 0 ? '   GRENADES ' + gs.gren : ''), 560, 232);
+    if (S.job) { x.font = 'bold 22px "Courier New", monospace'; x.fillStyle = '#ffd27a'; x.fillText(JB.jobText(S.job), 30, 306); }
+    if (S.out.left > 0) { x.font = 'bold 20px "Courier New", monospace'; x.fillStyle = '#9ad0ff'; x.fillText('NEW LOOK ' + Math.ceil(S.out.left) + ' s', 560, 256); }
+    { const dc = S.vehs && S.vehs.driveCar && S.vehs.driveCar(); if (dc) { const ft = FU.fuelText(S.fuel[dc.id]); x.font = 'bold 22px "Courier New", monospace'; x.fillStyle = ft.color; x.fillText(ft.text, 560, 208); } }
+    { const sc = mySearch(); if (S.scMine && !sc && !isAuth() && S.sim.starsOf('me') === 0) toast('You lost them. The search is over.', '#7fff90'); S.scMine = !!sc;
+      if (sc && S.busted < 0) { const out = SR.outLeft(sc, p.x, p.z); x.font = 'bold 22px "Courier New", monospace'; x.fillStyle = out >= 0 ? '#7fff90' : '#ffb030'; x.fillText(out >= 0 ? 'OUT OF THE AREA: stay unseen ' + Math.ceil(out) + ' s' : 'SEARCH AREA: leave it (' + Math.round(SR.edgeDist(sc, p.x, p.z)) + ' m)', 560, 184); } }
+    { const bt = BT.bountyText(BT.amtOf(S.bty, 'me')); if (bt) { x.font = 'bold 22px "Courier New", monospace'; x.fillStyle = '#ff7a4a'; x.fillText(bt, 560, 160); } }
     if (S.hitMark.t > 0) { x.font = 'bold 30px "Courier New", monospace'; x.fillStyle = S.hitMark.text === 'KILL' ? '#ff3a3a' : '#ffe040'; x.fillText(S.hitMark.text, 560, 190); }
     x.fillStyle = S.mode === 'ffa' ? '#ff6a6a' : '#8ad0ff'; x.fillText(S.gm.phase === 'run' ? GM.MODE_NAMES[S.gm.mode].split(' ')[0] + ' ' + GM.timeText(S.gm.t) + (S.gm.mode === 'cops' ? ' [' + roleOf('me').toUpperCase() + ']' : ' ' + (S.gm.score.me || 0)) : (S.mode === 'ffa' ? 'PVP' : 'CO-OP'), 430, 270);
     x.font = '22px "Courier New", monospace'; x.fillStyle = '#ffb0a0'; S.feed.filter(f => S.clock - f.t < 8).forEach((f, k) => x.fillText(f.s, 560, 232 + k * 26));
@@ -433,9 +455,9 @@ export function update(dt, t, ctx) {
     S.mystery.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dz: _d.z });
     S.enc.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dy: _d.y, dz: _d.z });
     nightTick(dt);
-    gangTurfTick(dt); radioTick(dt); contractTick(dt, ctx.body.position.y); missionTick(dt, ctx.body.position);
+    gangTurfTick(dt); fuelTick(dt); jobTick(dt); callTick(dt); radioTick(dt); contractTick(dt, ctx.body.position.y); missionTick(dt, ctx.body.position);
     for (const f of S.fx) if (f.l.visible) { f.t -= dt; if (f.t <= 0) f.l.visible = false; }
-    S.hurtT = Math.max(0, S.hurtT - dt); S.hitMark.t = Math.max(0, S.hitMark.t - dt); S.corp.update(dt); { const au = isAuth(); S.ccfx.update(au ? S.ccF.cars : S.ccSnap, dt, !au); S.smoke.update(smokeList(), dt); } monFxTick(dt);
+    S.hurtT = Math.max(0, S.hurtT - dt); S.hitMark.t = Math.max(0, S.hitMark.t - dt); S.corp.update(dt); { const au = isAuth(); S.ccfx.update(au ? S.ccF.cars : S.ccSnap, dt, !au); S.smoke.update(smokeList(), dt); } monFxTick(dt); S.planFx.update(S.gm.phase === 'run' && S.gm.mode === 'heist' && S.plan ? HP.markers(S.plan) : JB.markerOf(S.job));
     if (S.busted >= 0) { S.busted += dt; netStep(dt, p, 0); S.heliV.update(S.heli, dt); if (S.busted > 4.5) respawn(); S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.3; drawHud(p); } return; }
     L.moveScale = PACE;   // ruch jak w lobby także z torbą (wcześniej ciężar łupu zabierał 8%)
     S.visT -= dt;
@@ -450,6 +472,7 @@ export function update(dt, t, ctx) {
     // hałas gracza: krzyk do mikrofonu (co najwyżej co 3 s), bieg przy policji
     S.micCd -= dt; const ml = SFX.micLevel ? SFX.micLevel() : 0;
     if (ml > 0.25 && S.micCd <= 0 && !S.hidden) { S.micCd = 3; if (isAuth()) { S.sim.addEvent('shout', p.x, p.z); S.sim.addHeat('me', WL.eventHeat('shout')); } else send({ k: 'ev', kind: 'shout' }); }
+    outfitTick(dt, p, speed);
     netStep(dt, p, speed);
     punchTick(dt); grenTick(dt); if (!renderer.xr.isPresenting && driveKeys().grenade && !S.gKey) throwGrenade(); S.gKey = !!driveKeys().grenade; S.vehs.update(dt, S.fleet); S.rbfx.sync(S.blocks.nodes); S.cmark.update();
     S.heliV.update(S.heli, dt);
@@ -476,7 +499,8 @@ function bust(b, remote) {
 }
 // Kasowanie gwiazdek po śmierci albo areszcie: ciepło gracza spada do zera, policja wraca do patrolu, a we wspólnym ciepłe co-opu (każdy ma najwyższy poziom drużyny) zerują się wszyscy, inaczej następny krok przywróciłby gwiazdki
 function clearStars(id) {
-    S.sim.heats[id] = WL.newHeat();
+    S.bty = BT.clearBounty(S.bty, id).b;   // śmierć i areszt zerują nagrodę za głowę
+    S.sim.heats[id] = WL.newHeat(); S.search[id] = SR.newSearch();
     if (S.gm && S.gm.mode === 'coop' && S.gm.phase === 'run') for (const k of Object.keys(S.sim.heats)) S.sim.heats[k] = WL.newHeat();
     S.sim.calmCops();
 }
@@ -580,7 +604,7 @@ function hostShot(id, sh, checked, wId) {
         if (res.kind === 'boss') { const br = monShot(res.id.slice(2), a.dmg, id); l = !!br; k = !!(br && br.killed); }
         else if (res.kind === 'cop') {
             const c = S.sim.cops[+res.id.slice(1)]; c.hp = (c.hp === undefined ? GU.GUN.COP_HP : c.hp) - a.dmg; l = true;
-            if (c.hp <= 0) { k = true; bd = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +yawShot.toFixed(2)]; S.corp.spawn(res.id, c.bot.x, c.bot.z, { kind: 'cop', yaw: yawShot }); S.sim.despawn(c); S.sim.addHeat(id, WL.eventHeat('kill')); }
+            if (c.hp <= 0) { k = true; bd = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +yawShot.toFixed(2)]; S.corp.spawn(res.id, c.bot.x, c.bot.z, { kind: 'cop', yaw: yawShot }); bountyCop(id); S.sim.despawn(c); S.sim.addHeat(id, WL.eventHeat('kill')); }
         } else if (res.kind === 'gang') {
             l = true; k = gangShot(id, res, a.dmg, yawShot);
         } else {
@@ -589,7 +613,7 @@ function hostShot(id, sh, checked, wId) {
                 l = true;
                 if (res.id === 'me') { S.hurtT = 0.45; buzz('both', 0.7, 120); S.killer = { x: head.x, z: head.z }; }
                 if (r.dead) {
-                    k = true; S.sim.addHeat(id, WL.eventHeat('kill'));
+                    k = true; S.sim.addHeat(id, WL.eventHeat('kill')); bountyKill(id, res.id);
                     const line = GU.feedLine(nameOf(id), nameOf(res.id), zone === 'head'); pushFeed(line); send({ k: 'feed', t: line });
                     const hv = headOf(res.id), px = hv ? hv.x : 0, pz = hv ? hv.z : 0, py = hv ? GN.bodyY(hv.y) : 0;
                     if (res.id === 'me') bust({ reason: 'shot', x: px, z: pz, y: py, yaw: yawShot }); else hostBust({ id: res.id, reason: 'shot', x: px, z: pz, yaw: yawShot });
@@ -631,17 +655,155 @@ function monLights() {   // źródła światła, przed którymi Stalker ucieka: 
     for (const c of S.sim.activeCops()) out.push({ x: c.bot.x, z: c.bot.z, r: 7 });
     return out;
 }
+// ----- listy gończe (core/gtabounty.js): nagroda rośnie przy gwiazdkach i zabitych policjantach, od HUNT_AT wychodzi łowca; tylko host albo solo, poza Easy (CO-OP) -----
+function bountyTick(dt, players) {
+    if (S.mode === 'coop') { S.bty = {}; return; }
+    S.bty = BT.bountyStep(S.bty, dt, players.map(p => ({ id: p.id, stars: p.busted ? 0 : S.sim.starsOf(p.id) })));
+}
+// Okrąg poszukiwań (core/gtasearch.js): host albo solo, z własnego widoku graczy; wyjście z okręgu i 5 s bez wzroku policji zeruje ciepło (w CO-OP ciepło jest wspólne, więc okręgu nie ma)
+function searchTick(dt, players) {
+    if (S.mode === 'coop') { S.search = {}; return; }
+    let lostAny = false;
+    for (const p of players) {
+        if (p.busted) { S.search[p.id] = SR.newSearch(); continue; }
+        const lp = S.searchPos[p.id]; S.searchPos[p.id] = { x: p.x, z: p.z }; if (lp && Math.hypot(p.x - lp.x, p.z - lp.z) > 60) S.search[p.id] = SR.newSearch();   // teleport albo odrodzenie (skok o ponad 60 m w klatce): stary okrąg nie ma już sensu
+        const r = SR.searchStep(S.search[p.id] || SR.newSearch(), dt, { stars: S.sim.starsOf(p.id), seen: S.sim.heatOf(p.id).seenT < 0.25, x: p.x, z: p.z });
+        S.search[p.id] = r.s;
+        if (r.lost) { S.sim.heats[p.id] = WL.newHeat(); lostAny = true; if (p.id === 'me') toast('You lost them. The search is over.', '#7fff90'); }
+    }
+    if (lostAny && !players.some(p => S.sim.starsOf(p.id) > 0)) S.sim.calmCops();   // policja wraca do patrolu tylko, gdy nikt inny nie jest już ścigany
+}
+// Paliwo (core/gtafuel.js): lokalne u kierowcy; pusty bak tylko zwalnia auto (limit prędkości), tankowanie na stacji (stanie 3 s przy budynku) kosztuje Bucks GTA
+function fuelTick(dt) {
+    if (!S.vehs) return;
+    for (const id of Object.keys(S.fuel)) if (!S.vehs.isFree(id)) { delete S.fuel[id]; delete S.fuelLow[id]; }   // auto wróciło na parking: bak znów pełny
+    const dc = S.vehs.driveCar && S.vehs.driveCar();
+    if (!dc) { S.refill = FU.newRefill(); return; }
+    let f = FU.fuelStep(S.fuel[dc.id], dt, dc.v);
+    const st = FU.stationNear(S.buildings, dc.x, dc.z), r = FU.refillStep(S.refill, dt, { near: !!st, speed: dc.v, fuel: f, bucks: getBucks() }); S.refill = r.st;
+    if (r.fill > 0 && spendBucks(r.cost)) { f = Math.min(FU.FUEL.MAX, f + r.fill); S.fuelLow[dc.id] = 0; toast('Refuelled +' + Math.round(r.fill) + '% for ' + r.cost + ' Bucks.', '#9aff60'); }
+    else if (r.why === 'broke') toast('Not enough Bucks to refuel.', '#ff9a4a');
+    S.fuel[dc.id] = f;
+    const lvl = FU.isEmpty(f) ? 2 : FU.isLow(f) ? 1 : 0;
+    if (lvl > (S.fuelLow[dc.id] || 0)) toast(lvl === 2 ? 'Out of fuel! The car crawls. Find a gas station (F on the phone).' : 'Low fuel. Gas stations are marked F on the phone.', lvl === 2 ? '#ff4a4a' : '#ffb030');
+    S.fuelLow[dc.id] = lvl;
+    if (st && f < FU.FUEL.MAX - FU.FUEL.MIN_BUY) hintState('fuel', 'Stop beside the pumps for ' + FU.FUEL.REFILL_T + ' s to refuel (' + FU.FUEL.COST + ' Bucks per %)', 'Stop beside the pumps for ' + FU.FUEL.REFILL_T + ' s to refuel (' + FU.FUEL.COST + ' Bucks per %)', 2);
+    else if (FU.isLow(f)) hintState('fuel', 'Low fuel: stop at a gas station (F on the phone)', 'Low fuel: stop at a gas station (F on the phone)', 1);
+}
+// Sklep z ubraniami (core/gtaoutfit.js): 3 s bezruchu w sklepie, 300 Bucks GTA, 120 s słabszego wzroku policji i (gdy nikt cię nie widzi) jedna gwiazdka mniej. Efekt rozgrywki, nie zmiana wyglądu w profilu.
+function outfitTick(dt, p, speed) {
+    const shop = OF.nearShop(S.shops, p.x, p.z), h = S.sim.heatOf('me');
+    const r = OF.outfitStep(S.out, dt, { near: !!shop, y: p.y, speed: riderOf('me') ? 9 : speed, seenT: h.seenT, stars: S.sim.starsOf('me'), bucks: getBucks(), busted: S.busted >= 0 });
+    S.out = r.st;
+    if (r.event === 'seen') toast('Not now: someone is watching you.', '#ffb030');
+    else if (r.event === 'broke') toast('A new look costs ' + OF.OUTFIT.COST + ' Bucks.', '#ff9a4a');
+    else if (r.event === 'buy') {
+        if (!spendBucks(r.cost)) { S.out.left = 0; S.out.cd = 0; return; }
+        toast('New look! Cops see you less for ' + OF.OUTFIT.FOR + ' s' + (r.dropStar ? ' and one star is gone.' : '.'), '#9ad0ff'); buzz('both', 0.3, 90);
+        if (isAuth()) { S.outUntil.me = S.clock + OF.OUTFIT.FOR; if (r.dropStar) S.sim.heats.me = OF.dropStar(S.sim.heatOf('me')); } else send({ k: 'ev', kind: 'outfit' });
+    }
+}
+// Prace dorywcze (core/gtajobs.js): lokalne, z własnego auta kierowcy; wypłata w Bucks GTA z dobowym limitem, zero z mutatorem i w rundzie trybu
+const jobsAllowed = () => !mutatorActive() && !(S.gm && S.gm.phase === 'run');
+function startJob(type) {
+    if (S.job || !JB.isJob(type) || S.busted >= 0 || !jobsAllowed()) return false;
+    camera.getWorldPosition(_p); const pts = JB.pickPoints(S.sim.graph.nodes, { x: _p.x, z: _p.z }, type);
+    if (!pts) { toast('No work right now.', '#ff9a4a'); return false; }
+    S.job = JB.newJob(type, pts.a, pts.b); const J = JB.JOBS[type];
+    toast(J.name + ': ' + J.load + '. You need a ' + J.kinds[0].toUpperCase() + ' (marked J on the phone).', '#ffd27a'); return true;
+}
+function jobTick(dt) {
+    if (!S.job) return;
+    if (S.busted >= 0 || !jobsAllowed()) { S.job = null; return; }
+    const dc = S.vehs && S.vehs.driveCar && S.vehs.driveCar(); camera.getWorldPosition(_p);
+    const r = JB.jobStep(S.job, dt, { x: dc ? dc.x : _p.x, z: dc ? dc.z : _p.z, v: dc ? dc.v : 0, kind: dc ? VL.kindOf(dc.id) : '', carId: dc ? dc.id : null, driving: !!dc });
+    const was = S.job; S.job = r.job;
+    if (r.event === 'loaded') toast(JB.JOBS[was.type].drop + ' (' + was.limit + ' s).', '#9aff60');
+    else if (r.event === 'fail') { S.job = null; toast(r.why === 'left' ? 'You left the job. It is over.' : 'Too late. The job is over.', '#ff9a4a'); }
+    else if (r.event === 'done') {
+        S.job = null; const f = JB.finishJob(getGta().jobs, r.job, dailyDate()); setGta(Object.assign({}, getGta(), { jobs: f.save })); earnBucks(f.pay);
+        toast(JB.JOBS[was.type].name + ' done! +' + f.pay + ' Bucks' + (f.capped ? ' (daily job limit reached)' : '') + '.', '#7fff90'); SFX.bell && SFX.bell();
+    } else if (r.job.need) hintState('job', 'You need a ' + JB.JOBS[was.type].kinds[0].toUpperCase() + ' to do this job', 'You need a ' + JB.JOBS[was.type].kinds[0].toUpperCase() + ' to do this job', 1);
+}
+// Kontakty w telefonie (core/gtacontacts.js): w spokojnej chwili dzwoni kontakt ze zleceniem; ACCEPT / DECLINE na panelu (laser albo celownik) albo klawisze Y / N. Panel stoi w świecie przed graczem.
+function buildCallPanel() {
+    S.callT = new Terminal((t) => {
+        t.background(); const o = S.calls.open, c = o ? CN.contactById(o.id) : null;
+        if (!c) { t.scanlines(); return; }
+        const j = JB.JOBS[c.job];
+        t.header('INCOMING CALL', Math.ceil(o.left) + ' s', o.left < 4 ? BAD_COL : AMBER_DIM);
+        t.text(c.name, 512, 120, 44, GOLD, 'center', true);
+        wrapText(c.line, 52).forEach((ln, i) => t.text(ln, 512, 168 + i * 30, 24, AMBER, 'center'));
+        t.text('Job: ' + j.name + ' (needs a ' + j.kinds[0].toUpperCase() + '). Pay grows with distance.', 512, 244, 20, AMBER_DIM, 'center');
+        t.bar(112, 262, 800, 20, CN.ringFraction(S.calls), o.left < 4 ? BAD_COL : OK_COL);
+        t.btn('yes', 112, 300, 380, 90, 'ACCEPT', () => answerCall(true), { tone: 'ok', size: 38 });
+        t.btn('no', 532, 300, 380, 90, 'DECLINE', () => answerCall(false), { tone: 'bad', size: 38 });
+        t.text('Keys: Y accept, N decline. Declining gives you a pause before the next call.', 512, 420, 18, AMBER_DIM, 'center');
+        t.scanlines();
+    }, 1024, 450);
+    S.callMesh = S.callT.createMesh(0.8, 0.35); S.callMesh.renderOrder = 60;
+    S.callKey = (e) => { if (!S || !CN.isRinging(S.calls)) return; if (e.key === 'y' || e.key === 'Y') answerCall(true); else if (e.key === 'n' || e.key === 'N') answerCall(false); };
+    window.addEventListener('keydown', S.callKey);
+}
+function showCall(c) {
+    camera.getWorldPosition(_p); camera.getWorldDirection(_d); _d.y = 0; if (_d.lengthSq() < 0.01) _d.set(0, 0, -1); _d.normalize();
+    S.callMesh.position.copy(_p).addScaledVector(_d, 0.95); S.callMesh.position.y = _p.y - 0.1; S.callMesh.lookAt(_p.x, S.callMesh.position.y, _p.z);
+    L.root.add(S.callMesh); S.callT.dirty = true; S.callBeep = 0; toast(c.name + ' is calling.', '#9ad0ff');
+}
+function hideCall() { if (S.callMesh) L.root.remove(S.callMesh); }
+function answerCall(accept) {
+    if (!CN.isRinging(S.calls)) return;
+    const r = CN.answerCall(S.calls, accept); S.calls = r.st; hideCall();
+    if (r.contact) startJob(r.contact.job); else toast('You declined the call.', '#8a93a6');
+}
+function callTick(dt) {
+    if (!S.callT) return;
+    const r = CN.callStep(S.calls, dt, { busy: !!S.job || S.busted >= 0 || !jobsAllowed(), stars: S.sim.starsOf('me') }); S.calls = r.st;
+    if (r.call) showCall(r.call);
+    if (r.ended === 'missed') { hideCall(); toast('Missed call.', '#8a93a6'); }
+    if (CN.isRinging(S.calls)) { S.callT.dirty = true; S.callBeep -= dt; if (S.callBeep <= 0) { S.callBeep = 1.6; SFX.beep && SFX.beep(880, 0.12, 0.05); } hintState('call', 'Incoming call: ACCEPT or DECLINE on the panel', 'Incoming call: press Y to accept or N to decline', 3); }
+}
+function bountyCop(id) { if (S.mode !== 'coop') S.bty = BT.addBounty(S.bty, id, BT.BOUNTY.KILL_COP); }
+// Zabicie gracza z nagrodą: host wie, kto kogo zabił, a wypłata jest LOKALNA u zabójcy (jak nagroda za bossa); wołane przed zerowaniem nagrody ofiary
+function bountyKill(killer, victim) {
+    const amt = BT.amtOf(S.bty, victim); if (S.mode === 'coop' || !(amt >= BT.BOUNTY.CLAIM_MIN) || killer === victim) return;
+    if (killer === 'me') bountyPay(amt, nameOf(victim)); else send({ k: 'bty', to: toNet(killer), a: amt, v: nameOf(victim) });
+}
+function bountyPay(amt, vname) {
+    if (mutatorActive() || (S.gm && S.gm.phase === 'run') || S.mode === 'coop') { toast('Bounty on ' + vname + ' (no payout in this mode)', '#9ad0ff'); return; }
+    const g = getGta(), r = BT.claim({ killer: 'me', victim: vname || 'x', amt: amt, ffa: true, now: S.clock, today: dailyDate(), save: g.bounty, ledger: S.btyLedger });
+    if (!r.paid) { toast('Bounty on ' + vname + ': ' + (r.why === 'cooldown' ? 'same target again too soon' : r.why === 'cap' ? 'daily bounty limit reached' : 'no payout'), '#9ad0ff'); return; }
+    setGta(Object.assign({}, g, { bounty: r.save })); S.btyLedger = r.ledger; earnBucks(r.bucks); toast('BOUNTY COLLECTED! +' + r.bucks + ' Bucks', '#7fff90'); SFX.bell && SFX.bell();
+}
+// Łowca nagród: reżyser w czystym gtabounty.js (kiedy wyjść, kiedy zrezygnować); spawn przez kolejkę potworów
+function hunterTick(dt) {
+    const M = S.mon; if (S.mode === 'coop') { M.list = M.list.filter(m => m.kind !== 'hunter'); return; }
+    const has = M.list.some(m => m.kind === 'hunter') || M.pend.includes('hunter'), r = BT.hunterStep(M.h, dt, { wanted: BT.wanted(S.bty), has: has, targetAmt: BT.amtOf(S.bty, M.hTarget) });
+    M.h = r.st;
+    if (r.spawn) { M.hTarget = r.target; M.pend.push('hunter'); }
+    if (r.despawn) { M.list = M.list.filter(m => m.kind !== 'hunter'); M.pend = M.pend.filter(k => k !== 'hunter'); toast('The bounty hunter lost your trail.', '#9ad0ff'); }
+}
+// Droga łowcy po grafie ulic (jak policja), przeliczana co sekundę; ostatnie 16 m idzie prosto (bossStep)
+function hunterNav(b, t) {
+    const H = S.hnav;
+    if (S.clock - H.t > 1) {
+        H.t = S.clock; const g = S.sg || (S.sg = AI2.streetGraph()), path = AI2.findPath(g, AI2.nearestNode(g, b.x, b.z), AI2.nearestNode(g, t.x, t.z)), n = path && path.length ? g.nodes[path[Math.min(1, path.length - 1)]] : null;
+        H.x = n ? n.x : t.x; H.z = n ? n.z : t.z;
+    }
+    return { x: H.x, z: H.z };
+}
 function spawnMon(kind, players) {
     const live = players.filter(p => !p.busted); if (!live.length) return false;
     const M = S.mon;
     if (kind === 'warden') { const w = MN.wardenSpot(), b = MN.newBoss('warden', w.x, w.z, ++M.d.serial); b.yaw = 0; M.list.push(b); return true; }
-    const t = live[Math.floor(Math.random() * live.length)], P = kind === 'stalker' ? MN.MON.STALKER : MN.MON.COLLECTOR, f = facingOf(t.id);
-    const spot = MN.pickSpot(t, Math.random, (x, z) => monFree(x, z, kind === 'collector' ? 1.4 : 0.6), P.spawn[0], P.spawn[1], f.fx !== undefined ? { x: f.fx, z: f.fz } : null);
+    const t = (kind === 'hunter' && live.find(q => q.id === M.hTarget)) || live[Math.floor(Math.random() * live.length)], P = MN.paramOf(kind), f = facingOf(t.id);
+    const spot = MN.pickSpot(t, Math.random, (x, z) => monFree(x, z, kind === 'collector' ? 1.4 : kind === 'hunter' ? 0.9 : 0.6), P.spawn[0], P.spawn[1], f.fx !== undefined ? { x: f.fx, z: f.fz } : null);
     if (!spot) return false;
     const n = ++M.d.serial; M.list.push(kind === 'stalker' ? MN.newStalker(spot.x, spot.z, n) : MN.newBoss(kind, spot.x, spot.z, n)); return true;
 }
 function monTick(dt, players) {
     const M = S.mon; if (!M) return;
+    hunterTick(dt);
     M.solvedT -= dt; if (M.solvedT <= 0) { M.solvedT = 3; M.solved = getGta().mystery.clues.includes('case'); }
     const has = {}; for (const m of M.list) has[m.kind] = true;
     const r = MN.directorStep(M.d, { phase: S.nightPh, has: has, clock: S.clock, caseSolved: M.solved }); const ser = M.d.serial; M.d = r.d; M.d.serial = ser;
@@ -654,7 +816,7 @@ function monTick(dt, players) {
         if (m.kind === 'stalker') {
             const f = MN.stalkerStep(m, dt, ppl, { free: (x, z) => monFree(x, z, 0.6), lights: lights, phase: S.nightPh, blocked: (p, st) => AI2.lineBlocked([p.x, (p.y || 1) + 0.6, p.z], [st.x, 1.4, st.z], S.boxes) });
             res = { b: f.s, hits: f.hits, events: f.events };
-        } else res = MN.bossStep(m, dt, ppl, { free: monFree });
+        } else res = MN.bossStep(m, dt, ppl, { free: monFree, target: M.hTarget, nav: hunterNav });
         for (const h of res.hits) monHit(h, m);
         if (res.b) next.push(res.b);
     }
@@ -701,8 +863,8 @@ function monFxTick(dt) {
         const bid = GTA_BEAST[v.id]; S.monDisc = S.monDisc || new Set();
         if (bid && !S.monDisc.has(bid) && Math.hypot(_p.x - v.x, _p.z - v.z) < (v.id === 'stalker' ? 30 : 45)) { S.monDisc.add(bid); discoverBeast(bid); }
         const key = v.id + '#' + v.n;
-        if (!S.monSeen.has(key)) { S.monSeen.add(key); if (v.id === 'collector') toast('The Collector walks the streets. Shoot it, but never turn your back.', '#ffb040'); else if (v.id === 'warden') toast('Something stirs at the end of the pier...', '#40ffe0'); }
-        if (v.st === 'dead') monReward(v);
+        if (!S.monSeen.has(key)) { S.monSeen.add(key); if (v.id === 'collector') toast('The Collector walks the streets. Shoot it, but never turn your back.', '#ffb040'); else if (v.id === 'warden') toast('Something stirs at the end of the pier...', '#40ffe0'); else if (v.id === 'hunter') toast('A bounty hunter is tracking you. Lose your stars or keep moving!', '#ff7a4a'); }
+        if (v.st === 'dead' && v.id !== 'hunter') monReward(v);
     }
     S.monfx.update(S.mon.list, dt, S.clock);
 }
@@ -741,14 +903,14 @@ function applyRunHit(h) {
     if (h.kind === 'cop') {
         const c = S.sim.cops[+h.victim.slice(1)]; if (!c || !c.active) return;
         c.hp = (c.hp === undefined ? GU.GUN.COP_HP : c.hp) - h.dmg; let body = null;
-        const kill = c.hp <= 0; if (kill) { body = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +h.yaw.toFixed(2)]; S.corp.spawn(h.victim, c.bot.x, c.bot.z, { kind: 'cop', yaw: h.yaw }); S.sim.despawn(c); S.sim.addHeat(h.by, WL.eventHeat('kill')); }
+        const kill = c.hp <= 0; if (kill) { body = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +h.yaw.toFixed(2)]; S.corp.spawn(h.victim, c.bot.x, c.bot.z, { kind: 'cop', yaw: h.yaw }); S.sim.despawn(c); S.sim.addHeat(h.by, WL.eventHeat('kill')); bountyCop(h.by); }
         if (h.by === 'me') S.hitMark = { t: DL.DMG.HIT_SHOW, text: DL.hitText('run', h.dmg, kill) };
         send({ k: 'hit', v: null, by: toNet(h.by), p: h.dmg, kill: kill, cb: body }); return;
     }
     const vs = S.gunS[h.victim] || (S.gunS[h.victim] = GU.newShooter()), r = GU.hurt(vs, h.dmg, S.clock); if (r.ignored) return;
     if (h.victim === 'me') { S.hurtT = 0.45; buzz('both', 0.7, 120); const hd = headOf(h.by); if (hd) S.killer = { x: hd.x, z: hd.z }; }
     if (r.dead) {
-        S.sim.addHeat(h.by, WL.eventHeat('kill'));
+        S.sim.addHeat(h.by, WL.eventHeat('kill')); bountyKill(h.by, h.victim);
         const line = GU.feedLine(nameOf(h.by), nameOf(h.victim), false, 'run'); pushFeed(line); send({ k: 'feed', t: line });
         const hv = headOf(h.victim), px = hv ? hv.x : 0, pz = hv ? hv.z : 0, py = hv ? GN.bodyY(hv.y) : 0;
         if (h.victim === 'me') bust({ reason: 'shot', x: px, z: pz, y: py, yaw: h.yaw }); else hostBust({ id: h.victim, reason: 'shot', x: px, z: pz, yaw: h.yaw });
@@ -815,6 +977,31 @@ function setNight(ph, announce) {
 }
 // ----- tryby gry (core/gtamodes.js): host liczy role, punkty i zwycięzcę; panel przy spawnie wybiera tryb (tylko host albo solo) -----
 const roleOf = (id) => S && S.gm && S.gm.phase === 'run' && S.gm.mode === 'cops' ? (S.gm.roles[id] || 'robber') : 'robber';
+// ----- napad z planem (core/gtaheistplan.js): host wybiera bank, punkty zadań z grafu ulic i liczy plan z własnego widoku głów; goście dostają migawkę `hz` -----
+function startPlan() {
+    const banks = SH.bankList(S.buildings); if (!banks.length) return false;
+    const b = banks[Math.floor(Math.random() * banks.length)], v = SH.vaultSpot(b), c = SH.centerOf(b), g = S.sg || (S.sg = AI2.streetGraph()), rings = HP.pickRings(g.nodes, c, Math.random);
+    if (!rings) return false;
+    S.plan = HP.newPlan({ x: c.x, z: c.z, vx: v.x, vz: v.z }, rings, HP.ownersFrom(S.gm.roles), { x: C.CITY.EXIT[0], z: C.CITY.EXIT[2] }); return true;
+}
+function heistStep(dt, players) {
+    if (!S.plan) return;
+    const crew = players.filter(q => S.gm.roles[q.id]), inCar = (id) => S.vehs.cars.some(c => c.free && c.free.driver === id);
+    const r = HP.planStep(S.plan, dt, crew.map(q => ({ id: q.id, x: q.x, y: q.y, z: q.z, stars: S.sim.starsOf(q.id), busted: q.busted, inCar: inCar(q.id) }))); S.plan = r.plan;
+    for (const ev of r.events) heistEvent(ev, crew);
+    const dis = HP.disguisedOf(S.plan); for (const q of crew) S.sim.crewMul[q.id] = dis ? HP.PLAN.SIGHT : 1;
+}
+function heistEvent(ev, crew) {
+    const say = (t) => { pushFeed(t); send({ k: 'feed', t: t }); };
+    if (ev === 'prep:hacker') say('HACKER cut the alarm.'); else if (ev === 'prep:grifter') say('GRIFTER got the fake IDs.'); else if (ev === 'prep:driver') say('DRIVER parked the getaway car.');
+    else if (ev === 'prep:gunner') { const id = S.plan.owner.gunner, st = S.gunS[id] || (S.gunS[id] = GU.newShooter()); GU.grantShotgun(st, S.clock); say('GUNNER picked up the weapons.'); if (id === 'me') toast('SHOTGUN! 8 shells. Hold the trigger hand like a pistol.', '#ffb060'); }
+    else if (ev === 'stage:hit') say('Prep done. Everybody to the bank vault!');
+    else if (ev === 'alarm') { for (const q of crew) S.sim.addHeat(q.id, HP.PLAN.ALARM_HEAT); say('ALARM! The cops are coming.'); }
+    else if (ev === 'stage:escape') say('The vault is open. Get out!');
+    else if (ev === 'escaped') S.gm = GM.modeEvent(S.gm, { type: 'plan', won: true });
+}
+function heistSnapNet() { const sn = S.plan && S.gm.phase === 'run' ? HP.snapPlan(S.plan) : null; if (sn) sn.o = sn.o.map(id => toNet(id)); return sn; }
+function heistFromNet(m) { const p = HP.cleanPlan(m); if (!p) return null; for (const r of HP.ROLES) p.owner[r] = fromNet(p.owner[r]); return p; }
 function modeIds() { return ['me'].concat(remotes().map(r => r.id)); }
 function modeDeliver(id, n) { if (n > 0) S.gm = GM.modeEvent(S.gm, { type: 'deliver', id: id, n: n }); for (const b of S.bags) if (b.holder === id) { b.holder = null; b.got = false; b.g.visible = true; b.x = b.ox; b.y = b.oy; b.z = b.oz; b.g.position.set(b.x, b.y, b.z); } S.got = S.bags.filter(q => q.holder === 'me').length; }
 function modeSnapNet() { const sn = GM.modeSnap(S.gm), map = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [toNet(k), v])); return Object.assign(sn, { r: map(sn.r), s: map(sn.s), w: sn.w === 'me' ? N.myId() : sn.w }); }
@@ -822,31 +1009,31 @@ const winnerText = (w) => w === 'cops' ? 'THE COPS WIN' : w === 'robbers' ? 'THE
 function modePhaseToast() {
     if (S.gm.phase === S.gmPhase) return;
     const prev = S.gmPhase; S.gmPhase = S.gm.phase;
-    if (S.gm.phase === 'run') toast(GM.MODE_NAMES[S.gm.mode] + ' starts!' + (S.gm.mode === 'cops' ? (roleOf('me') === 'cop' ? ' You are a COP: catch the robbers.' : ' You are a ROBBER: steal and escape.') : ''), '#ffd27a');
+    if (S.gm.phase === 'run') toast(GM.MODE_NAMES[S.gm.mode] + ' starts!' + (S.gm.mode === 'cops' ? (roleOf('me') === 'cop' ? ' You are a COP: catch the robbers.' : ' You are a ROBBER: steal and escape.') : S.gm.mode === 'heist' ? ' You are ' + (HP.rolesOf(S.gm.roles.me).map(r => HP.ROLE_NAMES[r]).join(' + ') || 'a spectator') + '. Follow the markers.' : ''), '#ffd27a');
     else if (S.gm.phase === 'over' && prev === 'run') toast(winnerText(S.gm.winner), '#7fff90');
     if (S.mterm) S.mterm.dirty = true;
 }
 function setMode(m) { if (N.NET.mode === 'guest' || S.gm.phase === 'run') return; S.gm = Object.assign(GM.stopRound(S.gm), { mode: GM.cleanModeId(m) }); if (S.mterm) S.mterm.dirty = true; }
 function toggleRound() {
     if (N.NET.mode === 'guest') return;
-    if (S.gm.phase === 'run') S.gm = Object.assign(GM.stopRound(S.gm), { mode: S.gm.mode });
-    else { const n = modeIds().length; if (!GM.canStart(S.gm.mode, n)) { toast(S.gm.mode === 'free' ? 'Pick a mode first.' : 'Needs ' + GM.RULES[S.gm.mode].min + '+ players.', '#ff9a6a'); return; } S.gm = GM.startRound(S.gm, S.gm.mode, modeIds()); }
+    if (S.gm.phase === 'run') { S.gm = Object.assign(GM.stopRound(S.gm), { mode: S.gm.mode }); S.plan = null; }
+    else { const n = modeIds().length; if (!GM.canStart(S.gm.mode, n)) { toast(S.gm.mode === 'free' ? 'Pick a mode first.' : 'Needs ' + GM.RULES[S.gm.mode].min + '+ players.', '#ff9a6a'); return; } S.gm = GM.startRound(S.gm, S.gm.mode, modeIds()); if (S.gm.mode === 'heist' && !startPlan()) { S.gm = Object.assign(GM.stopRound(S.gm), { mode: 'heist' }); toast('No bank found for the heist.', '#ff9a6a'); return; } }
     modePhaseToast(); if (S.mterm) S.mterm.dirty = true;
 }
 function buildModePanel() {
     S.mterm = new Terminal((t) => {
-        const host = N.NET.mode !== 'guest', run = S.gm.phase === 'run';
+        const host = N.NET.mode !== 'guest', run = S.gm.phase === 'run', GO = 80 + GM.MODES.length * 56;
         t.background(); t.header('GAME MODE', run ? GM.timeText(S.gm.t) : (S.gm.phase === 'over' ? 'ROUND OVER' : ''), run ? OK_COL : AMBER_DIM);
         GM.MODES.forEach((m, i) => t.btn('m' + m, 24, 80 + i * 56, 300, 50, GM.MODE_NAMES[m], () => setMode(m), { active: S.gm.mode === m, size: 24 }));
-        t.btn('go', 24, 80 + 4 * 56, 300, 56, run ? 'STOP ROUND' : 'START ROUND', () => toggleRound(), { size: 26, tone: run ? 'bad' : 'ok' });
-        t.text(host ? 'Pick a mode, then start.' : 'The host picks the mode.', 24, 372, 20, AMBER_DIM, 'left');
+        t.btn('go', 24, GO, 300, 56, run ? 'STOP ROUND' : 'START ROUND', () => toggleRound(), { size: 26, tone: run ? 'bad' : 'ok' });
+        t.text(host ? 'Pick a mode, then start.' : 'The host picks the mode.', 24, GO + 76, 20, AMBER_DIM, 'left');
         const X0 = 350; t.text(S.gm.phase === 'over' ? winnerText(S.gm.winner) : GM.MODE_NAMES[S.gm.mode], X0, 112, 26, S.gm.phase === 'over' ? OK_COL : GOLD, 'left', true);
-        const R = { free: 'Roam, steal, shoot. No rules.', cops: 'Cops catch robbers (touch or shoot). Robbers deliver bags.', race: 'First to leave with 3 bags wins.', coop: 'Deliver 6 bags together. Heat is shared.' }[S.gm.mode];
+        const R = { free: 'Roam, steal, shoot. No rules.', cops: 'Cops catch robbers (touch or shoot). Robbers deliver bags.', race: 'First to leave with 3 bags wins.', coop: 'Deliver 6 bags together. Heat is shared.', heist: 'Crew roles: hacker, gunner, grifter, driver. Rob the bank vault, then escape.' }[S.gm.mode];
         R.match(/.{1,34}(\s|$)/g).forEach((ln, i) => t.text(ln.trim(), X0, 150 + i * 28, 20, AMBER, 'left'));
-        let y = 250; for (const id of Object.keys(S.gm.score)) { t.text((id === 'me' ? 'You' : nameOf(id)) + (S.gm.roles[id] ? ' (' + S.gm.roles[id] + ')' : '') + ': ' + S.gm.score[id], X0, y, 22, '#ffd27a', 'left'); y += 28; if (y > 380) break; }
+        let y = 250; for (const id of Object.keys(S.gm.score)) { t.text((id === 'me' ? 'You' : nameOf(id)) + (S.gm.roles[id] ? ' (' + S.gm.roles[id] + ')' : '') + ': ' + S.gm.score[id], X0, y, 22, '#ffd27a', 'left'); y += 28; if (y > 440) break; }
         t.scanlines();
-    }, 640, 420);
-    const scr = S.mterm.createMesh(1.7, 1.115); scr.position.set(3.4, 1.55, 53.2); L.root.add(scr); S.mterm.dirty = true;
+    }, 640, 480);
+    const scr = S.mterm.createMesh(1.7, 1.275); scr.position.set(3.4, 1.62, 53.2); L.root.add(scr); S.mterm.dirty = true;
 }
 // ----- pojazdy ucieczki (core/vehicles.js, core/vehiclelogic.js): host trzyma flotę, goście proszą o start i odtwarzają migawkę -----
 const riderOf = (id) => (!!S.fleet && S.fleet.some(c => c.occ === id)) || (id === 'me' && !!S.vehs && S.vehs.driving() && Math.abs(S.vehs.driveCar().v) > 2) || (id !== 'me' && !!S.vehs && S.vehs.freeSpeedOf(id) > 2) || (id === 'me' && !!S.vehs && S.vehs.passing() && S.vehs.freeSpeedOf('me') > 2);   // jadący (po szynach albo swobodnie szybciej niż 2 m/s) nie jest łapany dotykiem
@@ -1014,7 +1201,7 @@ function netStep(dt, p, speed) {
         const players = [{ id: 'me', riding: riderOf('me'), x: p.x, y: p.y, z: p.z, speed: riderOf('me') ? 0 : speed, busted: S.busted >= 0 || roleOf('me') === 'cop', carrying: S.got }];
         const ids = new Set(['me']);
         for (const g of guests) {
-            S.sim.sightMul[g.id] = (S.disUntil[g.id] || 0) > S.clock ? X.DISGUISE.SIGHT : 1;
+            S.sim.sightMul[g.id] = OF.sightOf((S.disUntil[g.id] || 0) > S.clock ? X.DISGUISE.SIGHT : 1, (S.outUntil[g.id] || 0) - S.clock);
             ids.add(g.id); const tr = S.track[g.id] || (S.track[g.id] = GN.newTrack()), sp = GN.trackStep(tr, g.head.x, g.head.z, S.clock);
             players.push({ id: g.id, riding: riderOf(g.id), x: g.head.x, y: GN.bodyY(g.head.y), z: g.head.z, speed: (S.rideUntil[g.id] || 0) > S.clock || riderOf(g.id) ? 0 : sp, busted: (S.bustUntil[g.id] || 0) > S.clock || roleOf(g.id) === 'cop', carrying: S.bags.filter(q => q.holder === g.id).length });
         }
@@ -1039,12 +1226,14 @@ function netStep(dt, p, speed) {
                     if (cp.riding) break;   // policjant w jadącym aucie nie łapie dotykiem (potrąca albo wysiada)
                     if (AI2.caughtBy({ x: cp.x, z: cp.z, y: cp.y }, { x: rb.x, y: rb.y, z: rb.z })) { S.gm = GM.modeEvent(S.gm, { type: 'bust', by: cp.id, id: rb.id }); if (rb.id === 'me') bust({ reason: 'cop', x: rb.x, z: rb.z }); else hostBust({ id: rb.id, reason: 'cop', x: rb.x, z: rb.z }); break; }
                 }
+            } else if (S.gm.mode === 'heist') { heistStep(dt, players);
             } else if (S.gm.mode === 'coop') { const mx = Math.max(...players.map(q => S.sim.heatOf(q.id).v)); for (const q of players) S.sim.heats[q.id] = { v: mx, seenT: S.sim.heatOf(q.id).seenT }; }
         }
+        if (S.gm.phase !== 'run' && S.plan) S.plan = null;
         modePhaseToast();
         for (const pl of players) { if (pl.busted) continue; const st = S.sim.starsOf(pl.id); if (st > maxStars || (st === maxStars && !lead)) { maxStars = st; lead = { x: pl.x, z: pl.z }; } }
         { const br = BL.blockStep(S.blocks, dt, { stars: maxStars, lead: lead }); S.blocks = br.st; if (br.placed.length) { S.flags.block = true; } }
-        cruiserTick(dt, players, maxStars); policeCarGuard(); monTick(dt, players);
+        cruiserTick(dt, players, maxStars); policeCarGuard(); bountyTick(dt, players); searchTick(dt, players); monTick(dt, players);
         const ev = HL.heliStep(S.heli, dt, { stars: maxStars, lead: maxStars > 0 ? lead : null, seen: seenAny });
         if (ev.spawn) toast('A police helicopter is coming. Get under cover!', '#ff6a6a');
         if (ev.swat) S.flags.swat = true;
@@ -1112,7 +1301,7 @@ function homeFor(who) { if (!isAuth()) return who === 'me' ? getHome() : HM.norm
 function broadcastState(players) {
     const heats = {}; for (const pl of players) heats[toNet(pl.id)] = [+S.sim.heatOf(pl.id).v.toFixed(1), S.sim.hiddenNow[pl.id] ? 1 : 0];
     const hp = {}, sg = {}, wk = {}, gc = {}; for (const pl of players) { const q = S.gunS[pl.id] || (S.gunS[pl.id] = GU.newShooter()); hp[toNet(pl.id)] = q.hp; if (q.weapon !== 'pistol' && q.shells > 0) { sg[toNet(pl.id)] = q.shells; wk[toNet(pl.id)] = q.weapon; } if (q.gren > 0) gc[toNet(pl.id)] = q.gren; }
-    send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(b => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), b.holder ? toNet(b.holder) : null]), heats, hp, sg, wk, gc, m: S.mode, hl: HL.heliSnap(S.heli), gg: S.gangs.snap(), pc: CCl.snap(S.ccF), mn: MN.snapMon(S.mon.list), fd: S.vehs.freePoses().map(f => [f.car, f.driver ? toNet(f.driver) : null, f.x, f.z, f.yaw, f.v, f.pass.map(q => q ? toNet(q) : null), f.hp]), nt: S.nightPh, hm: homeList().map(HM.homeToNet), rb: S.blocks.nodes, pw: S.powerLeft > 0 ? 1 : 0, gm: modeSnapNet(), veh: VL.fleetSnap(S.fleet.map(c => c.occ ? Object.assign({}, c, { occ: toNet(c.occ) }) : c), S.clock) });
+    send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(b => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), b.holder ? toNet(b.holder) : null]), heats, hp, sg, wk, gc, m: S.mode, hl: HL.heliSnap(S.heli), gg: S.gangs.snap(), pc: CCl.snap(S.ccF), mn: MN.snapMon(S.mon.list), sc: Object.fromEntries(Object.entries(SR.snapSearch(S.search)).map(([k, v]) => [toNet(k), v])), bt: Object.fromEntries(Object.entries(BT.snapBounty(S.bty)).map(([k, v]) => [toNet(k), v])), fd: S.vehs.freePoses().map(f => [f.car, f.driver ? toNet(f.driver) : null, f.x, f.z, f.yaw, f.v, f.pass.map(q => q ? toNet(q) : null), f.hp]), nt: S.nightPh, hm: homeList().map(HM.homeToNet), rb: S.blocks.nodes, pw: S.powerLeft > 0 ? 1 : 0, gm: modeSnapNet(), hz: heistSnapNet(), veh: VL.fleetSnap(S.fleet.map(c => c.occ ? Object.assign({}, c, { occ: toNet(c.occ) }) : c), S.clock) });
 }
 function hostBust(b) {
     const g = guestOf(b.id); if (!g || (S.bustUntil[b.id] || 0) > S.clock) return;
@@ -1144,7 +1333,7 @@ function onNet(msg, from) {
     if (msg.k === 'st') {
         S.lastHostMsg = S.clock;
         const cops = GN.cleanCops(msg.cops), bags = GN.cleanBags(msg.bags, BAG_IDS()), heats = GN.cleanHeats(msg.heats);
-        S.snap = { cops }; S.ccSnap = CCl.cleanCruisers(msg.pc); S.mon.list = MN.cleanBoss(msg.mn); S.gangSnap = GA.cleanGangs(msg.gg); S.homeSnap = HM.cleanHomes(msg.hm);   // gangsterzy hosta: gość ich tylko rysuje
+        S.snap = { cops }; S.ccSnap = CCl.cleanCruisers(msg.pc); S.mon.list = MN.cleanBoss(msg.mn); S.plan = heistFromNet(msg.hz); S.scSnap = Object.fromEntries(Object.entries(SR.cleanSearch(msg.sc)).map(([k, v]) => [fromNet(k), v])); S.bty = Object.fromEntries(Object.entries(BT.cleanBounty(msg.bt)).map(([k, v]) => [fromNet(k), v])); S.gangSnap = GA.cleanGangs(msg.gg); S.homeSnap = HM.cleanHomes(msg.hm);   // gangsterzy hosta: gość ich tylko rysuje
         for (const e of bags) { const b = S.bags.find(q => q.id === e.id); if (!b) continue; const mine = e.holder === N.myId(); b.holder = e.holder ? (mine ? 'me' : e.holder) : null; b.got = !!e.holder; b.x = e.x; b.y = e.y; b.z = e.z; b.g.visible = !e.holder; b.g.position.set(e.x, e.y, e.z); }
         if (bags.length) { const was = S.got; S.got = S.bags.filter(q => q.holder === 'me').length; if (S.got > was) { const nb = S.bags.find(q => q.holder === 'me'); if (nb) bagToast(nb); } }
         const hl = GN.cleanHeli(msg.hl); if (hl) { const h = S.heli; h.x = hl.x; h.y = hl.y; h.z = hl.z; h.yaw = hl.yaw; h.lx = hl.lx; h.lz = hl.lz; h.mode = hl.mode; } else if (msg.hl === null) S.heli.mode = 'away';
@@ -1176,6 +1365,8 @@ function onNet(msg, from) {
         const gk = GA.cleanGangKill(msg); if (!gk) return;
         S.corp.spawn('gk' + gk.x.toFixed(1) + ',' + gk.z.toFixed(1), gk.x, gk.z, { kind: 'ped', yaw: gk.yaw });
         if (fromNet(gk.by) === 'me') markRep({ type: 'kill', gang: gk.gang });
+    } else if (msg.k === 'bty') {   // host: ten gracz zabił kogoś z nagrodą (wypłata lokalna u zabójcy)
+        const q = BT.cleanPayout(msg); if (q && msg.to === N.myId()) bountyPay(q.a, q.v);
     } else if (msg.k === 'feed') {
         if (typeof msg.t === 'string') pushFeed(msg.t);
     } else if (msg.k === 'bust') {
@@ -1188,6 +1379,11 @@ export const testState = () => S;   // dla testów
 export const debugStream = () => S && S.stream ? Object.assign(S.stream.stats(), { buildMs: S.buildMs, busted: S.busted, bodies: world.bodies.filter(b => b.mass === 0).length, obstacles: L.obstacles.length, chunkObs: L.obstacles.filter(o => o.chunk).length, allBoxes: S.allBoxes.length, rootChildren: L.root.children.length, ids: S.stream.ids() }) : null;   // test: tests/streaming.mjs
 export const debugStreamFlush = (x, z, tight) => S && S.stream ? S.stream.flush({ x: x, z: z }, tight ? { FREE_R: STREAM.BUILD_R } : null) : 0;   // test: zbuduj od razu wszystko w promieniu budowy od (x, z) i zwolnij daleko
 export const debugCity = () => S ? { chunks: S.chunks.length, loaded: S.stream ? S.stream.count() : S.chunks.length, visible: S.chunks.filter(c => c.g && c.g.visible).length, bags: S.bags.length, got: S.got, moveScale: L.moveScale, cars: S.carCount, buildings: S.buildings.length } : null;
+export const debugFuel = (v) => { if (!S) return null; const dc = S.vehs && S.vehs.driveCar && S.vehs.driveCar(); if (dc && v !== undefined) S.fuel[dc.id] = v; return { car: dc ? dc.id : null, fuel: dc ? S.fuel[dc.id] : null, mul: dc ? FU.fuelMul(S.fuel[dc.id]) : null, refill: S.refill.t, bucks: getBucks() }; };
+export const debugOutfit = (patch) => { if (!S) return null; if (patch) S.out = Object.assign({}, S.out, patch); return { out: Object.assign({}, S.out), shops: S.shops.length, sight: S.sim.sightMul.me, bucks: getBucks(), stars: S.sim.starsOf('me'), until: Object.assign({}, S.outUntil) }; };
+export const debugJob = (act, a, b, c) => { if (!S) return null; if (act === 'start') startJob(a); else if (act === 'set') { const p = Object.assign({}, S.job, a); S.job = p; } else if (act === 'at') S.job = JB.newJob(a, b, c); return { job: S.job ? Object.assign({}, S.job) : null, jobs: getGta().jobs, bucks: getBucks() }; };
+export const debugCall = (act) => { if (!S) return null; if (act === 'ring') { const c = CN.CONTACTS[0]; S.calls = Object.assign({}, S.calls, { open: { id: c.id, left: CN.CALL.RING_T }, last: c.id }); showCall(c); } else if (act === 'accept') answerCall(true); else if (act === 'decline') answerCall(false); else if (act === 'soon') S.calls = Object.assign({}, S.calls, { t: 0.1, calm: 99 }); return { calls: Object.assign({}, S.calls), ringing: CN.isRinging(S.calls), onScene: !!S.callMesh && S.callMesh.parent === L.root, job: S.job ? S.job.type : null }; };
+export const debugSearch = () => { if (!S) return null; const o = mySearch(); return { mine: o ? { x: +o.x.toFixed(1), z: +o.z.toFixed(1), r: +SR.radiusNow(o).toFixed(1), out: +o.out.toFixed(2) } : null, stars: S.sim.starsOf('me'), heat: +S.sim.heatOf('me').v.toFixed(1), seenT: +S.sim.heatOf('me').seenT.toFixed(1) }; };
 export const debugSim = () => S ? { stars: S.sim.starsOf('me'), heat: S.sim.heatOf('me').v, cops: S.sim.activeCops().length, modes: S.sim.activeCops().map(c => c.st.mode), busted: S.busted, busts: S.busts, hidden: S.hidden, got: S.got, gators: S.sim.gators.length, rails: S.sim.rails.map(r => r.st.ph), events: S.sim.events.length } : null;
 export function debugBustAs(reason) { if (S) bust({ id: 'me', reason: reason, x: 0, z: 0, yaw: 0 }); }   // test: śmierć albo areszt z podanym powodem
 export function debugCopAt(x, z, dir) { if (!S) return -1; const c = S.sim.cops.find(q => !q.active); if (!c) return -1; S.sim.spawnCop(c, 0); c.bot.x = x; c.bot.z = z; c.bot.dir = dir || 0; return S.sim.cops.indexOf(c); }   // test: policjant w wybranym miejscu
@@ -1272,7 +1468,7 @@ function hostBlast(by, e) {
         const d = Math.hypot(c.head.x - e[0], c.head.y - 0.6 - e[1], c.head.z - e[2]), dmg = AM.blastDamage(d); if (dmg <= 0 || c.ign || blocked(c.head.x, c.head.y - 0.5, c.head.z)) continue;
         const vs = S.gunS[c.id] || (S.gunS[c.id] = GU.newShooter()), r = GU.hurt(vs, dmg, S.clock); if (r.ignored) continue;
         if (c.id === 'me') { S.hurtT = 0.45; buzz('both', 0.9, 160); S.killer = { x: e[0], z: e[2] }; }
-        if (r.dead) { const line = GU.feedLine(nameOf(by), nameOf(c.id), false).replace(' shot ', ' blew up '); pushFeed(line); send({ k: 'feed', t: line }); S.sim.addHeat(by, WL.eventHeat('kill')); const yaw = Math.atan2(c.head.x - e[0], c.head.z - e[2]); if (c.id === 'me') bust({ reason: 'shot', x: c.head.x, z: c.head.z, y: GN.bodyY(c.head.y), yaw: yaw }); else hostBust({ id: c.id, reason: 'shot', x: c.head.x, z: c.head.z, yaw: yaw }); }
+        if (r.dead) { const line = GU.feedLine(nameOf(by), nameOf(c.id), false).replace(' shot ', ' blew up '); pushFeed(line); send({ k: 'feed', t: line }); S.sim.addHeat(by, WL.eventHeat('kill')); bountyKill(by, c.id); const yaw = Math.atan2(c.head.x - e[0], c.head.z - e[2]); if (c.id === 'me') bust({ reason: 'shot', x: c.head.x, z: c.head.z, y: GN.bodyY(c.head.y), yaw: yaw }); else hostBust({ id: c.id, reason: 'shot', x: c.head.x, z: c.head.z, yaw: yaw }); }
     }
     S.sim.cops.forEach((c, k) => {
         if (!c.active) return; const d = Math.hypot(c.bot.x - e[0], 0.9 - e[1], c.bot.z - e[2]), dmg = AM.blastDamage(d); if (dmg <= 0 || blocked(c.bot.x, 0.9, c.bot.z)) return;
@@ -1305,6 +1501,7 @@ function hostExtra(g, kind, rq) {
     if (kind === 'spray' && near(X.SPRAY.SPOTS, X.SPRAY.R + 3) && (S.sprayAt[id] || 0) <= S.clock) { S.sprayAt[id] = S.clock + 60; S.sim.heats[id] = { v: 0, seenT: 99 }; }
     else if (kind === 'alarm' && bank.some(bk => near([{ x: (bk.x0 + bk.x1) / 2, z: (bk.z0 + bk.z1) / 2 }], 20)) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT); }
     else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const all = S.heists ? HS.heistList(S.heists.spots()) : [], pick = rq.id ? all.filter(q => q.id === rq.id) : all, hb = pick.find(q => near([HS.centerOf(q.b)], HS.HEIST.ALARM_R)); if (hb) { const hc = HS.centerOf(hb.b); S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.payoutOf(hb.id).heat); S.sim.addEvent('alarm', hc.x, hc.z); } }   // napad: id z żądania sprawdzone przez cleanRequest, odległość 20 m z widoku hosta
+    else if (kind === 'outfit' && OF.hostAccepts({ shop: OF.nearShop(S.shops, g.head.x, g.head.z, 3), cdUntil: S.outCd[id] || 0, now: S.clock, stars: S.sim.starsOf(id), seenT: S.sim.heatOf(id).seenT })) { S.outCd[id] = S.clock + OF.OUTFIT.CD - 3; S.outUntil[id] = S.clock + OF.OUTFIT.FOR; if (S.sim.starsOf(id) > 0) S.sim.heats[id] = OF.dropStar(S.sim.heatOf(id)); }
     else if (kind === 'dis' && near(C.SAFEHOUSES, X.DISGUISE.R + 3)) { S.disUntil[id] = S.clock + X.DISGUISE.FOR; }
     else if (kind === 'power' && near([ps], 4) && S.powerLeft <= 0 && S.powerCd <= S.clock) { S.powerCd = S.clock + X.POWER.COOLDOWN + X.POWER.DARK_FOR; powerZone(X.POWER.DARK_FOR); S.powerOn = true; applyLights(); }
 }
@@ -1394,6 +1591,12 @@ export const debugMonBoxes = (x, z, r) => S ? { n: S.boxes.length, hit: S.boxes.
 export const debugMonFace = () => facingOf('me');
 export const debugMonDraw = () => S && S.monfx ? S.monfx.debug() : null;
 export const debugMonSpawn = (kind, x, z) => { if (!S || !S.mon) return false; const n = ++S.mon.d.serial, b = kind === 'stalker' ? MN.newStalker(x, z, n) : MN.newBoss(kind, x, z, n); if (!b) return false; S.mon.list = S.mon.list.filter(m => m.id !== kind); S.mon.list.push(b); return true; };   // test: potwór w miejscu x, z
+export const debugModeTime = (t) => { if (S) S.gm = Object.assign({}, S.gm, { t: t }); };   // test: ile sekund zostało w rundzie
+export const debugPlanSet = (patch) => { if (S && S.plan) S.plan = Object.assign({}, S.plan, patch); return !!(S && S.plan); };   // test: wymusza etap planu
+export const debugPlan = () => S ? { plan: S.plan ? JSON.parse(JSON.stringify(S.plan)) : null, gm: S.gm, fx: S.planFx.debug() } : null;
+export const debugBounty = (id, amt) => { if (!S) return null; if (id !== undefined) S.bty = Object.assign({}, S.bty, { [id]: amt }); return { bty: Object.assign({}, S.bty), h: S.mon && Object.assign({}, S.mon.h), target: S.mon && S.mon.hTarget }; };
+export const debugBountyKill = (killer, victim) => { if (!S) return false; bountyKill(killer, victim); return true; };
+export const debugBountyPay = (amt, name) => { if (!S) return false; bountyPay(amt, name); return true; };
 export const debugMonSet = (kind, patch) => { if (!S || !S.mon) return false; const i = S.mon.list.findIndex(m => m.id === kind); if (i < 0) return false; S.mon.list[i] = Object.assign({}, S.mon.list[i], patch); return true; };
 export const debugShoot = (id, o, d) => { if (S) hostShot(id, { o, d }, false); };   // test: strzał jakby oddał go gracz `id` (host sprawdza jak dla prawdziwego)
 export function debugRide(i) { if (S) S.forceRail = i; }
@@ -1411,6 +1614,7 @@ export function dispose() {
     if (S && S.rbfx) S.rbfx.dispose();
     if (S && S.ccfx) S.ccfx.dispose();
     if (S && S.monfx) S.monfx.dispose();
+    if (S && S.planFx) S.planFx.dispose();
     if (S && S.smoke) S.smoke.dispose();
     if (S && S.cmark) S.cmark.dispose();
     if (S && S.corp) S.corp.dispose();
@@ -1422,6 +1626,8 @@ export function dispose() {
     if (S && S.eggs) S.eggs.dispose();
     if (S && S.gx) S.gx.dispose();
     if (S && S.vehs) S.vehs.dispose();
+    if (S && S.callKey) window.removeEventListener('keydown', S.callKey);
+    if (S && S.callT) { const i = terminals.indexOf(S.callT); if (i >= 0) terminals.splice(i, 1); S.callT.tex.dispose(); }
     if (S && S.mterm) { const i = terminals.indexOf(S.mterm); if (i >= 0) terminals.splice(i, 1); S.mterm.tex.dispose(); }
     if (S && S.sgCrate) { S.sgCrate.m.removeFromParent(); S.sgCrate.geo.dispose(); S.sgCrate.mat.dispose(); S.sgCrate = null; }
     if (S && S.gr) { for (const q of S.gr.pool) { q.g.removeFromParent(); q.b.removeFromParent(); } for (const g of S.gr.geos) g.dispose(); for (const m of S.gr.mats) m.dispose(); S.gr = null; }

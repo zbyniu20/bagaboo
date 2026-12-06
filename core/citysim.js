@@ -8,6 +8,7 @@ import { THREE, CANNON, L, camera, addStaticBody } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildMannequin, addMonsterFace } from './mannequin.js';
 import { swapModel } from './glbmonster.js';
+import * as OF from './gtaoutfit.js';
 import * as CL from './coplod.js';
 import { createBot, stepBot } from './botkit.js';
 import { hands, playerBody } from './player.js';
@@ -24,7 +25,7 @@ const DIFF_COPS = { easy: 0.6, normal: 1, nightmare: 1.3 };
 
 // Poziomy szczegółowości policji (core/coplod.js): pełny model GLB tylko dla CL.LOD.K najbliższych, reszta to sylwetki w jednej siatce instancjonowanej (do CL.LOD.VIS m)
 export function createCitySim(o) {
-    const G = { geos: [], mats: [], cops: [], gators: [], rails: [], heats: {}, events: [], clock: 0, evT: 0, radioT: 0, boxes: o.boxes, graph: AI.streetGraph(), hides: C.hideSpots(), diff: o.diff || 'normal', busts: 0, extSeen: {}, sightMul: {}, darkZones: [], globalSight: 1, hearMul: 1, extraCops: 0, lastBust: null, seenBy: {}, hiddenNow: {}, stat: { spawned: 0, caught: 0 } };
+    const G = { geos: [], mats: [], cops: [], gators: [], rails: [], heats: {}, events: [], clock: 0, evT: 0, radioT: 0, boxes: o.boxes, graph: AI.streetGraph(), hides: C.hideSpots(), diff: o.diff || 'normal', busts: 0, extSeen: {}, sightMul: {}, crewMul: {}, darkZones: [], globalSight: 1, hearMul: 1, extraCops: 0, lastBust: null, seenBy: {}, hiddenNow: {}, stat: { spawned: 0, caught: 0 } };
     const geo = (g) => { G.geos.push(g); return g; }, mat = (m) => { G.mats.push(m); return m; };
     // ----- policjanci: pula, nieaktywni ukryci -----
     const coneG = geo(new THREE.ConeGeometry(2.4, 13, 14, 1, true)); coneG.rotateX(Math.PI / 2); coneG.translate(0, 0, 6.5);
@@ -165,7 +166,7 @@ function update(G, dt, players, rand) {
         for (const p of live) {
             if (G.starsOf(p.id) < 1) continue;   // gracz bez gwiazdek nie jest celem pościgu: policja go nie ściga ani nie zauważa
             const rules = WL.starRules(G.starsOf(p.id)), blocked = AI.lineBlocked([b.x, 1.5, b.z], [p.x, p.y, p.z], G.boxes);
-            if (AI.copSees({ x: b.x, z: b.z, y: b.y, dir: b.dir }, p, { sight: rules.sight * (G.sightMul[p.id] || 1) * G.globalSight, hidden: G.hiddenNow[p.id], blocked: blocked, dark: G.darkZones.reduce((m, z) => Math.hypot(p.x - z.x, p.z - z.z) < z.r ? m * z.mul : m, 1) })) { const d = Math.hypot(p.x - b.x, p.z - b.z); if (d < bd) { bd = d; tgt = p; } }
+            if (AI.copSees({ x: b.x, z: b.z, y: b.y, dir: b.dir }, p, { sight: rules.sight * OF.floorSight((G.sightMul[p.id] || 1) * (G.crewMul[p.id] || 1) * G.globalSight), hidden: G.hiddenNow[p.id], blocked: blocked, dark: G.darkZones.reduce((m, z) => Math.hypot(p.x - z.x, p.z - z.z) < z.r ? m * z.mul : m, 1) })) { const d = Math.hypot(p.x - b.x, p.z - b.z); if (d < bd) { bd = d; tgt = p; } }
         }
         const lead = tgt || live.slice().sort((a, b2) => G.starsOf(b2.id) - G.starsOf(a.id))[0] || null, rules = WL.starRules(lead ? G.starsOf(lead.id) : 0);
         const ev = G.events.find(e => AI.copHears(b, e, G.hearMul)) || null, radioPos = radio && rules.radio && lead && G.starsOf(lead.id) > 0 ? { x: lead.x + (rand() - 0.5) * 2 * rules.radio, z: lead.z + (rand() - 0.5) * 2 * rules.radio } : null;

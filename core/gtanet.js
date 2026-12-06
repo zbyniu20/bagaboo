@@ -73,7 +73,7 @@ export function cleanRequest(m, bagIds) {
     if (m.k === 'ev' && m.kind === 'rep') return GNG.cleanRepMsg(m);   // wrogość gangów gościa (zapis lokalny; host używa jej tylko do patroli wokół niego)
     if (m.k === 'ev' && m.kind === 'home') return HMN.cleanHomeMsg(m);   // kryjówka gościa: ukrycie przed policją i garaż (host nie dowodzi płatności)
     if (m.k === 'ev' && m.kind === 'arm') return AMU.isItem(m.item) ? { k: 'ev', kind: 'arm', item: m.item } : null;   // sklep AMMU-NATION: host sprawdza odległość od lady i odnowienie
-    if (m.k === 'ev') return ['shout', 'ride', 'spray', 'alarm', 'heist', 'gun', 'dis', 'power', 'deliver', 'dismount'].includes(m.kind) ? { k: 'ev', kind: m.kind } : null;
+    if (m.k === 'ev') return ['shout', 'ride', 'spray', 'alarm', 'heist', 'gun', 'dis', 'outfit', 'power', 'deliver', 'dismount'].includes(m.kind) ? { k: 'ev', kind: m.kind } : null;
     if (m.k === 'gbust') return { k: 'gbust' };
     return null;
 }
