@@ -60,9 +60,21 @@ await page.waitForTimeout(400); await call('debugDismount'); await page.waitForT
 ok('the car can be stolen from its door', await call('debugStartFree', 'bank')); await page.waitForTimeout(1200);
 await call('debugCarTo', p.rings.getaway.x, p.rings.getaway.z, 0);
 ok('parking a stolen car in the getaway ring finishes the driver task and opens the hit stage', !!(await wait(async () => (await plan()).done.driver, 30000)) && !!(await wait(async () => (await plan()).stage === 'hit', 10000)), await plan());
-await call('debugDismount'); await call('debugHeat', 0); await page.waitForTimeout(600);
+await call('debugDriveExit', true); await page.waitForTimeout(1200); await call('debugDriveExit', false); await call('debugDismount'); await call('debugHeat', 0); await page.waitForTimeout(600);
 // włamanie
-{ const dx = p.site.x - p.site.vx, dz = p.site.z - p.site.vz, l = Math.hypot(dx, dz) || 1; await tp(p.site.vx + (dx / l) * 1.8 || p.site.vx + 1.8, p.site.vz + (dz / l) * 1.8); }   // punkt skarbca może leżeć w meblu: stajemy tuż obok, w zasięgu pierścienia
+{   // punkt skarbca bywa w meblu: wybieramy wolny od brył punkt (listę L.obstacles czytamy z gry) w zasięgu pierścienia, najbliższy skarbcu, i stajemy tam
+    const pick = await ev(async ([vx, vz, R]) => {
+        const E = await import('./core/engine.js'); let best = null;
+        for (let dx = -R; dx <= R; dx += 0.25) for (let dz = -R; dz <= R; dz += 0.25) {
+            const d = Math.hypot(dx, dz); if (d > R) continue; const x = vx + dx, z = vz + dz;
+            const hit = E.L.obstacles.some(o => o.box3 && o.box3.max.y > 0.25 && o.box3.min.y < 2.2 && x > o.box3.min.x - 0.45 && x < o.box3.max.x + 0.45 && z > o.box3.min.z - 0.45 && z < o.box3.max.z + 0.45);
+            if (!hit && (!best || d < best.d)) best = { x, z, d };
+        }
+        return best;
+    }, [p.site.vx, p.site.vz, 3.0]);
+    console.log('vault stand point', JSON.stringify(pick));
+    if (pick) { await tp(pick.x, pick.z); await ev(async () => { const P = await import('./core/player.js'); P.playerBody.velocity.set(0, 0, 0); }); }
+}
 ok('standing at the vault opens it (silent, the hacker cut the alarm) and moves to the escape stage', !!(await wait(async () => (await plan()).stage === 'escape', 40000)), { hold: (await plan()).hold, alarm: (await plan()).alarm, site: p.site, pos: await ev(async () => { const E = await import('./core/engine.js'); const v = E.camera.getWorldPosition(new E.THREE.Vector3()); return [+v.x.toFixed(1), +v.y.toFixed(1), +v.z.toFixed(1)]; }), st: await ev(async () => { const s = (await import('./levels/scarygta.js')).testState(); return { busted: s.busted, stars: s.sim.starsOf('me'), driving: s.vehs.driving(), passing: s.vehs.passing() }; }) });
 // ucieczka do auta (kierowca zrobił punkt ucieczki)
 await tp(p.rings.getaway.x + 1, p.rings.getaway.z + 1);

@@ -10806,9 +10806,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1796550187.7612863,
-    "seen": 1796550657.9095063,
-    "ast_hash": "f807d8cdd2576571f2cd47228b19d7a7",
+    "mtime": 1796550783.9287941,
+    "seen": 1796552382.212739,
+    "ast_hash": "f9f7ea57bf0001c653007e900e800f4e",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -12072,9 +12072,9 @@
     "semantic_hash": ""
   },
   "tests/crewheist.mjs": {
-    "mtime": 1796550585.6067839,
-    "seen": 1796550657.9095676,
-    "ast_hash": "8066160daa8e7828205e770acf4b6dea",
+    "mtime": 1796552309.057206,
+    "seen": 1796552382.2127776,
+    "ast_hash": "d0d31333fd0456c4f29e8c0d23a44685",
     "semantic_hash": ""
   },
   "package-lock.json": {
