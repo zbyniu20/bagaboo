@@ -4,6 +4,7 @@
 // Wszystko lokalne dla gracza (host liczy tylko to, co wpływa na policję: przebranie i ciemność dostają od hosta ciepło i widoczność przez istniejące kanały).
 // Zapis: SAVE.gta (core/gtastore.js) zawsze przez normalizeGta. Testy: tests/logic.mjs (blok "dodatki GTA"), w przeglądarce tests/gtaextras.mjs.
 // ==========================================
+import { normalizeBountySave } from './gtabounty.js';
 import { CITY, ROLES, CRANE, blockRect, scaffoldBox, buildCity, bagSpots, isOpenRole } from './citylayout.js';
 import { seenBy } from './statuelogic.js';
 import { newLock, lockStep } from './puzzlelogic.js';
@@ -89,7 +90,7 @@ export const TAG = { REWARD: 25, TOUCH: 0.45, MILESTONES: { 6: 100, 13: 300 } };
 export const TAG_IDS = (() => { const ids = []; for (let j = 0; j < CITY.ROWS_OLD; j++) for (let i = 0; i < CITY.COLS_BASE; i++) {   // graffiti tylko w dawnym mieście (13 paczek: progi 6 i 13 bez zmian)
      const r = ROLES[j][i]; if (!isOpenRole(r)) ids.push('t' + i + j); } return ids.concat(['scasino', 'sradio', 'tcrane']); })();
 export function normalizeGta(raw) {
-    const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), boss: normalizeBoss(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), rep: newRep(), vaults: normalizeVaults(null), missions: normalizeMissions(null), bucks: 0, arms: normalizeArms(null), home: newHome() };
+    const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), boss: normalizeBoss(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), rep: newRep(), vaults: normalizeVaults(null), missions: normalizeMissions(null), bucks: 0, arms: normalizeArms(null), home: newHome(), bounty: normalizeBountySave(null) };
     if (!raw || typeof raw !== 'object') return out;
     if (Array.isArray(raw.found)) for (const id of raw.found) if (typeof id === 'string' && TAG_IDS.includes(id) && !out.found.includes(id)) out.found.push(id);
     if (raw.climbBest && typeof raw.climbBest === 'object') for (const k of ['casino', 'radio']) { const v = raw.climbBest[k]; if (fin(v) && v >= 0.5 && v <= 5999) out.climbBest[k] = Math.round(v * 100) / 100; }
@@ -100,7 +101,7 @@ export function normalizeGta(raw) {
     out.rep = normalizeRep(raw.rep);
     out.home = normalizeHome(raw.home);   // własna kryjówka: JAWNA lista pól (nowe pole zapisu trzeba dopisać tutaj)
     out.bucks = normalizeBucks(raw.bucks); out.arms = normalizeArms(raw.arms);   // Bucks i sklep AMMU-NATION (core/ammulogic.js)
-    out.stunts = normalizeStunts(raw.stunts); out.boss = normalizeBoss(raw.boss); out.mystery = normalizeMystery(raw.mystery); out.encounters = normalizeEnc(raw.encounters); out.contracts = normalizeContracts(raw.contracts); out.missions = normalizeMissions(raw.missions); out.heists = normalizeHeists(raw.heists); out.vaults = normalizeVaults(raw.vaults);
+    out.stunts = normalizeStunts(raw.stunts); out.boss = normalizeBoss(raw.boss); out.mystery = normalizeMystery(raw.mystery); out.encounters = normalizeEnc(raw.encounters); out.contracts = normalizeContracts(raw.contracts); out.missions = normalizeMissions(raw.missions); out.heists = normalizeHeists(raw.heists); out.bounty = normalizeBountySave(raw.bounty); out.vaults = normalizeVaults(raw.vaults);
     if (fin(raw.sprayed) && raw.sprayed >= 0) out.sprayed = Math.min(9999, Math.floor(raw.sprayed));
     return out;
 }

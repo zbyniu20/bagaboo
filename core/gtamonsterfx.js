@@ -1,7 +1,7 @@
 // ==========================================
 // SCARY GTA: POTWORY ULICZNE I BOSSOWIE (3D; reguły w czystym core/gtamonsters.js). Modele proceduralne (bez plików): dla każdego potwora JEDNA scalona siatka z kolorami w wierzchołkach
 // (korpus) i jedna mała siatka świecących oczu, czyli 2 wywołania rysowania na potwora; do tego wspólnie JEDNA siatka instancjonowana znaczników ataku (telegraf na ziemi) i JEDNA pasków zdrowia.
-// Najwyżej 3 potwory naraz (2 bossy + stalker): razem najwyżej 8 wywołań rysowania. Dalej niż VIS metrów od kamery potwór jest ukryty (kulowanie dystansem).
+// Najwyżej 4 potwory naraz (2 bossy + stalker + łowca nagród): razem najwyżej 10 wywołań rysowania. Dalej niż VIS metrów od kamery potwór jest ukryty (kulowanie dystansem).
 // W VR nic nie rusza kamerą: bossa zdradza tylko pochylenie sylwetki i czerwony znacznik na ziemi, który rośnie przez 1,2 s przed ciosem.
 // Wszystko co klatkę dostaje listę widoków (u hosta jego stan, u gościa migawka po cleanBoss) i płynnie je dogania. Tylko wizualne i lokalne.
 // ==========================================
@@ -39,6 +39,16 @@ const MODELS = {
         for (let i = 0; i < 7; i++) p.push(box(0.1, 0.12, 0.08, -0.55 + i * 0.18, 1.95, 0.4, i % 2 ? bone : 0x8a2a20));   // trofea przy pasie
         p.push(box(1.2, 0.08, 0.8, 0, 1.2, 0.02, 0x14100c));
         return { body: merge(p), eyes: merge([box(0.14, 0.07, 0.02, -0.14, 3.6, 0.385, 0xff8a1a), box(0.14, 0.07, 0.02, 0.14, 3.6, 0.385, 0xff8a1a), box(0.3, 0.05, 0.02, 0, 3.4, 0.385, 0xc04010)]) };
+    },
+    hunter() {   // 2,4 m: chudy łowca w długim płaszczu i kapeluszu z szerokim rondem, listy gończe przypięte do płaszcza, czerwone ślepia
+        const coat = 0x2a2a30, coat2 = 0x3a3a42, paper = 0xd8cfae, p = [];
+        for (const s of [-1, 1]) p.push(box(0.16, 1.1, 0.18, s * 0.14, 0.55, 0, 0x16161a));
+        p.push(box(0.62, 1.35, 0.34, 0, 1.5, 0, coat)); p.push(box(0.5, 0.5, 0.3, 0, 0.75, 0, coat2));
+        for (const s of [-1, 1]) p.push(box(0.14, 1.15, 0.14, s * 0.4, 1.55, 0.08, coat2, -0.25));
+        for (let i = 0; i < 4; i++) p.push(box(0.16, 0.2, 0.01, -0.18 + (i % 2) * 0.36, 1.2 + Math.floor(i / 2) * 0.3, 0.18, paper));   // listy gończe
+        p.push(box(0.26, 0.3, 0.26, 0, 2.35, 0, 0xb8b0a0)); p.push(cyl(0.5, 0.5, 0.05, 0, 2.52, 0, 0x14100c, 14)); p.push(cyl(0.2, 0.2, 0.28, 0, 2.68, 0, 0x14100c, 12));
+        p.push(cyl(0.03, 0.03, 0.9, 0.52, 1.0, 0.25, 0x6a6a72, 6));   // strzelba w ręce
+        return { body: merge(p), eyes: merge([box(0.05, 0.035, 0.01, -0.07, 2.37, 0.135, 0xff2020), box(0.05, 0.035, 0.01, 0.07, 2.37, 0.135, 0xff2020)]) };
     },
     warden() {   // 3,8 m: wysoka postać w płaszczu przeciwdeszczowym z kapturem, łańcuchy, kotwica i latarnia
         const robe = 0x1c3028, rust = 0x5a4a30, p = [];
@@ -83,7 +93,7 @@ export function createGtaMonsters(o) {
         const d = Math.min(Math.max(dt || 0, 0), 0.1), seen = new Set(), k = 1 - Math.exp(-d * 12); camera.getWorldPosition(cw);
         let rc = 0, bc = 0; lastDebug = [];
         for (const v of list || []) {
-            seen.add(v.id); const P = v.id === 'stalker' ? M.MON.STALKER : (v.id === 'collector' ? M.MON.COLLECTOR : M.MON.WARDEN);
+            seen.add(v.id); const P = M.paramOf(v.id) || M.MON.WARDEN;
             let it = items[v.id]; if (!it) it = items[v.id] = make(v.id);
             if (!it.init || it.n !== v.n || Math.hypot(v.x - it.x, v.z - it.z) > 8) { it.x = v.x; it.z = v.z; it.yaw = v.yaw; it.init = true; it.t = 0; }
             else { it.x += (v.x - it.x) * k; it.z += (v.z - it.z) * k; let dy = v.yaw - it.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); it.yaw += dy * Math.min(1, k * 0.8); }

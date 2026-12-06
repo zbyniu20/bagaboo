@@ -21,16 +21,19 @@ export const PLAYER_MAX = 5.5;   // szybki bieg gracza (m/s): żaden potwór nie
 export const MON = {
     STALKER: { speed: 3.3 * PACE, flee: 4.2 * PACE, h: 2.6, touchR: 1.1, dmg: 30, cd: 7, see: 80, spawn: [26, 44], gone: 110, leaveT: 4, fleeT: 5, fleeHit: 10 },
     COLLECTOR: { hp: 300, speed: 3.4 * PACE, r: 1.15, h: 3.5, tele: 1.2, rec: 1.4, stag: 1.0, stagDmg: 60, stagWin: 2.5, stagCd: 6, reach: 2.7, slamR: 2.4, slamAt: 1.8, dmg: 40, see: 80, spawn: [40, 60], gone: 170, pause: 0.6 },
+    HUNTER: { hp: 120, speed: 3.9 * PACE, r: 0.75, h: 2.4, tele: 1.2, rec: 1.2, stag: 0.8, stagDmg: 40, stagWin: 2.5, stagCd: 8, reach: 1.9, slamR: 1.5, slamAt: 1.3, dmg: 35, see: 900, pause: 0.8, spawn: [45, 70] },
     WARDEN: { hp: 500, r: 1.3, h: 3.8, tele: 1.2, rec: 1.0, cd: 3.2, cd2: 2.3, range: 22, hitR: 2.0, dmg: 25, stag: 1.0, stagDmg: 90, stagWin: 2.5, stagCd: 8 },
     AFTER: 480,   // po tylu sekundach w poziomie Warden pojawia się i bez zamkniętej sprawy detektywa
-    DEAD_KEEP: 6, MAX_BOSS: 2, MAX_STALKER: 1, MAX_COORD: 700, HIT_Y: 2.2,
+    DEAD_KEEP: 6, MAX_BOSS: 2, MAX_STALKER: 1, MAX_HUNTER: 1, MAX_ALL: 4, MAX_COORD: 700, HIT_Y: 2.2,
     REWARD: { collector: { bucks: 3000, bones: 150, ach: 'gta_boss' }, warden: { bucks: 2500, bones: 100, ach: null } },
-    NAMES: { stalker: 'The Stalker', collector: 'The Collector', warden: 'Warden of the Pier' }
+    NAMES: { stalker: 'The Stalker', collector: 'The Collector', warden: 'Warden of the Pier', hunter: 'The Bounty Hunter' }
 };
-export const KINDS = ['stalker', 'collector', 'warden'];
+export const KINDS = ['stalker', 'collector', 'warden', 'hunter'];
 export const STATES = ['stalk', 'frozen', 'flee', 'leave', 'walk', 'idle', 'tele', 'rec', 'stagger', 'dead'];
-const PARAM = { collector: MON.COLLECTOR, warden: MON.WARDEN, stalker: MON.STALKER };
-const isBoss = (k) => k === 'collector' || k === 'warden';
+const PARAM = { collector: MON.COLLECTOR, warden: MON.WARDEN, stalker: MON.STALKER, hunter: MON.HUNTER };
+const isBoss = (k) => k === 'collector' || k === 'warden' || k === 'hunter';
+const chases = (k) => k === 'collector' || k === 'hunter';   // ci dwaj idą za graczem (reszta stoi albo skrada się)
+export const paramOf = (k) => PARAM[k] || null;
 
 // ----- plac boju Wardena: pirs (z układu miasta) i kilka metrów plaży przed nim -----
 export const wardenSpot = () => ({ x: CITY.PIER.x, z: CITY.PIER.z1 - 6 });
@@ -124,7 +127,7 @@ export function bossStep(b0, dt, players, o) {
     b.cd = Math.max(0, b.cd - d); b.stgCd = Math.max(0, b.stgCd - d); b.stgT = Math.max(0, b.stgT - d); if (b.stgT <= 0) b.stgAcc = 0;
     b.tt += d;
     const live = players.filter(p => !p.busted && fin(p.x) && fin(p.z));
-    const strike = (pts, r) => { const got = new Set(); for (const q of pts) for (const p of live) { if (got.has(p.id) || (fin(p.y) && p.y > MON.HIT_Y + (b.kind === 'warden' ? 0.2 : 0))) continue; if (Math.hypot(p.x - q[0], p.z - q[1]) <= r) { got.add(p.id); hits.push({ victim: p.id, pct: P.dmg, kind: b.kind, jump: b.kind === 'collector' }); } } events.push('strike'); };
+    const strike = (pts, r) => { const got = new Set(); for (const q of pts) for (const p of live) { if (got.has(p.id) || (fin(p.y) && p.y > MON.HIT_Y + (b.kind === 'warden' ? 0.2 : 0))) continue; if (Math.hypot(p.x - q[0], p.z - q[1]) <= r) { got.add(p.id); hits.push({ victim: p.id, pct: P.dmg, kind: b.kind, jump: chases(b.kind) }); } } events.push('strike'); };
     if (b.st === 'stagger') { if (b.tt >= P.stag) { b.st = b.kind === 'warden' ? 'idle' : 'walk'; b.tt = 0; b.cd = Math.max(b.cd, 0.8); } return { b: b, hits: hits, events: events }; }
     if (b.st === 'rec') { if (b.tt >= P.rec) { b.st = b.kind === 'warden' ? 'idle' : 'walk'; b.tt = 0; } return { b: b, hits: hits, events: events }; }
     if (b.st === 'tele') {
@@ -134,10 +137,12 @@ export function bossStep(b0, dt, players, o) {
         }
         return { b: b, hits: hits, events: events };
     }
-    if (b.kind === 'collector') {
-        const t = nearestLive(b, live, P.see); if (!t) return { b: b, hits: hits, events: events };
+    if (chases(b.kind)) {
+        // łowca idzie za graczem o wskazanym id (op.target), a gdy go nie ma, za najbliższym; z daleka po grafie ulic (op.nav), ostatnie metry prosto
+        const pool = b.kind === 'hunter' && op.target && live.some(p => p.id === op.target) ? live.filter(p => p.id === op.target) : live;
+        const t = nearestLive(b, pool, P.see); if (!t) return { b: b, hits: hits, events: events };
         const dist = Math.hypot(t.x - b.x, t.z - b.z), yaw = Math.atan2(t.x - b.x, t.z - b.z);
-        if (dist > P.reach) { const m = stepToward(b, t.x, t.z, P.speed * d, op.free ? ((x, z) => op.free(x, z, P.r)) : null, false); b.x = m.x; b.z = m.z; b.yaw = m.yaw; }
+        if (dist > P.reach) { const wp = op.nav && dist > 16 ? op.nav(b, t) : null, m = stepToward(b, wp ? wp.x : t.x, wp ? wp.z : t.z, P.speed * d, op.free ? ((x, z) => op.free(x, z, P.r)) : null, false); b.x = m.x; b.z = m.z; b.yaw = m.yaw; }
         else { b.yaw = yaw; if (b.cd <= 0) { b.st = 'tele'; b.tt = 0; b.tx = b.x + Math.sin(yaw) * P.slamAt; b.tz = b.z + Math.cos(yaw) * P.slamAt; b.tx2 = b.tx; b.tz2 = b.tz; events.push('telegraph'); } }
     } else {
         const t = nearestLive(b, live.filter(p => inArena(p.x, p.z)), P.range); if (!t) return { b: b, hits: hits, events: events };
@@ -186,9 +191,9 @@ export function claimBoss(save, kind, today) {
 
 // ----- sieć: migawka [id, x, z, yaw, hp, st, n, tt, tx, tz, tx2, tz2]; goście przyjmują ją TYLKO przez cleanBoss -----
 const r2 = (v) => Math.round(v * 100) / 100;
-export const snapMon = (list) => list.filter(Boolean).slice(0, MON.MAX_BOSS + MON.MAX_STALKER).map(b => [b.id, r2(b.x), r2(b.z), r2(b.yaw), Math.round(b.hp), b.st, b.n | 0, r2(Math.min(b.tt, 9)), r2(b.tx), r2(b.tz), r2(b.tx2), r2(b.tz2)]);
+export const snapMon = (list) => list.filter(Boolean).slice(0, MON.MAX_ALL).map(b => [b.id, r2(b.x), r2(b.z), r2(b.yaw), Math.round(b.hp), b.st, b.n | 0, r2(Math.min(b.tt, 9)), r2(b.tx), r2(b.tz), r2(b.tx2), r2(b.tz2)]);
 export function cleanBoss(a) {
-    if (!Array.isArray(a) || a.length > MON.MAX_BOSS + MON.MAX_STALKER) return [];
+    if (!Array.isArray(a) || a.length > MON.MAX_ALL) return [];
     const out = [];
     for (const e of a) {
         if (!Array.isArray(e) || e.length !== 12 || !KINDS.includes(e[0]) || !STATES.includes(e[5]) || out.some(q => q.id === e[0])) continue;
@@ -196,7 +201,7 @@ export function cleanBoss(a) {
         const P = PARAM[e[0]], c = (v) => clamp(v, -MON.MAX_COORD, MON.MAX_COORD), mx = isBoss(e[0]) ? P.hp : 1;
         out.push({ id: e[0], kind: e[0], x: c(e[1]), z: c(e[2]), yaw: clamp(e[3], -7, 7), hp: clamp(Math.round(e[4]), 0, mx), max: mx, st: e[5], n: clamp(Math.round(e[6]), 0, 9999), tt: clamp(e[7], 0, 9), tx: c(e[8]), tz: c(e[9]), tx2: c(e[10]), tz2: c(e[11]) });
     }
-    if (out.filter(q => isBoss(q.id)).length > MON.MAX_BOSS || out.filter(q => q.id === 'stalker').length > MON.MAX_STALKER) return [];
+    if (out.filter(q => q.id === 'collector' || q.id === 'warden').length > MON.MAX_BOSS || out.filter(q => q.id === 'stalker').length > MON.MAX_STALKER || out.filter(q => q.id === 'hunter').length > MON.MAX_HUNTER) return [];
     return out;
 }
 
@@ -206,6 +211,7 @@ export function monsterProblems() {
     if (!(MON.STALKER.speed < PLAYER_MAX && MON.STALKER.flee < PLAYER_MAX && MON.COLLECTOR.speed < PLAYER_MAX)) bad.push('a monster is as fast as the player');
     if (Math.abs(MON.COLLECTOR.speed - 3.4 * PACE) > 1e-9) bad.push('the Collector speed is not 3.4 * PACE');
     if (MON.COLLECTOR.hp !== 300) bad.push('the Collector should have 300 HP');
+    if (!(MON.HUNTER.speed < PLAYER_MAX) || MON.HUNTER.tele < 1.2 || MON.HUNTER.dmg > 40 || MON.HUNTER.reach <= MON.HUNTER.slamAt || MON.HUNTER.slamR < MON.HUNTER.r) bad.push('the Bounty Hunter is too fast, too strong or inconsistent');
     if (MON.COLLECTOR.tele < 1.2 || MON.WARDEN.tele < 1.2) bad.push('the telegraph is shorter than 1.2 s');
     if (MON.COLLECTOR.dmg !== 40 || MON.STALKER.dmg !== 30 || MON.WARDEN.dmg >= 100) bad.push('damage values are off');
     if (w.z < CITY.PIER.z0 || w.z > CITY.PIER.z1 || Math.abs(w.x - CITY.PIER.x) > CITY.PIER.w / 2) bad.push('the Warden is not on the pier');
