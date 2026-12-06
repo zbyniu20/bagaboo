@@ -63,7 +63,7 @@ ok('parking a stolen car in the getaway ring finishes the driver task and opens 
 await call('debugDismount'); await call('debugHeat', 0); await page.waitForTimeout(600);
 // włamanie
 { const dx = p.site.x - p.site.vx, dz = p.site.z - p.site.vz, l = Math.hypot(dx, dz) || 1; await tp(p.site.vx + (dx / l) * 1.8 || p.site.vx + 1.8, p.site.vz + (dz / l) * 1.8); }   // punkt skarbca może leżeć w meblu: stajemy tuż obok, w zasięgu pierścienia
-ok('standing at the vault opens it (silent, the hacker cut the alarm) and moves to the escape stage', !!(await wait(async () => (await plan()).stage === 'escape', 40000)), await plan());
+ok('standing at the vault opens it (silent, the hacker cut the alarm) and moves to the escape stage', !!(await wait(async () => (await plan()).stage === 'escape', 40000)), { hold: (await plan()).hold, alarm: (await plan()).alarm, site: p.site, pos: await ev(async () => { const E = await import('./core/engine.js'); const v = E.camera.getWorldPosition(new E.THREE.Vector3()); return [+v.x.toFixed(1), +v.y.toFixed(1), +v.z.toFixed(1)]; }), st: await ev(async () => { const s = (await import('./levels/scarygta.js')).testState(); return { busted: s.busted, stars: s.sim.starsOf('me'), driving: s.vehs.driving(), passing: s.vehs.passing() }; }) });
 // ucieczka do auta (kierowca zrobił punkt ucieczki)
 await tp(p.rings.getaway.x + 1, p.rings.getaway.z + 1);
 const fin = await wait(async () => (await call('debugPlan')).gm.phase === 'over', 30000);

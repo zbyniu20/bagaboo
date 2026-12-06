@@ -1466,6 +1466,7 @@ export const debugMonFace = () => facingOf('me');
 export const debugMonDraw = () => S && S.monfx ? S.monfx.debug() : null;
 export const debugMonSpawn = (kind, x, z) => { if (!S || !S.mon) return false; const n = ++S.mon.d.serial, b = kind === 'stalker' ? MN.newStalker(x, z, n) : MN.newBoss(kind, x, z, n); if (!b) return false; S.mon.list = S.mon.list.filter(m => m.id !== kind); S.mon.list.push(b); return true; };   // test: potwór w miejscu x, z
 export const debugModeTime = (t) => { if (S) S.gm = Object.assign({}, S.gm, { t: t }); };   // test: ile sekund zostało w rundzie
+export const debugPlanSet = (patch) => { if (S && S.plan) S.plan = Object.assign({}, S.plan, patch); return !!(S && S.plan); };   // test: wymusza etap planu
 export const debugPlan = () => S ? { plan: S.plan ? JSON.parse(JSON.stringify(S.plan)) : null, gm: S.gm, fx: S.planFx.debug() } : null;
 export const debugBounty = (id, amt) => { if (!S) return null; if (id !== undefined) S.bty = Object.assign({}, S.bty, { [id]: amt }); return { bty: Object.assign({}, S.bty), h: S.mon && Object.assign({}, S.mon.h), target: S.mon && S.mon.hTarget }; };
 export const debugBountyKill = (killer, victim) => { if (!S) return false; bountyKill(killer, victim); return true; };
