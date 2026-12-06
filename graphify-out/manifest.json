@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796578563.7420855,
-    "seen": 1796578600.995875,
-    "ast_hash": "7152edb19f17339c9d3d25508e8d5acc",
+    "mtime": 1796581507.7647626,
+    "seen": 1796581517.0539286,
+    "ast_hash": "1c568d95fd898e81b566274da2f3794f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1796578442.605471,
-    "seen": 1796578600.9955182,
-    "ast_hash": "6df3b114fd9c95d94dd8c5c1602846e6",
+    "mtime": 1796580799.9847374,
+    "seen": 1796581517.0534096,
+    "ast_hash": "7cb8567ffa50b4c09659995cde5e377e",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10806,9 +10806,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1796578442.6067278,
-    "seen": 1796578600.995431,
-    "ast_hash": "011943792919849c08c90d0a6874f359",
+    "mtime": 1796580744.2379055,
+    "seen": 1796581517.0532713,
+    "ast_hash": "26342186f7c5cde60aa907e32fcfba1a",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10932,15 +10932,15 @@
     "semantic_hash": ""
   },
   "core/gtamodes.js": {
-    "mtime": 1796559705.1613266,
-    "seen": 1796560022.649885,
-    "ast_hash": "951645bc58e0090115550b23ac670a7e",
+    "mtime": 1796580724.8265643,
+    "seen": 1796581517.0529182,
+    "ast_hash": "46946d8978f217c01ea7388aaa3ee7b6",
     "semantic_hash": ""
   },
   "tests/gtamodes.mjs": {
-    "mtime": 1796559362.7840269,
-    "seen": 1796560022.6503015,
-    "ast_hash": "c05fbc08815a0f479f8e0095d6120f66",
+    "mtime": 1796581027.6141367,
+    "seen": 1796581517.0533698,
+    "ast_hash": "73d5f9f58e6a9c14c02b4f76df5f1589",
     "semantic_hash": ""
   },
   "core/annexgate.js": {
@@ -12072,9 +12072,9 @@
     "semantic_hash": ""
   },
   "tests/crewheist.mjs": {
-    "mtime": 1796566684.1842523,
-    "seen": 1796578600.995463,
-    "ast_hash": "ae9d7942eb9030ed8a39d7240113f007",
+    "mtime": 1796581123.9556534,
+    "seen": 1796581517.0533245,
+    "ast_hash": "04959ccfe35debe7d9ae956322c0d6ad",
     "semantic_hash": ""
   },
   "core/gtasearch.js": {
