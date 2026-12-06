@@ -687,6 +687,7 @@ function dayTick(dt) {
     if (d.base.fog !== null) scene.fog.color.setHex(DAYL.fogColor(d.base.fog, d.k));
     if (d.base.sky !== null) scene.background.setHex(DAYL.skyColor(d.base.sky, d.k));
     DREAD.fogMul *= DAYL.fogFactor(d.k);
+    S.sim.envSight = mutatorActive() ? 1 : DAYL.sightFor(d.k, !!S.wx && S.wx.state === 'storm');   // pora dnia i burza zmieniają wzrok policji (liczy host; u gościa policja i tak jest lalką)
 }
 // Kolczatki (core/gtaspikes.js): host kładzie pasy PRZED liderem (kierunek z jego ruchu między krokami, wygładzony), kierowca trafiony lokalnie ma niższy limit prędkości przez `vmul`
 function spikeDir(lead, dt) {
@@ -970,7 +971,7 @@ function radioTick(dt) {
     if (!line) {   // radio miejskie: DJ Hollow mówi tylko wtedy, gdy policja milczy i nic nie jest na ekranie (niższy priorytet)
         const busy = S.radioEnd > 0 || (S.radioText && S.clock < S.radioText.until) || S.radio.queue.length > 0, m = S.mystery ? S.mystery.info() : { n: 0, total: 6 };
         if (!busy && S.mis && S.mis.say.length) { const ml = S.mis.say.shift(); S.radioText = { t: ml, until: S.clock + RD.RADIO.SHOW }; SFX.beep(1100, 0.04, 0.05); const dur = SFX.speak(textToEvents(ml, DJ_VOICE), DJ_VOICE, undefined, 0.4); S.radioEnd = S.clock + (dur || 2) + 0.1; return; }   // linie misji: niższy priorytet niż policja, tak jak DJ
-        const dj = DJM.djStep(S.dj, dt, { night: S.nightPh, storm: !!S.wx && S.wx.state === 'storm', stars: c.stars, caseOn: m.n > 0 && m.n < m.total, busy: busy, nick: sanitizeName(SAVE.profile.name || '') || 'friend' });
+        const dj = DJM.djStep(S.dj, dt, { night: S.nightPh, storm: !!S.wx && S.wx.state === 'storm', phase: DAYL.phaseOf(S.day.t), stars: c.stars, caseOn: m.n > 0 && m.n < m.total, busy: busy, nick: sanitizeName(SAVE.profile.name || '') || 'friend' });
         S.dj = dj.st;
         if (dj.line) { S.radioText = { t: dj.line, until: S.clock + DJM.DJ.SHOW }; SFX.beep(900, 0.04, 0.05); const dur = SFX.speak(textToEvents(dj.line, DJ_VOICE), DJ_VOICE, undefined, 0.4); S.radioEnd = S.clock + (dur || 2) + 0.1; }
         return;
@@ -1591,7 +1592,7 @@ export const debugMission = (ev, dt) => {   // tylko testy: ev = pola zdarzenia 
 };
 export const debugContract = (ev) => { if (!S) return null; contractTick(0.1, 0, ev || undefined); const g = getGta(); return { picks: CTm.todayContracts(dailyDate()), done: g.contracts.done.slice(), date: g.contracts.date, run: S.ctr.run, info: CTm.contractInfo(g, dailyDate()) }; };
 export const debugRequestDrive = (car, idx) => { if (S) requestDrive(car, idx); };
-export const debugDay = (t) => { if (!S) return null; if (typeof t === 'number') S.day.t = DAYL.cleanDay(t); return { t: +S.day.t.toFixed(1), k: +S.day.k.toFixed(3), phase: DAYL.phaseOf(S.day.t), fog: scene.fog.color.getHex(), sky: scene.background.getHex(), fogMul: +DREAD.fogMul.toFixed(3) }; };
+export const debugDay = (t) => { if (!S) return null; if (typeof t === 'number') S.day.t = DAYL.cleanDay(t); return { t: +S.day.t.toFixed(1), k: +S.day.k.toFixed(3), phase: DAYL.phaseOf(S.day.t), fog: scene.fog.color.getHex(), sky: scene.background.getHex(), fogMul: +DREAD.fogMul.toFixed(3), sight: +S.sim.envSight.toFixed(3) }; };
 export const debugSpikes = (nodes) => { if (!S) return null; if (Array.isArray(nodes)) S.spk.st = { nodes: SK.cleanSpikes(nodes), quiet: 0 }; return { nodes: S.spk.st.nodes, slow: S.spk.loc.slow, mul: SK.speedMul(S.spk.loc.slow), fx: S.spk.fx.debug() }; };
 export const debugBlocks = (nodes) => { if (!S) return null; if (Array.isArray(nodes)) S.blocks = { nodes: BL.cleanBlocks(nodes), quiet: 0 }; return { nodes: S.blocks.nodes, quiet: S.blocks.quiet, fx: S.rbfx.debug() }; };
 export const debugDriveAs = (who, car, route, head) => { if (S) hostDrive(who, car, route, head); };

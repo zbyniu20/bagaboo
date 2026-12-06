@@ -13,6 +13,12 @@ const dtOf = (dt) => Math.min(Math.max(+dt || 0, 0), 0.5);
 export const DJ = { FIRST: 25, GAP: [50, 95], RECENT: 3, SHOW: 6, MAX_LEN: 96 };
 export const STATION = 'RADIO HOLLOW';
 export const POOLS = {
+    day: [
+        'Good morning, if you can call it that. The sky is grey. The sky is watching.',
+        'Daylight on Hollow Beach. Do not trust the shadows. They are still here.',
+        'Cops see further when the sun is up. So do the things that follow you.',
+        'It is bright enough to see the faces. That is not always a gift.'
+    ],
     calm: [
         'This is Radio Hollow. The city never sleeps. The city just stops blinking.',
         'Traffic is light tonight. Nobody is driving. Nobody is ever driving.',
@@ -49,7 +55,7 @@ export const POOLS = {
 export const allLines = () => Object.values(POOLS).flat();
 
 export const newDj = (R) => ({ t: DJ.FIRST * (0.8 + (R || Math.random)() * 0.4), recent: [] });
-const poolFor = (o) => o.night === 'horde' ? 'horde' : o.night === 'blackout' ? 'blackout' : (o.stars >= 3 ? 'stars' : (o.storm ? 'storm' : (o.caseOn && (o.R ? o.R() : Math.random()) < 0.4 ? 'caseOn' : 'calm')));
+const poolFor = (o) => o.night === 'horde' ? 'horde' : o.night === 'blackout' ? 'blackout' : (o.stars >= 3 ? 'stars' : (o.storm ? 'storm' : (o.phase === 'day' && (o.R ? o.R() : Math.random()) < 0.5 ? 'day' : (o.caseOn && (o.R ? o.R() : Math.random()) < 0.4 ? 'caseOn' : 'calm'))));
 // o: { night, storm, stars, caseOn, busy (radio policyjne albo napis na ekranie), nick }; zwraca { st, line } (line = gotowy tekst albo null)
 export function djStep(st, dt, o, R) {
     const rnd = R || Math.random, s = { t: st.t, recent: st.recent.slice() }, d = dtOf(dt);

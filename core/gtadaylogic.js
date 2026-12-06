@@ -7,7 +7,7 @@
 // SIEĆ: host (albo solo) liczy czas cyklu i wysyła go jako jedną liczbę `dn` w migawce; gość przyjmuje ją tylko przez `cleanDay` i między migawkami liczy sam. Nic nie wpływa na rozgrywkę:
 // ani na wzrok policji, ani na nagrody. Testy: tests/logic.mjs (blok "pora dnia").
 // ==========================================
-export const DAY = { PERIOD: 840, PEAK: 0.62, EASE: 0.12, BLACKOUT_MUL: 0.25, FOG_MORE: 0.2, SKY: 0x7d8aa0, FOG: 0x95a1b4 };
+export const DAY = { PERIOD: 840, PEAK: 0.62, EASE: 0.12, BLACKOUT_MUL: 0.25, FOG_MORE: 0.2, SKY: 0x7d8aa0, FOG: 0x95a1b4, SIGHT_NIGHT: 0.9, SIGHT_DAY: 1.15, STORM_SIGHT: 0.85 };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Czas cyklu 0..PERIOD z sieci albo z zapisu; śmieci dają 0 (noc)
@@ -36,10 +36,13 @@ export function mixHex(a, b, k) {
 // Kolor mgły i tła dla jasności dnia k względem kolorów bazowych poziomu: dzień ciągnie je ku DAY.FOG i DAY.SKY, ale najwyżej o PEAK
 export const fogColor = (base, k) => mixHex(base, DAY.FOG, clamp(fin(k) ? k : 0, 0, DAY.PEAK));
 export const skyColor = (base, k) => mixHex(base, DAY.SKY, clamp(fin(k) ? k : 0, 0, DAY.PEAK));
+// WPŁYW NA ROZGRYWKĘ: mnożnik wzroku policji (host): noc 0,9, szary dzień 1,15 (k = jasność dnia 0..PEAK), burza dodatkowo x0,85 (deszcz zasłania widok); gładki, bo k dogania cel powoli
+export const sightFor = (k, storm) => (DAY.SIGHT_NIGHT + (DAY.SIGHT_DAY - DAY.SIGHT_NIGHT) * clamp(fin(k) ? k : 0, 0, DAY.PEAK) / DAY.PEAK) * (storm ? DAY.STORM_SIGHT : 1);
 export function dayProblems() {
     const bad = [];
     if (DAY.PEAK > 0.7) bad.push('the day is too bright for a horror city (' + DAY.PEAK + ')');
     if (DAY.PERIOD < 300) bad.push('the cycle is too fast');
+    if (sightFor(0, false) > 1 || sightFor(DAY.PEAK, true) < 0.7) bad.push('day sight multiplier out of its fair range');
     if (dayLevel(0) !== 0) bad.push('the cycle does not start at night');
     let mx = 0, prev = dayLevel(0);
     for (let t = 1; t <= DAY.PERIOD; t++) { const l = dayLevel(t); mx = Math.max(mx, Math.abs(l - prev)); prev = l; }
