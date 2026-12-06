@@ -4,12 +4,13 @@
 // Wszystko rozstrzyga HOST (z własnego widoku graczy); goście dostają migawkę przez cleanModeSnap. Testy: tests/logic.mjs (blok "tryby GTA"), w przeglądarce tests/gtamodes.mjs.
 // ==========================================
 import { assignCrew, isCrewRoles } from './gtaheistplan.js';
-export const MODES = ['free', 'cops', 'race', 'coop', 'heist'];
-export const MODE_NAMES = { free: 'FREE ROAM', cops: 'COPS vs ROBBERS', race: 'BAG RACE', coop: 'CO-OP HEIST', heist: 'CREW HEIST' };
+export const MODES = ['free', 'cops', 'race', 'coop', 'heist', 'street'];
+export const MODE_NAMES = { free: 'FREE ROAM', cops: 'COPS vs ROBBERS', race: 'BAG RACE', coop: 'CO-OP HEIST', heist: 'CREW HEIST', street: 'STREET RACE' };
 export const RULES = {
     cops: { time: 240, min: 2, bagPts: 2, bustPts: 1 },
     race: { time: 180, min: 2, goal: 3 },
     coop: { time: 300, min: 1, goal: 6 },
+    street: { time: 240, min: 1, goal: 6 },   // wyścig uliczny (core/gtastreetrace.js): punkty kontrolne kierując skradzionym autem; działa też solo (czas na trasie)
     heist: { time: 600, min: 1 }   // napad z planem (core/gtaheistplan.js): role, trzy etapy; działa też solo (jeden gracz ma wszystkie role)
 };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
@@ -39,6 +40,10 @@ export function modeEvent(st, ev) {
     if (st.phase !== 'run') return st;
     const s = Object.assign({}, st), role = (id) => st.roles[id];
     if (ev.type === 'plan' && st.mode === 'heist') { s.phase = 'over'; s.winner = ev.won ? 'team' : 'lost'; }   // wynik napadu z planem (liczy go host w gtaheistplan.js)
+    else if (ev.type === 'cp' && st.mode === 'street' && ev.n > (st.score[ev.id] || 0)) {   // zaliczony punkt kontrolny: n = nowa liczba zaliczonych (tylko w górę)
+        s.score = Object.assign({}, st.score, { [ev.id]: Math.min(RULES.street.goal, ev.n) });
+        if (ev.n >= RULES.street.goal) { s.phase = 'over'; s.winner = ev.id; }
+    }
     else if (ev.type === 'bust' && st.mode === 'cops' && role(ev.by) === 'cop' && role(ev.id) === 'robber') s.score = add(st.score, ev.by, RULES.cops.bustPts);
     else if (ev.type === 'deliver' && ev.n > 0 && role(ev.id) !== 'cop') {
         s.delivered = st.delivered + ev.n;
@@ -52,7 +57,7 @@ export function modeEvent(st, ev) {
 export function finishByTime(st) {
     const sum = (r) => Object.keys(st.score).filter(id => st.roles[id] === r).reduce((a, id) => a + st.score[id], 0);
     if (st.mode === 'cops') return sum('cop') > sum('robber') ? 'cops' : 'robbers';
-    if (st.mode === 'race') { let best = '', v = 0; for (const id of Object.keys(st.score)) if (st.score[id] > v) { v = st.score[id]; best = id; } return best; }
+    if (st.mode === 'race' || st.mode === 'street') { let best = '', v = 0; for (const id of Object.keys(st.score)) if (st.score[id] > v) { v = st.score[id]; best = id; } return best; }
     return st.mode === 'coop' || st.mode === 'heist' ? 'lost' : '';
 }
 export function modeStep(st, dt) {
