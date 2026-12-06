@@ -10,6 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { levelReward, diffOf, unlockAchievement, recordTime, addBones, dailyDate } from '../core/economy.js';
 import { getGta, setGta, earnBucks, getBucks, setArms, getArms, markMission, finishMission } from '../core/gtastore.js';
 import * as AM from '../core/ammulogic.js';
+import { hintState } from '../core/hints.js';
 import { toast, Terminal, terminals, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from '../core/terminal.js';
 import * as GM from '../core/gtamodes.js';
 import { createVehicles } from '../core/vehicles.js';
@@ -220,7 +221,7 @@ export function build() {
     S.busted = -1; S.micCd = 0; S.busts = 0; S.runHeatT = 0;
     // dodatki (core/gtaprops.js): kabiny, przebranie, wspinaczki, paczki, manekiny, sejf, prąd, dźwig, telefon; noc (blackout i horda)
     S.gm = GM.newModeState(); S.gmPhase = 'idle'; buildModePanel();
-    S.punch = { st: PU.newTracker(), hands: [], hKey: false, hits: 0 }; S.fleet = VL.newFleet(); S.vehs = createVehicles({ clock: () => S.clock, myKey: 'me', hands: () => S.punch.hands, requestStart: requestDrive, onBoard: (car, route) => toast(VL.routeOf(car, route).name + '. Stand still and hold on (both grips to jump off).', '#7ad0ff'), onArrive: () => { toast('You arrived.', '#7ad0ff'); const f = S.fleet && S.fleet.find(q => q.occ === 'me'); if (S.ctr && !(f && f.stop)) S.ctr.arrived = true; }, dismount: dismountMe, drive: { onSmash: onSmash, requestFree: requestFree, world: () => driveWorld(true), input: driveInput, align: () => (renderer.xr.isPresenting || !!S.dbgAlign) && SETTINGS.driveAlign, wantExit: () => !!S.dbgExit || (!renderer.xr.isPresenting && driveKeys().exit), onStart: (car) => toast('Driving the ' + VL.carName(car) + '. Right trigger gas, left trigger brake and reverse, left stick steer, both grips get out.', '#7ad0ff'), auth: () => isAuth(), onPose: sendPose, onStop: () => { toast('You got out.', '#7ad0ff'); if (!isAuth()) { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } }, onBump: (imp) => buzz('both', Math.min(0.8, 0.25 + imp * 0.12), 120), onRunOver: runOverPeds, onDamage: (wt, hp) => { toast(wt === 'fail' ? 'Engine failing! Get out or limp away.' : 'The engine is smoking. You are losing power.', '#ff9a4a'); buzz('both', 0.5, 140); }, requestBoard: requestBoard, onPassStart: (car) => toast('You are riding on the ' + VL.carName(car) + '. Hold on! Both grips to get off.', '#7ad0ff'), onPassStop: (car, notify) => { if (notify) { if (isAuth()) S.vehs.removePass('me'); else { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } } toast(notify ? 'You got off.' : 'The ride is over.', '#7ad0ff'); } } });
+    S.punch = { st: PU.newTracker(), hands: [], hKey: false, hits: 0 }; S.fleet = VL.newFleet(); S.vehs = createVehicles({ clock: () => S.clock, myKey: 'me', hands: () => S.punch.hands, requestStart: requestDrive, onBoard: (car, route) => toast(VL.routeOf(car, route).name + '.', '#7ad0ff'), onArrive: () => { toast('You arrived.', '#7ad0ff'); const f = S.fleet && S.fleet.find(q => q.occ === 'me'); if (S.ctr && !(f && f.stop)) S.ctr.arrived = true; }, dismount: dismountMe, drive: { onSmash: onSmash, requestFree: requestFree, world: () => driveWorld(true), input: driveInput, align: () => (renderer.xr.isPresenting || !!S.dbgAlign) && SETTINGS.driveAlign, wantExit: () => !!S.dbgExit || (!renderer.xr.isPresenting && driveKeys().exit), onStart: (car) => toast('Driving the ' + VL.carName(car) + '.', '#7ad0ff'), auth: () => isAuth(), onPose: sendPose, onStop: () => { toast('You got out.', '#7ad0ff'); if (!isAuth()) { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } }, onBump: (imp) => buzz('both', Math.min(0.8, 0.25 + imp * 0.12), 120), onRunOver: runOverPeds, onDamage: (wt, hp) => { toast(wt === 'fail' ? 'Engine failing! Get out or limp away.' : 'The engine is smoking. You are losing power.', '#ff9a4a'); buzz('both', 0.5, 140); }, requestBoard: requestBoard, onPassStart: (car) => toast('You are riding on the ' + VL.carName(car) + '.', '#7ad0ff'), onPassStop: (car, notify) => { if (notify) { if (isAuth()) S.vehs.removePass('me'); else { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } } toast(notify ? 'You got off.' : 'The ride is over.', '#7ad0ff'); } } });
     S.sim.hearMul = mutatorActive() ? mutFactor('hear') : 1; S.night = X.newNight(); S.nightPh = 'calm'; S.powerOn = false; S.sprayAt = {}; S.alarmAt = {}; S.disUntil = {}; S.powerLeft = 0; S.powerCd = 0; S.disSent = false; S.powerSent = false;
     S.gx = createGtaProps({ buildings: S.buildings, api: {
         stars: () => S.sim.starsOf('me'), seenT: () => S.sim.heatOf('me').seenT,
@@ -237,6 +238,11 @@ export function build() {
     if (S.shotSpots.length) {   // skrzynie ze strzelbą w KAŻDYM magazynie z wnętrzem: jedna scalona bryła (+1 wywołanie rysowania), bez kolizji
         const gs = S.shotSpots.map(sp => new THREE.BoxGeometry(0.9, 0.45, 0.5).rotateY(0.5).translate(sp.x, 0.23, sp.z)), geo = mergeGeometries(gs), mat = new THREE.MeshStandardMaterial({ color: 0x4a3018, emissive: 0x401008, roughness: 0.8 }), m = new THREE.Mesh(geo, mat);
         for (const g of gs) g.dispose(); L.root.add(m); S.sgCrate = { m, geo, mat };
+    }
+    {   // podpowiedzi interakcji (core/hints.js): najbliższa torba i skrzynia ze strzelbą
+        const hv = new THREE.Vector3(), near = (list, r) => { camera.getWorldPosition(hv); let b = null, bd = r * r; for (const q of list) { const d = (q.x - hv.x) ** 2 + (q.z - hv.z) ** 2; if (d < bd) { bd = d; b = q; } } return b; };
+        L.hints.push({ dyn: () => { if (!S || !S.bags) return null; const b = near(S.bags.filter(q => !q.got && !q.holder), 9); return b ? { id: 'gta:bag', group: 'gta-bag', x: b.x, y: b.y + 0.5, z: b.z, r: 9, pri: 3, vr: 'Touch the bag to grab it, then run to the EXIT door on the pier', pc: 'Touch the bag to grab it, then run to the EXIT door on the pier' } : null; } });
+        L.hints.push({ dyn: () => { if (!S || !S.shotSpots) return null; const b = near(S.shotSpots, 7); return b ? { id: 'gta:shotgun', group: 'gta-shotgun', x: b.x, y: 0.5, z: b.z, r: 7, pri: 3, vr: 'Touch the crate to take a shotgun (once a minute)', pc: 'Touch the crate to take a shotgun (once a minute)' } : null; } });
     }
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
     const secApi = { night: () => S.nightPh, storm: () => !!S.wx && S.wx.state === 'storm' };
@@ -410,6 +416,7 @@ function drawHud(p) {
 }
 export function update(dt, t, ctx) {
     if (!S || S.leaving) return;
+    hintState('gta', 'Right trigger: shoot. Left trigger: grenade. Look down: phone map', 'Click: shoot. G: grenade. H: punch. Look down: phone map', 1);
     S.clock += dt; const p = ctx.body.position, v = ctx.body.velocity, speed = Math.hypot(v.x, v.z); _bp = { x: p.x, z: p.z };
     S.stream.update(_bp);   // strumieniowanie kwartałów: budowa przed graczem i zwalnianie za nim (core/streamlogic.js)
     S.scare.update(dt);

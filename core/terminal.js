@@ -153,8 +153,10 @@ export function updateToast(dt) {
         c.clearRect(0, 0, 1024, 160);
         c.fillStyle = 'rgba(20,12,5,0.86)'; c.strokeStyle = toastCur.color; c.lineWidth = 4;
         c.beginPath(); c.roundRect(8, 8, 1008, 144, 24); c.fill(); c.stroke();
-        c.font = 'bold 46px "Courier New", monospace'; c.fillStyle = toastCur.color; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(toastCur.msg.length > 40 ? toastCur.msg.slice(0, 39) + '…' : toastCur.msg, 512, 82);
+        const tm = toastCur.msg.length > 80 ? toastCur.msg.slice(0, 79) + '…' : toastCur.msg;
+        let tf = 46; for (; tf > 24; tf -= 2) { c.font = 'bold ' + tf + 'px "Courier New", monospace'; if (c.measureText(tm).width <= 960) break; }   // dłuższy komunikat dostaje mniejszą czcionkę zamiast być ucinany
+        c.fillStyle = toastCur.color; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(tm, 512, 82);
         toastTex.needsUpdate = true; toastMesh.visible = true;
     }
     if (toastCur) {

@@ -15,6 +15,7 @@ export const SETTINGS = Object.assign({
     effects: 1.0,      // efekty dźwiękowe 0..1
     scare: 1.0,        // głośność jumpscare'ów 0..1
     gore: true,        // Become the Monster: pokazuj urwane ręce i głowy złapanych graczy (domyślnie włączone, wyłącza się w menu pauzy)
+    hints: true,       // podpowiedzi interakcji przy drzwiach, autach i panelach (przycisk Hints w menu pauzy, core/hints.js)
     snow: true,        // śnieg w salach w sezonie zimowym (przycisk Snow w menu pauzy, core/winterlogic.js)
     lobbyEvents: true,  // nawiedzenia w lobby i salach (przycisk Haunt; wcześniej także Nocna Zmiana, usunięta)
     vignette: true,    // przyciemnianie brzegów przy szybkim ruchu (komfort)

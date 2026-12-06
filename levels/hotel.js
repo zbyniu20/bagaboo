@@ -125,6 +125,10 @@ export function build() {
     S.flash = buildFlashlight();
     L.onTrigger = (i) => { if (renderer.xr.isPresenting && i === 1) toggleFlash(); };   // VR: spust prawej ręki (na komputerze: klawisz G)
     L.onKeyG = toggleFlash;
+    {   // podpowiedź przy KAŻDEJ szafie (prawdziwej i fałszywej tak samo: nic nie zdradza pułapki)
+        const hv = new THREE.Vector3();
+        L.hints.push({ dyn: () => { if (!S) return null; camera.getWorldPosition(hv); let b = null, bd = 25; for (const r of S.rooms.values()) for (const w of r.wardrobes) { const d = (w.x - hv.x) ** 2 + (w.z - hv.z) ** 2; if (d < bd) { bd = d; b = w; } } return b ? { id: 'hotel:wardrobe', group: 'hotel-wardrobe', x: b.x, y: 1.1, z: b.z, r: 5, pri: 3, vr: 'Step into the wardrobe, pull the door shut and keep still to hide', pc: 'Step into the wardrobe, pull the door shut and keep still to hide' } : null; } });
+    }
     for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffb070, 16, 22, 1.8); l.position.set(0, 2.6, -8 * (i + 0.5)); L.root.add(l); S.lights.push(l); }   // pula świateł przenoszona do pokoi: 4 pokoje + 2 dodatkowe (pokoje poboczne holu albo wielki pokój)
     ensureRooms(0);
     buildDoor({ x: 0, z: -WALL_T / 2 - 0.03, rotY: Math.PI, label: 'LEVELS', color: '#ffd8b8', wood: 0x4a3224, portal: { target: 'levels', spawn: ARRIVAL_FROM_HOTEL, onEnter: () => toast('Back to the levels') } });

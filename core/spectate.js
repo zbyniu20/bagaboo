@@ -6,6 +6,7 @@
 import { L } from './engine.js';
 import { cameraPanel, panelBg } from './levelkit.js';
 import { setPlayerPosition, playerBody } from './player.js';
+import { hintState } from './hints.js';
 import { SPEC, cameraSpot, clipSpot, followStep, cycleTarget, hudLine } from './spectatelogic.js';
 
 const ST = { fn: null, cur: null, pos: null, level: null, hud: null, hudT: 0, saved: null, list: [] };
@@ -33,6 +34,7 @@ SPEC.next = spectateNext;
 if (typeof window !== 'undefined') window.addEventListener('keydown', (e) => { if (SPEC.on && (e.code === 'KeyQ' || e.code === 'Tab')) { e.preventDefault(); spectateNext(e.shiftKey ? -1 : 1); } });
 export function updateSpectate(dt) {
     if (!SPEC.on) return;
+    hintState('spectate', 'You are watching. Pull the trigger to switch player', 'You are watching. Press Q or Tab to switch player', 4);
     if (L.levelId !== ST.level) { stopSpectate(false); return; }
     ST.list = ST.fn() || [];
     if (!ST.list.length) { stopSpectate(); return; }

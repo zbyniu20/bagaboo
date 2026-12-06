@@ -21,6 +21,7 @@ import { updateAcoustics } from './core/acoustics.js';
 import { bakeLevel, applyArt, updateBake } from './core/lightbake.js';
 import { updateDust } from './core/dust.js';
 import { updateSnow } from './core/snow.js';
+import { updateHints, hintDebug } from './core/hints.js';
 import { buildShafts } from './core/shafts.js';
 import { addLevelProps } from './core/props.js';
 import { addLevelDecals } from './core/decals.js';
@@ -472,7 +473,7 @@ renderer.setAnimationLoop(() => {
     updateDebug(dt);
     if (t - uiTimer > 1) { uiTimer = t; drawScoreboard(); markAllDirty(); }
     redrawTerminals();
-    updateToast(dt); updateInvite(dt);
+    updateToast(dt); updateHints(dt); updateInvite(dt);
     renderer.render(scene, camera);
 });
 
@@ -495,4 +496,4 @@ loadLevel('lobby').then(() => {
 })
     .catch((e) => { console.error(e); $('status').innerText = 'Could not load the level: ' + e.message; });
 // Uchwyt dla testów w przeglądarce (tests/smoke-dist.mjs sprawdza nim zbudowaną paczkę): ładowanie poziomu i licznik rysowania
-window.BAGABOO_DEBUG = { loadLevel: loadLevel, renderer: renderer, scene: scene };
+window.BAGABOO_DEBUG = { loadLevel: loadLevel, renderer: renderer, scene: scene, hints: hintDebug };
