@@ -2355,4 +2355,84 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     check('listy gończe: nagroda za bossa nie dotyczy łowcy, a model łowcy istnieje', /v\.id !== 'hunter'\) monReward/.test(SRC) && /hunter\(\) \{/.test(FX) && /paramOf\(v\.id\)/.test(FX));
     check('listy gończe: wypłata jest zablokowana z mutatorem, w rundzie trybu i na Easy', /function bountyPay[\s\S]{0,200}mutatorActive\(\)[\s\S]{0,60}S\.gm\.phase === 'run'[\s\S]{0,60}S\.mode === 'coop'/.test(SRC) && /function bountyKill[\s\S]{0,120}S\.mode === 'coop'/.test(SRC));
 }
+
+// ---------- napad z planem dla ekipy (core/gtaheistplan.js, tryb `heist` w core/gtamodes.js) ----------
+{
+    const HP = await import(url('core/gtaheistplan.js')), GM = await import(url('core/gtamodes.js')), P = HP.PLAN;
+    check('napad z planem: kontrola spójności jest czysta (cztery role, pierścienie, czasy, solo przechodzi cały napad)', HP.planProblems().length === 0, HP.planProblems());
+    const mk = (ids) => HP.assignCrew(ids, () => 0.42);
+    const solo = mk(['a']), duo = mk(['a', 'b']), four = mk(['a', 'b', 'c', 'd']), six = mk(['a', 'b', 'c', 'd', 'e', 'f']);
+    check('napad z planem: solo ma wszystkie cztery role, we dwóch po dwie, we czterech po jednej', HP.rolesOf(solo.roles.a).length === 4 && HP.rolesOf(duo.roles.a).length === 2 && HP.rolesOf(duo.roles.b).length === 2 && ['a', 'b', 'c', 'd'].every(id => HP.rolesOf(four.roles[id]).length === 1));
+    check('napad z planem: każda rola ma dokładnie jednego właściciela, nadmiar graczy ponad czterech nie dostaje ról', HP.ROLES.every(r => four.owner[r] && Object.keys(four.roles).filter(id => HP.rolesOf(four.roles[id]).includes(r)).length === 1) && Object.keys(six.roles).length === 4 && !six.roles.e && HP.ownersFrom(four.roles).hacker === four.owner.hacker);
+    check('napad z planem: zapis ról przechodzi isCrewRoles, a śmieci nie', HP.isCrewRoles('driver+hacker') && HP.isCrewRoles('gunner') && !HP.isCrewRoles('wizard') && !HP.isCrewRoles('driver+driver+driver+driver+driver') && !HP.isCrewRoles(5) && HP.rolesOf('x+hacker').length === 1);
+    // pierścienie
+    const nodes = []; for (let x = -300; x <= 300; x += 22) for (let z = -300; z <= 300; z += 22) nodes.push({ x, z });
+    const site = { x: 10, z: 10, vx: 12, vz: 12 }, rg = HP.pickRings(nodes, site, () => 0.61);
+    check('napad z planem: pickRings daje cztery pierścienie 28-75 m od banku i co najmniej 24 m od siebie', !!rg && ['alarm', 'cache', 'ids', 'getaway'].every(k => { const d = Math.hypot(rg[k].x - site.x, rg[k].z - site.z); return d >= 28 && d <= 75; }) && (() => { const a = ['alarm', 'cache', 'ids', 'getaway'].map(k => rg[k]); for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (Math.hypot(a[i].x - a[j].x, a[i].z - a[j].z) < 24 - 1e-6) return false; return true; })());
+    check('napad z planem: bez węzłów albo z jednym węzłem pierścieni nie ma (null)', HP.pickRings([], site) === null && HP.pickRings([{ x: 0, z: 0 }], site) === null && HP.pickRings([{ x: NaN, z: 0 }], site) === null);
+    // przygotowanie
+    const own = { hacker: 'h', gunner: 'g', grifter: 'f', driver: 'd' }, exit = { x: 300, z: 400 };
+    const fresh = () => HP.newPlan(site, rg, own, exit), pl0 = (id, q, extra) => Object.assign({ id: id, x: q.x, y: 0, z: q.z, stars: 0, busted: false, inCar: false }, extra || {});
+    let pl = fresh(); for (let i = 0; i < 80; i++) pl = HP.planStep(pl, 0.25, [pl0('g', rg.alarm), pl0('x', rg.alarm)]).plan;
+    check('napad z planem: zadanie liczy tylko jego właściciel (cudzy gracz w pierścieniu haker nic nie robi)', pl.hold.hacker === 0 && !pl.done.hacker);
+    pl = fresh(); for (let i = 0; i < 40; i++) pl = HP.planStep(pl, 0.25, [pl0('h', rg.alarm, { busted: true })]).plan;
+    check('napad z planem: złapany właściciel nie wykonuje zadania', pl.hold.hacker === 0);
+    pl = fresh(); for (let i = 0; i < 20; i++) pl = HP.planStep(pl, 0.25, [pl0('h', rg.alarm, { y: 9 })]).plan;
+    check('napad z planem: pierścień nie działa na dachu (powyżej MAX_Y)', pl.hold.hacker === 0);
+    pl = fresh(); for (let i = 0; i < 20; i++) pl = HP.planStep(pl, 0.25, [pl0('d', rg.getaway)]).plan; const noCar = pl.hold.driver; for (let i = 0; i < 20; i++) pl = HP.planStep(pl, 0.25, [pl0('d', rg.getaway, { inCar: true })]).plan;
+    check('napad z planem: kierowca musi być w aucie, żeby zaliczyć punkt ucieczki', noCar === 0 && pl.done.driver);
+    pl = fresh(); for (let i = 0; i < 16; i++) pl = HP.planStep(pl, 0.25, [pl0('h', rg.alarm)]).plan; const mid = pl.hold.hacker; for (let i = 0; i < 4; i++) pl = HP.planStep(pl, 0.25, [pl0('h', { x: 9999, z: 9999 })]).plan;
+    check('napad z planem: postęp zadania spada szybciej, gdy gracz wyjdzie z pierścienia', mid > 3.9 && pl.hold.hacker < mid - 1.5, { mid, now: pl.hold.hacker });
+    const all = () => [pl0('h', rg.alarm), pl0('g', rg.cache), pl0('f', rg.ids), pl0('d', rg.getaway, { inCar: true })];
+    pl = fresh(); const evs = []; for (let i = 0; i < 80 && pl.stage === 'prep'; i++) { const r = HP.planStep(pl, 0.25, all()); pl = r.plan; evs.push(...r.events); }
+    check('napad z planem: cztery role równolegle kończą przygotowanie i dają zdarzenia, etap przechodzi na włamanie', pl.stage === 'hit' && ['prep:hacker', 'prep:gunner', 'prep:grifter', 'prep:driver', 'stage:hit'].every(e => evs.includes(e)) && HP.silentOf(pl));
+    // włamanie: wszyscy żywi naraz przy skarbcu
+    const vp = { x: site.vx, z: site.vz }, vt = (ids) => ids.map(id => pl0(id, vp));
+    let hit = pl; for (let i = 0; i < 80; i++) hit = HP.planStep(hit, 0.25, vt(['h', 'g']).concat([pl0('f', { x: 500, z: 500 })])).plan;
+    check('napad z planem: włamanie nie postępuje, gdy ktoś z ekipy jest poza skarbcem', hit.stage === 'hit' && hit.hold.hit === 0);
+    let hit2 = pl, ev2 = []; for (let i = 0; i < 60 && hit2.stage === 'hit'; i++) { const r = HP.planStep(hit2, 0.25, vt(['h', 'g', 'f', 'd']).concat([pl0('z', { x: 700, z: 700 }, { busted: true })])); hit2 = r.plan; ev2.push(...r.events); }
+    check('napad z planem: złapany członek nie blokuje włamania, skarbiec otwiera się po 10 s, etap przechodzi na ucieczkę', hit2.stage === 'escape' && ev2.includes('stage:escape') && !ev2.includes('alarm'));
+    const loud = Object.assign({}, pl, { done: Object.assign({}, pl.done, { hacker: false }) }); const rl = HP.planStep(loud, 0.25, vt(['h']));
+    check('napad z planem: bez odciętego alarmu pierwsze wejście do skarbca włącza alarm (raz)', rl.events.includes('alarm') && rl.plan.alarm && !HP.planStep(rl.plan, 0.25, vt(['h'])).events.includes('alarm'));
+    check('napad z planem: wzrok policji jest gorszy tylko po fałszywych dokumentach i tylko we włamaniu i ucieczce', !HP.disguisedOf(Object.assign({}, fresh(), { done: { hacker: false, gunner: false, grifter: true, driver: false } })) && HP.disguisedOf(Object.assign({}, pl, { stage: 'hit' })) && HP.disguisedOf(Object.assign({}, pl, { stage: 'escape' })) && !HP.disguisedOf(Object.assign({}, pl, { stage: 'done' })));
+    // ucieczka
+    let es = hit2, ev3 = []; const at = (q, stars) => [pl0('h', q, { stars: stars || 0 })];
+    for (let i = 0; i < 40; i++) es = HP.planStep(es, 0.25, at(rg.alarm)).plan;
+    check('napad z planem: ucieczka wymaga punktu ucieczki (z kierowcą auto, bez niego pirs), a nie dowolnego miejsca', es.stage === 'escape' && es.hold.escape === 0 && HP.escapeRing(es) === es.rings.getaway && HP.escapeRing(Object.assign({}, es, { done: Object.assign({}, es.done, { driver: false }) })) === es.exit);
+    let hot = es; for (let i = 0; i < 40; i++) hot = HP.planStep(hot, 0.25, at(rg.getaway, 4)).plan;
+    check('napad z planem: z 3+ gwiazdkami ekipa nie ucieknie nawet w punkcie ucieczki', hot.stage === 'escape' && hot.hold.escape === 0);
+    for (let i = 0; i < 40 && es.stage === 'escape'; i++) { const r = HP.planStep(es, 0.25, at(rg.getaway, 2)); es = r.plan; ev3.push(...r.events); }
+    check('napad z planem: z najwyżej 2 gwiazdkami w punkcie ucieczki napad się udaje', es.stage === 'done' && es.win && ev3.includes('escaped') && HP.planStep(es, 1, at(rg.getaway)).plan === es);
+    // znaczniki i teksty
+    check('napad z planem: znaczniki pokazują tylko niewykonane zadania, potem skarbiec, potem punkt ucieczki', HP.markers(fresh()).length === 4 && HP.markers(Object.assign({}, fresh(), { done: { hacker: true, gunner: true, grifter: false, driver: true } })).length === 1 && HP.markers(pl)[0].kind === 'vault' && HP.markers(es).length === 0 && HP.markers(null).length === 0 && HP.markers(Object.assign({}, hit2))[0].kind === 'getaway');
+    check('napad z planem: tekst zadania mówi, co robić, i nie jest pusty na żadnym etapie', /HACKER/.test(HP.taskText(fresh(), ['hacker'])) && /Wait/.test(HP.taskText(pl, ['hacker'])) === false && /vault/.test(HP.taskText(pl, [])) && /getaway|exit/.test(HP.taskText(hit2, [])) && /COMPLETE/.test(HP.taskText(es, [])) && /done/i.test(HP.taskText(Object.assign({}, fresh(), { done: { hacker: true, gunner: true, grifter: true, driver: true }, stage: 'prep' }), ['hacker'])));
+    // sieć
+    const sn = HP.snapPlan(hit2), back = HP.cleanPlan(JSON.parse(JSON.stringify(sn)));
+    check('napad z planem: migawka przechodzi tam i z powrotem (etap, właściciele, pierścienie, postęp)', back && back.stage === 'escape' && back.owner.hacker === 'h' && Math.abs(back.rings.alarm.x - rg.alarm.x) < 0.11 && back.done.hacker === true && Math.abs(back.hold.hit - hit2.hold.hit) < 0.11 && back.site.vx === Math.round(site.vx * 10) / 10);
+    const bad = (m) => HP.cleanPlan(m) === null, g = () => JSON.parse(JSON.stringify(sn));
+    check('napad z planem: cleanPlan odrzuca śmieci: zły etap, brak pól, złe długości, NaN, Infinity, napisy zamiast liczb, brak właściciela', bad(null) && bad('x') && bad(Object.assign(g(), { s: 'win' })) && bad(Object.assign(g(), { o: ['a'] })) && bad(Object.assign(g(), { o: ['a', 'b', 'c', ''] })) && bad(Object.assign(g(), { rg: [[1, 2]] })) && bad(Object.assign(g(), { v: [1, 2, NaN, 4] })) && bad(Object.assign(g(), { h: [1, 2, 3, 4, 5, Infinity] })) && bad(Object.assign(g(), { d: [1, 1, 1] })) && bad(Object.assign(g(), { rg: g().rg.map((q, i) => i === 2 ? ['x', 1] : q) })));
+    const huge = HP.cleanPlan(Object.assign(g(), { h: [1e9, -5, 3, 4, 99, 99], v: [1e9, -1e9, 5, 5], rg: g().rg.map(() => [1e9, -1e9]) }));
+    check('napad z planem: cleanPlan przycina współrzędne i postęp do dozwolonych zakresów', huge && huge.hold.hacker === P.NEED.hacker && huge.hold.gunner === 0 && huge.hold.hit === P.NEED.hit && Math.abs(huge.site.vx) <= 800 && Math.abs(huge.rings.alarm.z) <= 800);
+    // tryb w gtamodes
+    check('tryb heist: jest na liście trybów z nazwą CREW HEIST, wymaga co najmniej jednego gracza i działa solo', GM.MODES.includes('heist') && GM.MODE_NAMES.heist === 'CREW HEIST' && GM.RULES.heist.min === 1 && GM.canStart('heist', 1) && GM.cleanModeId('heist') === 'heist');
+    const st = GM.startRound(GM.newModeState(), 'heist', ['me'], () => 0.3), st2 = GM.startRound(GM.newModeState(), 'heist', ['me', 'g1'], () => 0.3);
+    check('tryb heist: runda rozdaje role ekipy (solo wszystkie cztery) i nie robi z nikogo policjanta', st.phase === 'run' && HP.rolesOf(st.roles.me).length === 4 && HP.rolesOf(st2.roles.me).length + HP.rolesOf(st2.roles.g1).length === 4 && !Object.values(st2.roles).some(r => r === 'cop' || r === 'robber'));
+    check('tryb heist: udany napad kończy rundę zwycięstwem drużyny, a upływ czasu porażką', GM.modeEvent(st, { type: 'plan', won: true }).winner === 'team' && GM.modeEvent(st, { type: 'plan', won: true }).phase === 'over' && GM.modeStep(Object.assign({}, st, { t: 0.1 }), 1).winner === 'lost' && GM.modeEvent(GM.stopRound(st), { type: 'plan', won: true }).phase === 'idle');
+    check('tryb heist: ogień przyjacielski jest wyłączony (jak w co-opie), a w cops nadal tylko między drużynami', GM.canHurt(st2, 'me', 'g1', true) === false && GM.canHurt(Object.assign({}, st2, { mode: 'cops', roles: { me: 'cop', g1: 'robber' } }), 'me', 'g1', false) === true);
+    const snp = GM.modeSnap(st2), cl = GM.cleanModeSnap(JSON.parse(JSON.stringify(snp)));
+    check('tryb heist: migawka trybu przenosi role ekipy, a cleanModeSnap odrzuca zmyślone role', cl.mode === 'heist' && HP.rolesOf(cl.roles.me).length + HP.rolesOf(cl.roles.g1).length === 4 && !('x' in GM.cleanModeSnap({ m: 'heist', ph: 'run', t: 5, r: { x: 'wizard' } }).roles) && GM.cleanModeSnap({ m: 'heist', ph: 'run', t: 5, r: { x: 'driver+hacker' } }).roles.x === 'driver+hacker');
+}
+
+// ---------- napad z planem: wpięcie w poziom i panel ----------
+{
+    const SRC = fs.readFileSync(path.join(ROOT, 'levels/scarygta.js'), 'utf8'), SIM = fs.readFileSync(path.join(ROOT, 'core/citysim.js'), 'utf8'), FX = fs.readFileSync(path.join(ROOT, 'core/gtaheistplanfx.js'), 'utf8'), IDX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    check('napad z planem: host liczy plan w rundzie trybu heist, plan znika razem z rundą, zdarzenia idą do ekipy kanałem feed', /else if \(S\.gm\.mode === 'heist'\) \{ heistStep\(dt, players\)/.test(SRC) && /if \(S\.gm\.phase !== 'run' && S\.plan\) S\.plan = null/.test(SRC) && /function heistEvent[\s\S]{0,900}send\(\{ k: 'feed'/.test(SRC) && /escaped'\) S\.gm = GM\.modeEvent\(S\.gm, \{ type: 'plan', won: true \}\)/.test(SRC));
+    check('napad z planem: pozycje graczy bierze host z własnego widoku (lista players), a kierowca liczy się tylko w aucie z kierowcą wskazanym przez hosta', /const crew = players\.filter\(q => S\.gm\.roles\[q\.id\]\)[\s\S]{0,260}c\.free && c\.free\.driver === id/.test(SRC));
+    check('napad z planem: goście przyjmują plan tylko przez cleanPlan (migawka hz), a nowych wiadomości od gości nie ma', /hz: heistSnapNet\(\)/.test(SRC) && /S\.plan = heistFromNet\(msg\.hz\)/.test(SRC) && /const p = HP\.cleanPlan\(m\)/.test(SRC) && !/k: 'heist'/.test(SRC.replace(/k: 'ev', kind: 'heist'/g, '')));
+    check('napad z planem: strzelba dla strzelca idzie przez GU.grantShotgun na hoście, alarm to ciepło dla całej ekipy, a fałszywe dokumenty to mnożnik crewMul w citysim', /GU\.grantShotgun\(st, S\.clock\)/.test(SRC.slice(SRC.indexOf('function heistEvent'))) && /S\.sim\.addHeat\(q\.id, HP\.PLAN\.ALARM_HEAT\)/.test(SRC) && /crewMul: \{\}/.test(SIM) && /G\.crewMul\[p\.id\] \|\| 1/.test(SIM));
+    check('napad z planem: panel trybów mieści pięć przycisków i przycisk START (wysokość 480), a GO wynika z liczby trybów', /GO = 80 \+ GM\.MODES\.length \* 56/.test(SRC) && /\}, 640, 480\);/.test(SRC) && 80 + 5 * 56 + 56 <= 480);
+    check('napad z planem: znaczniki to dwie siatki instancjonowane bez migotania i z dispose, a pliki są w FILES', /new THREE\.InstancedMesh\(ringGeo/.test(FX) && /new THREE\.InstancedMesh\(beamGeo/.test(FX) && !/Math\.sin|Math\.random/.test(FX) && /dispose\(\)/.test(FX) && /core\/gtaheistplan\.js/.test(IDX) && /core\/gtaheistplanfx\.js/.test(IDX) && /planFx\.dispose\(\)/.test(SRC));
+    check('napad z planem: runda nic nie płaci (żadnego earnBucks ani addBones w ścieżce planu)', !/function (heistStep|heistEvent|startPlan)[\s\S]{0,1500}(earnBucks|addBones)/.test(SRC.slice(SRC.indexOf('function startPlan'), SRC.indexOf('function modeIds'))));
+    check('napad z planem: podpowiedź przy znaczniku nie jest na liście zakazanej i nie męczy się (id i grupa)', !(await import(url('core/hintlogic.js'))).isBanned('gta:crew-task') && !(await import(url('core/hintlogic.js'))).isBanned('crew-task'));
+}
 done('logic');
