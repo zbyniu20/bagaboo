@@ -77,10 +77,21 @@ await call('debugDriveExit', true); await page.waitForTimeout(1200); await call(
 }
 ok('standing at the vault opens it (silent, the hacker cut the alarm) and moves to the escape stage', !!(await wait(async () => (await plan()).stage === 'escape', 40000)), { hold: (await plan()).hold, alarm: (await plan()).alarm, site: p.site, pos: await ev(async () => { const E = await import('./core/engine.js'); const v = E.camera.getWorldPosition(new E.THREE.Vector3()); return [+v.x.toFixed(1), +v.y.toFixed(1), +v.z.toFixed(1)]; }), st: await ev(async () => { const s = (await import('./levels/scarygta.js')).testState(); return { busted: s.busted, stars: s.sim.starsOf('me'), driving: s.vehs.driving(), passing: s.vehs.passing() }; }) });
 // ucieczka do auta (kierowca zrobił punkt ucieczki)
-await tp(p.rings.getaway.x + 1, p.rings.getaway.z + 1);
+await call('debugDriveExit', true); await page.waitForTimeout(1200); await call('debugDriveExit', false); await call('debugDismount'); await call('debugHeat', 0); await page.waitForTimeout(600);   // gracz mógł jeszcze jechać autem, które nadpisałoby teleport
+// teleport bywa cofany (odzyskiwanie po utknięciu, gdy punkt wypadnie w bryle): ponawiamy, aż gracz naprawdę stoi w pierścieniu
+{
+    let tx = p.rings.getaway.x + 1, tz = p.rings.getaway.z + 1;
+    for (let i = 0; i < 6; i++) {
+        await tp(tx, tz); await page.waitForTimeout(400);
+        const at = await ev(async () => { const E = await import('./core/engine.js'); const v = E.camera.getWorldPosition(new E.THREE.Vector3()); return [v.x, v.z]; });
+        const ex = p.rings.getaway.x + 1 - at[0], ez = p.rings.getaway.z + 1 - at[1];
+        if (Math.hypot(ex, ez) < 2) break;
+        tx += ex; tz += ez;   // po jeździe pozycja kamery bywa przesunięta względem ciała: dosuwamy o odczytany błąd
+    }
+}
 const fin = await wait(async () => (await call('debugPlan')).gm.phase === 'over', 30000);
 const dz = await call('debugPlan');
-ok('reaching the getaway point wins the round for the team', !!fin && dz.gm.winner === 'team' && dz.fx.count === 0, dz.gm);
+ok('reaching the getaway point wins the round for the team', !!fin && dz.gm.winner === 'team' && dz.fx.count === 0, { gm: dz.gm, plan: dz.plan && { stage: dz.plan.stage, hold: dz.plan.hold, done: dz.plan.done, g: dz.plan.rings.getaway }, site: p.site, stars: await ev(async () => (await import('./levels/scarygta.js')).testState().sim.starsOf('me')), pos: await ev(async () => { const E = await import('./core/engine.js'); const v = E.camera.getWorldPosition(new E.THREE.Vector3()); return [+v.x.toFixed(1), +v.z.toFixed(1)]; }) });
 // porażka: runda bez wykonania zadań kończy się upływem czasu
 await call('debugModeSet', 'heist', true); await call('debugModeTime', 0.2);
 ok('a round that runs out of time is lost and the plan is cleared', !!(await wait(async () => { const q = await call('debugPlan'); return q.gm.phase === 'over' && q.gm.winner === 'lost' && !q.plan; }, 15000)), await call('debugPlan'));
