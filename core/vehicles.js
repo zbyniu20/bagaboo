@@ -210,7 +210,7 @@ export function createVehicles(api) {
         // swobodna jazda: kierowca liczy auto lokalnie (bez opóźnienia wejścia), ciało przypięte przy tylnej osi
         if (G.drv) {
             const d = G.drv, car = G.cars.find(c => c.id === d.car), step = Math.min(dt, DL.DRIVE.MAX_DT * 2), n = Math.max(1, Math.ceil(step / DL.DRIVE.MAX_DT));
-            let impact = 0; for (let k = 0; k < n; k++) { const w = api.drive.world(); w.vmul = CD.speedMul(car && car.free ? car.free.hp : CD.HP) * (api.drive.fuelMul ? api.drive.fuelMul(d.car) : 1); const r = DL.driveStep(d.st, api.drive.input(), step / n, w, d.spec); d.st = r.car; impact = Math.max(impact, r.impact); }
+            let impact = 0; for (let k = 0; k < n; k++) { const w = api.drive.world(); w.vmul = CD.speedMul(car && car.free ? car.free.hp : CD.HP) * (api.drive.fuelMul ? api.drive.fuelMul(d.car) : 1) * (api.drive.spikeMul ? api.drive.spikeMul() : 1); const r = DL.driveStep(d.st, api.drive.input(), step / n, w, d.spec); d.st = r.car; impact = Math.max(impact, r.impact); }
             if (car && car.free) { car.free.pose = { x: d.st.x, z: d.st.z, yaw: d.st.yaw, v: d.st.v }; car.free.idle = 0; }
             const sp = DL.runOverSpot(d.st, d.spec); if (sp && api.drive.onRunOver) { const hit = api.drive.onRunOver(sp.x, sp.z, sp.r, d.st.yaw); if (hit) G.ranOver += hit; }
             if (api.drive.align && api.drive.align()) { const t = alignStep(d.align, d.st.yaw, d.st.v, step, true); if (t) { turnRig(t); G.turns = (G.turns || 0) + 1; } }   // widok kierowcy skacze o 30° za kursem auta (core/alignlogic.js)
