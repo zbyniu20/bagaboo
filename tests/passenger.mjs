@@ -43,7 +43,7 @@ const R = await ev(async () => { try {
     P.setPlayerPosition(60, 1.2, 0); head('g1', door.x + 0.4, door.z); await w(500);
     G.debugNet({ k: 'ev', kind: 'drive', car: 'hauler', route: 'drive' }, 'g1'); calm(); out.driver = free('hauler') && free('hauler')[3];
     let pose = { x: hp.x, z: hp.z, yaw: hp.yaw, v: 0 }; const send = () => { G.debugNet({ k: 'drv', car: 'hauler', x: pose.x, z: pose.z, yaw: pose.yaw, v: pose.v }, 'g1'); const b = DR.bodyPos(pose, q); head('g1', b.x, b.z); };
-    const hb = setInterval(() => { pose = { x: pose.x + Math.sin(pose.yaw) * pose.v * 0.125, z: pose.z + Math.cos(pose.yaw) * pose.v * 0.125, yaw: pose.yaw, v: pose.v }; send(); calm(); }, 125);
+    let lastTick = performance.now(); const hb = setInterval(() => { const now = performance.now(), dts = Math.min(1, (now - lastTick) / 1000); lastTick = now; pose = { x: pose.x + Math.sin(pose.yaw) * pose.v * dts, z: pose.z + Math.cos(pose.yaw) * pose.v * dts, yaw: pose.yaw, v: pose.v }; send(); calm(); }, 125);   // kierowca jedzie wg RZECZYWISTEGO czasu: w wolnej przeglądarce timer tyka rzadziej, a stały krok 0,125 s rozjeżdżał deklarowaną prędkość z ruchem
     await w(800); const seat = DR.seatPos(pose, q, 0); P.setPlayerPosition(seat.x + 0.3, 1.1, seat.z); await w(600);
     await G.debugGtaTouch(() => [[seat.x, 1.1, seat.z]]); await w(1500); await G.debugGtaTouch(() => []);
     out.boarded = { passing: st().passing, pass: pass('hauler') };

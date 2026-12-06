@@ -10,6 +10,7 @@ import * as T from './textures.js';
 import { Terminal, terminals, toast, wrapText, AMBER, AMBER_DIM, GOLD, OK_COL } from './terminal.js';
 import { SAVE, saveGame, addBones, getLook } from './economy.js';
 import { createHead } from './avatar.js';
+import { buildLabMonster } from './labmonster.js';
 import { findDeepSecret } from './deep.js';
 import { hands } from './player.js';
 import { swapRoot } from './glbmonster.js';
@@ -46,7 +47,7 @@ function labelTexture(name, known) {
 
 // Miejsca witryn względem środka (dx, dz) i obrót: 12 w dwóch rzędach po sześć, Policjant na końcu pierwszego rzędu, potem trzy uliczne potwory GTA:
 // koniec drugiego rzędu (wschód), początek drugiego rzędu (zachód, obok witryny YOU z pierwszego) i osobna witryna przy południowej ścianie (przód do niej)
-const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }];
+const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }, { dx: -2.5, dz: 4.4, rot: 0 }];
 export function slotOf(i) {
     if (i < 6) return { dx: (i - 2.5), dz: -1.9, rot: 0 };
     if (i < 12) return { dx: (i % 6 - 2.5), dz: 1.9, rot: Math.PI };
@@ -62,9 +63,18 @@ function procFigure(fig, kind, known, sil) {
     const grp = new THREE.Group(); grp.add(new THREE.Mesh(mdl.body, bm), new THREE.Mesh(mdl.eyes, em)); grp.scale.setScalar(0.85 / Math.max(0.5, mdl.body.boundingBox.max.y)); fig.add(grp);
 }
 
+// Okaz z LAB ma własny model (core/labmonster.js, bez GLB): figurka 0,85 m, nieodkryty jako czarna sylwetka; zasoby zwalnia disposeBestiary przez G.labs
+function labFigure(fig, known, sil) {
+    const m = buildLabMonster(); G.labs.push(m);
+    const box = new THREE.Box3().setFromObject(m.group), h = Math.max(0.5, box.max.y - box.min.y);
+    m.group.scale.setScalar(0.85 / h); m.group.position.y = -box.min.y * (0.85 / h);
+    if (!known) m.group.traverse((o) => { if (o.isMesh) o.material = sil; else if (o.isSprite || o.isLight) o.visible = false; });
+    fig.add(m.group);
+}
+
 export function buildBestiary(cx, cz) {
     const st = getBestiary(), root = L.root;
-    G = { sel: 0, cases: [], texs: [], geos: [], mats: [], cx: cx, cz: cz, touchT: 0, sig: '', clock: 0 };
+    G = { sel: 0, labs: [], cases: [], texs: [], geos: [], mats: [], cx: cx, cz: cz, touchT: 0, sig: '', clock: 0 };
     const mat = (c, o) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o || {})); G.mats.push(m); return m; };
     const geo = (g) => { G.geos.push(g); return g; };
     const dark = mat(0x2a211a, { roughness: 0.55, metalness: 0.2 }), gold = mat(0xc8a040, { metalness: 0.8, roughness: 0.35, emissive: 0x302008 });
@@ -80,7 +90,8 @@ export function buildBestiary(cx, cz) {
         const plate = new THREE.Mesh(plateG, new THREE.MeshBasicMaterial({ map: lt, toneMapped: false })); G.mats.push(plate.material); plate.position.set(0, 0.55, 0.352); g.add(plate);
         const glass = new THREE.Mesh(glassG, glassMat.clone()); G.mats.push(glass.material); glass.position.y = 0.92 + 0.575; g.add(glass);   // osobny materiał: wybrana witryna lśni sama
         const fig = new THREE.Group(); fig.position.y = 0.94; g.add(fig);
-        if (b.proc) procFigure(fig, b.proc, known, sil);
+        if (b.lab) labFigure(fig, known, sil);
+        else if (b.proc) procFigure(fig, b.proc, known, sil);
         else swapRoot(fig, b.model, { height: 0.85, onLoad: (m) => { if (known) return; m.group.traverse((o) => { if (o.isMesh) o.material = sil; else if (o.isSprite) o.visible = false; }); } });   // nieodkryty: czarna sylwetka
         addCollider(x - 0.42, 0, z - 0.37, x + 0.42, 2.1, z + 0.37);
         G.cases.push({ id: b.id, x: x, z: z, g: g, fig: fig, glass: glass });
@@ -116,7 +127,7 @@ function ensureYou() {
 function draw(t) {
     const st = getBestiary(), c = t.ctx; t.background();
     t.header('BESTIARY', B.seenCount(st) + ' / ' + B.BEASTS.length, B.isComplete(st) ? OK_COL : AMBER_DIM);
-    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * 32, 330, 30, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 17 wierszy po 32 px mieści się w panelu 640 px
+    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * 30, 330, 28, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 17 wierszy po 32 px mieści się w panelu 640 px
     const b = B.BEASTS[G.sel], known = B.isSeen(st, b.id), X = 390;
     c.fillStyle = '#1c1208'; c.fillRect(X - 14, 86, 624, 478);
     t.text(known ? b.name : '???', X, 126, 40, known ? GOLD : '#6a5a40', 'left', true);
@@ -150,6 +161,7 @@ export function disposeBestiary() {
     if (G.you) G.you.head.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { if (m.map) m.map.dispose(); m.dispose(); } });
     const i = terminals.indexOf(G.term); if (i >= 0) terminals.splice(i, 1);
     for (const x of G.texs) x.dispose(); for (const g of G.geos) g.dispose(); for (const m of G.mats) m.dispose();
+    for (const m of G.labs) m.dispose();
     G.term.tex.dispose();
     G = null;
 }
