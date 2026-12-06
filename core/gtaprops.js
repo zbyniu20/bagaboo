@@ -49,6 +49,18 @@ export function createGtaProps(o) {
     for (const CR of C.CRANES) { parts.push(box(CR.w, CR.h, CR.w, CR.x, CR.h / 2, CR.z, [0.9, 0.72, 0.1])); parts.push(box(14, 0.7, 0.7, CR.x + 6, CR.h + 1.2, CR.z, [0.9, 0.72, 0.1])); parts.push(box(2.4, 1.6, 1.6, CR.x - 2.2, CR.h + 0.8, CR.z, [0.35, 0.34, 0.3])); }   // wszystkie dźwigi (dawny na placu i nowe w parkach), jedna scalona siatka
     G.stat = new THREE.Mesh(geo(mergeGeometries(parts)), mat(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }))); root.add(G.stat);
     for (const CR of C.CRANES) addStaticBody(CR.x, CR.h / 2, CR.z, new CANNON.Box(new CANNON.Vec3(CR.w / 2, CR.h / 2, CR.w / 2)), G.stat, false);   // dźwig: lita wieża, chwytna jak rusztowanie
+    // ----- podpowiedzi interakcji (core/hints.js): jedno `dyn` wybiera najbliższy punkt z listy; kryjówki z kryjówkami-śmietnikami, kabiny, wspinaczki, rozdzielnia, dźwigi -----
+    {
+        const poi = [], one = (id, group, x, y, z, r, text) => poi.push({ id: id, group: group, x: x, y: y, z: z, r: r, pri: 3, vr: text, pc: text });
+        for (const sp of X.SPRAY.SPOTS) one('gta:spray', 'gta-spray', sp.x, 1.4, sp.z, 6, "Pay 'n' Spray: stand still 2 s to clear your wanted level (costs 100 Bucks)");
+        for (const c of spots.climb) one('gta:climb', 'gta-climb', c.pad[0], 1.2, c.pad[2], 6, 'Stand on the pad and climb the scaffold to the bell for a time');
+        one('gta:power', 'gta-power', ps.x, ps.y, ps.z, 6, 'Touch the red lever to cut the casino power for a while');
+        for (const sh of C.SAFEHOUSES) one('gta:safehouse', 'gta-safehouse', sh.x, 1.2, sh.z, 6, 'Safehouse: stand still 2.5 s to put on a disguise');
+        for (const hs of C.hideSpots()) one('gta:hide', 'gta-hide', hs.x, 1.0, hs.z, 5, 'Stay still behind the dumpster to hide from the police');
+        for (const CR of C.CRANES) one('gta:crane', 'gta-crane', CR.x, 1.6, CR.z, 9, 'Climb the crane with your hands, then ride the rope down');
+        const hv = new THREE.Vector3();
+        L.hints.push({ dyn: () => { camera.getWorldPosition(hv); let b = null, bd = 1e9; for (const q of poi) { const d = (q.x - hv.x) ** 2 + (q.z - hv.z) ** 2; if (d < q.r * q.r && d < bd) { bd = d; b = q; } } return b; } });
+    }
     // ----- paczki-graffiti -----
     G.tagM = new THREE.InstancedMesh(geo(new THREE.OctahedronGeometry(0.2)), mat(new THREE.MeshBasicMaterial({ toneMapped: false })), spots.tags.length); G.tagM.frustumCulled = false; root.add(G.tagM);
     const found = getGta().found, dummy = new THREE.Object3D(), col = new THREE.Color();

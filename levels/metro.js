@@ -10,6 +10,7 @@ import { buildMannequin, addMonsterFace } from '../core/mannequin.js';
 import { swapModel } from '../core/glbmonster.js';
 import { levelReward, recordTime, diffOf } from '../core/economy.js';
 import { toast } from '../core/terminal.js';
+import { hintMeshes } from '../core/hints.js';
 import { setPlayerPosition, releaseAll } from '../core/player.js';
 import * as SFX from '../core/audio.js';
 import { buzz } from '../core/haptics.js';
@@ -67,6 +68,7 @@ function buildDecor() {
     for (const s of [-1, 1]) for (const x of [-20, 0, 20]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.75), new THREE.MeshBasicMaterial({ map: sign })); m.position.set(x, 3.4, s * (HZ - 0.03)); m.rotation.y = s < 0 ? 0 : Math.PI; L.root.add(m); }
 }
 function buildFuses() {
+    hintMeshes('metro:fuse', 'metro-fuse', () => S.fuseMesh, 'Walk up to the fuse to take it. It rings out loudly!', 9);
     S.fuseMesh = FUSES.map((p) => {
         const g = new THREE.Group(); g.position.set(p.x, p.y, p.z);
         g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.45, 12), new THREE.MeshStandardMaterial({ color: 0xffc040, emissive: 0xe08a10, emissiveIntensity: 1.6 })));

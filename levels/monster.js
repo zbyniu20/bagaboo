@@ -53,6 +53,11 @@ export function build() {
     S.board = mapBoard.createMesh(6, 3.75); L.root.add(S.board); placeBoard();
     S.shop = shopBoard.createMesh(3.2, 2); S.shop.position.set(-13.75, 1.8, 3); S.shop.rotation.y = Math.PI / 2; L.root.add(S.shop); S.rstep = MSL.newRound('lobby'); S.radar = MSL.newRadar();   // sklep na zachodniej ścianie lobby (poza polami głosowania i drzwiami GAMES)
     toast('Stand on a pad to vote for a map', GOLD);
+    {   // podpowiedzi interakcji (core/hints.js): pola głosowania i ratowanie złapanych
+        const hv = new THREE.Vector3();
+        L.hints.push({ dyn: () => { if (!S || S.phase !== 'lobby' || !S.md || !S.md.pads) return null; camera.getWorldPosition(hv); let b = null, bd = 100; for (const pd of S.md.pads) { const d = (pd[0] - hv.x) ** 2 + (pd[1] - hv.z) ** 2; if (d < bd) { bd = d; b = pd; } } return b ? { id: 'monster:pad', group: 'monster-pad', x: b[0], y: 0.6, z: b[1], r: 8, pri: 3, vr: 'Stand on a pad to vote for that map', pc: 'Stand on a pad to vote for that map' } : null; } });
+        L.hints.push({ dyn: () => { if (!S || S.phase !== 'play') return null; camera.getWorldPosition(hv); let b = null, bd = 144; for (const f of fallenList()) { if (f.id === 'me') continue; const d = (f.x - hv.x) ** 2 + (f.z - hv.z) ** 2; if (d < bd) { bd = d; b = f; } } return b ? { id: 'monster:rescue', group: 'monster-rescue', x: b.x, y: b.y + 1.0, z: b.z, r: 12, pri: 4, vr: 'Stand in the ring for 3 seconds to bring your friend back', pc: 'Stand in the ring for 3 seconds to bring your friend back', view: false } : null; } });
+    }
     // Znacznik potwora (czerwona poświata i napis nad głową)
     const mc = T.makeCanvas(256, 64), mx = mc.getContext('2d');
     mx.font = 'bold 48px sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#ff3a2a'; mx.shadowColor = '#ff0000'; mx.shadowBlur = 16; mx.fillText('MONSTER', 128, 34);

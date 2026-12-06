@@ -29,6 +29,7 @@
     "../core/musiclogic.js",
     "../core/dustlogic.js",
     "../core/winterlogic.js",
+    "../core/hintlogic.js",
     "../core/heightlogic.js",
     "../core/shaftlogic.js",
     "../core/proplogic.js",

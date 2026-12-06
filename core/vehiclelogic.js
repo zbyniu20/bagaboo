@@ -6,7 +6,7 @@
 // Testy: tests/logic.mjs (blok "pojazdy"), w przeglądarce tests/vehicles.mjs.
 // ==========================================
 import { streetGraph, nearestNode, findPath } from './cityai.js';
-export const RIDE = { VMAX: 7, ACC: 2, ALAT: 2, R: 6, DS: 0.5, BED_BACK: 1.1, BED_Y: 0.8, START_R: 3.4, HANDLE_R: 0.6, FREE_AFTER: 1.5, MAX_AGE: 120, DISMOUNT_HOLD: 0.5, MIN_STOP: 12, STOP_END: 4, MAX_STOPS: 32 };
+export const RIDE = { VMAX: 7, ACC: 2, ALAT: 2, R: 6, DS: 0.5, BED_BACK: 1.1, BED_Y: 0.8, START_R: 3.4, HANDLE_R: 0.6, FREE_AFTER: 1.5, MAX_AGE: 120, DISMOUNT_HOLD: 0.5, EXIT_HOLD: 0.3, MIN_STOP: 12, STOP_END: 4, MAX_STOPS: 32 };
 // at: gdzie stoi (przyciągane do najbliższego węzła ulicy), routes: cele (przyciągane do węzłów), nazwy po angielsku (pokazuje je napis)
 export const VEHICLES = [
     { id: 'bank', name: 'Bank runner', at: [-38, -62], routes: [{ id: 'pier', name: 'To the pier', to: [0, 40] }, { id: 'marina', name: 'To the marina', to: [-38, 40] }] },

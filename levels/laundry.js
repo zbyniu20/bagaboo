@@ -98,6 +98,10 @@ export function build() {
     }
     carry = null;
     { const fr = T.mkRng(4411); S.fakeUsed = new Set(); S.fake = []; S.safe.forEach((b, i) => { if (b.max.y < 3 && fr() < FAKE.chance) S.fake.push({ i: i, done: false, t: 3 }); }); }   // które bębny są fałszywymi kryjówkami (ziarno stałe)
+    {   // podpowiedź przy każdej kryjówce (bęben, szafa): jednakowa dla prawdziwych i fałszywych
+        const hv = new THREE.Vector3(), cc = new THREE.Vector3();
+        L.hints.push({ dyn: () => { if (!S) return null; camera.getWorldPosition(hv); let b = null, bd = 36; for (const bx of S.safe) { bx.getCenter(cc); const d = (cc.x - hv.x) ** 2 + (cc.z - hv.z) ** 2; if (d < bd) { bd = d; b = { x: cc.x, y: cc.y, z: cc.z }; } } return b ? { id: 'laundry:hide', group: 'laundry-hide', x: b.x, y: Math.min(b.y, 1.4), z: b.z, r: 6, pri: 3, vr: 'Climb inside and keep still to hide from the monster', pc: 'Climb inside and keep still to hide from the monster' } : null; } });
+    }
     addStoryProps({ seed: 105, count: 30, corpses: 3 });   // krew, ślady, napisy i ciała (core/levelkit.js)
 }
 

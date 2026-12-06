@@ -15,6 +15,7 @@ import * as CD from './cardamage.js';
 import { touching } from './gtaprops.js';
 import * as VL from './vehiclelogic.js';
 import * as DL from './drivelogic.js';
+import { hintState } from './hints.js';
 
 const paint = (g, r, gr, b) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gr; a[i * 3 + 2] = b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const box = (w, h, d, x, y, z, c) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c[0], c[1], c[2]);
@@ -126,6 +127,25 @@ function carGeometry(col) {
 //   onStart(carId), onStop(carId), requestBoard(carId), onPassStart(carId), onPassStop(carId, notify), onBump(impact), onRunOver(listaPrzechodniów), onPose(poza), auth() -> bool (host albo solo: tylko on cofa porzucone auta na parking) } }
 export function createVehicles(api) {
     const G = { geos: [], mats: [], cars: [], ride: null, drv: null, pass: null, lastReq: -9, hold: 0, arrived: false, boards: 0, dismounts: 0, bumps: 0, ranOver: 0, lastPose: 0 };
+    // PODPOWIEDŹ przy aucie (core/hints.js, wpis `dyn` liczony 10 razy na sekundę): najbliższe auto w zasięgu 7 m i to, co gracz może z nim teraz zrobić
+    G.carHint = () => {
+        if (G.drv || G.pass || G.ride) return null;
+        const px = playerBody.position.x, pz = playerBody.position.z; let best = null, bd = 49;
+        for (const car of G.cars) { if (!car.m.visible) continue; const d = (car.m.position.x - px) ** 2 + (car.m.position.z - pz) ** 2; if (d < bd) { bd = d; best = car; } }
+        if (!best) return null;
+        const car = best, fr = car.free, cp = fr ? fr.pose : VL.parkedPose(car.id);
+        if (fr && fr.driver && fr.driver !== api.myKey) {
+            for (let k = 0; k < car.spec.SEATS; k++) if (!fr.pass[k]) { const sp = DL.seatPos(fr.pose, car.spec, k); return { id: 'car:seat', group: 'car-seat', x: sp.x, y: 1.1, z: sp.z, r: 5, pri: 4, vr: 'Touch the free seat to ride along', pc: 'Touch the free seat to ride along' }; }
+            return null;
+        }
+        if (fr && fr.driver) return null;
+        if (VL.isPolice(car.id)) return { id: 'car:police', group: 'car-police', x: cp.x, y: 1.1, z: cp.z, r: 5, pri: 4, vr: 'Police pickup: only cops can take it', pc: 'Police pickup: only cops can take it' };
+        if (car.pane && !car.broken) { const w = DL.windowPoint(cp, car.spec); return { id: 'car:smash', group: 'car-smash', x: w.x, y: w.y, z: w.z, r: 5, pri: 4, vr: 'Smash the window with a fast punch to get in', pc: 'Smash the window: press H next to it' }; }
+        const dp = DL.doorPoint(cp, car.spec);
+        if (!fr && car.handles && car.handles.length) return { id: 'car:rail', group: 'car-door', x: dp.x, y: 1.0, z: dp.z, r: 5, pri: 4, vr: 'Driver door: drive it. Glowing handle: ride a set route', pc: 'Touch the driver door to drive, or a glowing handle for a set route' };
+        return { id: 'car:door', group: 'car-door', x: dp.x, y: 1.0, z: dp.z, r: 5, pri: 4, vr: 'Touch the driver door to get in and drive', pc: 'Touch the driver door to get in and drive' };
+    };
+    L.hints.push({ dyn: () => G.carHint() });
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.5 }); G.mats.push(mat);
     // SZYBA: cienka tafla w oknie kierowcy każdego auta z kabiną (OPEN: buggy i motocykl jej nie mają); wybita pięścią znika, a odłamki lecą z jednej instancjonowanej siatki (+1 wywołanie rysowania)
     const glassMat = new THREE.MeshStandardMaterial({ color: 0x7fb8d8, transparent: true, opacity: 0.26, roughness: 0.05, metalness: 0.3, side: THREE.DoubleSide, depthWrite: false }); G.mats.push(glassMat);   // szyby kabiny: przezroczyste (jedno wywołanie rysowania na widoczne auto)
@@ -200,7 +220,8 @@ export function createVehicles(api) {
             const tgt = DL.bodyPos(d.st, d.spec), px = d.shown.x + d.vx * step, pz = d.shown.z + d.vz * step, ex = tgt.x - px, ez = tgt.z - pz, big = Math.hypot(ex, ez) > 0.03, al = big ? 1 - Math.exp(-step / 0.18) : 1;
             const nx = px + ex * al, nz = pz + ez * al; d.vx = (nx - d.shown.x) / Math.max(step, 1e-3); d.vz = (nz - d.shown.z) / Math.max(step, 1e-3); d.shown.x = nx; d.shown.z = nz;
             playerBody.position.set(nx, seatBodyY(DL.eyeOf(d.spec)), nz); playerBody.velocity.set(d.vx, 0, d.vz);
-            d.hold = gripDown(0) && gripDown(1) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.DISMOUNT_HOLD || (api.drive.wantExit && api.drive.wantExit())) { G.dismounts++; G.endFree(); }
+            { const ex = Math.floor(now / 5) % 2 === 1; hintState('drive', ex ? 'To get out: hold a grip for a moment' : 'Right trigger gas, left trigger brake, left stick steer', ex ? 'To get out: press X' : 'W gas, S brake and reverse, A D steer, H punch', 5); }
+            d.hold = gripDown(0) || gripDown(1) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.EXIT_HOLD || (api.drive.wantExit && api.drive.wantExit())) { G.dismounts++; G.endFree(); }
             else if (api.drive.onPose && now - G.lastPose > 1 / DL.DRIVE.POSE_RATE) { G.lastPose = now; api.drive.onPose({ car: d.car, x: d.st.x, z: d.st.z, yaw: d.st.yaw, v: d.st.v, hp: car && car.free ? car.free.hp : CD.HP }); }
         }
         // pasażer: ciało stoi na pokładzie przy swoim miejscu; pozycja z ekstrapolacji ostatniej pozy auta (prędkość i kurs), wygładzona jak u kierowcy (bez 8 Hz piłokształtnej prędkości)
@@ -212,7 +233,8 @@ export function createVehicles(api) {
                 const fw = Math.sin(base.yaw), fz = Math.cos(base.yaw), cv = fr.target && Number.isFinite(fr.target.v) ? fr.target.v : 0, nxt = DL.followStep({ x: d.shown.x, z: d.shown.z, vx: d.vx, vz: d.vz }, seat, { x: fw * cv, z: fz * cv }, step);
                 const nx = nxt.x, nz = nxt.z; d.vx = nxt.vx; d.vz = nxt.vz; d.shown.x = nx; d.shown.z = nz;
                 playerBody.position.set(nx, seatBodyY(DL.eyeOf(car.spec) - 0.05), nz); playerBody.velocity.set(d.vx, 0, d.vz);
-                d.hold = gripDown(0) && gripDown(1) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.DISMOUNT_HOLD || (api.drive.wantExit && api.drive.wantExit())) G.endPass(true);
+                { const ex = Math.floor(now / 5) % 2 === 1; hintState('pass', ex ? 'To get off: hold the left grip for a moment' : 'You are a passenger. Hold on, the driver steers', ex ? 'To get off: press X' : 'You are a passenger. The driver steers', 5); }
+                d.hold = gripDown(0) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.EXIT_HOLD || (api.drive.wantExit && api.drive.wantExit())) G.endPass(true);
             }
         }
         // jazda lokalnego gracza po szynach: tylko przesunięcie ciała (kamera się nie obraca)
@@ -220,6 +242,7 @@ export function createVehicles(api) {
             if (!G.ride) { releaseAll(); G.ride = mine; G.arrived = false; G.boards++; api.onBoard(mine.car, mine.route); }
             G.ride = mine; const p = mine.pose, sx = Math.sin(p.yaw), sz = Math.cos(p.yaw);
             playerBody.position.set(p.x - sx * VL.RIDE.BED_BACK, VL.RIDE.BED_Y + 1.0, p.z - sz * VL.RIDE.BED_BACK); playerBody.velocity.set(sx * p.speed, 0, sz * p.speed);
+            hintState('ride', 'Stand still and hold on. Hold both grips to jump off', 'Stand still and hold on. You get off at the end', 5);
             G.hold = gripDown(0) && gripDown(1) ? G.hold + dt : 0; if (G.hold >= VL.RIDE.DISMOUNT_HOLD) { G.hold = 0; G.dismounts++; api.dismount(); }
         } else if (G.ride) {   // dojazd (albo host zwolnił auto): zatrzymujemy ciało na ziemi
             const done = mine && mine.pose.done; if (done) { const p = mine.pose; playerBody.position.set(p.x - Math.sin(p.yaw) * VL.RIDE.BED_BACK, 1.1, p.z - Math.cos(p.yaw) * VL.RIDE.BED_BACK); }

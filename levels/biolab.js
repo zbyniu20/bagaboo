@@ -9,6 +9,7 @@ import { THREE, L, tex, camera, addCrispBlock, addInstancedBlocks, addCollider, 
 import * as T from '../core/textures.js';
 import { levelReward, recordTime, diffOf } from '../core/economy.js';
 import { toast } from '../core/terminal.js';
+import { hintMeshes } from '../core/hints.js';
 import { setPlayerPosition, releaseAll } from '../core/player.js';
 import * as SFX from '../core/audio.js';
 import { buzz } from '../core/haptics.js';
@@ -189,6 +190,7 @@ export function build() {
     S.scare = createJumpscare({ seed: 9494, variant: 'lab', head: S.head, eyes: false, scale: 1.7 });
     L.onTrigger = (i) => { if (renderer.xr.isPresenting && i === 1) toggleLamp(); };   // VR: spust prawej ręki (na komputerze: klawisz G)
     L.onKeyG = toggleLamp;
+    hintMeshes('lab:card', 'lab-card', () => S.cardMesh, 'Walk up to the access card to take it. It sets off the alarm!', 9);
     if (df.id !== 'normal') toast('Difficulty: ' + df.name + (df.checkpoints ? '' : ' (no checkpoints, a second Specimen after 2 cards)'), df.color);
 }
 

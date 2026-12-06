@@ -20,6 +20,7 @@ import * as N from './network.js';
 import * as SFX from './audio.js';
 import { HAUNT_STATE, petFear, hideSpot } from './hauntlogic.js';
 import { toast, GOLD } from './terminal.js';
+import { hintState } from './hints.js';
 
 let HUB = false, P = null, holdSpawn = false, vPress = false;
 onDesktopKey('KeyV', () => { vPress = true; });   // klawisz V: stworek z rąk na plecy, z pleców na ziemię
@@ -69,6 +70,8 @@ export function updatePet(dt, t, ctx) {
 }
 function updateMine(dt, t, ctx) {
     const p = P, b = p.bot, pl = ctx.pos;
+    if (p.carry === CARRY.NONE) hintState('pet', 'Squeeze the grip next to your pet to pick it up', 'Press E next to your pet to pick it up', 1);
+    else hintState('petcarry', 'Grip behind your back, or V: pet on your back. Grip again: put it down', 'V: pet on your back and down again. E: put it down', 2);
     const dx = pl.x - b.x, dz = pl.z - b.z, d = Math.hypot(dx, dz);
     if (carryStep(p, dt, t, ctx)) return;
     // stan z magazynu raz na 1,5 s: głód, humor, poziom (wzrost = nowy model i fajerwerki), imię

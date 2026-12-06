@@ -11,6 +11,7 @@ import { buildMannequin, addMonsterFace } from '../core/mannequin.js';
 import { swapModel } from '../core/glbmonster.js';
 import { levelReward, recordTime, diffOf } from '../core/economy.js';
 import { toast } from '../core/terminal.js';
+import { hintMeshes } from '../core/hints.js';
 import { setPlayerPosition, releaseAll } from '../core/player.js';
 import * as SFX from '../core/audio.js';
 import { buzz } from '../core/haptics.js';
@@ -164,6 +165,7 @@ export function build() {
     S.scare = createJumpscare({ seed: 9393, variant: 'grave' });
     L.onTrigger = (i) => { if (renderer.xr.isPresenting && i === 1) toggleLamp(); };   // VR: spust prawej ręki (na komputerze: klawisz G)
     L.onKeyG = toggleLamp;
+    hintMeshes('mine:cell', 'mine-cell', () => S.cellMesh, 'Walk up to the power cell to take it. It clanks loudly!', 9);
     if (df.id !== 'normal') toast('Difficulty: ' + df.name + (df.checkpoints ? '' : ' (no checkpoints, a shorter battery, a second Digger after 2 cells)'), df.color);
     addStoryProps({ seed: 202, count: 26, corpses: 2 });   // krew, ślady, napisy i ciała (core/levelkit.js)
 }

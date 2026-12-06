@@ -14,6 +14,7 @@ import { hands } from './player.js';
 import * as SFX from './audio.js';
 import * as A from './annexlayout.js';
 import * as C from './climblogic.js';
+import * as SL from './slidelogic.js';
 
 let G = null;
 const _w = new THREE.Vector3();
@@ -38,6 +39,17 @@ export function buildAnnex(flickers) {
     const root = L.root;
     G = { geos: [], mats: [], texs: [], clock: 0, st: C.newClimb(), force: null, redraw: 0, sig: '' };
     const geo = (g) => { G.geos.push(g); return g; }, mat = (m) => { G.mats.push(m); return m; };
+    {   // podpowiedzi przy atrakcjach aneksu (core/hints.js); NIE zdradzają sekretów (słowa planszy, melodia, kody), tylko mówią, co wolno zrobić
+        const zc = (id) => { const z = A.zoneById(id); return [(z.x0 + z.x1) / 2, (z.z0 + z.z1) / 2]; };
+        const add = (id, x, y, z, r, text) => L.hints.push({ id: 'annex:' + id, group: 'annex-' + id, x: x, y: y, z: z, r: r, pri: 3, vr: text, pc: text });
+        const ch = A.climbHolds()[0]; add('climb', ch[0], ch[1], ch[2], 6, 'Touch the green hold to start the timer, then climb to the bell');
+        add('ouija', A.OUIJA_AT.x, 1.0, A.OUIJA_AT.z, 4, 'Hold a hand over the letters to spell. The board may answer');
+        add('organ', A.ORGAN_AT.x, 1.3, A.ORGAN_AT.z, 4, 'Touch the glowing keys to play notes');
+        const zp = zc('zipline'); add('zip', zp[0], 3, zp[1], 8, 'Climb the holds, then touch the golden handle to ride the zipline');
+        add('slide', SL.LEVER[0], SL.LEVER[1], SL.LEVER[2], 4, 'Touch the lever to slide down');
+        const st = zc('statues'); add('statues', st[0], 1.2, st[1], 8, 'Step on the green mat to start. The statues creep when you look away');
+        const gl = zc('gallery'); add('gallery', gl[0], 1.4, gl[1] - 2, 7, 'Throw the balls at the ghosts: a 60 second round');
+    }
     // Światła aneksu i tunelu (te same dwa tryby co w lobby: subtle = żarówki)
     for (const f of A.LIGHTS.concat([[-1, 3.9, 17.5, 0xffa860, 7, 7]])) {
         const l = new THREE.PointLight(f[3], f[4], f[5], 2); l.position.set(f[0], f[1], f[2]); root.add(l);

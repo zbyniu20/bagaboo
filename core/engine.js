@@ -90,6 +90,7 @@ export const tex = {
 export const L = {
     root: new THREE.Group(),
     obstacles: [], trampolines: [], ropes: [], throwables: [], bodies: [], constraints: [], reserved: [],
+    hints: [],        // ręczne podpowiedzi interakcji poziomu { id, x, y, z | pos(), r, pri, group, vr, pc, when } (core/hints.js, czyszczone przy zmianie poziomu)
     portals: [],      // przejścia do innych poziomów { box3, target, spawn, onEnter }
     bakeList: [],     // bloki z addCrispBlock do wypalenia oświetlenia po zbudowaniu poziomu (core/lightbake.js): { mesh, w, h, d, uvMeters }
     hammerTargets: [],   // cele młotków ekipy poza graczami, np. manekin treningowy w lobby { chest: Vector3, r, hit(tool, headPos) }
@@ -104,7 +105,7 @@ scene.add(L.root);
 export function clearLevel() {
     for (const c of L.constraints) world.removeConstraint(c);
     for (const b of L.bodies) world.removeBody(b);
-    for (const k of ['obstacles', 'trampolines', 'ropes', 'throwables', 'bodies', 'constraints', 'reserved', 'portals', 'hammerTargets', 'bakeList']) L[k].length = 0;
+    for (const k of ['obstacles', 'trampolines', 'ropes', 'throwables', 'bodies', 'constraints', 'reserved', 'portals', 'hammerTargets', 'bakeList', 'hints']) L[k].length = 0;
     L.tramp = null; L.heldId = null; L.floorY = undefined;
     L.gen = (L.gen || 0) + 1;   // numer pokolenia poziomu: asynchroniczne dekoracje (rekwizyty, elementy architektury) sprawdzają go po wczytaniu pliku
     L.bounds = { minX: -14.6, maxX: 14.6, minZ: -14.6, maxZ: 14.6, maxY: 19.6 };
