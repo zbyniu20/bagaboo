@@ -8,6 +8,8 @@ import { track } from './economy.js';
 import { initPointers, clickPointer } from './terminal.js';
 import { sendObjectMove } from './network.js';
 import { buzz } from './haptics.js';
+import { handTap } from './audio.js';
+import { handMat, tapStrength } from './artlogic.js';
 import { MOD, BOOST_MULT, FLY_SPEED, PERSONAL, capMul } from './modstate.js';   // BagaBooModMenu: boost, fly, noclip i size (domyślnie wyłączone)
 import { SPEC } from './spectatelogic.js';
 import { TUT } from './tutoriallogic.js';
@@ -60,12 +62,14 @@ export function buildHands(look) {
 // W VR kamera jest śledzona fizycznie, więc to przesuwa całą platformę w dół; gracz siedzi, jeśli i fizycznie się ugnie, a jeśli stoi, to jego głowa i tak jest na tej wysokości względem fotela.
 export function seatBodyY(eyeY) { return eyeY - camera.position.y * MOD.size + radius + gorillaStanceOffset * MOD.size; }
 export function setPlayerPosition(x, y, z) {
-    playerBody.position.set(x, y, z); playerBody.velocity.set(0, 0, 0);
+    playerBody.position.set(x, y, z); playerBody.velocity.set(0, 0, 0); SAFE.ok = false; SAFE.stuck = 0;   // teleport (portal, odrodzenie): stare bezpieczne miejsce jest nieaktualne
     prevLocal[0].set(0, 0, 0); prevLocal[1].set(0, 0, 0);
 }
 
 const anchorVel = [null, null], anchorWall = [false, false], velHist = [];   // prędkości od "przyklejonych" dłoni i historia do wyrzutu
 let wasAnchored = false, lastDt = 1 / 72;
+// Wektory robocze lokomocji: nic nie jest alokowane w pętli klatki (mniej pauz GC, a w VR każda pauza to szarpnięcie rąk)
+const _cur = new THREE.Vector3(), _delta = new THREE.Vector3(), _avg = new THREE.Vector3(), _out = new THREE.Vector3(), _anch = [new THREE.Vector3(), new THREE.Vector3()], _act = [];
 let sliding = false, slideAir = 0, slideBuzz = 0, standRef = 0, dive = newDive();   // dive: rzut na brzuch w locie (core/divelogic.js)
 export function isSliding() { return sliding; }
 // Ślizg: start, gdy gracz jest na podłodze, szybki i nisko przykucnięty; koniec, gdy wstanie, zwolni albo spadnie
@@ -92,6 +96,21 @@ function updateSlide(p, v) {
         else if (simTime - slideBuzz > 0.15) { slideBuzz = simTime; buzz('both', 0.12 + Math.min(0.3, sp * 0.04), 60); }   // drżenie podłogi pod brzuchem
     }
     playerRig.userData.sliding = sliding;   // inni gracze widzą, że leżysz na brzuchu
+}
+// Odzyskiwanie po utknięciu: zapamiętujemy ostatnie bezpieczne miejsce (na ziemi, bez nakładania się na bryłę), a gdy wypychanie nie daje rady przez ok. 0,4 s, wracamy tam
+const SAFE = { x: 0, y: 0, z: 0, ok: false, gen: -1, t: 0, stuck: 0 };
+function recoverStep(p, v, unresolved) {
+    const dt = 1 / 90;
+    if (SAFE.gen !== L.gen) { SAFE.gen = L.gen; SAFE.ok = false; SAFE.stuck = 0; SAFE.t = 0; }
+    if (MOD.noclip || MOD.fly || SPEC.on || ropeConstraint) { SAFE.stuck = 0; return; }
+    if (unresolved) {
+        SAFE.stuck += dt;
+        if (SAFE.stuck > 0.4 && SAFE.ok) { p.set(SAFE.x, SAFE.y + 0.05, SAFE.z); v.set(0, 0, 0); SAFE.stuck = 0; buzz('both', 0.4, 60); }
+    } else {
+        SAFE.stuck = 0;
+        SAFE.t += dt;
+        if (grounded && SAFE.t > 0.5) { SAFE.t = 0; SAFE.x = p.x; SAFE.y = p.y; SAFE.z = p.z; SAFE.ok = true; }
+    }
 }
 let grounded = false, handPushing = false, stepped = false, simTime = 0, lastPushTime = -10, lastTrampTime = -10;
 let grabbed = null, grabbingIndex = -1, ropeConstraint = null, ropeHand = -1;
@@ -189,10 +208,12 @@ function pushOut(p, v) {
 world.addEventListener('postStep', () => {
     stepped = true;
     const p = playerBody.position, v = playerBody.velocity;
+    let unresolved = false;   // po trzech przebiegach wypychania nadal wewnątrz bryły (ściśnięcie między bryłami, bryła pojawiona na graczu)
     for (let pass = 0; pass < 3 && !MOD.noclip; pass++) {   // noclip: przechodzisz przez przeszkody
         let any = false;
         for (const o of L.obstacles) if (sphereVsBox(p.x, p.y, p.z, radius, o.box3)) { pushOut(p, v); any = true; }
         if (!any) break;
+        if (pass === 2) unresolved = true;
     }
     if (renderer.xr.isPresenting && !MOD.noclip) {
         const headY = camera.position.y * MOD.size - radius - gorillaStanceOffset * MOD.size;
@@ -200,6 +221,7 @@ world.addEventListener('postStep', () => {
     }
     grounded = false;
     for (const o of L.obstacles) if (sphereVsBox(p.x, p.y, p.z, radius + 0.03, o.box3) && hit.ny > 0.5) { grounded = true; break; }
+    recoverStep(p, v, unresolved);
     updateSlide(p, v);
     if (sliding) { const sp0 = Math.hypot(v.x, v.z), sp1 = slideSpeed(sp0, 1 / 90); if (sp0 > 1e-6) { const k = sp1 / sp0; v.x *= k; v.z *= k; } v.y = slideVy(v.y); }   // ślizg: tarcie o podłogę (core/divelogic.js) i brak wybicia w górę
     else if (grounded && !ropeConstraint && !external.move && !handPushing) {   // dłoń na powierzchni steruje ruchem sama, bez tarcia
@@ -234,23 +256,25 @@ function clampHand(controller, hand) {
     }
 }
 
+const tapMatNow = [undefined, undefined];   // materiał ostatnio dotkniętej przeszkody (pole `mat`) dla dźwięku dotyku
 // Zwraca true, gdy dłoń dotyka podłoża albo ściany
 function handleMovement(i, dt) {
     const controller = controllers[i], hand = i === 0 ? hands.L : hands.R, prev = prevLocal[i];
-    const current = controller.position.clone();
+    const current = _cur.copy(controller.position);
     const spd = prev.lengthSq() > 0 ? current.distanceTo(prev) / Math.max(dt, 1 / 120) : 0;   // prędkość dłoni względem ciała
     let touching = false;
     if (prev.lengthSq() > 0 && !ropeConstraint) {
-        const delta = new THREE.Vector3().subVectors(current, prev);
+        const delta = _delta.subVectors(current, prev);
         const hw = hand.position;
         let ground = false, wall = false, grip = 1;
+        tapMatNow[i] = undefined;
         if (hw.y <= 0.1) ground = true;   // podłoga: tylko gdy dłoń naprawdę jej dotyka (opuszczone ręce nie łapią podłogi)
         else {
             // Najlepszy chwyt spośród dotykanych powierzchni (śliskie ściany mają grip < 1)
             let best = null, bestGrip = -1;
             for (const o of L.obstacles) if (o.box3.distanceToPoint(hw) <= 0.3) { const g = o.grip === undefined ? 1 : o.grip; if (g > bestGrip) { best = o; bestGrip = g; } }
             // Górna ścianka przeszkody (podłoga, półka, kamień) to podłoże; bok i spód to ściana
-            if (best) { if (hw.y >= best.box3.max.y - 0.06) { if (hw.y - best.box3.max.y <= 0.12) ground = true; } else wall = true; grip = bestGrip; }
+            if (best) { if (hw.y >= best.box3.max.y - 0.06) { if (hw.y - best.box3.max.y <= 0.12) ground = true; } else wall = true; grip = bestGrip; tapMatNow[i] = best.mat; }
         }
         for (const t of L.trampolines) {
             if (t.box3.distanceToPoint(hw) <= 0.25) {
@@ -268,7 +292,7 @@ function handleMovement(i, dt) {
             const cap = 0.32 * MOD.size; if (dw.length() > cap) dw.normalize().multiplyScalar(cap);   // ochrona przed skokiem śledzenia
             // Dłoń "przyklejona" do powierzchni: ciało porusza się przeciwnie do ruchu dłoni (śliska powierzchnia oddaje mniej)
             const k = grip * (L.moveScale || 1) * (MOD.boost ? BOOST_MULT : 1) * PERSONAL.speed;   // PERSONAL.speed: 2 dla ultimate admina (limity prędkości rosną razem z nim przez capMul)
-            anchorVel[i] = new THREE.Vector3(-dw.x, -dw.y, -dw.z).multiplyScalar(k / Math.max(dt, 1 / 120));
+            anchorVel[i] = _anch[i].set(-dw.x, -dw.y, -dw.z).multiplyScalar(k / Math.max(dt, 1 / 120));
             if (ground && grounded && anchorVel[i].y < 0) anchorVel[i].y = 0;   // dłoń na podłodze nie wciska ciała w podłogę
             if (wall && grip < 1) anchorVel[i].y -= (1 - grip) * SLIDE_SPEED;   // zjeżdżanie po śliskiej ścianie
             anchorWall[i] = wall;
@@ -278,6 +302,7 @@ function handleMovement(i, dt) {
         if (!touching) anchorVel[i] = null;
     }
     // Wibracja przy dotknięciu powierzchni: mocniejsza przy mocniejszym uderzeniu
+    if (touching && !wasTouch[i]) handTap(handMat(tapMatNow[i], L.levelId), tapStrength(Math.max(spd, lastSpd[i])), hand.position);
     if (touching && !wasTouch[i]) buzz(i, 0.12 + Math.min(0.6, Math.max(spd, lastSpd[i]) * 0.15), 30);
     // Hałas rąk dla poziomów, które go słuchają (L.onNoise): uderzenie przy dotknięciu i mocne szuranie
     if (L.onNoise) {
@@ -298,28 +323,28 @@ function handTarget(rig, i, touching) {
 // Dłoń na powierzchni ustala prędkość ciała; po oderwaniu wszystkich dłoni gracz leci z prędkością ostatnich ruchów
 function applyAnchors() {
     if (ropeConstraint) { velHist.length = 0; wasAnchored = false; return; }
-    const a = anchorVel.filter(v => v);
+    const a = _act; a.length = 0; for (let i = 0; i < 2; i++) if (anchorVel[i]) a.push(anchorVel[i]);
     const v = playerBody.velocity;
     if (a.length && sliding) {   // w ślizgu dłonie tylko dokładają prędkość (wiosłowanie), nie zatrzymują ciała
-        const avg = new THREE.Vector3(); a.forEach(x => avg.add(x)); avg.multiplyScalar(1 / a.length);
+        const avg = _avg.set(0, 0, 0); for (let i = 0; i < a.length; i++) avg.add(a[i]); avg.multiplyScalar(1 / a.length);
         v.x += avg.x * SLIDE_PADDLE * lastDt * 10; v.z += avg.z * SLIDE_PADDLE * lastDt * 10;
         velHist.length = 0; wasAnchored = false;
         return;
     }
     if (a.length) {
-        const avg = new THREE.Vector3(); a.forEach(x => avg.add(x)); avg.multiplyScalar(1 / a.length);
+        const avg = _avg.set(0, 0, 0); for (let i = 0; i < a.length; i++) avg.add(a[i]); avg.multiplyScalar(1 / a.length);
         // Ściana i bok przeszkody trzymają słabiej niż podłoga: ruch ręki działa, ale ciało nie "przykleja się" i lekko zsuwa
-        const onWall = anchorVel.every((x, i) => !x || anchorWall[i]);
+        const onWall = (!anchorVel[0] || anchorWall[0]) && (!anchorVel[1] || anchorWall[1]);
         if (onWall) {
             const k = 1 - Math.exp(-WALL_HOLD_RATE * lastDt);   // płynne przejęcie ruchu ręki, niezależne od liczby klatek
             v.set(v.x + (avg.x - v.x) * k, v.y + (avg.y - WALL_SLIP - v.y) * k, v.z + (avg.z - v.z) * k);
             avg.set(v.x, v.y, v.z);
         } else v.set(avg.x, avg.y, avg.z);
-        velHist.push(avg.clone()); if (velHist.length > VEL_HISTORY) velHist.shift();
+        { const hv = velHist.length >= VEL_HISTORY ? velHist.shift() : new THREE.Vector3(); velHist.push(hv.copy(avg)); }   // pełna historia zużywa najstarszy wektor ponownie
         wasAnchored = true;
     } else if (wasAnchored) {
         // Wyrzut: średnia z ostatnich klatek razy mnożnik, z limitem prędkości
-        const out = new THREE.Vector3(); velHist.forEach(x => out.add(x)); if (velHist.length) out.multiplyScalar(JUMP_MULT / velHist.length);
+        const out = _out.set(0, 0, 0); for (let i = 0; i < velHist.length; i++) out.add(velHist[i]); if (velHist.length) out.multiplyScalar(JUMP_MULT / velHist.length);
         const sp = out.length(), maxJ = MAX_JUMP_SPEED * (L.moveScale || 1) * capMul();
         if (sp > MIN_JUMP_SPEED) { if (sp > maxJ) out.multiplyScalar(maxJ / sp); v.set(out.x, out.y, out.z); }
         velHist.length = 0; wasAnchored = false;

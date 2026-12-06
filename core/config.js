@@ -7,7 +7,7 @@ import { SETTINGS } from './settings.js';
 const QUALITY = {
     low: { lights: 5, muralRes: 1024, surfaceRes: 1024, shadowMap: 1024, mannequins: 6, dust: 250, chains: 10, leaves: 200, papers: 20, rubble: 100, shards: 30, xrScale: 0.9, foveation: 0.6, mirror: 384 },
     medium: { lights: 8, muralRes: 1024, surfaceRes: 1024, shadowMap: 2048, mannequins: 8, dust: 400, chains: 12, leaves: 320, papers: 30, rubble: 160, shards: 50, xrScale: 1.0, foveation: 0.45, mirror: 512 },
-    high: { lights: 12, muralRes: 2048, surfaceRes: 2048, shadowMap: 4096, mannequins: 10, dust: 600, chains: 16, leaves: 450, papers: 40, rubble: 220, shards: 70, xrScale: 1.15, foveation: 0.3, mirror: 640 }
+    high: { lights: 12, muralRes: 2048, surfaceRes: 2048, shadowMap: 4096, mannequins: 10, dust: 600, chains: 16, leaves: 450, papers: 40, rubble: 220, shards: 70, xrScale: 1.15, foveation: 0.5, mirror: 640 }
 };
 // muralRes: murale, surfaceRes: ściany i podłoga, shadowMap: cienie słońca, xrScale: ostrość w goglach,
 // foveation: rozmycie brzegów obrazu (więcej = szybciej), mirror: rozdzielczość lustra

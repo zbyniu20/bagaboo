@@ -30,7 +30,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = LP.exposure;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.0));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;   // tańszy filtr cieni niż PCFSoft: na Quest różnica jest ledwo widoczna, a koszt wyraźny
 document.body.appendChild(renderer.domElement);
 window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
