@@ -49,7 +49,7 @@ ok('touching a neon tag pays 25 Bagabucks exactly once and counts it', tag.a ===
 // ----- lakiernia: stoisz 2 s w kabinie, płacisz 100, ciepło spada do zera -----
 const spray = await ev(async () => {
     const G = await import('./levels/scarygta.js'), E = await import('./core/economy.js'), P = await import('./core/player.js'), X = await import('./core/gtaextras.js'), w = (ms) => new Promise(r => setTimeout(r, ms));
-    const S = G.testState(); S.sim.reset(); E.SAVE.wallet = Math.max(E.SAVE.wallet, 500); const b = X.SPRAY.SPOTS[0]; P.setPlayerPosition(b.x, 1.1, b.z);
+    const S = G.testState(); S.sim.reset(); S.search = {}; E.SAVE.wallet = Math.max(E.SAVE.wallet, 500); const b = X.SPRAY.SPOTS[0]; P.setPlayerPosition(b.x, 1.1, b.z);
     G.debugHeat(60); S.sim.heats.me.seenT = 99; const w0 = E.SAVE.wallet, s0 = S.sim.starsOf('me');
     for (let i = 0; i < 400 && S.sim.starsOf('me') > 0; i++) { P.setPlayerPosition(b.x, 1.1, b.z); S.sim.heats.me.seenT = 99; await w(100); }
     return { s0, s1: S.sim.starsOf('me'), paid: w0 - E.SAVE.wallet, done: G.debugGta().sprayDone };

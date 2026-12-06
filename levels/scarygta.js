@@ -77,6 +77,7 @@ import * as MN from '../core/gtamonsters.js';
 import * as BT from '../core/gtabounty.js';
 import * as SR from '../core/gtasearch.js';
 import * as FU from '../core/gtafuel.js';
+import * as OF from '../core/gtaoutfit.js';
 import * as HP from '../core/gtaheistplan.js';
 import { createPlanMarks } from '../core/gtaheistplanfx.js';
 import { createGtaMonsters } from '../core/gtamonsterfx.js';
@@ -232,7 +233,7 @@ export function build() {
         stars: () => S.sim.starsOf('me'), seenT: () => S.sim.heatOf('me').seenT,
         clearHeat: () => { if (isAuth()) S.sim.heats.me = { v: 0, seenT: 99 }; else send({ k: 'ev', kind: 'spray' }); },
         addHeat: (v) => { if (isAuth()) S.sim.addHeat('me', v); else send({ k: 'ev', kind: 'alarm' }); },
-        setSight: (m) => { if (isAuth()) S.sim.sightMul.me = m; else { if (m < 1 && !S.disSent) send({ k: 'ev', kind: 'dis' }); S.disSent = m < 1; } },
+        setSight: (m) => { if (isAuth()) S.sim.sightMul.me = OF.sightOf(m, S.out.left); else { if (m < 1 && !S.disSent) send({ k: 'ev', kind: 'dis' }); S.disSent = m < 1; } },
         setPower: (on) => { if (on !== S.powerOn) { S.powerOn = on; applyLights(); if (isAuth()) powerZone(on ? 45 : 0); else if (on) send({ k: 'ev', kind: 'power' }); } },
         vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], mission: () => S.mis ? missionPhone() : null, deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
         stations: () => S.buildings.filter(b => b.name === 'gas').map(b => ({ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 })),
@@ -250,6 +251,7 @@ export function build() {
         const hv = new THREE.Vector3(), near = (list, r) => { camera.getWorldPosition(hv); let b = null, bd = r * r; for (const q of list) { const d = (q.x - hv.x) ** 2 + (q.z - hv.z) ** 2; if (d < bd) { bd = d; b = q; } } return b; };
         L.hints.push({ dyn: () => { if (!S || !S.bags) return null; const b = near(S.bags.filter(q => !q.got && !q.holder), 9); return b ? { id: 'gta:bag', group: 'gta-bag', x: b.x, y: b.y + 0.5, z: b.z, r: 9, pri: 3, vr: 'Touch the bag to grab it, then run to the EXIT door on the pier', pc: 'Touch the bag to grab it, then run to the EXIT door on the pier' } : null; } });
         L.hints.push({ dyn: () => { if (!S || !S.plan || S.gm.phase !== 'run') return null; camera.getWorldPosition(_p); const m = HP.markers(S.plan).map(q => Object.assign({ d: Math.hypot(q.x - _p.x, q.z - _p.z) }, q)).sort((a, b) => a.d - b.d)[0]; if (!m) return null; const t = m.role ? HP.DESC[m.role] : (m.kind === 'vault' ? 'Everyone stand here until the vault opens' : 'Everyone gather here'); return { id: 'gta:crew-task', group: 'crew-task', x: m.x, y: 1.2, z: m.z, r: 14, pri: 4, vr: t, pc: t, view: false, fatigue: 1e9 }; } });
+        L.hints.push({ dyn: () => { if (!S || !S.shops) return null; camera.getWorldPosition(_p); const b = OF.nearShop(S.shops, _p.x, _p.z, 1); const t = 'Stand still in the shop for ' + OF.OUTFIT.HOLD + ' s to change clothes (' + OF.OUTFIT.COST + ' Bucks): cops see you less'; return b ? { id: 'gta:outfit', group: 'gta-outfit', x: b.x, y: 1.2, z: b.z, r: OF.OUTFIT.R + 1, pri: 2, vr: t, pc: t, view: false } : null; } });
         L.hints.push({ dyn: () => { if (!S || !S.shotSpots) return null; const b = near(S.shotSpots, 7); return b ? { id: 'gta:shotgun', group: 'gta-shotgun', x: b.x, y: 0.5, z: b.z, r: 7, pri: 3, vr: 'Touch the crate to take a shotgun (once a minute)', pc: 'Touch the crate to take a shotgun (once a minute)' } : null; } });
     }
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
@@ -257,7 +259,7 @@ export function build() {
     S.stunts = createGtaStunts({ buildings: S.buildings }); S.mystery = createGtaMystery({ buildings: S.buildings, api: secApi }); S.enc = createGtaEncounters({ api: secApi });
     S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles } });
     decayGangRep(GA.REP.DECAY); S.gangT = { gang: GA.NEUTRAL, t: 0, state: '', said: '', repT: 0, repSent: '' }; S.repOf = {}; S.homeOf = {}; S.homeSnap = []; S.homeSent = { t: 0, key: '' }; S.gangs = createGtaGangs({ api: { hurt: gangHurt, shot: (x, z) => { camera.getWorldPosition(_p); if (Math.hypot(_p.x - x, _p.z - z) < 45) SFX.shot(); } } });   // gangi: wrogość maleje raz na wejście do poziomu
-    S.fuel = {}; S.refill = FU.newRefill(); S.fuelLow = {}; S.search = {}; S.scSnap = {}; S.scMine = false; S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0, h: BT.newHunter(), hTarget: null }; S.plan = null; S.planFx = createPlanMarks(); S.bty = BT.newBounty(); S.btyLedger = {}; S.hnav = { t: -9, x: 0, z: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
+    S.out = OF.newOutfit(); S.outUntil = {}; S.outCd = {}; S.shops = OF.shopsOf(S.buildings); S.fuel = {}; S.refill = FU.newRefill(); S.fuelLow = {}; S.search = {}; S.searchPos = {}; S.scSnap = {}; S.scMine = false; S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0, h: BT.newHunter(), hTarget: null }; S.plan = null; S.planFx = createPlanMarks(); S.bty = BT.newBounty(); S.btyLedger = {}; S.hnav = { t: -9, x: 0, z: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
     S.bb = createGtaBillboards({ buildings: S.buildings, api: { night: () => S.nightPh } });
     S.fdLast = {}; S.fdBad = {}; S.fdSeen = 0; S.fdIgnoreUntil = 0; S.peakStars = 0; S.track = {}; S.bustUntil = {}; S.rideUntil = {}; S.shoutAt = {}; S.netT = 0; S.lastHostMsg = 0; S.snap = null; S.sent = []; S.takeCd = {}; S.rideT = 0; S.gotPrev = 0;
     N.onLevelMsg(onNet);
@@ -419,6 +421,7 @@ function drawHud(p) {
     x.font = 'bold 28px "Courier New", monospace'; const dmgP = DL.damagePct(gs.hp); x.fillStyle = DL.damageColor(dmgP); x.fillText('DAMAGE ' + dmgP + '%' + (dmgP >= 100 ? ' DEAD' : ''), 30, 270);
     x.fillStyle = ready ? '#ffd27a' : '#ff9a3a'; { const wpn = GU.weaponOf(gs); x.fillText(ready ? (wpn.id !== 'pistol' ? wpn.id.toUpperCase() + ' ' + (gs.reloadAt >= 0 ? Math.min(wpn.mag, gs.shells) : gs.ammo) + '/' + wpn.mag + ' (' + gs.shells + ')' : 'AMMO ' + (gs.reloadAt >= 0 ? GU.GUN.MAG : gs.ammo) + '/' + GU.GUN.MAG) : 'RELOADING', 330, 270); }
     x.font = 'bold 24px "Courier New", monospace'; x.fillStyle = '#9aff60'; x.fillText(AM.money(getBucks()) + ' BUCKS' + (gs.gren > 0 ? '   GRENADES ' + gs.gren : ''), 560, 232);
+    if (S.out.left > 0) { x.font = 'bold 20px "Courier New", monospace'; x.fillStyle = '#9ad0ff'; x.fillText('NEW LOOK ' + Math.ceil(S.out.left) + ' s', 560, 256); }
     { const dc = S.vehs && S.vehs.driveCar && S.vehs.driveCar(); if (dc) { const ft = FU.fuelText(S.fuel[dc.id]); x.font = 'bold 22px "Courier New", monospace'; x.fillStyle = ft.color; x.fillText(ft.text, 560, 208); } }
     { const sc = mySearch(); if (S.scMine && !sc && !isAuth() && S.sim.starsOf('me') === 0) toast('You lost them. The search is over.', '#7fff90'); S.scMine = !!sc;
       if (sc && S.busted < 0) { const out = SR.outLeft(sc, p.x, p.z); x.font = 'bold 22px "Courier New", monospace'; x.fillStyle = out >= 0 ? '#7fff90' : '#ffb030'; x.fillText(out >= 0 ? 'OUT OF THE AREA: stay unseen ' + Math.ceil(out) + ' s' : 'SEARCH AREA: leave it (' + Math.round(SR.edgeDist(sc, p.x, p.z)) + ' m)', 560, 184); } }
@@ -464,6 +467,7 @@ export function update(dt, t, ctx) {
     // hałas gracza: krzyk do mikrofonu (co najwyżej co 3 s), bieg przy policji
     S.micCd -= dt; const ml = SFX.micLevel ? SFX.micLevel() : 0;
     if (ml > 0.25 && S.micCd <= 0 && !S.hidden) { S.micCd = 3; if (isAuth()) { S.sim.addEvent('shout', p.x, p.z); S.sim.addHeat('me', WL.eventHeat('shout')); } else send({ k: 'ev', kind: 'shout' }); }
+    outfitTick(dt, p, speed);
     netStep(dt, p, speed);
     punchTick(dt); grenTick(dt); if (!renderer.xr.isPresenting && driveKeys().grenade && !S.gKey) throwGrenade(); S.gKey = !!driveKeys().grenade; S.vehs.update(dt, S.fleet); S.rbfx.sync(S.blocks.nodes); S.cmark.update();
     S.heliV.update(S.heli, dt);
@@ -657,6 +661,7 @@ function searchTick(dt, players) {
     let lostAny = false;
     for (const p of players) {
         if (p.busted) { S.search[p.id] = SR.newSearch(); continue; }
+        const lp = S.searchPos[p.id]; S.searchPos[p.id] = { x: p.x, z: p.z }; if (lp && Math.hypot(p.x - lp.x, p.z - lp.z) > 60) S.search[p.id] = SR.newSearch();   // teleport albo odrodzenie (skok o ponad 60 m w klatce): stary okrąg nie ma już sensu
         const r = SR.searchStep(S.search[p.id] || SR.newSearch(), dt, { stars: S.sim.starsOf(p.id), seen: S.sim.heatOf(p.id).seenT < 0.25, x: p.x, z: p.z });
         S.search[p.id] = r.s;
         if (r.lost) { S.sim.heats[p.id] = WL.newHeat(); lostAny = true; if (p.id === 'me') toast('You lost them. The search is over.', '#7fff90'); }
@@ -679,6 +684,19 @@ function fuelTick(dt) {
     S.fuelLow[dc.id] = lvl;
     if (st && f < FU.FUEL.MAX - FU.FUEL.MIN_BUY) hintState('fuel', 'Stop beside the pumps for ' + FU.FUEL.REFILL_T + ' s to refuel (' + FU.FUEL.COST + ' Bucks per %)', 'Stop beside the pumps for ' + FU.FUEL.REFILL_T + ' s to refuel (' + FU.FUEL.COST + ' Bucks per %)', 2);
     else if (FU.isLow(f)) hintState('fuel', 'Low fuel: stop at a gas station (F on the phone)', 'Low fuel: stop at a gas station (F on the phone)', 1);
+}
+// Sklep z ubraniami (core/gtaoutfit.js): 3 s bezruchu w sklepie, 300 Bucks GTA, 120 s słabszego wzroku policji i (gdy nikt cię nie widzi) jedna gwiazdka mniej. Efekt rozgrywki, nie zmiana wyglądu w profilu.
+function outfitTick(dt, p, speed) {
+    const shop = OF.nearShop(S.shops, p.x, p.z), h = S.sim.heatOf('me');
+    const r = OF.outfitStep(S.out, dt, { near: !!shop, y: p.y, speed: riderOf('me') ? 9 : speed, seenT: h.seenT, stars: S.sim.starsOf('me'), bucks: getBucks(), busted: S.busted >= 0 });
+    S.out = r.st;
+    if (r.event === 'seen') toast('Not now: someone is watching you.', '#ffb030');
+    else if (r.event === 'broke') toast('A new look costs ' + OF.OUTFIT.COST + ' Bucks.', '#ff9a4a');
+    else if (r.event === 'buy') {
+        if (!spendBucks(r.cost)) { S.out.left = 0; S.out.cd = 0; return; }
+        toast('New look! Cops see you less for ' + OF.OUTFIT.FOR + ' s' + (r.dropStar ? ' and one star is gone.' : '.'), '#9ad0ff'); buzz('both', 0.3, 90);
+        if (isAuth()) { S.outUntil.me = S.clock + OF.OUTFIT.FOR; if (r.dropStar) S.sim.heats.me = OF.dropStar(S.sim.heatOf('me')); } else send({ k: 'ev', kind: 'outfit' });
+    }
 }
 function bountyCop(id) { if (S.mode !== 'coop') S.bty = BT.addBounty(S.bty, id, BT.BOUNTY.KILL_COP); }
 // Zabicie gracza z nagrodą: host wie, kto kogo zabił, a wypłata jest LOKALNA u zabójcy (jak nagroda za bossa); wołane przed zerowaniem nagrody ofiary
@@ -1118,7 +1136,7 @@ function netStep(dt, p, speed) {
         const players = [{ id: 'me', riding: riderOf('me'), x: p.x, y: p.y, z: p.z, speed: riderOf('me') ? 0 : speed, busted: S.busted >= 0 || roleOf('me') === 'cop', carrying: S.got }];
         const ids = new Set(['me']);
         for (const g of guests) {
-            S.sim.sightMul[g.id] = (S.disUntil[g.id] || 0) > S.clock ? X.DISGUISE.SIGHT : 1;
+            S.sim.sightMul[g.id] = OF.sightOf((S.disUntil[g.id] || 0) > S.clock ? X.DISGUISE.SIGHT : 1, (S.outUntil[g.id] || 0) - S.clock);
             ids.add(g.id); const tr = S.track[g.id] || (S.track[g.id] = GN.newTrack()), sp = GN.trackStep(tr, g.head.x, g.head.z, S.clock);
             players.push({ id: g.id, riding: riderOf(g.id), x: g.head.x, y: GN.bodyY(g.head.y), z: g.head.z, speed: (S.rideUntil[g.id] || 0) > S.clock || riderOf(g.id) ? 0 : sp, busted: (S.bustUntil[g.id] || 0) > S.clock || roleOf(g.id) === 'cop', carrying: S.bags.filter(q => q.holder === g.id).length });
         }
@@ -1297,6 +1315,7 @@ export const debugStream = () => S && S.stream ? Object.assign(S.stream.stats(),
 export const debugStreamFlush = (x, z, tight) => S && S.stream ? S.stream.flush({ x: x, z: z }, tight ? { FREE_R: STREAM.BUILD_R } : null) : 0;   // test: zbuduj od razu wszystko w promieniu budowy od (x, z) i zwolnij daleko
 export const debugCity = () => S ? { chunks: S.chunks.length, loaded: S.stream ? S.stream.count() : S.chunks.length, visible: S.chunks.filter(c => c.g && c.g.visible).length, bags: S.bags.length, got: S.got, moveScale: L.moveScale, cars: S.carCount, buildings: S.buildings.length } : null;
 export const debugFuel = (v) => { if (!S) return null; const dc = S.vehs && S.vehs.driveCar && S.vehs.driveCar(); if (dc && v !== undefined) S.fuel[dc.id] = v; return { car: dc ? dc.id : null, fuel: dc ? S.fuel[dc.id] : null, mul: dc ? FU.fuelMul(S.fuel[dc.id]) : null, refill: S.refill.t, bucks: getBucks() }; };
+export const debugOutfit = (patch) => { if (!S) return null; if (patch) S.out = Object.assign({}, S.out, patch); return { out: Object.assign({}, S.out), shops: S.shops.length, sight: S.sim.sightMul.me, bucks: getBucks(), stars: S.sim.starsOf('me'), until: Object.assign({}, S.outUntil) }; };
 export const debugSearch = () => { if (!S) return null; const o = mySearch(); return { mine: o ? { x: +o.x.toFixed(1), z: +o.z.toFixed(1), r: +SR.radiusNow(o).toFixed(1), out: +o.out.toFixed(2) } : null, stars: S.sim.starsOf('me'), heat: +S.sim.heatOf('me').v.toFixed(1), seenT: +S.sim.heatOf('me').seenT.toFixed(1) }; };
 export const debugSim = () => S ? { stars: S.sim.starsOf('me'), heat: S.sim.heatOf('me').v, cops: S.sim.activeCops().length, modes: S.sim.activeCops().map(c => c.st.mode), busted: S.busted, busts: S.busts, hidden: S.hidden, got: S.got, gators: S.sim.gators.length, rails: S.sim.rails.map(r => r.st.ph), events: S.sim.events.length } : null;
 export function debugBustAs(reason) { if (S) bust({ id: 'me', reason: reason, x: 0, z: 0, yaw: 0 }); }   // test: śmierć albo areszt z podanym powodem
@@ -1415,6 +1434,7 @@ function hostExtra(g, kind, rq) {
     if (kind === 'spray' && near(X.SPRAY.SPOTS, X.SPRAY.R + 3) && (S.sprayAt[id] || 0) <= S.clock) { S.sprayAt[id] = S.clock + 60; S.sim.heats[id] = { v: 0, seenT: 99 }; }
     else if (kind === 'alarm' && bank.some(bk => near([{ x: (bk.x0 + bk.x1) / 2, z: (bk.z0 + bk.z1) / 2 }], 20)) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT); }
     else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const all = S.heists ? HS.heistList(S.heists.spots()) : [], pick = rq.id ? all.filter(q => q.id === rq.id) : all, hb = pick.find(q => near([HS.centerOf(q.b)], HS.HEIST.ALARM_R)); if (hb) { const hc = HS.centerOf(hb.b); S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.payoutOf(hb.id).heat); S.sim.addEvent('alarm', hc.x, hc.z); } }   // napad: id z żądania sprawdzone przez cleanRequest, odległość 20 m z widoku hosta
+    else if (kind === 'outfit' && OF.hostAccepts({ shop: OF.nearShop(S.shops, g.head.x, g.head.z, 3), cdUntil: S.outCd[id] || 0, now: S.clock, stars: S.sim.starsOf(id), seenT: S.sim.heatOf(id).seenT })) { S.outCd[id] = S.clock + OF.OUTFIT.CD - 3; S.outUntil[id] = S.clock + OF.OUTFIT.FOR; if (S.sim.starsOf(id) > 0) S.sim.heats[id] = OF.dropStar(S.sim.heatOf(id)); }
     else if (kind === 'dis' && near(C.SAFEHOUSES, X.DISGUISE.R + 3)) { S.disUntil[id] = S.clock + X.DISGUISE.FOR; }
     else if (kind === 'power' && near([ps], 4) && S.powerLeft <= 0 && S.powerCd <= S.clock) { S.powerCd = S.clock + X.POWER.COOLDOWN + X.POWER.DARK_FOR; powerZone(X.POWER.DARK_FOR); S.powerOn = true; applyLights(); }
 }
