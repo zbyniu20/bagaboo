@@ -9,6 +9,7 @@
 // Testy: tests/logic.mjs (blok "jazda"), w przeglądarce tests/drive.mjs.
 // ==========================================
 import { RIDE, kindOf, FREE_CARS } from './vehiclelogic.js';
+import * as GR from './gtagrip.js';
 // Limity JAZDY SWOBODNEJ skradzionym autem (kierowca steruje sam, więc to inne limity niż w scenariuszowych przejazdach po szynach, RIDE, gdzie pasażer stoi na pace): prędkość 10 m/s, przyspieszenie 3,5, hamowanie 5, przyspieszenie boczne 4,5 m/s^2.
 // Szybciej i zwrotniej niż wcześniej (7 / 2 / 3 / 2), bo auto było ociężałe; nie sprawdzano komfortu w VR przy tych liczbach. Żadne auto z SPECS nie przekracza tych limitów (test).
 export const CAR = { VMAX: 10, REV_MAX: 3.5, ACC: 3.5, BRAKE: 5, ALAT: 4.5 };
@@ -128,8 +129,8 @@ function clearAhead(c, dir, look, boxes, blockers, q) {
 }
 // Krok jazdy: car (stan), inp (wejście), dt, world { boxes: [{x0,x1,z0,z1}], bounds: {x0,x1,z0,z1}, blockers: [{x,z,r}] }; zwraca { car, impact (m/s uderzenia), a (przyspieszenie wzdłuż), lat (przyspieszenie boczne) }
 export function driveStep(car, inp, dt, world, spec) {
-    const q = spec || DRIVE;
-    const w0 = world || {}, i = cleanInput(inp), d = fin(dt) ? clamp(dt, 0, q.MAX_DT) : 0, c = { x: car.x, z: car.z, yaw: car.yaw, v: car.v, steer: car.steer };
+    const w0 = world || {}, q = GR.wetSpec(spec || DRIVE, w0.grip);   // mokra jezdnia (core/gtagrip.js): niższe ALAT, BRAKE i ACC; sucho = ta sama specyfikacja
+    const i = cleanInput(inp), d = fin(dt) ? clamp(dt, 0, q.MAX_DT) : 0, c = { x: car.x, z: car.z, yaw: car.yaw, v: car.v, steer: car.steer };
     // bryły i blokady tylko z okolicy auta (przewidywanie przeszkody patrzy najwyżej 16 m przed siebie): tanio także przy kilkuset bryłach w mieście
     const NEAR = 26, near = (b) => b.x1 > c.x - NEAR && b.x0 < c.x + NEAR && b.z1 > c.z - NEAR && b.z0 < c.z + NEAR, w = { bounds: w0.bounds, boxes: (w0.boxes || []).filter(near), blockers: (w0.blockers || []).filter(b => Math.abs(b.x - c.x) < NEAR && Math.abs(b.z - c.z) < NEAR) };
     // skręt: zadany skręt jest ograniczony prędkością (steerLimit), narasta z ograniczoną szybkością (wraca szybciej, gdy gałka puszczona)

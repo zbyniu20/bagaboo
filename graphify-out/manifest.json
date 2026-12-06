@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796582100.0047839,
-    "seen": 1796582148.9780815,
-    "ast_hash": "1c568d95fd898e81b566274da2f3794f",
+    "mtime": 1796597248.13919,
+    "seen": 1796597270.1946993,
+    "ast_hash": "299a7bae5c4cbf93e56b35d66c06f3f0",
     "semantic_hash": ""
   },
   "README.md": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1796560502.9713855,
-    "seen": 1796562504.555557,
-    "ast_hash": "8e9053436fa30c09d434be944948839b",
+    "mtime": 1796596960.1166754,
+    "seen": 1796597270.1947143,
+    "ast_hash": "0d772963156999163fa86f75857c3112",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1796580799.9847374,
-    "seen": 1796582148.9778109,
-    "ast_hash": "7cb8567ffa50b4c09659995cde5e377e",
+    "mtime": 1796596962.871173,
+    "seen": 1796597270.1943302,
+    "ast_hash": "217db2e8679e7b4f51a264806a05c483",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10038,9 +10038,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1796560502.9744523,
-    "seen": 1796562504.5553026,
-    "ast_hash": "abb45af30021dfa9fb852836981418d0",
+    "mtime": 1796596960.1191728,
+    "seen": 1796597270.1944234,
+    "ast_hash": "5a707bc491b0ea46b414dd28e869992b",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10806,9 +10806,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1796582100.0047839,
-    "seen": 1796582148.977699,
-    "ast_hash": "26342186f7c5cde60aa907e32fcfba1a",
+    "mtime": 1796597010.5443478,
+    "seen": 1796597270.194201,
+    "ast_hash": "ce9b81daea84eee244527ee7e41afa99",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10818,9 +10818,9 @@
     "semantic_hash": ""
   },
   "tests/citybudget.mjs": {
-    "mtime": 1796559362.7840269,
-    "seen": 1796560022.6502366,
-    "ast_hash": "1313464a8b11be28d3eb522f67df3d50",
+    "mtime": 1796596960.1166754,
+    "seen": 1796597270.194237,
+    "ast_hash": "56c8262de00e5d6ff3c579043815c82c",
     "semantic_hash": ""
   },
   "core/cityai.js": {
@@ -10980,9 +10980,9 @@
     "semantic_hash": ""
   },
   "core/vehicles.js": {
-    "mtime": 1796560218.8553777,
-    "seen": 1796560424.9155679,
-    "ast_hash": "12a540ce8f0a484de1fb2bb20855fda8",
+    "mtime": 1796596960.1166754,
+    "seen": 1796597270.194137,
+    "ast_hash": "d5095c2eb4a94209855d765606132db3",
     "semantic_hash": ""
   },
   "tests/vehicles.mjs": {
@@ -11076,9 +11076,9 @@
     "semantic_hash": ""
   },
   "core/gtacrowdfx.js": {
-    "mtime": 1796559362.7262676,
-    "seen": 1796560022.6498365,
-    "ast_hash": "3e5f35f2cf44ac728c1d2909b5485db3",
+    "mtime": 1796596960.1166754,
+    "seen": 1796597270.1938562,
+    "ast_hash": "fdd5467cb413a72433bc20f01fc36691",
     "semantic_hash": ""
   },
   "core/gtadj.js": {
@@ -11196,9 +11196,9 @@
     "semantic_hash": ""
   },
   "core/drivelogic.js": {
-    "mtime": 1796559362.7262676,
-    "seen": 1796560022.6497493,
-    "ast_hash": "a3866460f7adff30de79e15a4c62e116",
+    "mtime": 1796596960.1166754,
+    "seen": 1796597270.193792,
+    "ast_hash": "dd4db2f5de9a041a3577448e3ac09a84",
     "semantic_hash": ""
   },
   "tests/drive.mjs": {
@@ -12156,9 +12156,21 @@
     "semantic_hash": ""
   },
   "tests/gtaupdate.mjs": {
-    "mtime": 1796578476.0089774,
-    "seen": 1796578600.995499,
-    "ast_hash": "8acc5c02f6b1182f100d85db4c77e21a",
+    "mtime": 1796597010.5449462,
+    "seen": 1796597270.1942966,
+    "ast_hash": "a4497cd1b5435e185e0c74dbc84e1730",
+    "semantic_hash": ""
+  },
+  "core/gtagrip.js": {
+    "mtime": 1796596844.079166,
+    "seen": 1796597270.1938853,
+    "ast_hash": "138e91110fad43795dd1ed1885ae83d0",
+    "semantic_hash": ""
+  },
+  "core/gtatraffic.js": {
+    "mtime": 1796596844.083745,
+    "seen": 1796597270.1939502,
+    "ast_hash": "a38ca9427660d3a247a1290e14a922cf",
     "semantic_hash": ""
   },
   "package-lock.json": {
