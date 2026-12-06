@@ -73,5 +73,13 @@ const race = await ev(async () => {
 });
 ok('a solo street race starts with a 6-point course and rings drawn by the existing marker mesh (no new meshes)', race.mode === 'street' && race.phase === 'run' && race.len === 6 && race.marks === 2, race);
 ok('a checkpoint counts only for the driver of a stolen car, in order', race.walking === 0 && race.driving === 1, race);
+// ----- mokra jezdnia i ruch wg pory dnia -----
+const wet = await ev(async () => {
+    const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms));
+    G.debugWx('clear'); G.testState().wx.rain = 0; G.debugDay(0); await w(500); const dry = G.debugGrip();
+    G.debugWx('storm'); G.testState().wx.rain = 1; await w(600); const storm = G.debugGrip();
+    G.debugWx('clear'); return { dry, storm };
+});
+ok('the storm lowers the grip of stolen cars to the wet value and fewer pedestrians walk in the rain; a dry night has fewer cars than the day cap', wet.dry.grip === 1 && wet.storm.grip < 0.8 && wet.storm.grip >= 0.65 && wet.storm.traffic.ped < wet.dry.traffic.ped && wet.dry.traffic.cars < 1 && wet.dry.cars <= Math.max(1, Math.round(wet.dry.counts.cars * 0.6)) + 2, wet);
 ok('no page errors', errors.length === 0, errors);
 console.log(fails ? 'FAILED: ' + fails : 'gtaupdate: all checks passed'); await browser.close(); server.close(); process.exit(fails ? 1 : 0);

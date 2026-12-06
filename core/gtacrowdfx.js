@@ -5,6 +5,7 @@
 // nie wyskakiwał z powietrza. W blackoucie przechodnie zastygają i patrzą, skradają się, gdy na nich nie patrzysz (poza Gentle), a gdy światło wraca, znikają; auta gasną, a jedno budzi się ze światłami.
 // ==========================================
 import * as PU from './punchlogic.js';
+import * as TM from './gtatraffic.js';
 import { THREE, L } from './engine.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SETTINGS, GAMES_CALM } from './settings.js';
@@ -15,7 +16,7 @@ const paint = (g, r, gr, b) => { const n = g.attributes.position.count, a = new 
 const box = (w, h, d, x, y, z, c) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c[0], c[1], c[2]);
 const COATS = [[0.16, 0.16, 0.18], [0.28, 0.2, 0.14], [0.12, 0.16, 0.28], [0.2, 0.24, 0.16], [0.3, 0.1, 0.12], [0.07, 0.07, 0.08]];
 
-// o: { api }; api: { night() -> 'calm'|'blackout'|'horde', obstacles() -> [{ x, z }] }
+// o: { api }; api: { night() -> 'calm'|'blackout'|'horde', obstacles() -> [{ x, z }], traffic() -> { ped, cars } (opcjonalnie, core/gtatraffic.js) }
 export function createGtaLife(o) {
     const api = o.api, root = L.root, G = { geos: [], mats: [], peds: [], cars: [], t: 0, log: [] };
     const geo = (g) => { G.geos.push(g); return g; }, mat = (m) => { G.mats.push(m); return m; };
@@ -39,7 +40,7 @@ export function createGtaLife(o) {
         dt = Math.min(dt, 0.1); G.t += dt;
         const night = api.night(), blackout = night === 'blackout', look = Math.hypot(c.dx, c.dz) || 1, ctx = { px: c.x, pz: c.z, lx: c.dx / look, lz: c.dz / look, night: night, gentle: gentle() };
         // --- przechodnie ---
-        const wantP = night === 'horde' ? 0 : counts.ped;
+        const tm = api.traffic ? api.traffic() : { ped: 1, cars: 1 }, wantP = night === 'horde' ? 0 : TM.wanted(counts.ped, tm.ped), wantC = TM.wanted(counts.cars, tm.cars);
         for (let i = G.peds.length - 1; i >= 0; i--) { if (!G.peds[i].fixed) K.pedStep(G.peds[i], dt, ctx); if (G.peds[i].gone) G.peds.splice(i, 1); }
         if (G.peds.length < wantP) { const p = K.spawnPed(Math.random, c.x, c.z); if (p && hidden(p.x, p.z, c, ctx)) G.peds.push(p); }
         else if (G.peds.length > wantP && !blackout) { for (let i = G.peds.length - 1; i >= wantP; i--) if (!G.peds[i].fixed) G.peds.splice(i, 1); }   // nadmiar znika od końca (przechodnie `fixed` z testów zostają)
@@ -55,7 +56,7 @@ export function createGtaLife(o) {
         if (counts.cars > 0) {
             const obs = (api.obstacles() || []).concat([{ x: c.x, z: c.z }]), cctx = { px: c.x, pz: c.z, night: night, obstacles: obs };
             for (let i = G.cars.length - 1; i >= 0; i--) { K.carStep(G.cars[i], dt, cctx); if (G.cars[i].gone) G.cars.splice(i, 1); }
-            if (G.cars.length < counts.cars && night !== 'horde') { const car = K.spawnCar(Math.random, c.x, c.z); if (car && hidden(car.x, car.z, c, ctx)) G.cars.push(car); }
+            if (G.cars.length < wantC && night !== 'horde') { const car = K.spawnCar(Math.random, c.x, c.z); if (car && hidden(car.x, car.z, c, ctx)) G.cars.push(car); }
             // w blackoucie jedno auto (najbliższe w promieniu HAUNT_R) budzi się ze światłami; flaga siedzi na obiekcie auta, więc usuwanie innych aut jej nie psuje; poza blackoutem znika
             if (!blackout || gentle()) { for (const car of G.cars) car.haunted = false; }
             else if (!G.cars.some(car => car.haunted)) { const h = K.hauntedCar(G.cars, c.x, c.z); if (h >= 0) G.cars[h].haunted = true; }

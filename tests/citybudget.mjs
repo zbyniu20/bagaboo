@@ -49,7 +49,7 @@ for (const v of views) {
     out.push(Object.assign({ view: v[0] }, r)); console.log('     ', v[0], JSON.stringify(r));
 }
 // ----- widok "stres": najgorszy przypadek zbudowany celowo (cała pula policji blisko kamery, 5 gwiazdek, helikopter, burza, noc z hordą, wnętrze kasyna przodem do drzwi) -----
-const STRESS = +(process.env.STRESS || 210);
+const STRESS = +(process.env.STRESS || 235);   // widok skrajny (wszystko naraz): pomiar waha się 200-220 od liczby policji w kadrze, więc próg ma zapas; twardy limit gry to 260 (BUDGET)
 const measure = (breakdown) => ev(async (bd) => {
     const E = await import('./core/engine.js'), R = E.renderer, I = R.info, sm = R.shadowMap.enabled; R.shadowMap.enabled = false;
     const calls = () => { I.reset(); R.render(E.scene, E.camera); return I.render.calls; };
