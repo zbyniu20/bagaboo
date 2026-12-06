@@ -98,6 +98,7 @@ import { createStreamer } from '../core/gtastream.js';
 import { STREAM } from '../core/streamlogic.js';
 import * as MSN from '../core/gtamissions.js';
 import * as MYS from '../core/gtamystery.js';
+import * as SECL from '../core/gtasecrets.js';
 
 export const info = { id: 'scarygta', name: 'Scary GTA', spawn: [0, 1, 56] };   // = CITY.SPAWN (test w tests/logic.mjs pilnuje zgodności)
 const TILE = 8, NEON = [0xff2a9a, 0x20e0ff, 0xff8a20, 0xa050ff, 0x40ff80, 0xff3050];
@@ -1143,11 +1144,15 @@ function missionTick(dt, pos) {
     missionApply({ stars: S.sim.starsOf('me'), x: pos.x, z: pos.z, car: car ? car.id : '', bags: S.bags.filter(b => b.holder === 'me').map(b => b.id), caseSolved: MYS.solved(g.mystery), down: down, busted: S.busted >= 0, targets: M.T }, dt);
 }
 function missionPhone() { const mi = MSN.missionInfo(getGta()); if (!mi.id) return null; return { title: mi.title, text: mi.text, step: mi.step + 1, steps: mi.steps, n: mi.n, total: mi.total, points: MSN.missionPoints(mi.id, mi.step, S.mis.T) }; }
+// Prosta podpowiedź do następnego sekretu (telefon): rotuje po grupach (jajka, sprawa, spotkania, skoki, paczki) i pomija znalezione; czysta logika w core/gtasecrets.js
+function secretHint(note) {
+    const g = getGta(); return (SECL.pickHint({ eggs: g.eggs.found, stunts: g.stunts.done, clues: g.mystery.clues, enc: g.encounters.seen, tagsLeft: X.TAG_IDS.length - g.found.length, note: note }, S.clock) || { text: '' }).text;
+}
 function secretsInfo() {
     if (!S || !S.eggs) return null;
     const e = S.eggs.info(), st = S.stunts.info(), m = S.mystery.info(), en = S.enc.info();
     const ci = CTm.contractInfo(getGta(), dailyDate());
-    return { line: 'EGGS ' + e.n + '/' + e.total + ' JUMPS ' + st.n + '/' + st.total + ' CASE ' + m.n + '/' + m.total + ' SEEN ' + en.n + '/' + en.total + ' DEALS ' + ci.n + '/' + ci.total, hint: m.note || e.hint || st.hint || (ci.next ? 'DEAL: ' + ci.next : '') };   // (misje: osobna linia w telefonie, `missionPhone`)
+    return { line: 'EGGS ' + e.n + '/' + e.total + ' JUMPS ' + st.n + '/' + st.total + ' CASE ' + m.n + '/' + m.total + ' SEEN ' + en.n + '/' + en.total + ' DEALS ' + ci.n + '/' + ci.total, hint: secretHint(m.note) || (ci.next ? 'DEAL: ' + ci.next : '') };   // (misje: osobna linia w telefonie, `missionPhone`)
 }
 // Przeszkody dla ruchu ulicznego (tylko wizualnego): pickupy i policjanci; gracz jest dodawany w module
 function lifeObstacles() { return (S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : []).concat(cruisers().map(c => ({ x: c.x, z: c.z })), S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), S.blocks ? S.blocks.nodes.map(i => BL.nodePos(i)).filter(Boolean) : []); }

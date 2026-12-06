@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796597248.13919,
-    "seen": 1796597270.1946993,
-    "ast_hash": "299a7bae5c4cbf93e56b35d66c06f3f0",
+    "mtime": 1796600815.7067926,
+    "seen": 1796600873.7447991,
+    "ast_hash": "71956dca5754e244e4829b776c568043",
     "semantic_hash": ""
   },
   "README.md": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1796596960.1166754,
-    "seen": 1796597270.1947143,
-    "ast_hash": "0d772963156999163fa86f75857c3112",
+    "mtime": 1796600710.5697784,
+    "seen": 1796600873.7448063,
+    "ast_hash": "4c272162d4e1ef81ef5954856c89c86c",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1796596962.871173,
-    "seen": 1796597270.1943302,
-    "ast_hash": "217db2e8679e7b4f51a264806a05c483",
+    "mtime": 1796600763.1909807,
+    "seen": 1796600873.744514,
+    "ast_hash": "f7cc8913735b257e07b65ed449f64d09",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10038,9 +10038,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1796596960.1191728,
-    "seen": 1796597270.1944234,
-    "ast_hash": "5a707bc491b0ea46b414dd28e869992b",
+    "mtime": 1796600710.571,
+    "seen": 1796600873.7445824,
+    "ast_hash": "2036329f67407473a6be6bec08492a05",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10806,9 +10806,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1796597010.5443478,
-    "seen": 1796597270.194201,
-    "ast_hash": "ce9b81daea84eee244527ee7e41afa99",
+    "mtime": 1796600706.4535027,
+    "seen": 1796600873.744412,
+    "ast_hash": "110c8f152a1f21a385184f23bf39120e",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -12171,6 +12171,18 @@
     "mtime": 1796596844.083745,
     "seen": 1796597270.1939502,
     "ast_hash": "a38ca9427660d3a247a1290e14a922cf",
+    "semantic_hash": ""
+  },
+  "core/gtasecrets.js": {
+    "mtime": 1796600694.6107855,
+    "seen": 1796600873.7441554,
+    "ast_hash": "f059442188b56675fb5f97e4709bf24a",
+    "semantic_hash": ""
+  },
+  "tools/gtasecrets-doc.mjs": {
+    "mtime": 1796600805.3387918,
+    "seen": 1796600873.744608,
+    "ast_hash": "2628765333bceb956556e74024402190",
     "semantic_hash": ""
   },
   "package-lock.json": {
