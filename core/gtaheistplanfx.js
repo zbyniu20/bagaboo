@@ -5,7 +5,7 @@
 // ==========================================
 import { THREE, L } from './engine.js';
 
-const COLORS = { alarm: 0x40c0ff, cache: 0xffb040, ids: 0xc080ff, getaway: 0x60ff90, vault: 0xffe040, exit: 0x7fffd0 };
+const COLORS = { alarm: 0x40c0ff, cache: 0xffb040, ids: 0xc080ff, getaway: 0x60ff90, vault: 0xffe040, exit: 0x7fffd0, pickup: 0xffd040, dropoff: 0x40ff90 };   // pickup i dropoff: prace dorywcze (core/gtajobs.js), ten sam zestaw znaczników
 const MAXN = 5, BASE_Y = 0.12;
 export function createPlanMarks() {
     const ringGeo = new THREE.TorusGeometry(1, 0.07, 6, 44).rotateX(Math.PI / 2), beamGeo = new THREE.CylinderGeometry(1, 1, 1, 28, 1, true).translate(0, 0.5, 0);

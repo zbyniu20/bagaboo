@@ -11,7 +11,7 @@ import { levelReward, diffOf, unlockAchievement, recordTime, addBones, dailyDate
 import { getGta, setGta, earnBucks, spendBucks, getBucks, setArms, getArms, markMission, finishMission } from '../core/gtastore.js';
 import * as AM from '../core/ammulogic.js';
 import { hintState } from '../core/hints.js';
-import { toast, Terminal, terminals, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from '../core/terminal.js';
+import { toast, Terminal, wrapText, terminals, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from '../core/terminal.js';
 import * as GM from '../core/gtamodes.js';
 import { createVehicles } from '../core/vehicles.js';
 import * as VL from '../core/vehiclelogic.js';
@@ -78,6 +78,8 @@ import * as BT from '../core/gtabounty.js';
 import * as SR from '../core/gtasearch.js';
 import * as FU from '../core/gtafuel.js';
 import * as OF from '../core/gtaoutfit.js';
+import * as JB from '../core/gtajobs.js';
+import * as CN from '../core/gtacontacts.js';
 import * as HP from '../core/gtaheistplan.js';
 import { createPlanMarks } from '../core/gtaheistplanfx.js';
 import { createGtaMonsters } from '../core/gtamonsterfx.js';
@@ -226,7 +228,7 @@ export function build() {
     S.sim = createCitySim({ boxes: S.boxes, diff: df.id }); S.scare = createJumpscare({ seed: 4040, variant: 'warden' });
     S.busted = -1; S.micCd = 0; S.busts = 0; S.runHeatT = 0;
     // dodatki (core/gtaprops.js): kabiny, przebranie, wspinaczki, paczki, manekiny, sejf, prąd, dźwig, telefon; noc (blackout i horda)
-    S.gm = GM.newModeState(); S.gmPhase = 'idle'; buildModePanel();
+    S.gm = GM.newModeState(); S.gmPhase = 'idle'; buildModePanel(); buildCallPanel();
     S.punch = { st: PU.newTracker(), hands: [], hKey: false, hits: 0 }; S.fleet = VL.newFleet(); S.vehs = createVehicles({ clock: () => S.clock, myKey: 'me', hands: () => S.punch.hands, requestStart: requestDrive, onBoard: (car, route) => toast(VL.routeOf(car, route).name + '.', '#7ad0ff'), onArrive: () => { toast('You arrived.', '#7ad0ff'); const f = S.fleet && S.fleet.find(q => q.occ === 'me'); if (S.ctr && !(f && f.stop)) S.ctr.arrived = true; }, dismount: dismountMe, drive: { fuelMul: (id) => FU.fuelMul(S.fuel[id]), onSmash: onSmash, requestFree: requestFree, world: () => driveWorld(true), input: driveInput, align: () => (renderer.xr.isPresenting || !!S.dbgAlign) && SETTINGS.driveAlign, wantExit: () => !!S.dbgExit || (!renderer.xr.isPresenting && driveKeys().exit), onStart: (car) => toast('Driving the ' + VL.carName(car) + '.', '#7ad0ff'), auth: () => isAuth(), onPose: sendPose, onStop: () => { toast('You got out.', '#7ad0ff'); if (!isAuth()) { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } }, onBump: (imp) => buzz('both', Math.min(0.8, 0.25 + imp * 0.12), 120), onRunOver: runOverPeds, onDamage: (wt, hp) => { toast(wt === 'fail' ? 'Engine failing! Get out or limp away.' : 'The engine is smoking. You are losing power.', '#ff9a4a'); buzz('both', 0.5, 140); }, requestBoard: requestBoard, onPassStart: (car) => toast('You are riding on the ' + VL.carName(car) + '.', '#7ad0ff'), onPassStop: (car, notify) => { if (notify) { if (isAuth()) S.vehs.removePass('me'); else { S.fdIgnoreUntil = S.clock + 1.5; send({ k: 'ev', kind: 'dismount' }); } } toast(notify ? 'You got off.' : 'The ride is over.', '#7ad0ff'); } } });
     S.sim.hearMul = mutatorActive() ? mutFactor('hear') : 1; S.night = X.newNight(); S.nightPh = 'calm'; S.powerOn = false; S.sprayAt = {}; S.alarmAt = {}; S.disUntil = {}; S.powerLeft = 0; S.powerCd = 0; S.disSent = false; S.powerSent = false;
     S.gx = createGtaProps({ buildings: S.buildings, api: {
@@ -237,6 +239,8 @@ export function build() {
         setPower: (on) => { if (on !== S.powerOn) { S.powerOn = on; applyLights(); if (isAuth()) powerZone(on ? 45 : 0); else if (on) send({ k: 'ev', kind: 'power' }); } },
         vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], mission: () => S.mis ? missionPhone() : null, deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
         stations: () => S.buildings.filter(b => b.name === 'gas').map(b => ({ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 })),
+        job: () => S.job ? { ph: S.job.ph, t: JB.target(S.job), text: JB.jobText(S.job) } : null,
+        jobCars: () => S.job && S.job.ph === 'pickup' && S.vehs ? S.vehs.cars.filter(c => !c.free && JB.rightCar(S.job.type, VL.kindOf(c.id))).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [],
         search: () => { const o = mySearch(); return o ? { x: o.x, z: o.z, r: SR.radiusNow(o) } : null; },
         eggs: () => secretsInfo(),
         gangs: () => S && S.gangT ? { gang: S.gangT.gang, rep: gangRep() } : null   // telefon: tinta terytoriów i linia TURF
@@ -259,7 +263,7 @@ export function build() {
     S.stunts = createGtaStunts({ buildings: S.buildings }); S.mystery = createGtaMystery({ buildings: S.buildings, api: secApi }); S.enc = createGtaEncounters({ api: secApi });
     S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles } });
     decayGangRep(GA.REP.DECAY); S.gangT = { gang: GA.NEUTRAL, t: 0, state: '', said: '', repT: 0, repSent: '' }; S.repOf = {}; S.homeOf = {}; S.homeSnap = []; S.homeSent = { t: 0, key: '' }; S.gangs = createGtaGangs({ api: { hurt: gangHurt, shot: (x, z) => { camera.getWorldPosition(_p); if (Math.hypot(_p.x - x, _p.z - z) < 45) SFX.shot(); } } });   // gangi: wrogość maleje raz na wejście do poziomu
-    S.out = OF.newOutfit(); S.outUntil = {}; S.outCd = {}; S.shops = OF.shopsOf(S.buildings); S.fuel = {}; S.refill = FU.newRefill(); S.fuelLow = {}; S.search = {}; S.searchPos = {}; S.scSnap = {}; S.scMine = false; S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0, h: BT.newHunter(), hTarget: null }; S.plan = null; S.planFx = createPlanMarks(); S.bty = BT.newBounty(); S.btyLedger = {}; S.hnav = { t: -9, x: 0, z: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
+    S.job = null; S.jobFx = 0; S.calls = CN.newCalls(); S.callBeep = 0; S.out = OF.newOutfit(); S.outUntil = {}; S.outCd = {}; S.shops = OF.shopsOf(S.buildings); S.fuel = {}; S.refill = FU.newRefill(); S.fuelLow = {}; S.search = {}; S.searchPos = {}; S.scSnap = {}; S.scMine = false; S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0, h: BT.newHunter(), hTarget: null }; S.plan = null; S.planFx = createPlanMarks(); S.bty = BT.newBounty(); S.btyLedger = {}; S.hnav = { t: -9, x: 0, z: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
     S.bb = createGtaBillboards({ buildings: S.buildings, api: { night: () => S.nightPh } });
     S.fdLast = {}; S.fdBad = {}; S.fdSeen = 0; S.fdIgnoreUntil = 0; S.peakStars = 0; S.track = {}; S.bustUntil = {}; S.rideUntil = {}; S.shoutAt = {}; S.netT = 0; S.lastHostMsg = 0; S.snap = null; S.sent = []; S.takeCd = {}; S.rideT = 0; S.gotPrev = 0;
     N.onLevelMsg(onNet);
@@ -421,6 +425,7 @@ function drawHud(p) {
     x.font = 'bold 28px "Courier New", monospace'; const dmgP = DL.damagePct(gs.hp); x.fillStyle = DL.damageColor(dmgP); x.fillText('DAMAGE ' + dmgP + '%' + (dmgP >= 100 ? ' DEAD' : ''), 30, 270);
     x.fillStyle = ready ? '#ffd27a' : '#ff9a3a'; { const wpn = GU.weaponOf(gs); x.fillText(ready ? (wpn.id !== 'pistol' ? wpn.id.toUpperCase() + ' ' + (gs.reloadAt >= 0 ? Math.min(wpn.mag, gs.shells) : gs.ammo) + '/' + wpn.mag + ' (' + gs.shells + ')' : 'AMMO ' + (gs.reloadAt >= 0 ? GU.GUN.MAG : gs.ammo) + '/' + GU.GUN.MAG) : 'RELOADING', 330, 270); }
     x.font = 'bold 24px "Courier New", monospace'; x.fillStyle = '#9aff60'; x.fillText(AM.money(getBucks()) + ' BUCKS' + (gs.gren > 0 ? '   GRENADES ' + gs.gren : ''), 560, 232);
+    if (S.job) { x.font = 'bold 22px "Courier New", monospace'; x.fillStyle = '#ffd27a'; x.fillText(JB.jobText(S.job), 30, 306); }
     if (S.out.left > 0) { x.font = 'bold 20px "Courier New", monospace'; x.fillStyle = '#9ad0ff'; x.fillText('NEW LOOK ' + Math.ceil(S.out.left) + ' s', 560, 256); }
     { const dc = S.vehs && S.vehs.driveCar && S.vehs.driveCar(); if (dc) { const ft = FU.fuelText(S.fuel[dc.id]); x.font = 'bold 22px "Courier New", monospace'; x.fillStyle = ft.color; x.fillText(ft.text, 560, 208); } }
     { const sc = mySearch(); if (S.scMine && !sc && !isAuth() && S.sim.starsOf('me') === 0) toast('You lost them. The search is over.', '#7fff90'); S.scMine = !!sc;
@@ -450,9 +455,9 @@ export function update(dt, t, ctx) {
     S.mystery.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dz: _d.z });
     S.enc.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, dx: _d.x, dy: _d.y, dz: _d.z });
     nightTick(dt);
-    gangTurfTick(dt); fuelTick(dt); radioTick(dt); contractTick(dt, ctx.body.position.y); missionTick(dt, ctx.body.position);
+    gangTurfTick(dt); fuelTick(dt); jobTick(dt); callTick(dt); radioTick(dt); contractTick(dt, ctx.body.position.y); missionTick(dt, ctx.body.position);
     for (const f of S.fx) if (f.l.visible) { f.t -= dt; if (f.t <= 0) f.l.visible = false; }
-    S.hurtT = Math.max(0, S.hurtT - dt); S.hitMark.t = Math.max(0, S.hitMark.t - dt); S.corp.update(dt); { const au = isAuth(); S.ccfx.update(au ? S.ccF.cars : S.ccSnap, dt, !au); S.smoke.update(smokeList(), dt); } monFxTick(dt); S.planFx.update(S.gm.phase === 'run' && S.gm.mode === 'heist' && S.plan ? HP.markers(S.plan) : []);
+    S.hurtT = Math.max(0, S.hurtT - dt); S.hitMark.t = Math.max(0, S.hitMark.t - dt); S.corp.update(dt); { const au = isAuth(); S.ccfx.update(au ? S.ccF.cars : S.ccSnap, dt, !au); S.smoke.update(smokeList(), dt); } monFxTick(dt); S.planFx.update(S.gm.phase === 'run' && S.gm.mode === 'heist' && S.plan ? HP.markers(S.plan) : JB.markerOf(S.job));
     if (S.busted >= 0) { S.busted += dt; netStep(dt, p, 0); S.heliV.update(S.heli, dt); if (S.busted > 4.5) respawn(); S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.3; drawHud(p); } return; }
     L.moveScale = PACE;   // ruch jak w lobby także z torbą (wcześniej ciężar łupu zabierał 8%)
     S.visT -= dt;
@@ -697,6 +702,66 @@ function outfitTick(dt, p, speed) {
         toast('New look! Cops see you less for ' + OF.OUTFIT.FOR + ' s' + (r.dropStar ? ' and one star is gone.' : '.'), '#9ad0ff'); buzz('both', 0.3, 90);
         if (isAuth()) { S.outUntil.me = S.clock + OF.OUTFIT.FOR; if (r.dropStar) S.sim.heats.me = OF.dropStar(S.sim.heatOf('me')); } else send({ k: 'ev', kind: 'outfit' });
     }
+}
+// Prace dorywcze (core/gtajobs.js): lokalne, z własnego auta kierowcy; wypłata w Bucks GTA z dobowym limitem, zero z mutatorem i w rundzie trybu
+const jobsAllowed = () => !mutatorActive() && !(S.gm && S.gm.phase === 'run');
+function startJob(type) {
+    if (S.job || !JB.isJob(type) || S.busted >= 0 || !jobsAllowed()) return false;
+    camera.getWorldPosition(_p); const pts = JB.pickPoints(S.sim.graph.nodes, { x: _p.x, z: _p.z }, type);
+    if (!pts) { toast('No work right now.', '#ff9a4a'); return false; }
+    S.job = JB.newJob(type, pts.a, pts.b); const J = JB.JOBS[type];
+    toast(J.name + ': ' + J.load + '. You need a ' + J.kinds[0].toUpperCase() + ' (marked J on the phone).', '#ffd27a'); return true;
+}
+function jobTick(dt) {
+    if (!S.job) return;
+    if (S.busted >= 0 || !jobsAllowed()) { S.job = null; return; }
+    const dc = S.vehs && S.vehs.driveCar && S.vehs.driveCar(); camera.getWorldPosition(_p);
+    const r = JB.jobStep(S.job, dt, { x: dc ? dc.x : _p.x, z: dc ? dc.z : _p.z, v: dc ? dc.v : 0, kind: dc ? VL.kindOf(dc.id) : '', carId: dc ? dc.id : null, driving: !!dc });
+    const was = S.job; S.job = r.job;
+    if (r.event === 'loaded') toast(JB.JOBS[was.type].drop + ' (' + was.limit + ' s).', '#9aff60');
+    else if (r.event === 'fail') { S.job = null; toast(r.why === 'left' ? 'You left the job. It is over.' : 'Too late. The job is over.', '#ff9a4a'); }
+    else if (r.event === 'done') {
+        S.job = null; const f = JB.finishJob(getGta().jobs, r.job, dailyDate()); setGta(Object.assign({}, getGta(), { jobs: f.save })); earnBucks(f.pay);
+        toast(JB.JOBS[was.type].name + ' done! +' + f.pay + ' Bucks' + (f.capped ? ' (daily job limit reached)' : '') + '.', '#7fff90'); SFX.bell && SFX.bell();
+    } else if (r.job.need) hintState('job', 'You need a ' + JB.JOBS[was.type].kinds[0].toUpperCase() + ' to do this job', 'You need a ' + JB.JOBS[was.type].kinds[0].toUpperCase() + ' to do this job', 1);
+}
+// Kontakty w telefonie (core/gtacontacts.js): w spokojnej chwili dzwoni kontakt ze zleceniem; ACCEPT / DECLINE na panelu (laser albo celownik) albo klawisze Y / N. Panel stoi w świecie przed graczem.
+function buildCallPanel() {
+    S.callT = new Terminal((t) => {
+        t.background(); const o = S.calls.open, c = o ? CN.contactById(o.id) : null;
+        if (!c) { t.scanlines(); return; }
+        const j = JB.JOBS[c.job];
+        t.header('INCOMING CALL', Math.ceil(o.left) + ' s', o.left < 4 ? BAD_COL : AMBER_DIM);
+        t.text(c.name, 512, 120, 44, GOLD, 'center', true);
+        wrapText(c.line, 52).forEach((ln, i) => t.text(ln, 512, 168 + i * 30, 24, AMBER, 'center'));
+        t.text('Job: ' + j.name + ' (needs a ' + j.kinds[0].toUpperCase() + '). Pay grows with distance.', 512, 244, 20, AMBER_DIM, 'center');
+        t.bar(112, 262, 800, 20, CN.ringFraction(S.calls), o.left < 4 ? BAD_COL : OK_COL);
+        t.btn('yes', 112, 300, 380, 90, 'ACCEPT', () => answerCall(true), { tone: 'ok', size: 38 });
+        t.btn('no', 532, 300, 380, 90, 'DECLINE', () => answerCall(false), { tone: 'bad', size: 38 });
+        t.text('Keys: Y accept, N decline. Declining gives you a pause before the next call.', 512, 420, 18, AMBER_DIM, 'center');
+        t.scanlines();
+    }, 1024, 450);
+    S.callMesh = S.callT.createMesh(0.8, 0.35); S.callMesh.renderOrder = 60;
+    S.callKey = (e) => { if (!S || !CN.isRinging(S.calls)) return; if (e.key === 'y' || e.key === 'Y') answerCall(true); else if (e.key === 'n' || e.key === 'N') answerCall(false); };
+    window.addEventListener('keydown', S.callKey);
+}
+function showCall(c) {
+    camera.getWorldPosition(_p); camera.getWorldDirection(_d); _d.y = 0; if (_d.lengthSq() < 0.01) _d.set(0, 0, -1); _d.normalize();
+    S.callMesh.position.copy(_p).addScaledVector(_d, 0.95); S.callMesh.position.y = _p.y - 0.1; S.callMesh.lookAt(_p.x, S.callMesh.position.y, _p.z);
+    L.root.add(S.callMesh); S.callT.dirty = true; S.callBeep = 0; toast(c.name + ' is calling.', '#9ad0ff');
+}
+function hideCall() { if (S.callMesh) L.root.remove(S.callMesh); }
+function answerCall(accept) {
+    if (!CN.isRinging(S.calls)) return;
+    const r = CN.answerCall(S.calls, accept); S.calls = r.st; hideCall();
+    if (r.contact) startJob(r.contact.job); else toast('You declined the call.', '#8a93a6');
+}
+function callTick(dt) {
+    if (!S.callT) return;
+    const r = CN.callStep(S.calls, dt, { busy: !!S.job || S.busted >= 0 || !jobsAllowed(), stars: S.sim.starsOf('me') }); S.calls = r.st;
+    if (r.call) showCall(r.call);
+    if (r.ended === 'missed') { hideCall(); toast('Missed call.', '#8a93a6'); }
+    if (CN.isRinging(S.calls)) { S.callT.dirty = true; S.callBeep -= dt; if (S.callBeep <= 0) { S.callBeep = 1.6; SFX.beep && SFX.beep(880, 0.12, 0.05); } hintState('call', 'Incoming call: ACCEPT or DECLINE on the panel', 'Incoming call: press Y to accept or N to decline', 3); }
 }
 function bountyCop(id) { if (S.mode !== 'coop') S.bty = BT.addBounty(S.bty, id, BT.BOUNTY.KILL_COP); }
 // Zabicie gracza z nagrodą: host wie, kto kogo zabił, a wypłata jest LOKALNA u zabójcy (jak nagroda za bossa); wołane przed zerowaniem nagrody ofiary
@@ -1316,6 +1381,8 @@ export const debugStreamFlush = (x, z, tight) => S && S.stream ? S.stream.flush(
 export const debugCity = () => S ? { chunks: S.chunks.length, loaded: S.stream ? S.stream.count() : S.chunks.length, visible: S.chunks.filter(c => c.g && c.g.visible).length, bags: S.bags.length, got: S.got, moveScale: L.moveScale, cars: S.carCount, buildings: S.buildings.length } : null;
 export const debugFuel = (v) => { if (!S) return null; const dc = S.vehs && S.vehs.driveCar && S.vehs.driveCar(); if (dc && v !== undefined) S.fuel[dc.id] = v; return { car: dc ? dc.id : null, fuel: dc ? S.fuel[dc.id] : null, mul: dc ? FU.fuelMul(S.fuel[dc.id]) : null, refill: S.refill.t, bucks: getBucks() }; };
 export const debugOutfit = (patch) => { if (!S) return null; if (patch) S.out = Object.assign({}, S.out, patch); return { out: Object.assign({}, S.out), shops: S.shops.length, sight: S.sim.sightMul.me, bucks: getBucks(), stars: S.sim.starsOf('me'), until: Object.assign({}, S.outUntil) }; };
+export const debugJob = (act, a, b, c) => { if (!S) return null; if (act === 'start') startJob(a); else if (act === 'set') { const p = Object.assign({}, S.job, a); S.job = p; } else if (act === 'at') S.job = JB.newJob(a, b, c); return { job: S.job ? Object.assign({}, S.job) : null, jobs: getGta().jobs, bucks: getBucks() }; };
+export const debugCall = (act) => { if (!S) return null; if (act === 'ring') { const c = CN.CONTACTS[0]; S.calls = Object.assign({}, S.calls, { open: { id: c.id, left: CN.CALL.RING_T }, last: c.id }); showCall(c); } else if (act === 'accept') answerCall(true); else if (act === 'decline') answerCall(false); else if (act === 'soon') S.calls = Object.assign({}, S.calls, { t: 0.1, calm: 99 }); return { calls: Object.assign({}, S.calls), ringing: CN.isRinging(S.calls), onScene: !!S.callMesh && S.callMesh.parent === L.root, job: S.job ? S.job.type : null }; };
 export const debugSearch = () => { if (!S) return null; const o = mySearch(); return { mine: o ? { x: +o.x.toFixed(1), z: +o.z.toFixed(1), r: +SR.radiusNow(o).toFixed(1), out: +o.out.toFixed(2) } : null, stars: S.sim.starsOf('me'), heat: +S.sim.heatOf('me').v.toFixed(1), seenT: +S.sim.heatOf('me').seenT.toFixed(1) }; };
 export const debugSim = () => S ? { stars: S.sim.starsOf('me'), heat: S.sim.heatOf('me').v, cops: S.sim.activeCops().length, modes: S.sim.activeCops().map(c => c.st.mode), busted: S.busted, busts: S.busts, hidden: S.hidden, got: S.got, gators: S.sim.gators.length, rails: S.sim.rails.map(r => r.st.ph), events: S.sim.events.length } : null;
 export function debugBustAs(reason) { if (S) bust({ id: 'me', reason: reason, x: 0, z: 0, yaw: 0 }); }   // test: śmierć albo areszt z podanym powodem
@@ -1559,6 +1626,8 @@ export function dispose() {
     if (S && S.eggs) S.eggs.dispose();
     if (S && S.gx) S.gx.dispose();
     if (S && S.vehs) S.vehs.dispose();
+    if (S && S.callKey) window.removeEventListener('keydown', S.callKey);
+    if (S && S.callT) { const i = terminals.indexOf(S.callT); if (i >= 0) terminals.splice(i, 1); S.callT.tex.dispose(); }
     if (S && S.mterm) { const i = terminals.indexOf(S.mterm); if (i >= 0) terminals.splice(i, 1); S.mterm.tex.dispose(); }
     if (S && S.sgCrate) { S.sgCrate.m.removeFromParent(); S.sgCrate.geo.dispose(); S.sgCrate.mat.dispose(); S.sgCrate = null; }
     if (S && S.gr) { for (const q of S.gr.pool) { q.g.removeFromParent(); q.b.removeFromParent(); } for (const g of S.gr.geos) g.dispose(); for (const m of S.gr.mats) m.dispose(); S.gr = null; }
