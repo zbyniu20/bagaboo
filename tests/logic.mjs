@@ -2252,7 +2252,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     // powiązania w kodzie: host liczy, goście tylko rysują z migawki przez cleanBoss; boss to cel strzału; testy w rejestrach
     { const lv = fs2('levels/scarygta.js'), fx = fs2('core/gtamonsterfx.js'), idx = fs2('index.html'), ts = fs2('tests/tsconfig.json');
       check('potwory GTA: goście przyjmują migawkę mn tylko przez cleanBoss, a host wysyła ją w migawce st', /S\.mon\.list = MN\.cleanBoss\(msg\.mn\)/.test(lv) && /mn: MN\.snapMon\(S\.mon\.list\)/.test(lv));
-      check('potwory GTA: liczy tylko host albo solo (monTick w gałęzi autorytatywnej), a boss jest celem w hostShot z linią widzenia (resolveShot)', /policeCarGuard\(\); bountyTick\(dt, players\); monTick\(dt, players\)/.test(lv) && /kind: 'boss', hit:/.test(lv) && /res\.kind === 'boss'/.test(lv) && /monShot\(/.test(lv));
+      check('potwory GTA: liczy tylko host albo solo (monTick w gałęzi autorytatywnej), a boss jest celem w hostShot z linią widzenia (resolveShot)', /policeCarGuard\(\); bountyTick\(dt, players\); (searchTick\(dt, players\); )?monTick\(dt, players\)/.test(lv) && /kind: 'boss', hit:/.test(lv) && /res\.kind === 'boss'/.test(lv) && /monShot\(/.test(lv));
       check('potwory GTA: obrażenia graczowi idą przez GU.hurt i bust z powodem shot, a jumpscare tylko przez S.scare.trigger (szanuje Gentle), ciepło rusza tylko alarm po zabiciu', /function monHit[\s\S]*GU\.hurt\(vs, h\.pct/.test(lv) && /function monHit[\s\S]*bust\(\{ reason: 'shot'/.test(lv) && /function monHit[\s\S]*S\.scare\.trigger\(\)/.test(lv) && !/function monTick[\s\S]{0,1800}addHeat/.test(lv) && /monShot[\s\S]{0,400}eventHeat\('alarm'\)/.test(lv));
       check('potwory GTA: 3D to jedna scalona siatka ciała i jedna oczu na potwora (2 wywołania), plus po jednej siatce instancjonowanej znaczników i pasków, bez świateł w locie', (fx.match(/new THREE\.InstancedMesh/g) || []).length === 2 && !/new THREE\.(Point|Spot)Light/.test(fx) && /VIS = 140/.test(fx) && /dispose\(\) \{[\s\S]*geos[\s\S]*mats/.test(fx));
       check('potwory GTA: moduły są w FILES w index.html, czysta logika w tsconfig, a logika nie importuje THREE', /core\/gtamonsters\.js/.test(idx) && /core\/gtamonsterfx\.js/.test(idx) && /gtamonsters\.js/.test(ts) && !/from 'three'|engine\.js/.test(fs2('core/gtamonsters.js'))); }
@@ -2434,5 +2434,30 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     check('napad z planem: znaczniki to dwie siatki instancjonowane bez migotania i z dispose, a pliki są w FILES', /new THREE\.InstancedMesh\(ringGeo/.test(FX) && /new THREE\.InstancedMesh\(beamGeo/.test(FX) && !/Math\.sin|Math\.random/.test(FX) && /dispose\(\)/.test(FX) && /core\/gtaheistplan\.js/.test(IDX) && /core\/gtaheistplanfx\.js/.test(IDX) && /planFx\.dispose\(\)/.test(SRC));
     check('napad z planem: runda nic nie płaci (żadnego earnBucks ani addBones w ścieżce planu)', !/function (heistStep|heistEvent|startPlan)[\s\S]{0,1500}(earnBucks|addBones)/.test(SRC.slice(SRC.indexOf('function startPlan'), SRC.indexOf('function modeIds'))));
     check('napad z planem: podpowiedź przy znaczniku nie jest na liście zakazanej i nie męczy się (id i grupa)', !(await import(url('core/hintlogic.js'))).isBanned('gta:crew-task') && !(await import(url('core/hintlogic.js'))).isBanned('crew-task'));
+}
+
+// ---------- okrąg poszukiwań (core/gtasearch.js) ----------
+{
+    const SR = await import(url('core/gtasearch.js')), WLg = await import(url('core/wantedlogic.js')), fsx = (await import('fs')).readFileSync(path.join(ROOT, 'levels/scarygta.js'), 'utf8');
+    check('okrąg poszukiwań: kontrola spójności jest czysta', SR.searchProblems().length === 0, SR.searchProblems());
+    check('okrąg poszukiwań: bez gwiazdek nie ma okręgu', !SR.searchStep(null, 0.1, { stars: 0, seen: true, x: 0, z: 0 }).s.on);
+    const a = SR.searchStep(null, 0.1, { stars: 3, seen: true, x: 10, z: 20 });
+    check('okrąg poszukiwań: widzenie ustawia środek na graczu i promień z gwiazdek', a.s.on && a.s.x === 10 && a.s.z === 20 && a.s.r === SR.SEARCH.R[3] && !a.lost, a);
+    const b = SR.searchStep(a.s, 5, { stars: 3, seen: false, x: 10 + SR.SEARCH.R[3] + 6, z: 20 });
+    check('okrąg poszukiwań: poza okręgiem i bez wzroku liczy czas, nie gubi od razu', b.s.on && !b.lost && b.s.out > 0 && SR.outLeft(b.s, 10 + 200, 20) >= 0, b);
+    let s = a.s, lost = false; for (let i = 0; i < 40 && !lost; i++) { const r = SR.searchStep(s, 0.25, { stars: 3, seen: false, x: 400, z: 20 }); s = r.s; lost = r.lost; }
+    check('okrąg poszukiwań: po LOSE_T sekundach poza okręgiem pościg jest zgubiony i okrąg znika', lost && !s.on);
+    s = a.s; for (let i = 0; i < 40; i++) { const r = SR.searchStep(s, 0.25, { stars: 3, seen: i % 8 === 7 ? true : false, x: 400, z: 20 }); s = r.s; }
+    check('okrąg poszukiwań: ponowne zobaczenie przesuwa środek i zeruje odliczanie', s.on && s.out < SR.SEARCH.LOSE_T && Math.abs(s.x - 400) < 1);
+    s = a.s; for (let i = 0; i < 200; i++) s = SR.searchStep(s, 0.5, { stars: 3, seen: false, x: 10, z: 20 }).s;
+    check('okrąg poszukiwań: okrąg zwęża się, ale nie poniżej minimum, a w środku nie gubi pościgu', s.on && SR.radiusNow(s) < SR.SEARCH.R[3] && SR.radiusNow(s) >= SR.SEARCH.MIN_R, SR.radiusNow(s));
+    check('okrąg poszukiwań: więcej gwiazdek poszerza okrąg, mniej go nie kurczy skokowo', SR.searchStep(a.s, 0.1, { stars: 5, seen: false, x: 10, z: 20 }).s.r === SR.SEARCH.R[5] && SR.searchStep(a.s, 0.1, { stars: 1, seen: false, x: 10, z: 20 }).s.r === SR.SEARCH.R[3]);
+    check('okrąg poszukiwań: zwykłe wygaszanie ciepła nie zmieniło się (heatStep bez nowych pól)', WLg.heatStep({ v: 50, seenT: 10 }, 0.5, { seen: false, hidden: false }).v === 50 - WLg.HEAT.DECAY_FREE * 0.5);
+    // sieć
+    const sn = SR.snapSearch({ me: a.s, bad: { on: false } });
+    check('okrąg poszukiwań: migawka niesie tylko aktywne okręgi jako cztery liczby', Object.keys(sn).join() === 'me' && sn.me.length === 4 && sn.me.every(Number.isFinite), sn);
+    check('okrąg poszukiwań: gość przyjmuje migawkę tylko przez cleanSearch (śmieci, NaN, za długie listy, za duży promień)', Object.keys(SR.cleanSearch({ me: [1, 2, 99999, 3], x: [NaN, 1, 1, 1], y: 'a', z: [1, 2], q: [1, 2, 3, 4, 5] })).sort().join() === 'me,q' && SR.cleanSearch({ me: [1, 2, 99999, 3] }).me.r === SR.SEARCH.R[5] && Object.keys(SR.cleanSearch(Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['p' + i, [0, 0, 50, 0]])))).length === SR.SEARCH.MAX_ENTRIES && Object.keys(SR.cleanSearch(null)).length === 0 && Object.keys(SR.cleanSearch([1])).length === 0);
+    // wpięcie
+    check('okrąg poszukiwań: wpięcie (tick hosta po łowcy, migawka sc, czyszczenie przy śmierci, bez okręgu w CO-OP, HUD i telefon)', /searchTick\(dt, players\)/.test(fsx) && /function clearStars[\s\S]{0,300}SR\.newSearch\(\)/.test(fsx) && /sc: Object\.fromEntries\(Object\.entries\(SR\.snapSearch/.test(fsx) && /SR\.cleanSearch\(msg\.sc\)/.test(fsx) && /if \(S\.mode === 'coop'\) \{ S\.search = \{\}/.test(fsx) && /SEARCH AREA: leave it/.test(fsx) && /api\.search/.test(fs.readFileSync(path.join(ROOT, 'core/gtaprops.js'), 'utf8')) && /gtasearch\.js/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
 }
 done('logic');

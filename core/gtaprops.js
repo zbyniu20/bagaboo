@@ -137,6 +137,7 @@ export function createGtaProps(o) {
             x.textAlign = 'left'; x.fillStyle = '#ff9a30'; x.font = 'bold 13px monospace'; x.fillText('MISSION ' + (ms.n + 1) + '/' + ms.total + ': ' + ms.title.toUpperCase() + ' (' + ms.step + '/' + ms.steps + ')', 14, 44); x.font = '13px monospace'; x.fillText(ms.text.slice(0, 54), 14, 59);
         }
         const me = c;
+        const sc = api.search && api.search(); if (sc) { const p0 = X.mapXY(sc.x, sc.z), p1 = X.mapXY(sc.x + sc.r, sc.z); x.fillStyle = 'rgba(255,200,40,0.14)'; x.strokeStyle = '#ffd040'; x.lineWidth = 2; x.beginPath(); x.arc(p0[0], p0[1], Math.abs(p1[0] - p0[0]), 0, 7); x.fill(); x.stroke(); }   // okrąg poszukiwań (core/gtasearch.js)
         for (const q of api.cops()) if (Math.hypot(q.x - me.x, q.z - me.z) < 45) dot(q.x, q.z, '#ff3a3a', 4);
         const h = api.heli(); if (h) dot(h.x, h.z, '#ff3a3a', 8, 'H');
         const pp = X.mapXY(me.x, me.z); x.save(); x.translate(pp[0], pp[1]); x.rotate(Math.PI - me.yaw); x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(0, -11); x.lineTo(7, 8); x.lineTo(-7, 8); x.closePath(); x.fill(); x.restore();
