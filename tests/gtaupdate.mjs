@@ -38,9 +38,10 @@ const day = await ev(async () => {
     const n0 = G.debugDay(0); await w(500); const night = G.debugDay(0), k0 = night.k;
     G.debugDay(420); await w(5000); const noon = G.debugDay();
     G.debugGtaNight('blackout', 1e9); await w(5000); const dark = G.debugDay(); G.debugGtaNight('calm', 1e9);
-    return { phase0: n0.phase, k0, noonK: noon.k, noonPhase: noon.phase, lumNight: lum(night.fog), lumNoon: lum(noon.fog), darkK: dark.k, skyChanged: noon.sky !== night.sky };
+    return { phase0: n0.phase, k0, noonK: noon.k, noonPhase: noon.phase, lumNight: lum(night.fog), lumNoon: lum(noon.fog), darkK: dark.k, skyChanged: noon.sky !== night.sky, fogMulNoon: noon.fogMul };
 });
 ok('the day cycle starts at night with no tint, and mid-cycle the fog and sky get lighter (slowly: a few seconds, not a jump)', day.phase0 === 'night' && day.k0 < 0.01 && day.noonPhase === 'day' && day.noonK > 0.1 && day.noonK < 0.62 && day.lumNoon > day.lumNight && day.skyChanged, day);
+ok('the fog density factor stays bounded at noon (weather resets it every frame, so the day factor cannot compound)', day.fogMulNoon >= 1 && day.fogMulNoon < 2.6, day);
 ok('a blackout takes the daylight away again', day.darkK < day.noonK, day);
 // ----- kolczatki: pas na ulicy, wjazd w niego zwalnia limit prędkości, po czasie wraca -----
 const sp = await ev(async () => {
