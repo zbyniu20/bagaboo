@@ -89,9 +89,17 @@ await call('debugDriveExit', true); await page.waitForTimeout(1200); await call(
         tx += ex; tz += ez;   // po jeździe pozycja kamery bywa przesunięta względem ciała: dosuwamy o odczytany błąd
     }
 }
-const fin = await wait(async () => (await call('debugPlan')).gm.phase === 'over', 30000);
+// policja potrafi złapać gracza w trakcie odliczania (BUSTED i odrodzenie w kryjówce ~38 m dalej): trzymamy ciepło na zerze i wracamy do pierścienia
+let fin = false;
+for (let i = 0; i < 70 && !fin; i++) {
+    await call('debugHeat', 0); await page.waitForTimeout(450);
+    fin = (await call('debugPlan')).gm.phase === 'over';
+    if (fin) break;
+    const at = await ev(async () => { const E = await import('./core/engine.js'); const v = E.camera.getWorldPosition(new E.THREE.Vector3()); return [v.x, v.z]; });
+    if (Math.hypot(p.rings.getaway.x + 1 - at[0], p.rings.getaway.z + 1 - at[1]) > 3) { await tp(p.rings.getaway.x + 1, p.rings.getaway.z + 1); await page.waitForTimeout(300); }
+}
 const dz = await call('debugPlan');
-ok('reaching the getaway point wins the round for the team', !!fin && dz.gm.winner === 'team' && dz.fx.count === 0, { gm: dz.gm, plan: dz.plan && { stage: dz.plan.stage, hold: dz.plan.hold, done: dz.plan.done, g: dz.plan.rings.getaway }, site: p.site, stars: await ev(async () => (await import('./levels/scarygta.js')).testState().sim.starsOf('me')), pos: await ev(async () => { const E = await import('./core/engine.js'); const v = E.camera.getWorldPosition(new E.THREE.Vector3()); return [+v.x.toFixed(1), +v.z.toFixed(1)]; }) });
+ok('reaching the getaway point wins the round for the team', !!fin && dz.gm.winner === 'team' && dz.fx.count === 0, { gm: dz.gm, plan: dz.plan && { stage: dz.plan.stage, hold: dz.plan.hold, done: dz.plan.done, g: dz.plan.rings.getaway }, site: p.site, stars: await ev(async () => (await import('./levels/scarygta.js')).testState().sim.starsOf('me')), pos: await ev(async () => { const E = await import('./core/engine.js'); const v = E.camera.getWorldPosition(new E.THREE.Vector3()); const st = (await import('./levels/scarygta.js')).testState(); return [+v.x.toFixed(1), +v.y.toFixed(1), +v.z.toFixed(1), 'busted', st.busted, 'driving', st.vehs.driving(), 'passing', st.vehs.passing(), 'busts', st.busts]; }) });
 // porażka: runda bez wykonania zadań kończy się upływem czasu
 await call('debugModeSet', 'heist', true); await call('debugModeTime', 0.2);
 ok('a round that runs out of time is lost and the plan is cleared', !!(await wait(async () => { const q = await call('debugPlan'); return q.gm.phase === 'over' && q.gm.winner === 'lost' && !q.plan; }, 15000)), await call('debugPlan'));

@@ -56,7 +56,7 @@ ok('cops vs robbers with a guest: a human cop touching the robber busts him and 
 const bags = await ev(async () => {
     const N = await import('./core/network.js'), G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms));
     const S = G.testState(); for (let i = 0; i < 600 && S.busted >= 0; i++) await w(100);
-    S.sim.reset(); S.gm.roles = { me: 'cop', g1: 'robber' }; N.playersState['g1'].head.p = [-38, 1.6, 40];
+    S.sim.reset(); S.gm = Object.assign({}, S.gm, { phase: 'run', mode: 'cops', out: {}, winner: '' }); S.gm.roles = { me: 'cop', g1: 'robber' }; N.playersState['g1'].head.p = [-38, 1.6, 40];
     const jw = S.bags.find(b => b.id === 'jewelry'); for (const b of S.bags) { b.holder = null; b.got = false; b.g.visible = true; }
     P.setPlayerPosition(jw.x, jw.y + 1.0, jw.z); await w(1500); const meCop = jw.holder;
     S.gm.roles = { me: 'robber', g1: 'cop' }; N.playersState['g1'].head.p = [jw.x + 1, jw.y + 1.0 + 0.6, jw.z]; G.debugNet({ k: 'take', b: 'jewelry' }, 'g1'); const guestCop = jw.holder;
@@ -115,5 +115,20 @@ const mark = await ev(async () => {
     return { run, lobby, race, hidden, robbers, back, gone };
 });
 ok('a remote cop gets the cap marker only in the run phase of the cops mode (not in the lobby phase or another mode), hidden players are skipped, robbers and my own role give none, and it disappears with the avatar', mark.run.count === 1 && mark.run.visible && mark.run.ids[0] === 'g1' && mark.run.beams === 1 && mark.run.beamVisible && mark.run.vests === 1 && mark.run.vestVisible && mark.lobby.vests === 0 && mark.hidden.vests === 0 && mark.robbers.vests === 0 && mark.gone.vests === 0 && mark.lobby.beams === 0 && mark.race.beams === 0 && mark.hidden.beams === 0 && mark.robbers.beams === 0 && mark.gone.beams === 0 && mark.lobby.count === 0 && mark.race.count === 0 && mark.hidden.count === 0 && mark.robbers.count === 0 && mark.back.count === 1 && mark.gone.count === 0, mark);
+// ----- spektator rundy: złodziej złapany przez policjanta-gracza odpada do końca rundy i ogląda innych -----
+const spec = await ev(async () => {
+    const N = await import('./core/network.js'), G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms));
+    const S = G.testState(); N.NET.mode = 'host';
+    N.playersState['g1'] = { lvl: 'scarygta', head: { p: [-30, 1.6, 5], q: [0, 0, 0, 1] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] }, profile: { name: 'Bob' } };
+    S.gm = { mode: 'cops', phase: 'run', t: 200, roles: { me: 'robber', g1: 'cop' }, score: {}, delivered: 0, winner: '', out: {} };
+    S.bustUntil = {}; S.busted = -1; await w(300);
+    const before = G.debugOut();
+    G.debugOut('me'); S.busted = 4.6; await w(1200);
+    const held = G.debugOut(); const stayed = S.busted >= 0;
+    S.gm = Object.assign({}, S.gm, { phase: 'over', out: {} }); S.busted = 4.6; await w(1200);
+    const after = G.debugOut(); N.NET.mode = 'solo'; delete N.playersState['g1'];
+    return { before, held, stayed, after };
+});
+ok('a robber who is out of the round holds as a spectator (stays busted, camera follows the cop) and is released with a respawn when the round ends', spec.before.spectating === false && spec.held.spectating === true && spec.held.cand >= 1 && spec.stayed && spec.after.spectating === false && spec.after.busted < 0, spec);
 ok('no page errors', errors.length === 0, errors);
 console.log(fails ? 'FAILED: ' + fails : 'gtamodes: all checks passed'); await browser.close(); server.close(); process.exit(fails ? 1 : 0);
