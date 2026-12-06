@@ -20,6 +20,7 @@ import { beginRun, mutFactor } from './core/mutators.js';
 import { updateAcoustics } from './core/acoustics.js';
 import { bakeLevel, applyArt, updateBake } from './core/lightbake.js';
 import { updateDust } from './core/dust.js';
+import { updateSnow } from './core/snow.js';
 import { buildShafts } from './core/shafts.js';
 import { addLevelProps } from './core/props.js';
 import { addLevelDecals } from './core/decals.js';
@@ -447,7 +448,7 @@ renderer.setAnimationLoop(() => {
             }
         }
     }
-    NETM.poseRemoteHands(dt); NETM.tickDismember(dt); bestiaryTick(levelId, dt); dreadUpdate(dt); updateAcoustics(dt); updateGlbMonsters(dt); updateBake(dt); updateDust(dt); updateTutorial(dt);
+    NETM.poseRemoteHands(dt); NETM.tickDismember(dt); bestiaryTick(levelId, dt); dreadUpdate(dt); updateAcoustics(dt); updateGlbMonsters(dt); updateBake(dt); updateDust(dt); updateSnow(dt); updateTutorial(dt);
     NETM.animateFaces(dt);
     if (started && !frozen) {
         ECO.tick(dt, NETM.otherPlayers().length);

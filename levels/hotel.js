@@ -25,6 +25,7 @@ import { ARRIVAL_FROM_HOTEL } from './levels.js';
 import { buildDoor, cameraPanel, panelBg, drawInstructions, createJumpscare, introSeen, takeRespawn } from '../core/levelkit.js';
 import { setDread, heardVoice, DREAD } from '../core/ambience.js';
 import { VOICE, nextIn } from '../core/hauntlogic.js';
+import { newMemory, hideStep, checkTick } from '../core/memorylogic.js';   // lokaj uczy się szaf, w których się chowasz (tylko napięcie: zasada ochrony szafy bez zmian)
 import { PACE } from '../core/config.js';   // mnożnik tempa ruchu gracza (core/config.js): prędkości potworów skalowane razem z ruchem
 
 const RW = 12, H = 3.4, HALF = RW / 2, DOOR_W = 1.7, DOOR_H = 2.6, WALL_T = 0.4;   // szerokość zwykłego pokoju 12 m, wysokość 3,4 m
@@ -119,7 +120,7 @@ export function build() {
     const df = diffOf('hotel'), n = N_ROOMS;
     const zs = [0]; for (let i = 0; i < n; i++) zs.push(zs[i] - lenOf(i));   // kolejne krawędzie pokoi (hole z kluczem i pokój 50 są dłuższe)
     L.bounds = { minX: -HALF + 0.35, maxX: HALF - 0.35, minZ: zs[n] + 0.35, maxZ: -0.45, maxY: H - 0.3 };   // szerokość zmienia setBounds (hol z pokojami pobocznymi, wielki pokój)
-    S = { df: df, n: n, zs: zs, sq: [false, false], mats: makeMats(), ghost: createGhost('hotel'), ev: createEvents('hotel', { skip: ['fog'] }), clock: 0, runT: 0, introT: INTRO_TIME, phase: 'intro', hp: MAX_HP[df.id] || 2, maxHp: MAX_HP[df.id] || 2, keys: 0, keyTaken: new Set(), cp: 0, cur: 0, best: 0, rooms: new Map(), lights: [], caughtT: -1, leaving: false, hudT: 0, hidden: false, carried: false,
+    S = { mem: newMemory(Math.random, df.id), df: df, n: n, zs: zs, sq: [false, false], mats: makeMats(), ghost: createGhost('hotel'), ev: createEvents('hotel', { skip: ['fog'] }), clock: 0, runT: 0, introT: INTRO_TIME, phase: 'intro', hp: MAX_HP[df.id] || 2, maxHp: MAX_HP[df.id] || 2, keys: 0, keyTaken: new Set(), cp: 0, cur: 0, best: 0, rooms: new Map(), lights: [], caughtT: -1, leaving: false, hudT: 0, hidden: false, carried: false,
         rush: { state: 'wait', t: 0, z: 0, next: 18 }, screech: { state: 'none', t: 0, room: -1, tried: -1, dir: 0 }, hint: '', msgT: 0, exitT: -1, noise: 0 };
     S.flash = buildFlashlight();
     L.onTrigger = (i) => { if (renderer.xr.isPresenting && i === 1) toggleFlash(); };   // VR: spust prawej ręki (na komputerze: klawisz G)
@@ -405,6 +406,7 @@ export function update(dt, t, ctx) {
     updateFlashlight();
     updateWardrobes(dt, t, p);
     S.hidden = isHidden(p, room);
+    { const wi = room ? room.wardrobes.findIndex(w => inZone(p, w) && w.t === 0 && !w.open) : -1; hideStep(S.mem, dt, wi >= 0 ? room.i + ':' + wi : null); }   // pamięć kryjówek: klucz pokój:szafa
     // Migotanie świateł przez całe 5 s ostrzeżenia przed Łomotem i ruch kluczy
     const flick = S.rush.state === 'warn' ? (0.25 + 0.75 * (Math.sin(t * 40) > 0 ? 1 : 0.1)) : 1;
     S.lights.forEach((l, k) => { l.intensity = l.userData.off ? 0 : 16 * flick * (0.8 + 0.2 * Math.sin(t * 7 + k)); });
@@ -512,8 +514,21 @@ function weeper(r, dt, ctx, p) {
     const hear = (inRoom && run > 3.4 && d < WEEPER.hear) || (inRoom && d < 2.6 && !S.hidden) || (inRoom && heardVoice(d, S.hidden ? VOICE.HIDDEN_MUL : 1));   // także głos z mikrofonu (ukryty słabiej)
     if (hear) { if (st.mode !== 'chase') SFX.stinger({ x: st.x, y: 1.5, z: st.z }); st.mode = 'chase'; st.lost = 0; }
     else if (st.mode === 'chase') { st.lost = (st.lost || 0) + dt; if (S.hidden || !inRoom || st.lost > 7) st.mode = 'patrol'; }
+    // Pamięć szaf (core/memorylogic.js): w patrolu, gdy jesteś w jego pokoju, co jakiś czas idzie sprawdzić szafę, w której chowasz się najczęściej
+    if (inRoom && S.cur === r.i) {
+        const key = checkTick(S.mem, dt, st.mode === 'patrol', S.df.id, Math.random), parts = key === null ? null : String(key).split(':'), wd = parts && +parts[0] === r.i ? r.wardrobes[+parts[1]] : null;
+        if (wd) { st.mode = 'investigate'; st.goal = [wd.x, wd.z]; st.chkT = 0; toast('He remembers where you hide...', '#9aa6b0'); }
+    }
     let tx, tz, speed;
-    if (st.mode === 'chase') {
+    if (st.mode === 'investigate') {
+        const gSide = Math.abs(st.goal[0]) > HALF + WALL_T ? Math.sign(st.goal[0]) : 0, gd = Math.hypot(st.goal[0] - st.x, st.goal[1] - st.z);
+        speed = WEEPER.walk * 1.5 * S.df.speed;
+        if (gd < 1.3) { if (st.chkT === 0) SFX.bang({ x: st.x, y: 1.2, z: st.z }); st.chkT += dt; speed = 0; if (st.chkT > 1.6) { st.mode = 'patrol'; st.goal = null; } }
+        if (wSide === gSide) { tx = st.goal[0]; tz = st.goal[1]; }
+        else if (wSide !== 0) { tx = wSide * (HALF - 0.3); tz = r.mid; }
+        else { tx = gSide * (HALF + WALL_T + 0.9); tz = r.mid; }
+        if (!inRoom) st.mode = 'patrol';
+    } else if (st.mode === 'chase') {
         speed = WEEPER.chase * S.df.speed;
         if (wSide === pSide) { tx = p.x; tz = p.z; }
         else if (wSide !== 0) { tx = wSide * (HALF - 0.3); tz = r.mid; }                       // on w pokoju pobocznym, ty gdzie indziej: do holu przez przejście

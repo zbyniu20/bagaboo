@@ -88,7 +88,8 @@ export const pauseMenu = new Terminal((t) => {
     t.btn('snap', 380, 490, 170, 52, SETTINGS.snapTurn ? 'Snap 30°' : 'Smooth', () => { SETTINGS.snapTurn = !SETTINGS.snapTurn; saveSettings(); }, { tone: SETTINGS.snapTurn ? 'ok' : undefined, size: 24 });
     t.btn('brReset', 565, 490, 95, 52, 'Reset', () => { SETTINGS.brightness = 1; changed(); }, { size: 20 });
     t.btn('dal', 670, 490, 95, 52, SETTINGS.driveAlign ? 'Car view' : 'Free view', () => { SETTINGS.driveAlign = !SETTINGS.driveAlign; saveSettings(); }, { tone: SETTINGS.driveAlign ? 'ok' : undefined, size: 17 });
-    t.btn('lev', 780, 490, 180, 52, SETTINGS.lobbyEvents ? 'Haunt on' : 'Haunt off', () => { SETTINGS.lobbyEvents = !SETTINGS.lobbyEvents; saveSettings(); }, { tone: SETTINGS.lobbyEvents ? 'ok' : undefined, size: 22 });
+    t.btn('lev', 780, 490, 85, 52, SETTINGS.lobbyEvents ? 'Haunt on' : 'Haunt off', () => { SETTINGS.lobbyEvents = !SETTINGS.lobbyEvents; saveSettings(); }, { tone: SETTINGS.lobbyEvents ? 'ok' : undefined, size: 15 });
+    t.btn('snow', 875, 490, 85, 52, SETTINGS.snow !== false ? 'Snow on' : 'Snow off', () => { SETTINGS.snow = SETTINGS.snow === false; saveSettings(); }, { tone: SETTINGS.snow !== false ? 'ok' : undefined, size: 15 });
     // Młotek do ręki w każdej chwili (tylko ekipa: moderatorzy i admini)
     if (isStaffName(SAVE.profile.name)) {
         const tool = SAVE.equipped.tool, item = (id) => CATALOG.find(it => it.slot === 'tool' && it.id === id);

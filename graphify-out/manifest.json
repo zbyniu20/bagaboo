@@ -66,8 +66,8 @@
     "semantic_hash": "a5afb8e9bb215279e0fa2227cad1e3ed"
   },
   "core/economy.js": {
-    "mtime": 1796510040.0380495,
-    "seen": 1796541879.6900187,
+    "mtime": 1796541926.0763435,
+    "seen": 1796542863.5789871,
     "ast_hash": "acdc31751c18507f02d0180c5d3536e6",
     "semantic_hash": ""
   },
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "core/pause.js": {
-    "mtime": 1796396489.38126,
-    "seen": 1796541879.6902,
-    "ast_hash": "b254a89c76e9afb6b7970a65231ff5af",
+    "mtime": 1796542671.5049658,
+    "seen": 1796542863.5792525,
+    "ast_hash": "59f8b38879945a88ddc82fda71c2c71f",
     "semantic_hash": ""
   },
   "core/player.js": {
@@ -234,8 +234,8 @@
     "semantic_hash": ""
   },
   "core/registry.js": {
-    "mtime": 1796510040.0380495,
-    "seen": 1796541879.6902237,
+    "mtime": 1796541926.0763435,
+    "seen": 1796542863.5792937,
     "ast_hash": "c112d0d8b66ec318d41e601bde53fa3a",
     "semantic_hash": ""
   },
@@ -252,9 +252,9 @@
     "semantic_hash": "5dff5d507848ca2a0de7035c9d733172"
   },
   "core/settings.js": {
-    "mtime": 1796492208.395551,
-    "seen": 1796541879.690235,
-    "ast_hash": "b4899aa193f946edfbd96fe15b453f1a",
+    "mtime": 1796542671.5045104,
+    "seen": 1796542863.579315,
+    "ast_hash": "5ed2f68d922adfe551b61b5bb27d4e6a",
     "semantic_hash": ""
   },
   "core/terminal.js": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "levels/hotel.js": {
-    "mtime": 1796396489.435052,
-    "seen": 1796541879.6902947,
-    "ast_hash": "e53b83244697147e3682265f7a64963f",
+    "mtime": 1796542213.8996441,
+    "seen": 1796542863.5794928,
+    "ast_hash": "72509dcfcbf52d0909bb7e6022b936b3",
     "semantic_hash": ""
   },
   "levels/lasttile.js": {
@@ -378,8 +378,8 @@
     "semantic_hash": ""
   },
   "levels/levels.js": {
-    "mtime": 1796510040.0740495,
-    "seen": 1796541879.690299,
+    "mtime": 1796541926.0923436,
+    "seen": 1796542863.579508,
     "ast_hash": "0471282c996a75f5560b18c8ef673993",
     "semantic_hash": ""
   },
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1796396489.4412599,
-    "seen": 1796541879.690319,
-    "ast_hash": "b64b2d9cecc409354bb29079dcd0aced",
+    "mtime": 1796542671.5052865,
+    "seen": 1796542863.5795398,
+    "ast_hash": "644289af1c7528b00eb085ca0321ba66",
     "semantic_hash": ""
   },
   "tests/package.json": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796541830.302385,
-    "seen": 1796541879.6906664,
-    "ast_hash": "e358418f277f8ef38ec95070dd7a6700",
+    "mtime": 1796542845.1278605,
+    "seen": 1796542863.5799503,
+    "ast_hash": "055ab49f2209e4c08eb20f6243e1826f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1796510040.0740495,
-    "seen": 1796541879.6906726,
-    "ast_hash": "374a79663900465a20ffd06d4cf8fc7f",
+    "mtime": 1796542688.8941293,
+    "seen": 1796542863.579958,
+    "ast_hash": "81aee0f3e7d63761eb085e230bbdae40",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1796541787.1363385,
-    "seen": 1796541879.6903942,
-    "ast_hash": "07deb2e26736b133b50e484d8487c04a",
+    "mtime": 1796542726.3646564,
+    "seen": 1796542863.5796463,
+    "ast_hash": "62bad7cfa4e1693da3d28bbfd6ae9d77",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10038,9 +10038,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1796492208.451551,
-    "seen": 1796541879.690446,
-    "ast_hash": "4d2e70c6e0b3f25e6779edc0e0f5473f",
+    "mtime": 1796542683.061047,
+    "seen": 1796542863.5797193,
+    "ast_hash": "54d285039133fdcc9c0efee6e744aa93",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10608,15 +10608,15 @@
     "semantic_hash": ""
   },
   "core/bestiary.js": {
-    "mtime": 1796510040.0340495,
-    "seen": 1796541879.6899655,
-    "ast_hash": "33f8422e6684b688a8a12db976c61c29",
+    "mtime": 1796542029.7396457,
+    "seen": 1796542863.578898,
+    "ast_hash": "ffefe10007e883a588cffedaabf52b65",
     "semantic_hash": ""
   },
   "core/bestiarylogic.js": {
-    "mtime": 1796510040.0340495,
-    "seen": 1796541879.6899674,
-    "ast_hash": "6355d71dfd48a00c1ee865a8f1281706",
+    "mtime": 1796542029.7398942,
+    "seen": 1796542863.578901,
+    "ast_hash": "f349a49a4b38033ebafc9f4b53d37f4c",
     "semantic_hash": ""
   },
   "core/chestlogic.js": {
@@ -10626,9 +10626,9 @@
     "semantic_hash": ""
   },
   "core/nightchest.js": {
-    "mtime": 1796396489.38126,
-    "seen": 1796541879.6901963,
-    "ast_hash": "ffcd4e2637ed358ca1da84144c5ce460",
+    "mtime": 1796542673.6058407,
+    "seen": 1796542863.579245,
+    "ast_hash": "d97dcf656c909bedb1d45a05b5453ae3",
     "semantic_hash": ""
   },
   "core/secretlogic.js": {
@@ -10644,9 +10644,9 @@
     "semantic_hash": ""
   },
   "tests/lobbyextras.mjs": {
-    "mtime": 1796510040.0740495,
-    "seen": 1796541879.6903927,
-    "ast_hash": "491ff3e2f651d929c4af0ded333bda97",
+    "mtime": 1796542044.331685,
+    "seen": 1796542863.579645,
+    "ast_hash": "4beb503fba8976e6981e82b85070c675",
     "semantic_hash": ""
   },
   "core/egglogic.js": {
@@ -10806,8 +10806,8 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1796495115.665986,
-    "seen": 1796541879.6903117,
+    "mtime": 1796541926.0923436,
+    "seen": 1796542863.5795312,
     "ast_hash": "a5ed51a9c08df8c4a56a5715e4e98004",
     "semantic_hash": ""
   },
@@ -10848,8 +10848,8 @@
     "semantic_hash": ""
   },
   "core/gtanet.js": {
-    "mtime": 1796495115.6379862,
-    "seen": 1796541879.6901035,
+    "mtime": 1796541926.0763435,
+    "seen": 1796542863.5791075,
     "ast_hash": "f77ad5732e89fab7c1e88da04e331a4e",
     "semantic_hash": ""
   },
@@ -11244,9 +11244,9 @@
     "semantic_hash": ""
   },
   "tests/passenger.mjs": {
-    "mtime": 1796494375.6499422,
-    "seen": 1796541879.690418,
-    "ast_hash": "11cdc480748cd01c63428dc9441b7ee4",
+    "mtime": 1796542461.3169684,
+    "seen": 1796542863.579677,
+    "ast_hash": "72a7d6e6a725666ac6de3c35403d89da",
     "semantic_hash": ""
   },
   "core/alignlogic.js": {
@@ -11904,14 +11904,14 @@
     "semantic_hash": ""
   },
   "core/gtahome.js": {
-    "mtime": 1796495115.6379862,
-    "seen": 1796541879.6900873,
+    "mtime": 1796541926.0763435,
+    "seen": 1796542863.5790796,
     "ast_hash": "3a49f89ebbab8108387d49f0523998e2",
     "semantic_hash": ""
   },
   "core/gtahomefx.js": {
-    "mtime": 1796495115.6379862,
-    "seen": 1796541879.6900892,
+    "mtime": 1796541926.0763435,
+    "seen": 1796542863.579083,
     "ast_hash": "cb6b250ef5288510fd66e76d3031c784",
     "semantic_hash": ""
   },
@@ -12003,6 +12003,30 @@
     "mtime": 1796510040.1140494,
     "seen": 1796541879.6904044,
     "ast_hash": "1bd83fd5326b5078de573a48bc505218",
+    "semantic_hash": ""
+  },
+  "core/snow.js": {
+    "mtime": 1796542671.4891758,
+    "seen": 1796542863.579331,
+    "ast_hash": "26742e95e6cd24ee1f11e08bb6c96a2d",
+    "semantic_hash": ""
+  },
+  "core/winterlogic.js": {
+    "mtime": 1796542671.4867165,
+    "seen": 1796542863.579456,
+    "ast_hash": "8c334a1548f70acd35080064f433c91e",
+    "semantic_hash": ""
+  },
+  "tests/recover.mjs": {
+    "mtime": 1796542558.0468636,
+    "seen": 1796542863.5796864,
+    "ast_hash": "0bf1d25fcf5429d3c8af3adc7e37988d",
+    "semantic_hash": ""
+  },
+  "tests/snow.mjs": {
+    "mtime": 1796542765.944848,
+    "seen": 1796542863.5797088,
+    "ast_hash": "90db6f0bc223f4584bd678d452628619",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -1,5 +1,5 @@
 // ==========================================
-// BESTIARIUSZ (czysta logika, bez THREE): 17 potworów: 14 odkrywanych na ich poziomach i 3 uliczne potwory ze Scary GTA (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
+// BESTIARIUSZ (czysta logika, bez THREE): 18 potworów: 15 odkrywanych na ich poziomach i 3 uliczne potwory ze Scary GTA (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
 // Potwór jest "spotkany", gdy spędzisz na jego poziomie UNLOCK_SECONDS sekund (samo wejście nie wystarcza). Komplet daje jednorazową nagrodę.
 // Podpowiedzi to prawdziwe zasady z kart poziomów (core/levelcards.js), a nie ozdobniki.
 // ==========================================
@@ -23,6 +23,7 @@ export const BEASTS = [
     { id: 'digger', name: 'The Digger', level: 'mine', model: 'gravedigger', place: 'The Mine', hint: 'Sees lamp light and hears running, falling and your voice. In the dark it finds you only up close.' },
     { id: 'officer', name: 'The Officer', level: 'scarygta', model: 'officer', place: 'Scary GTA', hint: 'Cops cannot climb. Hide by dumpsters, use roofs, and beware the helicopter spotlight.' },
     { id: 'conductor', name: 'The Conductor', level: 'metro', model: 'blind', place: 'Flooded Metro', hint: 'Hears splashing in the flooded track from 15 m. Stay on the platforms and in the wagons; every fuse you take makes noise.' },
+    { id: 'specimen', name: 'The Specimen', level: 'biolab', lab: true, place: 'LAB', hint: 'Sees lamp light and hears running, falling, your voice and any keycard you lift. Stay off the stairs when it is near.' },
     // Uliczne potwory ze Scary GTA: proceduralne (bez pliku GLB, figurka z core/gtamonsterfx.js), odkrywane spotkaniem (discoverBeast z levels/scarygta.js), nie czasem na poziomie
     { id: 'stalker', name: 'The Stalker', level: 'scarygta', proc: 'stalker', event: true, place: 'Scary GTA, night streets', hint: 'Freezes while you look at it and creeps closer when you look away. A touch costs 30%.' },
     { id: 'collector', name: 'The Collector', level: 'scarygta', proc: 'collector', event: true, place: 'Scary GTA, boss', hint: 'A red ring on the ground warns of its swing for 1.2 s. Shoot it and never turn your back.' },
