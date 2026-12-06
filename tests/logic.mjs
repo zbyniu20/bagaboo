@@ -2460,4 +2460,23 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     // wpięcie
     check('okrąg poszukiwań: wpięcie (tick hosta po łowcy, migawka sc, czyszczenie przy śmierci, bez okręgu w CO-OP, HUD i telefon)', /searchTick\(dt, players\)/.test(fsx) && /function clearStars[\s\S]{0,300}SR\.newSearch\(\)/.test(fsx) && /sc: Object\.fromEntries\(Object\.entries\(SR\.snapSearch/.test(fsx) && /SR\.cleanSearch\(msg\.sc\)/.test(fsx) && /if \(S\.mode === 'coop'\) \{ S\.search = \{\}/.test(fsx) && /SEARCH AREA: leave it/.test(fsx) && /api\.search/.test(fs.readFileSync(path.join(ROOT, 'core/gtaprops.js'), 'utf8')) && /gtasearch\.js/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
 }
+
+// ---------- paliwo w skradzionych autach (core/gtafuel.js) ----------
+{
+    const FU = await import(url('core/gtafuel.js')), F = FU.FUEL, lv = fs.readFileSync(path.join(ROOT, 'levels/scarygta.js'), 'utf8'), vh = fs.readFileSync(path.join(ROOT, 'core/vehicles.js'), 'utf8');
+    check('paliwo: kontrola spójności jest czysta', FU.fuelProblems().length === 0, FU.fuelProblems());
+    check('paliwo: pełny bak spala się wolniej na postoju niż w jeździe, nigdy poniżej zera', FU.fuelStep(100, 1, 0) > FU.fuelStep(100, 1, 10) && FU.fuelStep(0.01, 5, 10) === 0 && FU.fuelStep(NaN, 1, 5) < 100);
+    check('paliwo: limit prędkości jest 1 do progu, potem płynnie spada do EMPTY_MUL i nigdy nie zeruje auta', FU.fuelMul(100) === 1 && FU.fuelMul(F.LOW_RAMP) === 1 && FU.fuelMul(0) === F.EMPTY_MUL && FU.fuelMul(4) > F.EMPTY_MUL && FU.fuelMul(4) < 1 && FU.fuelMul(-5) === F.EMPTY_MUL);
+    check('paliwo: dane z zewnątrz nie psują stanu (NaN, undefined i wartości spoza zakresu)', FU.normalizeFuel(undefined) === 100 && FU.normalizeFuel(NaN) === 100 && FU.normalizeFuel(500) === 100 && FU.normalizeFuel(-3) === 0 && FU.fuelMul(undefined) === 1);
+    const bank = { name: 'bank', x0: 0, x1: 10, z0: 0, z1: 10 }, gas = { name: 'gas', x0: 20, x1: 30, z0: 0, z1: 10 };
+    check('paliwo: stacja liczy się tylko dla budynków gas w zasięgu STATION_R od obrysu', FU.stationNear([bank, gas], 25, 5) === gas && FU.stationNear([bank, gas], 25, 10 + F.STATION_R + 3) === null && FU.stationNear([bank], 5, 5) === null && FU.stationNear(null, 0, 0) === null && FU.distToRect(gas, 35, 5) === 5);
+    let st = FU.newRefill(), r; for (let i = 0; i < 5; i++) r = FU.refillStep(st, 0.5, { near: true, speed: 0, fuel: 40, bucks: 1000 }), st = r.st;
+    check('paliwo: tankowanie wymaga REFILL_T sekund postoju przy stacji, potem dolewa do pełna za COST na procent', r.fill === 0 && (r = FU.refillStep(r.st, 0.5, { near: true, speed: 0, fuel: 40, bucks: 1000 })).fill === 60 && r.cost === Math.ceil(60 * F.COST) && r.why === 'ok', r);
+    check('paliwo: ruch (powyżej STOP_V) albo oddalenie od stacji zeruje odliczanie', FU.refillStep({ t: 2.5 }, 0.5, { near: true, speed: 5, fuel: 40, bucks: 99 }).st.t === 0 && FU.refillStep({ t: 2.5 }, 0.5, { near: false, speed: 0, fuel: 40, bucks: 99 }).st.t === 0);
+    check('paliwo: prawie pełny bak się nie tankuje (MIN_BUY), a bez pieniędzy jest komunikat zamiast tankowania', FU.refillStep({ t: 5 }, 0.5, { near: true, speed: 0, fuel: 95, bucks: 99 }).fill === 0 && FU.refillStep({ t: 5 }, 0.5, { near: true, speed: 0, fuel: 20, bucks: 3 }).why === 'broke' && FU.refillStep({ t: 5 }, 0.5, { near: true, speed: 0, fuel: 20, bucks: 3 }).fill === 0);
+    check('paliwo: za mało pieniędzy na pełny bak tankuje tyle, na ile stać', (r = FU.refillStep({ t: 5 }, 0.5, { near: true, speed: 0, fuel: 20, bucks: 60 })).fill === 40 && r.cost === 60, r);
+    check('paliwo: tekst HUD ostrzega poniżej LOW i przy pustym baku', FU.fuelText(100).color === '#9aff60' && /LOW/.test(FU.fuelText(15).text) && /EMPTY/.test(FU.fuelText(0).text));
+    check('paliwo: wpięcie (limit tylko przez vmul jazdy swobodnej, tick po stanie jazdy, wydatek przez spendBucks, stacje F na telefonie, bak wraca z autem na parking)', /\* \(api\.drive\.fuelMul \? api\.drive\.fuelMul\(d\.car\) : 1\)/.test(vh) && /function fuelTick[\s\S]{0,400}isFree\(id\)[\s\S]{0,1400}spendBucks\(r\.cost\)/.test(lv) && /fuelTick\(dt\); radioTick/.test(lv) && /fuelMul: \(id\) => FU\.fuelMul\(S\.fuel\[id\]\)/.test(lv) && /api\.stations/.test(fs.readFileSync(path.join(ROOT, 'core/gtaprops.js'), 'utf8')) && /gtafuel\.js/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
+    check('paliwo: tankowanie nie wymaga ani nie daje nagrody (brak earnBucks i addBones w fuelTick)', !/function fuelTick[\s\S]{0,2200}?(earnBucks|addBones)/.test(lv.slice(lv.indexOf('function fuelTick'), lv.indexOf('function bountyCop'))));
+}
 done('logic');

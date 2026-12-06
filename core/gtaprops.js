@@ -123,6 +123,7 @@ export function createGtaProps(o) {
         for (const s of X.SPRAY.SPOTS) dot(s.x, s.z, '#40ff80', 6, 'P');
         dot(spots.power.x, spots.power.z, '#ffe040', 5, '!');
         for (const cr of C.CRANES) dot(cr.x, cr.z, '#ffb020', 6, 'C');
+        if (api.stations) for (const st of api.stations()) dot(st.x, st.z, '#ff8a30', 6, 'F');   // stacje benzynowe (tankowanie, core/gtafuel.js)
         for (const b of api.bags()) if (!b.got) dot(b.x, b.z, '#ffd060', 7, '$');
         if (api.vehicles) for (const v of api.vehicles()) dot(v.x, v.z, '#7ad0ff', 6, 'V');
         const deal = api.deal && api.deal();   // cele najbliższego niezaliczonego zlecenia: dwa jasne pierścienie na mapie i skrót zlecenia
