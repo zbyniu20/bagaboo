@@ -220,7 +220,7 @@ export function createVehicles(api) {
             const tgt = DL.bodyPos(d.st, d.spec), px = d.shown.x + d.vx * step, pz = d.shown.z + d.vz * step, ex = tgt.x - px, ez = tgt.z - pz, big = Math.hypot(ex, ez) > 0.03, al = big ? 1 - Math.exp(-step / 0.18) : 1;
             const nx = px + ex * al, nz = pz + ez * al; d.vx = (nx - d.shown.x) / Math.max(step, 1e-3); d.vz = (nz - d.shown.z) / Math.max(step, 1e-3); d.shown.x = nx; d.shown.z = nz;
             playerBody.position.set(nx, seatBodyY(DL.eyeOf(d.spec)), nz); playerBody.velocity.set(d.vx, 0, d.vz);
-            hintState('drive', 'Right trigger gas, left brake, left stick steer. Hold a grip to get out', 'W gas, S brake and reverse, A D steer, X get out, H punch', 5);
+            { const ex = Math.floor(now / 5) % 2 === 1; hintState('drive', ex ? 'To get out: hold a grip for a moment' : 'Right trigger gas, left trigger brake, left stick steer', ex ? 'To get out: press X' : 'W gas, S brake and reverse, A D steer, H punch', 5); }
             d.hold = gripDown(0) || gripDown(1) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.EXIT_HOLD || (api.drive.wantExit && api.drive.wantExit())) { G.dismounts++; G.endFree(); }
             else if (api.drive.onPose && now - G.lastPose > 1 / DL.DRIVE.POSE_RATE) { G.lastPose = now; api.drive.onPose({ car: d.car, x: d.st.x, z: d.st.z, yaw: d.st.yaw, v: d.st.v, hp: car && car.free ? car.free.hp : CD.HP }); }
         }
@@ -233,7 +233,7 @@ export function createVehicles(api) {
                 const fw = Math.sin(base.yaw), fz = Math.cos(base.yaw), cv = fr.target && Number.isFinite(fr.target.v) ? fr.target.v : 0, nxt = DL.followStep({ x: d.shown.x, z: d.shown.z, vx: d.vx, vz: d.vz }, seat, { x: fw * cv, z: fz * cv }, step);
                 const nx = nxt.x, nz = nxt.z; d.vx = nxt.vx; d.vz = nxt.vz; d.shown.x = nx; d.shown.z = nz;
                 playerBody.position.set(nx, seatBodyY(DL.eyeOf(car.spec) - 0.05), nz); playerBody.velocity.set(d.vx, 0, d.vz);
-                hintState('pass', 'You are a passenger. Hold the left grip to get off', 'You are a passenger. Press X to get off', 5);
+                { const ex = Math.floor(now / 5) % 2 === 1; hintState('pass', ex ? 'To get off: hold the left grip for a moment' : 'You are a passenger. Hold on, the driver steers', ex ? 'To get off: press X' : 'You are a passenger. The driver steers', 5); }
                 d.hold = gripDown(0) ? d.hold + dt : 0; if (d.hold >= VL.RIDE.EXIT_HOLD || (api.drive.wantExit && api.drive.wantExit())) G.endPass(true);
             }
         }

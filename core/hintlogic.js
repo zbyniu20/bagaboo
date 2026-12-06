@@ -13,6 +13,7 @@ export const HINT = {
     FATIGUE: 45,       // po tylu sekundach pokazywania danej grupy podpowiedź milknie do końca sesji
     STATE_FIRST: 12,   // podpowiedź stanu (jazda, broń) świeci tyle sekund przy pierwszych aktywacjach
     STATE_LATER: 5,    // i tyle przy kolejnych
+    PERSIST: { drive: 1, pass: 1 },   // te podpowiedzi stanu świecą przez całą jazdę (nie gasną po kilku sekundach)
     STATE_FULL: 3,     // tyle pierwszych aktywacji jest "pełnych"
     LINE: 40,          // znaków w wierszu
     LINES: 2           // wierszy
@@ -68,5 +69,6 @@ export function stateStep(st, key, dt) {
     if (key !== st.key) { st.key = key; st.t = 0; if (key) st.counts[key] = (st.counts[key] || 0) + 1; }
     if (!key) return false;
     st.t += dt;
+    if (HINT.PERSIST[key]) return true;
     return st.t < (st.counts[key] <= HINT.STATE_FULL ? HINT.STATE_FIRST : HINT.STATE_LATER);
 }

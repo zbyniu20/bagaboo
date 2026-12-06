@@ -75,7 +75,7 @@ if (car) {
     await wait(1200);
     const hh = await until(x => x.state === 'drive', 4000);
     if (process.env.SHOTDIR) await page.screenshot({ path: path.join(process.env.SHOTDIR, 'hint-drive.png') });
-    ok('while driving, the hint says how to get out (grips on VR, X on keyboard, never B)', hh.state === 'drive' && /get out/i.test(hh.text) && !/\bB\b/.test(hh.text), { drove, hh });
+    ok('while driving, the hint alternates controls and how to get out (grips on VR, X on keyboard, never B)', hh.state === 'drive' && /get out|gas|steer/i.test(hh.text) && !/\bB\b/.test(hh.text), { drove, hh });
 }
 ok('no page errors', errors.length === 0, errors);
 console.log(fails ? fails + ' check(s) failed' : 'hints: all checks passed'); await browser.close(); server.close(); process.exit(fails ? 1 : 0);
