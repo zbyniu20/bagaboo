@@ -26,6 +26,8 @@ import { buildShafts } from './core/shafts.js';
 import { addLevelProps } from './core/props.js';
 import { addLevelDecals } from './core/decals.js';
 import { addLevelKit } from './core/kit.js';
+import { addLevelXmas } from './core/xmas.js';   // świąteczne dekoracje w każdej sali, poziomie i grze (core/xmaslogic.js: od 1 do 23 grudnia)
+import { levelAvailable } from './core/xmaslogic.js';
 import { updateSpectate } from './core/spectate.js';
 import { updateTutorial, autoStartTutorial } from './core/tutorial.js';
 import { updateGlbMonsters } from './core/glbmonster.js';
@@ -67,6 +69,7 @@ const cfgKind = (id) => (LEVEL_DEFS.find(d => d.id === id) || {}).kind;
 const GLOB = typeof __BAGABOO_BUNDLED__ !== 'undefined' ? import.meta.glob('./levels/*.js') : null;
 const loadModule = (p) => (GLOB && GLOB[p]) ? GLOB[p]() : import(p);
 export async function loadLevel(id, spawn) {
+    if (!levelAvailable(id, ECO.dailyDate(), location.search)) { toast('That level is gone with the holidays. See you next December!', '#9ae8ff'); id = 'levels'; spawn = undefined; }   // poziom sezonowy (Krampus' Workshop) znika 24 grudnia
     const cfg = LEVELS[id];
     releaseAll();
     if (level && level.dispose) level.dispose();
@@ -88,6 +91,7 @@ export async function loadLevel(id, spawn) {
     buildPet(id);
     const calmLevel = id === 'games' || cfgKind(id) === 'game';   // GAMES_CALM.on jest ustawiane dopiero niżej, więc dekoracje dostają tryb jawnie (inaczej widziałyby wartość z poprzedniego poziomu)
     addLevelDecals(L.levelId, cfgKind(id), calmLevel);        // plamy na ścianach i podłodze wg rodziny kolorystycznej (core/decals.js): jedna siatka
+    addLevelXmas(L.levelId, cfgKind(id));   // wieńce, girlandy, choinki i prezenty (core/xmas.js): dwie scalone siatki, tylko w sezonie
     addLevelKit(L.levelId, cfgKind(id), calmLevel).catch(() => {});   // listwy, rury, korytka i kratki przy ścianach wg rodziny kolorystycznej (core/kit.js): instancje, bez kolizji
     addLevelProps(L.levelId, calmLevel).catch(() => {});             // rekwizyty z assets/props/props.glb (core/props.js): instancje, bez kolizji; brak pliku = bez zmian
     onLevelBuilt(cfg.light, LIGHT_PRESETS[cfg.light]);   // warstwa wizualna (odbicia, szczegół, poświaty, cząsteczki)

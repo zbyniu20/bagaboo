@@ -11,6 +11,7 @@ import { Terminal, terminals, toast, wrapText, AMBER, AMBER_DIM, GOLD, OK_COL } 
 import { SAVE, saveGame, addBones, getLook } from './economy.js';
 import { createHead } from './avatar.js';
 import { buildLabMonster } from './labmonster.js';
+import { buildKrampus } from './krampusmodel.js';
 import { findDeepSecret } from './deep.js';
 import { hands } from './player.js';
 import { swapRoot } from './glbmonster.js';
@@ -47,7 +48,7 @@ function labelTexture(name, known) {
 
 // Miejsca witryn względem środka (dx, dz) i obrót: 12 w dwóch rzędach po sześć, Policjant na końcu pierwszego rzędu, potem trzy uliczne potwory GTA:
 // koniec drugiego rzędu (wschód), początek drugiego rzędu (zachód, obok witryny YOU z pierwszego) i osobna witryna przy południowej ścianie (przód do niej)
-const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }, { dx: -2.5, dz: 4.4, rot: 0 }];
+const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }, { dx: -2.5, dz: 4.4, rot: 0 }, { dx: 3.5, dz: 4.4, rot: 0 }];
 export function slotOf(i) {
     if (i < 6) return { dx: (i - 2.5), dz: -1.9, rot: 0 };
     if (i < 12) return { dx: (i % 6 - 2.5), dz: 1.9, rot: Math.PI };
@@ -72,6 +73,15 @@ function labFigure(fig, known, sil) {
     fig.add(m.group);
 }
 
+// Krampus (potwór sezonowy): własny model z prymitywów (core/krampusmodel.js), figurka 0,85 m, nieodkryty jako czarna sylwetka; zasoby zwalnia disposeBestiary przez G.labs
+function krampusFigure(fig, known, sil) {
+    const m = buildKrampus(); G.labs.push(m);
+    const box = new THREE.Box3().setFromObject(m.group), h = Math.max(0.5, box.max.y - box.min.y);
+    m.group.scale.setScalar(0.85 / h); m.group.position.y = -box.min.y * (0.85 / h);
+    if (!known) m.group.traverse((o) => { if (o.isMesh) o.material = sil; });
+    fig.add(m.group);
+}
+
 export function buildBestiary(cx, cz) {
     const st = getBestiary(), root = L.root;
     G = { sel: 0, labs: [], cases: [], texs: [], geos: [], mats: [], cx: cx, cz: cz, touchT: 0, sig: '', clock: 0 };
@@ -91,6 +101,7 @@ export function buildBestiary(cx, cz) {
         const glass = new THREE.Mesh(glassG, glassMat.clone()); G.mats.push(glass.material); glass.position.y = 0.92 + 0.575; g.add(glass);   // osobny materiał: wybrana witryna lśni sama
         const fig = new THREE.Group(); fig.position.y = 0.94; g.add(fig);
         if (b.lab) labFigure(fig, known, sil);
+        else if (b.krampus) krampusFigure(fig, known, sil);
         else if (b.proc) procFigure(fig, b.proc, known, sil);
         else swapRoot(fig, b.model, { height: 0.85, onLoad: (m) => { if (known) return; m.group.traverse((o) => { if (o.isMesh) o.material = sil; else if (o.isSprite) o.visible = false; }); } });   // nieodkryty: czarna sylwetka
         addCollider(x - 0.42, 0, z - 0.37, x + 0.42, 2.1, z + 0.37);
@@ -127,15 +138,15 @@ function ensureYou() {
 function draw(t) {
     const st = getBestiary(), c = t.ctx; t.background();
     t.header('BESTIARY', B.seenCount(st) + ' / ' + B.BEASTS.length, B.isComplete(st) ? OK_COL : AMBER_DIM);
-    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * 30, 330, 28, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 17 wierszy po 32 px mieści się w panelu 640 px
+    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * 28, 330, 26, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 19 wierszy po 28 px mieści się w panelu 640 pxlu 640 px
     const b = B.BEASTS[G.sel], known = B.isSeen(st, b.id), X = 390;
     c.fillStyle = '#1c1208'; c.fillRect(X - 14, 86, 624, 478);
     t.text(known ? b.name : '???', X, 126, 40, known ? GOLD : '#6a5a40', 'left', true);
-    t.text(known ? 'Found in: ' + b.place : b.event ? 'Meet it on the streets of Scary GTA.' : 'Spend ' + B.UNLOCK_SECONDS + ' s in its level to meet it.', X, 170, 24, AMBER, 'left');
+    t.text(known ? 'Found in: ' + b.place : b.event ? 'Meet it on the streets of Scary GTA.' : b.bonus ? 'Spend ' + B.UNLOCK_SECONDS + ' s in its level (holiday event, until 23 Dec).' : 'Spend ' + B.UNLOCK_SECONDS + ' s in its level to meet it.', X, 170, 24, AMBER, 'left');
     if (known) { let y = 224; for (const ln of wrapText(b.hint, 40)) { t.text(ln, X, y, 28, '#e0d2b8', 'left'); y += 36; } }
     else t.text('Level: ' + b.place, X, 224, 28, '#8a7660', 'left');
-    t.bar(X, 520, 590, 22, B.seenCount(st) / B.BEASTS.length, B.isComplete(st) ? OK_COL : AMBER);
-    t.text(B.isComplete(st) ? (st.rewarded ? 'Complete! Reward collected.' : 'Complete!') : 'Meet all ' + B.BEASTS.length + ' for ' + B.REWARD + ' Bagabucks.', X, 590, 22, B.isComplete(st) ? OK_COL : AMBER_DIM, 'left', true);
+    t.bar(X, 520, 590, 22, B.coreSeen(st) / B.CORE.length, B.isComplete(st) ? OK_COL : AMBER);
+    t.text(B.isComplete(st) ? (st.rewarded ? 'Complete! Reward collected.' : 'Complete!') : 'Meet all ' + B.CORE.length + ' for ' + B.REWARD + ' Bagabucks (Krampus is a bonus).', X, 590, 22, B.isComplete(st) ? OK_COL : AMBER_DIM, 'left', true);
     t.scanlines();
 }
 function select(i) { if (!G) return; G.sel = i; G.term.dirty = true; SFX.beep && SFX.beep(900, 0.05, 0.03); }

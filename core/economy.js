@@ -8,6 +8,8 @@
 // ==========================================
 import { toast, markAllDirty } from './terminal.js';
 import { RECORD_DEFS, DIFF_LEVEL_IDS } from './registry.js';
+import { isSeasonal } from './xmaslogic.js';
+const NM_CORE = DIFF_LEVEL_IDS.filter(id => !isSeasonal(id));   // poziomy sezonowe (Krampus' Workshop) nie wchodzą do Nightmare master: po sezonie nie dałoby się go zdobyć
 import { PERSONAL } from './modstate.js';
 import { mutatorActive } from './mutators.js';
 import { isAdminName, isModName, isStaffName, isUltimateName, isOwnerName, isCoAdminName, isFurasName, isTherianName, isReservedNick, staffBadgesFor, roleTagsFor } from './config.js';
@@ -138,6 +140,7 @@ export const CATALOG = [
     { slot: 'glasses', id: 'stuntgoggles', name: 'Stunt goggles', price: 0, locked: true, hint: 'Scary GTA: land every stunt jump' },
     { slot: 'hat', id: 'campaignhat', name: 'Radio Hollow cap', price: 0, locked: true, hint: 'Scary GTA: finish the Radio Hollow campaign' },
     { slot: 'hat', id: 'minerhelmet', name: 'Miner helmet', price: 0, locked: true, hint: 'The Mine on Nightmare' },
+    { slot: 'hat', id: 'krampushorns', name: 'Krampus horns', price: 0, locked: true, hint: "Reward: Krampus' Workshop on Nightmare (limited event)" },
     { slot: 'hat', id: 'metrolamp', name: 'Metro lamp helmet', price: 0, locked: true, hint: 'Reward: Metro worker lamp helmet' },
     { slot: 'hat', id: 'skullcrown', name: 'Skull crown', price: 0, locked: true, hint: 'Catacombs on Nightmare' },
     { slot: 'hat', id: 'lanternhat', name: 'Lantern hat', price: 0, locked: true, hint: 'Cemetery on Nightmare' },
@@ -430,6 +433,7 @@ export const ACHIEVEMENTS = [
     { id: 'nm_catacombs', name: 'Bone collector', desc: 'Escape The Catacombs on Nightmare', reward: ['hat', 'skullcrown'], rewardName: 'Skull crown' },
     { id: 'nm_room000', name: 'Inmate 000', desc: 'Escape Room 000 on Nightmare', reward: ['hat', 'prisoncap'], rewardName: 'Prisoner cap' },
     { id: 'nm_mine', name: 'Deep digger', desc: 'Escape The Mine on Nightmare', reward: ['hat', 'minerhelmet'], rewardName: 'Miner helmet' },
+    { id: 'nm_krampus', name: 'Naughty list', desc: "Escape Krampus' Workshop on Nightmare", reward: ['hat', 'krampushorns'], rewardName: 'Krampus horns' },
     { id: 'nm_metro', name: 'Last train', desc: 'Escape the Flooded Metro on Nightmare', reward: ['hat', 'metrolamp'], rewardName: 'Metro lamp helmet' },
     { id: 'nm_biolab', name: 'Specimen zero', desc: 'Escape the LAB on Nightmare', reward: ['glasses', 'labgoggles'], rewardName: 'Lab goggles' },
     { id: 'nm_scarygta', name: 'Ghost in the city', desc: 'Leave Scary GTA with a bag on Nightmare', reward: ['glasses', 'neonshades'], rewardName: 'Neon shades' },
@@ -440,7 +444,7 @@ export const ACHIEVEMENTS = [
     { id: 'gta_campaign', name: 'Radio Hollow signs off', desc: 'Finish all six dispatcher missions in Scary GTA', reward: ['hat', 'campaignhat'], rewardName: 'Radio Hollow cap' },
     { id: 'gta_stunts', name: 'Stunt legend', desc: 'Land all five stunt jumps in Scary GTA', reward: ['glasses', 'stuntgoggles'], rewardName: 'Stunt goggles' },
     { id: 'nm_furas', name: 'Fluffy nightmare', desc: 'Escape The Fur Den on Nightmare', reward: ['badge', 'goldfish'], rewardName: 'Golden fish pin' },
-    { id: 'nm_all', name: 'Nightmare master', desc: 'Clear all ' + DIFF_LEVEL_IDS.length + ' levels on Nightmare', reward: ['skin', 'nightmare'], rewardName: 'Nightmare ape', goal: DIFF_LEVEL_IDS.length, val: () => Object.keys(SAVE.nmWins || {}).length },
+    { id: 'nm_all', name: 'Nightmare master', desc: 'Clear all ' + NM_CORE.length + ' levels on Nightmare', reward: ['skin', 'nightmare'], rewardName: 'Nightmare ape', goal: NM_CORE.length, val: () => NM_CORE.filter(l => (SAVE.nmWins || {})[l]).length },
     // --- Tryby gry ---
     { id: 'hs_10', name: 'Ghost of the warehouse', desc: 'Win 10 rounds of Hide and Seek', reward: ['badge', 'ghost'], rewardName: 'Ghost badge', goal: 10, val: () => SAVE.hideseekWins || 0 },
     { id: 'banana_5', name: 'Top banana', desc: 'Win 5 rounds of Capture the Banana', reward: ['badge', 'banana'], rewardName: 'Banana badge', goal: 5, val: () => SAVE.bananaWins || 0 },
@@ -739,7 +743,7 @@ export function checkCounters() {
     const nm = SAVE.nmWins || {};
     if (Object.keys(nm).length) unlockAchievement('nm_first');
     for (const l of DIFF_LEVELS) if (nm[l]) unlockAchievement('nm_' + l);
-    if (DIFF_LEVELS.every(l => nm[l])) unlockAchievement('nm_all');
+    if (NM_CORE.every(l => nm[l])) unlockAchievement('nm_all');
     if ((SAVE.hideseekWins || 0) >= 10) unlockAchievement('hs_10');
     if ((SAVE.bananaWins || 0) >= 5) unlockAchievement('banana_5');
     if ((SAVE.raceWins || 0) >= 5) unlockAchievement('race_5');

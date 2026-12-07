@@ -1,5 +1,5 @@
 // ==========================================
-// BESTIARIUSZ (czysta logika, bez THREE): 18 potworów: 15 odkrywanych na ich poziomach i 3 uliczne potwory ze Scary GTA (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
+// BESTIARIUSZ (czysta logika, bez THREE): 19 potworów: 15 odkrywanych na ich poziomach, 3 uliczne potwory ze Scary GTA i sezonowy Krampus (bonus, poza kompletem) (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
 // Potwór jest "spotkany", gdy spędzisz na jego poziomie UNLOCK_SECONDS sekund (samo wejście nie wystarcza). Komplet daje jednorazową nagrodę.
 // Podpowiedzi to prawdziwe zasady z kart poziomów (core/levelcards.js), a nie ozdobniki.
 // ==========================================
@@ -28,7 +28,9 @@ export const BEASTS = [
     { id: 'stalker', name: 'The Stalker', level: 'scarygta', proc: 'stalker', event: true, place: 'Scary GTA, night streets', hint: 'Freezes while you look at it and creeps closer when you look away. A touch costs 30%.' },
     { id: 'collector', name: 'The Collector', level: 'scarygta', proc: 'collector', event: true, place: 'Scary GTA, boss', hint: 'A red ring on the ground warns of its swing for 1.2 s. Shoot it and never turn your back.' },
     // id inne niż w GTA ('warden'), bo Strażnik z katakumb już jest w bestiariuszu
-    { id: 'pierwarden', name: 'The Pier Warden', level: 'scarygta', proc: 'warden', event: true, place: 'Scary GTA, the pier', hint: 'Never leaves the end of the pier. Watch the marker under your feet and step away.' }
+    { id: 'pierwarden', name: 'The Pier Warden', level: 'scarygta', proc: 'warden', event: true, place: 'Scary GTA, the pier', hint: 'Never leaves the end of the pier. Watch the marker under your feet and step away.' },
+    // Potwór sezonowy (bonus, poza kompletem): poziom jest tylko od 1 do 23 grudnia, więc nie wolno od niego uzależniać nagrody za komplet. Figurka z core/krampusmodel.js (bez GLB)
+    { id: 'krampus', name: 'Krampus', level: 'krampus', krampus: true, bonus: true, place: "Krampus' Workshop, until 23 December", hint: 'Wears bells: silent bells mean he stands and listens. Hears running, your voice and lifted gifts.' }
 ];
 // Id potwora z GTA (core/gtamonsters.js: KINDS) -> id w bestiariuszu
 export const GTA_BEAST = { stalker: 'stalker', collector: 'collector', warden: 'pierwarden' };
@@ -45,13 +47,16 @@ export function normalizeBestiary(raw) {
         const seen = raw.seen && typeof raw.seen === 'object' ? raw.seen : {};
         for (const b of BEASTS) if (seen[b.id] === 1 || seen[b.id] === true) out.seen[b.id] = 1;
         const legacy = BEASTS.slice(0, LEGACY_COUNT).every(b => out.seen[b.id] === 1);
-        out.rewarded = raw.rewarded === true && (Object.keys(out.seen).length === BEASTS.length || legacy);
+        out.rewarded = raw.rewarded === true && (CORE.every(b => out.seen[b.id] === 1) || legacy);
     }
     return out;
 }
+// Komplet = wszystkie potwory poza bonusowymi (sezonowymi): kto nie zdążył na święta, nadal może go zdobyć
+export const CORE = BEASTS.filter(b => !b.bonus);
 export const seenCount = (st) => Object.keys(st.seen).length;
+export const coreSeen = (st) => CORE.filter(b => st.seen[b.id] === 1).length;
 export const isSeen = (st, id) => st.seen[id] === 1;
-export const isComplete = (st) => seenCount(st) === BEASTS.length;
+export const isComplete = (st) => coreSeen(st) === CORE.length;
 // Odkrycie potwora: zwraca nowy stan, czy to nowość i czy właśnie powstał komplet bez wypłaconej nagrody
 export function unlockBeast(st, id) {
     if (!beastById(id) || isSeen(st, id)) return { state: st, isNew: false, complete: false };
