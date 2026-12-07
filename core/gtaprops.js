@@ -150,6 +150,11 @@ export function createGtaProps(o) {
             x.fillStyle = '#ffb0b0'; x.font = '14px monospace'; x.fillText(ei.line, 14, S - 34);
             if (ei.hint) { const cut = ei.hint.length <= 56 ? ei.hint.length : (ei.hint.lastIndexOf(' ', 56) > 0 ? ei.hint.lastIndexOf(' ', 56) : 56); x.fillStyle = '#d8a0a0'; x.fillText(ei.hint.slice(0, cut), 14, S - 66); if (ei.hint.length > cut) x.fillText(ei.hint.slice(cut + 1), 14, S - 50); }
         }
+        const mm = api.msg && api.msg(); if (mm) {   // wiadomość "jesteś blisko": ramka nad podpowiedzią, do trzech linii po 54 znaki
+            const ls = []; let rest = String(mm); while (rest.length && ls.length < 3) { let cut = rest.length <= 54 ? rest.length : (rest.lastIndexOf(' ', 54) > 0 ? rest.lastIndexOf(' ', 54) : 54); ls.push(rest.slice(0, cut)); rest = rest.slice(cut).trim(); }
+            x.fillStyle = 'rgba(40,24,6,0.9)'; x.fillRect(8, S - 142 - (3 - ls.length) * 0, S - 16, 18 + ls.length * 17); x.strokeStyle = '#ffd27a'; x.lineWidth = 1; x.strokeRect(8, S - 142, S - 16, 18 + ls.length * 17);
+            x.fillStyle = '#ffd27a'; x.font = 'bold 13px monospace'; x.fillText('MESSAGE', 14, S - 128); x.font = '14px monospace'; ls.forEach((l, i) => x.fillText(l, 14, S - 111 + i * 17));
+        }
         const run = Object.keys(G.climbs).find(k => G.climbs[k].st.ph === 'run'); if (run) { x.fillStyle = '#7fff90'; x.font = 'bold 22px monospace'; x.fillText('CLIMB ' + run + ': ' + formatTime(G.climbs[run].st.t), 14, 52); }
         G.phone.update();
     }
