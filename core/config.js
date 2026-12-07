@@ -135,6 +135,12 @@ LIGHT_PRESETS.metro = {   // zalany tunel metra: zimny zielonkawy półmrok, wil
     sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.15,
     flashlight: { color: 0xe0fff4, intensity: 85, distance: 24, angle: 0.5, penumbra: 0.7, decay: 2 }
 };
+LIGHT_PRESETS.krampus = {   // Krampus' Workshop: zamarznięty warsztat, ciepłe lampy, czerwonawa mgła
+    background: 0x0a0506, fogColor: 0x1c0e10, fogDensity: 0.02, exposure: 1.6,
+    hemiSky: 0xd8aa9a, hemiGround: 0x3a2424, hemiIntensity: 1.9,
+    sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.15,
+    flashlight: { color: 0xfff0d8, intensity: 85, distance: 24, angle: 0.5, penumbra: 0.7, decay: 2 }
+};
 LIGHT_PRESETS.room000 = {   // Room 000: opuszczone więzienie, prawie zupełna ciemność, zimna mgła i bardzo słaba latarka
     background: 0x010101, fogColor: 0x030304, fogDensity: 0.07, exposure: 1.15,
     hemiSky: 0x504860, hemiGround: 0x141218, hemiIntensity: 0.45,

@@ -18,6 +18,7 @@ import { CARDS } from '../core/levelcards.js';
 import { MUTATORS, MUT_LEVELS, mutatorChoice, setMutatorChoice, nextMutator } from '../core/mutators.js';
 import { ARRIVAL_LEVELS } from './lobby-door.js';
 import { buildBestiary, updateBestiary, disposeBestiary } from '../core/bestiary.js';   // galeria potworów (dwa rzędy witryn i panel): stoi we wschodniej połowie sali, z dala od terminali i czerwonego chodnika
+import { levelAvailable } from '../core/xmaslogic.js';   // poziomy sezonowe znikają 24 grudnia
 import { gateOpen } from '../core/gtastore.js';   // Scary GTA jest zamknięte, dopóki brama w aneksie lobby nie zostanie otwarta (core/gtagate.js)
 
 const W = 10, D = 7, H = 6;   // sala 20 x 14 m, terminal na północnej ścianie
@@ -25,10 +26,10 @@ export const info = { id: 'levels', name: 'Levels', spawn: [0, 1.0, 5.2] };
 // Po powrocie z poziomu stajesz przed terminalem (wszystkie poziomy wracają w to samo miejsce)
 const AR = [0, 1.2, -3.3];
 export const ARRIVAL_FROM_MAZE = AR, ARRIVAL_FROM_SILENCE = AR, ARRIVAL_FROM_WELL = AR, ARRIVAL_FROM_LAUNDRY = AR, ARRIVAL_FROM_MEMORY = AR, ARRIVAL_FROM_HOSPITAL = AR,
-    ARRIVAL_FROM_CEMETERY = AR, ARRIVAL_FROM_CATACOMBS = AR, ARRIVAL_FROM_NURSERY = AR, ARRIVAL_FROM_HOTEL = AR, ARRIVAL_FROM_FURAS = AR, ARRIVAL_FROM_ROOM000 = AR, ARRIVAL_FROM_MINE = AR, ARRIVAL_FROM_SCARYGTA = AR, ARRIVAL_FROM_BIOLAB = AR, ARRIVAL_FROM_METRO = AR;
+    ARRIVAL_FROM_CEMETERY = AR, ARRIVAL_FROM_CATACOMBS = AR, ARRIVAL_FROM_NURSERY = AR, ARRIVAL_FROM_HOTEL = AR, ARRIVAL_FROM_FURAS = AR, ARRIVAL_FROM_ROOM000 = AR, ARRIVAL_FROM_MINE = AR, ARRIVAL_FROM_SCARYGTA = AR, ARRIVAL_FROM_BIOLAB = AR, ARRIVAL_FROM_METRO = AR, ARRIVAL_FROM_KRAMPUS = AR;
 
 // Poziomy na liście (kolejność = numery na terminalu). rec: klucz rekordu w zapisie, threat 1-5, daily: ma Daily Run
-const LV = [
+const LV_ALL = [
     { target: 'maze', rec: 'maze', label: 'THE MAZE', type: 'CHASE', threat: 3, daily: true, msg: 'You open the door...', desc: ['A huge random maze.', 'A mannequin hunts you.', 'Find the exit.'] },
     { target: 'silence', rec: 'silence', label: 'SILENCE', type: 'STEALTH', threat: 4, msg: 'Shhh...', desc: ['The Blind One hears', 'every move you make.', 'Survive 3 minutes.'] },
     { target: 'well', rec: 'well', label: 'THE WELL', type: 'ESCAPE', threat: 3, daily: true, msg: 'Do not look down...', desc: ['Climb a 64 m shaft', 'before the black', 'ooze takes you.'] },
@@ -45,8 +46,12 @@ const LV = [
     { target: 'scarygta', rec: 'scarygta', label: 'SCARY GTA', type: 'HEIST', threat: 5, msg: 'Welcome to the night shift...', desc: ['A huge neon city. Steal 6 bags,', 'slip past the dead cops and reach', 'the pier. Walls are slippery.'] },
     { target: 'biolab', rec: 'biolab', label: 'BIO LAB', type: 'INFILTRATE', threat: 5, msg: 'The lights are still on in there...', desc: ['Find 3 access cards on 3 floors of', 'an abandoned server lab. Use stairs', 'and ladders. A red Specimen hunts.'] },
     { target: 'metro', rec: 'metro', label: 'FLOODED METRO', type: 'SURVIVAL', threat: 4, msg: 'Do not splash. It is listening...', desc: ['Find 3 fuses in stalled wagons.', 'Platforms are quiet, the water is fast', 'but loud. The Conductor hears it all.'] },
+    { target: 'krampus', rec: 'krampus', label: "KRAMPUS' WORKSHOP", type: 'XMAS HUNT', threat: 4, season: true, msg: 'Do you hear bells?', desc: ['Find 5 broken gifts in the frozen', 'workshop. Krampus wears bells: when', 'they go silent, he is listening.'] },
     { secret: true, label: 'LAB', type: 'UNKNOWN', threat: 5, msg: 'It was never on the list.', desc: ['No one has opened this door.', 'It opens from the other side.', 'Do not knock twice.'] }
 ];
+// Lista widoczna na terminalu: poziomy sezonowe (Krampus' Workshop, core/xmaslogic.js) są tylko w sezonie; odświeżana przy budowie sali
+let LV = LV_ALL.slice();
+const visibleLevels = () => LV_ALL.filter(l => !l.season || levelAvailable(l.target, dailyDate(), typeof location !== 'undefined' ? location.search : ''));
 // Stanowiska terminala: x, z, obrót ekranu (rotY=0: patrzy na +z, czyli z północnej ściany do wnętrza; pi/2: z zachodniej ściany; -pi/2: ze wschodniej)
 const STATIONS = [-8, -4, 0, 4, 8].map(x => ({ x: x, z: -5.0, rotY: 0 }));   // pięć komputerów w rzędzie (jak w lobby), gracze stoją od strony południowej
 export const BEST_AT = [5.5, 0.5];   // środek bestiariusza: witryny od x 1,6 do 9,4 (granica ruchu 9,7), rzędy z = -1,4 i 2,4 (terminale stoją na z = -5, spawn i drzwi LOBBY na x = 0)
@@ -64,6 +69,7 @@ function enter() {
     const d = LV[TS.sel];
     if (d.secret) return knock();
     if (!S || S.leaving || !S.ctx) return;
+    if (d.season && !levelAvailable(d.target, dailyDate(), typeof location !== 'undefined' ? location.search : '')) { toast('That door is gone with the holidays.', '#9ae8ff'); return; }
     if (d.target === 'scarygta' && !gateOpen()) { toast('LOCKED. Open the Scary GTA gate in the lobby annex first.', '#ff4a2a'); SFX.bang({ x: 0, y: 1.6, z: -D + 0.5 }); return; }
     S.leaving = true; TS.last = TS.sel;
     toast(d.msg, '#ffb454'); SFX.creak(0.8, { x: 0, y: 2, z: -D + 1 });
@@ -93,7 +99,7 @@ function drawScreen(t) {
     tx(c, 'BAGABOO', 30, 24, 28, BLOOD, 'left', MONO, 8); tx(c, 'VISITOR TERMINAL // LEVEL ACCESS // 03:07', 168, 24, 22, AMBD);
     tx(c, 'PRESENCE BEHIND TERMINAL', W2 - 150, 24, 20, AMBD, 'right'); tx(c, PROX[dread], W2 - 30, 24, 24, BLOOD, 'right', MONO, 8);
     // lista poziomów na CAŁY ekran terminala: duże nazwy; opis poziomu jest tylko na ekranie nad terminalami (drawWall)
-    const RH = 29, LY = 68;   // 17 wierszy (z ukrytym LAB) mieści się nad paskiem trudności
+    const RH = 27, LY = 68;   // 18 wierszy (z ukrytym LAB) mieści się nad paskiem trudności
     tx(c, '> SELECT A DOOR' + (Math.floor(now * 2) % 2 ? '_' : ' '), 30, 58, 20, AMBD);
     const gl = Math.floor(now * 10) % 61 === 0 || nm;   // kopie chromatyczne wybranej nazwy w Nightmare i krótkie zakłócenia co kilka sekund
     LV.forEach((l, i) => {
@@ -193,6 +199,7 @@ function buildWallScreens() {
     drawWall();
 }
 export function build() {
+    LV = visibleLevels(); if (TS.sel >= LV.length) TS.sel = 0;
     L.spawn = info.spawn.slice();
     L.bounds = { minX: -W + 0.3, maxX: W - 0.3, minZ: -D + 1.5, maxZ: D - 0.3, maxY: H - 0.3 };
     S = { lights: [], t: 0, dread: 1, blackT: 0, scared: false, flick: 0, redraw: 0, entered: false, leaving: false, ctx: null, scare: createJumpscare({ seed: 666 }) };

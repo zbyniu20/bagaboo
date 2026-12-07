@@ -16,6 +16,8 @@
   },
   "files": [
     "../core/lobbylogic.js",
+    "../core/xmaslogic.js",
+    "../core/krampuslogic.js",
     "../core/dismemberlogic.js",
     "../core/rescuelogic.js",
     "../core/intensitylogic.js",

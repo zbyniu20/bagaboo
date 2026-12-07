@@ -316,6 +316,13 @@ export function extraHat(id) {
         const cowl = at(new THREE.SphereGeometry(0.2, 22, 14, Math.PI * 1.5 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.78), cloth, 0, 0.02, 0.035); cowl.scale.set(1, 1.05, 1.1); g.add(cowl);
         g.add(at(new THREE.ConeGeometry(0.07, 0.2, 10), cloth, 0, 0.2, 0.15).rotateX(0.9));
         g.add(at(new THREE.TorusGeometry(0.15, 0.012, 6, 20, Math.PI * 1.4), cloth, 0, 0.04, -0.03).rotateX(Math.PI / 2));
+    } else if (id === 'krampushorns') {   // nagroda: dwa długie, wygięte rogi Krampusa na kudłatej opasce
+        const bone = mat({ color: 0xd8cfb8, roughness: 0.6 }), fur = mat({ color: 0x2a1a12, roughness: 0.95 });
+        g.add(at(new THREE.TorusGeometry(0.15, 0.04, 6, 16), fur, 0, 0.09, 0).rotateX(Math.PI / 2));
+        for (const sx of [-1, 1]) {
+            g.add(at(new THREE.ConeGeometry(0.055, 0.3, 7), bone, sx * 0.15, 0.24, 0).rotateZ(-sx * 0.4));
+            g.add(at(new THREE.ConeGeometry(0.04, 0.26, 7), bone, sx * 0.26, 0.45, 0.05).rotateZ(-sx * 0.15).rotateX(0.3));
+        }
     } else if (id === 'metrolamp') {   // nagroda: pomarańczowy kask z lampą czołową i baterią z tyłu (metro)
         const orange = mat({ color: 0xe0701a, roughness: 0.5 }), dk = mat({ color: 0x24262c, metalness: 0.6, roughness: 0.45 });
         g.add(at(new THREE.SphereGeometry(0.14, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), orange, 0, 0.1, 0));

@@ -96,7 +96,7 @@ for (const m of modes) {
     if (/ARRIVAL_FROM_/.test(src) && !/arrival:\s*ARRIVAL_FROM_/.test(src)) check('mode ' + m.target + ': games.js exports ARRIVAL_FROM_' + up, arrival.test(gamesSrc));
     if (new RegExp('spawn:\\s*ARRIVAL_FROM_' + up + '\\b').test(src)) check('mode ' + m.target + ': imports ARRIVAL_FROM_' + up + ' from games.js', new RegExp('import\\s*\\{[^}]*\\bARRIVAL_FROM_' + up + '\\b[^}]*\\}\\s*from\\s*[\'"]\\./games\\.js[\'"]').test(src));
 }
-const lvSrc = read('levels/levels.js'), lvBlock = (lvSrc.match(/const LV = \[([\s\S]*?)\n\];/) || ['', ''])[1];
+const lvSrc = read('levels/levels.js'), lvBlock = (lvSrc.match(/const LV(?:_ALL)? = \[([\s\S]*?)\n\];/) || ['', ''])[1];
 const lvTargets = [...lvBlock.matchAll(/target:\s*'(\w+)'/g)].map(m => m[1]), levelIds = R.LEVEL_DEFS.filter(d => d.kind === 'level').map(d => d.id);
 check('levels.js: LV parsed', lvTargets.length > 0);
 check('levels: every level in the registry is on the LV list and vice versa', levelIds.every(i => lvTargets.includes(i)) && lvTargets.every(t => levelIds.includes(t) || t === 'lab'),
