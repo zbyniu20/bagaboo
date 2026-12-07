@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796600815.7067926,
-    "seen": 1796600873.7447991,
-    "ast_hash": "71956dca5754e244e4829b776c568043",
+    "mtime": 1796601545.5004952,
+    "seen": 1796601591.8852673,
+    "ast_hash": "fb17a0a1cc08754ffbd0de99940138cb",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1796600763.1909807,
-    "seen": 1796600873.744514,
-    "ast_hash": "f7cc8913735b257e07b65ed449f64d09",
+    "mtime": 1796601258.1874113,
+    "seen": 1796601591.8847735,
+    "ast_hash": "de48fb7a50886b65e182557b12998c53",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10806,9 +10806,9 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1796600706.4535027,
-    "seen": 1796600873.744412,
-    "ast_hash": "110c8f152a1f21a385184f23bf39120e",
+    "mtime": 1796601083.6499605,
+    "seen": 1796601591.884612,
+    "ast_hash": "23decf68bdef40beb66ae3a1ed56b509",
     "semantic_hash": ""
   },
   "tests/city.mjs": {
@@ -10914,9 +10914,9 @@
     "semantic_hash": ""
   },
   "core/gtaprops.js": {
-    "mtime": 1796559362.7302675,
-    "seen": 1796560022.649902,
-    "ast_hash": "dbbffc195b81bbcfadd9d7f578038cea",
+    "mtime": 1796601083.6505888,
+    "seen": 1796601591.8843055,
+    "ast_hash": "842dc248fa3ae60f0dc42f7071adcd71",
     "semantic_hash": ""
   },
   "core/gtastore.js": {
@@ -12174,15 +12174,21 @@
     "semantic_hash": ""
   },
   "core/gtasecrets.js": {
-    "mtime": 1796600694.6107855,
-    "seen": 1796600873.7441554,
-    "ast_hash": "f059442188b56675fb5f97e4709bf24a",
+    "mtime": 1796601184.3011553,
+    "seen": 1796601591.8843143,
+    "ast_hash": "dddfba38aaafd83d2cb8114125ca6c75",
     "semantic_hash": ""
   },
   "tools/gtasecrets-doc.mjs": {
-    "mtime": 1796600805.3387918,
-    "seen": 1796600873.744608,
-    "ast_hash": "2628765333bceb956556e74024402190",
+    "mtime": 1796601545.4948359,
+    "seen": 1796601591.8849168,
+    "ast_hash": "28c549ae4be4478c9db2f61b5a3e59d7",
+    "semantic_hash": ""
+  },
+  "tests/nearmsg.mjs": {
+    "mtime": 1796601485.1793957,
+    "seen": 1796601591.8848066,
+    "ast_hash": "9a9013b70b0b36e7d3d1b1d374f95043",
     "semantic_hash": ""
   },
   "package-lock.json": {

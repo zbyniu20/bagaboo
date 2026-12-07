@@ -252,6 +252,7 @@ export function build() {
         jobCars: () => S.job && S.job.ph === 'pickup' && S.vehs ? S.vehs.cars.filter(c => !c.free && JB.rightCar(S.job.type, VL.kindOf(c.id))).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [],
         search: () => { const o = mySearch(); return o ? { x: o.x, z: o.z, r: SR.radiusNow(o) } : null; },
         eggs: () => secretsInfo(),
+        msg: () => (S.msg && S.clock < S.msg.until ? S.msg.text : null),
         gangs: () => S && S.gangT ? { gang: S.gangT.gang, rep: gangRep() } : null   // telefon: tinta terytoriów i linia TURF
     } });
     S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const sp = S.heists && S.heists.spots()[id], c = sp ? HS.centerOf(sp.b) : null; S.sim.addHeat('me', HS.payoutOf(id).heat); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist', id: id }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
@@ -270,6 +271,7 @@ export function build() {
     S.eggs = createGtaEggs({ buildings: S.buildings, api: { stars: () => S.sim.starsOf('me'), night: () => S.nightPh, ride: eggRide } });
     const secApi = { night: () => S.nightPh, storm: () => !!S.wx && S.wx.state === 'storm' };
     S.stunts = createGtaStunts({ buildings: S.buildings }); S.mystery = createGtaMystery({ buildings: S.buildings, api: secApi }); S.enc = createGtaEncounters({ api: secApi });
+    S.nearPts = SECL.nearPoints(S.buildings); S.near = SECL.newNear(); S.msg = null; S.nearAcc = 0;
     S.life = createGtaLife({ api: { night: () => S.nightPh, obstacles: lifeObstacles, traffic: () => TRF.trafficMul(S.day ? S.day.k : 0, S.wx ? S.wx.rain : 0) } });
     decayGangRep(GA.REP.DECAY); S.gangT = { gang: GA.NEUTRAL, t: 0, state: '', said: '', repT: 0, repSent: '' }; S.repOf = {}; S.homeOf = {}; S.homeSnap = []; S.homeSent = { t: 0, key: '' }; S.gangs = createGtaGangs({ api: { hurt: gangHurt, shot: (x, z) => { camera.getWorldPosition(_p); if (Math.hypot(_p.x - x, _p.z - z) < 45) SFX.shot(); } } });   // gangi: wrogość maleje raz na wejście do poziomu
     S.job = null; S.jobFx = 0; S.calls = CN.newCalls(); S.callBeep = 0; S.out = OF.newOutfit(); S.outUntil = {}; S.outCd = {}; S.shops = OF.shopsOf(S.buildings); S.fuel = {}; S.refill = FU.newRefill(); S.fuelLow = {}; S.search = {}; S.searchPos = {}; S.scSnap = {}; S.scMine = false; S.dj = DJM.newDj(); S.esc = 1; S.blocks = BL.newBlocks(); S.rbfx = createGtaRoadblocks(); S.day = { t: 0, k: 0, base: null }; S.spk = { st: SK.newSpikes(), fx: createGtaSpikes(), loc: SK.newLocal(), prev: null, dir: null }; S.mon = { d: MN.newDirector(), list: [], pend: [], pendT: 0, solved: false, solvedT: 0, h: BT.newHunter(), hTarget: null }; S.plan = null; S.race = null; S.planFx = createPlanMarks(); S.bty = BT.newBounty(); S.btyLedger = {}; S.hnav = { t: -9, x: 0, z: 0 }; S.monfx = createGtaMonsters({ api: { cue: monCue } }); S.monPaid = new Set(); S.monSeen = new Set(); S.ccF = CCl.newFleet(); S.smoke = createSmoke(); S.ccfx = createCopCars(); S.ccPins = {}; S.ccSnap = []; S.ccStat = { unloads: 0, pins: 0 }; S.ctr = { run: CTm.newRun(), spr: getGta().sprayed, arrived: false, seen: false }; S.mis = { run: MSN.newRun(getGta().missions), T: MSN.missionTargets(), say: [], prevOff: 0, started: false, warned: false }; S.cmark = createGtaCopMarks({ api: { gm: () => S.gm } }); S.corp = createGtaCorpses({ api: { gore: () => SETTINGS.gore !== false, dead: N.setAvatarDead } }); S.hitMark = { t: 0, text: '' };
@@ -456,6 +458,7 @@ export function update(dt, t, ctx) {
     S.weather.update(S.wx, WX.weatherStep(S.wx, dt), dt);
     camera.getWorldDirection(_d); S.gx.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), yaw: Math.atan2(_d.x, _d.z), pitchDown: Math.asin(Math.max(-1, Math.min(1, -_d.y))) });
     S.heists.update(dt, S.clock);
+    nearTick(dt);
     { const hh = headOf('me'); if (hh && S.lazy) S.lazy.update(dt, hh.x, hh.z); if (S.home) S.home.update(dt); }   // panele Ammu-Nation tylko z bliska (core/gtalazy.js)
     if (S.shotSpots.length && S.busted < 0 && S.clock - S.gunAsk > 2 && S.shotSpots.some(sp => touching(sp.x, sp.y, sp.z, WP.SHOTGUN.TOUCH))) { S.gunAsk = S.clock; if (isAuth()) hostGun('me', headOf('me')); else send({ k: 'ev', kind: 'gun' }); }
     S.eggs.update(dt, { x: ctx.body.position.x, y: ctx.body.position.y, z: ctx.body.position.z, speed: Math.hypot(ctx.body.velocity.x, ctx.body.velocity.z), dx: _d.x, dy: _d.y, dz: _d.z, mic: SFX.voiceSpeaking && SFX.voiceSpeaking() ? 0 : (SFX.micLevel ? SFX.micLevel() : 0) });
@@ -1145,8 +1148,13 @@ function missionTick(dt, pos) {
 }
 function missionPhone() { const mi = MSN.missionInfo(getGta()); if (!mi.id) return null; return { title: mi.title, text: mi.text, step: mi.step + 1, steps: mi.steps, n: mi.n, total: mi.total, points: MSN.missionPoints(mi.id, mi.step, S.mis.T) }; }
 // Prosta podpowiedź do następnego sekretu (telefon): rotuje po grupach (jajka, sprawa, spotkania, skoki, paczki) i pomija znalezione; czysta logika w core/gtasecrets.js
-function secretHint(note) {
-    const g = getGta(); return (SECL.pickHint({ eggs: g.eggs.found, stunts: g.stunts.done, clues: g.mystery.clues, enc: g.encounters.seen, tagsLeft: X.TAG_IDS.length - g.found.length, note: note }, S.clock) || { text: '' }).text;
+function secretState(note) { const g = getGta(); return { eggs: g.eggs.found, stunts: g.stunts.done, clues: g.mystery.clues, enc: g.encounters.seen, tagsLeft: X.TAG_IDS.length - g.found.length, tags: g.found, note: note }; }
+function secretHint(note) { return (SECL.pickHint(secretState(note), S.clock) || { text: '' }).text; }
+// Wiadomość "jesteś blisko" na telefonie (core/gtasecrets.js: nearStep): sprawdzana co 0,5 s z pozycji kamery; powiadomienie = krótka wibracja, cichy dźwięk i napis, a treść wisi na telefonie SECL.NEAR.SHOW s
+function nearTick(dt) {
+    S.nearAcc += dt; if (S.nearAcc < 0.5 || S.busted >= 0) return; S.nearAcc = 0;
+    camera.getWorldPosition(_p); const m = SECL.nearStep(S.near, _p.x, _p.z, S.clock, secretState(''), S.nearPts); if (!m) return;
+    S.msg = { text: m.text, until: S.clock + SECL.NEAR.SHOW }; buzz('both', 0.5, 120); SFX.beep(880, 0.1, 0.12); toast('New message on your phone', '#7ad0ff');
 }
 function secretsInfo() {
     if (!S || !S.eggs) return null;
@@ -1717,3 +1725,4 @@ export function dispose() {
     S = null;
 }
 export const debugCorpseStep = (dt, n) => { if (S) for (let i = 0; i < (n || 1); i++) S.corp.update(dt); };
+export const debugNear = (x, z, t) => { if (!S || !S.near) return null; const m = SECL.nearStep(S.near, x, z, t === undefined ? S.clock : t, secretState(''), S.nearPts); if (m) S.msg = { text: m.text, until: S.clock + SECL.NEAR.SHOW }; return { msg: m, shown: S.msg ? S.msg.text : null, told: Object.keys(S.near.told), points: S.nearPts.length }; };   // test: wywołuje krok bliskości z podanej pozycji (x, z) i czasu

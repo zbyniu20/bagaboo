@@ -8,6 +8,11 @@ import { EGGS, EGG_IDS } from './gtaeggs.js';
 import { DEFS as STUNT_DEFS } from './gtastunts.js';
 import { CLUES } from './gtamystery.js';
 import { ENC, NAMES as ENC_NAMES } from './gtaencounters.js';
+import { eggSpots } from './gtaeggs.js';
+import { mysterySpots } from './gtamystery.js';
+import { stuntSpots } from './gtastunts.js';
+import { tagSpots, SPRAY } from './gtaextras.js';
+import { cityWithInteriors } from './citylayout.js';
 
 export const SEC = { PERIOD: 9, MAX_HINT: 112 };   // sekundy na jedną podpowiedź i najdłuższa podpowiedź (dwie linie po 56 znaków)
 export const GROUPS = ['eggs', 'mystery', 'encounters', 'stunts', 'tags'];
@@ -94,6 +99,64 @@ export function pickHint(st, t) {
     return { group: g, id: e.id, text: e.hint };
 }
 
+// ----- wiadomość "jesteś blisko" (telefon) -----
+// Gdy gracz zbliży się do niezaliczonego sekretu (albo ukrytej mechaniki), telefon dostaje JEDNĄ wiadomość z lekką wskazówką, jak to zrobić. Każdy punkt odzywa się raz na sesję, a między wiadomościami jest odstęp
+// NEAR.COOLDOWN (żeby nie spamować). Bliskość liczy się z pozycji gracza i z układu miasta (nic na sztywno); sprawa detektywa mówi tylko o NASTĘPNYM kroku (przez `candidates`), a znalezione sekrety milczą.
+// Tylko lokalne: bez sieci, bez wpływu na rozgrywkę i na ciepło. Spotkania losowe (autostopowicz, limuzyna, światła w morzu) i jajko pasażera nie mają stałego miejsca, więc nie mają tu punktów.
+export const NEAR = { COOLDOWN: 25, SHOW: 60, MAX_TIP: 90 };
+const TIPS = {
+    'egg:duck': 'Look up. Something yellow sits on top of the tower. Climb and touch it.',
+    'egg:slots': 'Look for the gold machine inside. Use your hand on the lever.',
+    'egg:room13': 'Find the bloody bed. Stand very still next to it for a while.',
+    'egg:kraken': 'Face the sea from the pier. Stay still and keep watching the water.',
+    'egg:dumpster': 'One dumpster is not empty. Try knocking on it.',
+    'egg:sixth': 'You need five stars and a calm mind on top of the crane.',
+    'egg:rooftop': 'Go up to the roof. Then make some noise into your microphone.',
+    'clue:wall': 'Look at the back wall of this room when the lights are out.',
+    'clue:boothA': 'A phone booth is here. It wants three digits.',
+    'clue:boothB': 'A phone booth by the harbour. It wants the badge number.',
+    'clue:crate': 'Check the foot of the crane. Something was left there.',
+    'clue:case': 'Look near the end of the pier for a briefcase.',
+    'tags': 'A graffiti package is hidden nearby. Check corners and walls.',
+    'trivia:spray': 'A paint booth is here. Stand still inside to lose your stars.'
+};
+const STUNT_TIP = 'A jump roof is near. Climb to the edge and leap toward the next roof.';
+export const tipFor = (id) => (typeof id === 'string' && id.startsWith('stunt:') ? STUNT_TIP : TIPS[id] || '');
+const mid = (r) => ({ x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 });
+// Punkty bliskości z układu miasta: { id (jak w LIST albo trivia:*), key (unikalny), x, z, r (m), tag? }
+export function nearPoints(B) {
+    B = B || cityWithInteriors(1337);
+    const e = /** @type {any} */ (eggSpots(B)), m = /** @type {any} */ (mysterySpots(B)), pts = [];
+    const add = (id, p, r, key, tag) => pts.push({ id: id, key: key || id, x: p.x, z: p.z, r: r, tag: tag || '' });
+    add('egg:duck', e.duck, 30); add('egg:slots', mid(e.slots.machine), 14); add('egg:room13', e.room13, 9); add('egg:kraken', mid(e.kraken.stand), 30);
+    add('egg:dumpster', e.dumpster, 22); add('egg:sixth', e.sixth, 30); add('egg:rooftop', mid(e.rooftop), 30);
+    add('clue:wall', m.wall, 9); add('clue:boothA', m.boothA, 20); add('clue:boothB', m.boothB, 20); add('clue:crate', m.crate, 20); add('clue:case', m.caseBox, 20);
+    for (const sp of stuntSpots(B)) add('stunt:' + sp.id, mid(sp.from), 28);
+    for (const t of tagSpots(B)) add('tags', t, 16, 'tag:' + t.id, t.id);
+    for (const q of SPRAY.SPOTS) add('trivia:spray', q, 25, 'trivia:spray:' + q.id);
+    return pts;
+}
+const prio = (id) => (id.startsWith('clue:') ? 0 : id.startsWith('egg:') ? 1 : id.startsWith('trivia:') ? 2 : id.startsWith('stunt:') ? 3 : 4);   // przy wieży radiowej bliżej stoi pas skoku niż kaczka: jajko ma pierwszeństwo
+export const newNear = () => ({ told: {}, last: -1e9 });
+// Jeden krok: zwraca { id, key, text } (i zapamiętuje, że już powiedziano), albo null. st = newNear(); state jak w pickHint plus tags: [id znalezionych paczek]; t = czas w sekundach.
+export function nearStep(st, x, z, t, state, pts) {
+    if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(t) || t - st.last < NEAR.COOLDOWN) return null;
+    const c = candidates(state), ok = new Set(); for (const g of GROUPS) for (const q of c[g]) ok.add(q.id);
+    const got = list(state && state.tags);
+    let best = null, bd = Infinity;
+    for (const p of pts) {
+        if (st.told[p.key]) continue;
+        if (!p.id.startsWith('trivia:') && !ok.has(p.id)) continue;
+        if (p.tag && got.includes(p.tag)) continue;
+        const d = Math.hypot(p.x - x, p.z - z); if (d >= p.r) continue;
+        const pr = prio(p.id), score = pr * 1000 + d;   // najpierw ważniejsza grupa (sprawa, jajka), dopiero potem odległość
+        if (score < bd) { bd = score; best = p; }
+    }
+    if (!best) return null;
+    st.told[best.key] = true; st.last = t;
+    return { id: best.id, key: best.key, text: 'Something is close! ' + tipFor(best.id) };
+}
+
 // Kontrola spisu: każdy sekret z modułów ma podpowiedź i rozwiązanie, podpowiedzi są ASCII i się mieszczą (zwraca listę problemów)
 export function secretProblems() {
     const bad = [];
@@ -103,5 +166,6 @@ export function secretProblems() {
     }
     if (new Set(LIST.map(e => e.id)).size !== LIST.length) bad.push('duplicate ids in the secret list');
     for (const q of TRIVIA) if (!q.name || !q.answer) bad.push('trivia entry without text');
+    for (const p of nearPoints()) { const tp = tipFor(p.id); if (!tp || tp.length > NEAR.MAX_TIP || !/^[A-Za-z0-9 ,.'!?:;"()\-]+$/.test(tp)) bad.push('near tip of ' + p.id + ' is missing, too long or not ASCII'); if (!Number.isFinite(p.x) || !Number.isFinite(p.z) || !(p.r > 0)) bad.push('near point ' + p.key + ' is malformed'); }
     return bad;
 }
