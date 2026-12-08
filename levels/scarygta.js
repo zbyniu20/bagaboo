@@ -451,7 +451,7 @@ function drawHud(p) {
 }
 export function update(dt, t, ctx) {
     if (!S || S.leaving) return;
-    hintState('gta', 'Right trigger: shoot. Left trigger: grenade. Look down: phone map', 'Click: shoot. G: grenade. H: punch. Look down: phone map', 1);
+    hintState('gta', 'Right trigger: shoot. Left trigger: grenade. Left stick click: phone', 'Click: shoot. G: grenade. H: punch. P: phone', 1);
     S.clock += dt; const p = ctx.body.position, v = ctx.body.velocity, speed = Math.hypot(v.x, v.z); _bp = { x: p.x, z: p.z };
     S.stream.update(_bp);   // strumieniowanie kwartałów: budowa przed graczem i zwalnianie za nim (core/streamlogic.js)
     S.scare.update(dt);

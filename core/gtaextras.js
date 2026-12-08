@@ -30,7 +30,7 @@ const fnv = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) 
 export const BAG_IDS = ['jewelry', 'bank', 'casino', 'gas', 'radio', 'yacht'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-// ----- telefon: mapa miasta (widoczna po spojrzeniu w dół) -----
+// ----- telefon: mapa miasta (wyjmowana i chowana przyciskiem: core/gtaprops.js; phoneVisible zostaje dla testów logiki) -----
 export const PHONE = { SIZE: 512, PITCH: 0.55 };
 // Mapa pokazuje CAŁE miasto (670 x 419 m) w kwadratowym panelu ze STAŁĄ skalą w obu osiach: szerokość miasta wypełnia panel, a mapa jest wyśrodkowana pionowo (u góry i u dołu zostaje miejsce na napisy)
 export const mapScale = (size) => (size || PHONE.SIZE) / (CITY.X1 - CITY.X0);
