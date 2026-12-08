@@ -1,7 +1,7 @@
 // ==========================================
 // SCARY GTA: DODATKI (3D i interakcje; reguły w czystym core/gtaextras.js, zapis w core/gtastore.js, testy: tests/gtaextras.mjs).
 // Kabiny Pay 'n' Spray, przebranie w kryjówkach, wspinaczki na czas (casino i wieża), 13 paczek-graffiti, manekiny w witrynach, sejf w banku z kodem z paragonu na stacji, dźwignia prądu
-// przy kasynie, wspinaczkowy dźwig oraz telefon z mapą (pojawia się, gdy spojrzysz w dół). Statyczne elementy to JEDNA scalona siatka, paczki to jedna InstancedMesh.
+// przy kasynie, wspinaczkowy dźwig oraz telefon z mapą (wyjmuje się i chowa przyciskiem: VR lewa gałka, komputer klawisz P). Statyczne elementy to JEDNA scalona siatka, paczki to jedna InstancedMesh.
 // Dłonie liczy hands (core/player.js); testy podstawiają własne punkty przez debugTouchProbe.
 // ==========================================
 import * as GG from './gtagangs.js';
@@ -10,6 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Terminal, toast, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from './terminal.js';
 import { addBones, spendBones, dailyDate, SAVE } from './economy.js';
 import { hands } from './player.js';
+import { onDesktopKey } from './desktop.js';
 import { cameraPanel, panelBg } from './levelkit.js';
 import * as SFX from './audio.js';
 import * as X from './gtaextras.js';
@@ -113,6 +114,11 @@ export function createGtaProps(o) {
     }
     // ----- telefon (mapa) -----
     G.phone = cameraPanel(X.PHONE.SIZE, X.PHONE.SIZE, 0.34, 0.34, -0.14, -0.55, 992); G.phone.mesh.visible = false;
+    // Telefon wyjmuje się i chowa przyciskiem: VR lewa gałka (pauza zostaje na Y, B i prawej gałce, patrz pause.js), komputer klawisz P
+    G.phoneOn = false; G.phoneT = 0;
+    G.togglePhone = () => { G.phoneOn = !G.phoneOn; G.phoneT = 0; SFX.beep(G.phoneOn ? 880 : 520, 0.06, 0.05); };
+    L.onPhoneBtn = G.togglePhone;
+    onDesktopKey('KeyP', () => { if (L.onPhoneBtn === G.togglePhone) G.togglePhone(); });
     function drawPhone(c) {
         const x = G.phone.ctx, S = X.PHONE.SIZE; panelBg(G.phone, 'rgba(8,10,18,0.9)', '#20e0ff');
         if (api.gangs) for (const t of GG.blockTints()) { const a = X.mapXY(t.x0, t.z0), z = X.mapXY(t.x1, t.z1); x.fillStyle = GG.tintRgba(t.gang, 0.2); x.fillRect(a[0], a[1], z[0] - a[0], z[1] - a[1]); }   // terytoria gangów: kolorowa tinta kwartałów
@@ -199,11 +205,12 @@ export function createGtaProps(o) {
             const w = X.wmanStep({ x: m.m.position.x, z: m.m.position.z }, dt, { x: c.x, z: c.z }, { fx: _d.x, fz: _d.z });
             if (w.moved) { m.m.position.x = w.x; m.m.position.z = w.z; m.m.rotation.y = Math.atan2(c.x - w.x, c.z - w.z); G.moved = (G.moved || 0) + 1; }
         }
-        // telefon: widoczny, gdy patrzysz w dół
-        const vis = X.phoneVisible(c.pitchDown); G.phone.mesh.visible = vis; G.phoneT -= dt;
+        // telefon: widoczny po wyjęciu przyciskiem (G.phoneOn), niezależnie od kierunku patrzenia
+        const vis = G.phoneOn; G.phone.mesh.visible = vis; G.phoneT -= dt;
         if (vis && G.phoneT <= 0) { G.phoneT = 0.25; drawPhone(c); }
     };
     G.dispose = () => {
+        if (L.onPhoneBtn === G.togglePhone) L.onPhoneBtn = null;
         G.lazy.dispose();
         G.phone.dispose(); G.stat.removeFromParent(); G.tagM.removeFromParent(); G.tagM.dispose(); for (const m of G.mans) m.m.removeFromParent();
         for (const g of G.geos) g.dispose(); for (const m of G.mats) m.dispose();

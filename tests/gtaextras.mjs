@@ -122,8 +122,8 @@ const man = await ev(async () => {
 });
 ok('a window mannequin creeps only while you look away (one of the two facings moves it, the other does not)', (man.d1 < 0.01) !== (man.d2 < 0.01), man);
 // ----- telefon: widoczny po spojrzeniu w dół -----
-const phone = await ev(async () => { const G = await import('./levels/scarygta.js'), D = await import('./core/desktop.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); D.setDesktopFacing(0, 0); await w(500); const up = G.debugGta().phone; D.setDesktopFacing(0, -1.2); await w(900); const down = G.debugGta().phone; D.setDesktopFacing(0, 0); return { up, down }; });
-ok('the phone map shows only when looking down', phone.up === false && phone.down === true, phone);
+const phone = await ev(async () => { const G = await import('./levels/scarygta.js'), D = await import('./core/desktop.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const key = () => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyP' })); }; D.setDesktopFacing(0, -1.2); await w(500); const lookDown = G.debugGta().phone; D.setDesktopFacing(0, 0); key(); await w(500); const out = G.debugGta().phone; D.setDesktopFacing(0, -1.2); await w(300); const outDown = G.debugGta().phone; key(); await w(500); const away = G.debugGta().phone; return { lookDown, out, outDown, away }; });
+ok('the phone needs a button: looking down alone does nothing, P takes it out and puts it away', phone.lookDown === false && phone.out === true && phone.outDown === true && phone.away === false, phone);
 // ----- napad dnia: wyjście z torbą celu dnia -----
 const daily = await ev(async () => {
     const G = await import('./levels/scarygta.js'), E = await import('./core/economy.js'), X = await import('./core/gtaextras.js'), S = G.testState(), w = (ms) => new Promise(r => setTimeout(r, ms));

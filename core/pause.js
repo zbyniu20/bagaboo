@@ -3,7 +3,7 @@
 // Menu w powietrzu przed graczem: wznów, wróć do lobby, głośności, winieta.
 // W grze solo świat się zatrzymuje, w multiplayerze gra toczy się dalej.
 // ==========================================
-import { THREE, scene, camera, renderer, applyBrightness } from './engine.js';
+import { THREE, scene, camera, renderer, applyBrightness, L } from './engine.js';
 import { Terminal, AMBER, AMBER_DIM, GOLD, OK_COL } from './terminal.js';
 import { SETTINGS, saveSettings } from './settings.js';
 import * as SFX from './audio.js';
@@ -143,7 +143,14 @@ export function pollPauseButtons() {
             prevB.set(src, b); prevStick.set(src, st);
             continue;
         }
-        const pressed = !!((gp.buttons[5] && gp.buttons[5].pressed) || (gp.buttons[3] && gp.buttons[3].pressed));
+        // Poziom z przyciskiem telefonu (Scary GTA: L.onPhoneBtn) zabiera lewą gałkę pauzie: pauza zostaje na Y, B i prawej gałce
+        const phoneStick = !!L.onPhoneBtn && src.handedness === 'left';
+        const stick = !!(gp.buttons[3] && gp.buttons[3].pressed);
+        if (phoneStick) {
+            if (stick && !prevStick.get(src)) L.onPhoneBtn();
+            prevStick.set(src, stick);
+        }
+        const pressed = !!((gp.buttons[5] && gp.buttons[5].pressed) || (!phoneStick && stick));
         const was = prev.get(src) || false;
         if (pressed && !was) togglePause();
         prev.set(src, pressed);
