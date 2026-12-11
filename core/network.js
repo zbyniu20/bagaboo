@@ -14,6 +14,8 @@ import { rankOf, setLocalMod, isStaffName, isOwnerName, isUltimateName, isReserv
 import { MOD } from './modstate.js';
 import * as BL from './bodylogic.js';
 import * as SL from './statelogic.js';
+import { NET_CONFIG, peerOptions, readLocal } from './netconfig.js';
+const netOpts = () => peerOptions(NET_CONFIG, readLocal(typeof localStorage !== 'undefined' ? localStorage : null));   // własny serwer sygnalizacyjny i TURN (core/netconfig.js)
 import { joinShow, joinStage, joinHide } from './joinui.js';
 import { getAudioContext, stinger } from './audio.js';
 import { GAMES_CALM, SETTINGS } from './settings.js';
@@ -506,7 +508,7 @@ export function startHost(code, cb) {
     cb = cb || {}; code = sanitizeCode(code);
     if (!code) { setStatus('Type a room code first.'); if (cb.fail) cb.fail(); return; }
     resetPeer(); NET.busy = true; NET.code = code; setStatus('Creating room ' + code + '...');
-    const p = new Peer(GAME_PREFIX + code); peer = p;
+    const p = new Peer(GAME_PREFIX + code, netOpts()); peer = p;
     const to = setTimeout(() => { if (peer === p && NET.busy) { leaveNetwork('The server did not answer. Try again.'); if (cb.fail) cb.fail(); } }, 9000);
     p.on('open', (id) => { clearTimeout(to); NET.busy = false; NET.mode = 'host'; myPeerId = id; hostStatus(); startVoiceWatch(); if (cb.ok) cb.ok(); });
     p.on('error', (err) => {
@@ -622,7 +624,7 @@ export function startJoin(code, cb) {
     resetPeer(); NET.busy = true; NET.code = code; setStatus('Looking for the host of room ' + code + '...');
     joinShow(code);   // ekran ładowania z paskiem postępu (core/joinui.js)
     const failJoin = cb.fail; cb = Object.assign({}, cb, { fail: () => { joinHide(false); if (failJoin) failJoin(); } });
-    const p = new Peer(); peer = p;
+    const p = new Peer(undefined, netOpts()); peer = p;
     const to = setTimeout(() => { if (peer === p && NET.busy) { leaveNetwork('No host is online in room ' + code + '. The host has to log in first.'); if (cb.fail) cb.fail(); } }, 9000);
     p.on('call', answerCall);   // inni goście dzwonią do nas głosowo
     p.on('open', (id) => {

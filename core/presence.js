@@ -4,7 +4,9 @@
 // melduje się jej, kim jest i w jakim pokoju gra. Centrala liczy wszystkich i odsyła wynik.
 // Gdy centrala się wyłączy, inna gra przejmuje jej rolę. Wynik może się spóźniać o kilka sekund.
 // ==========================================
+import { NET_CONFIG, peerOptions, readLocal } from './netconfig.js';
 /* global Peer */
+const netOpts = () => peerOptions(NET_CONFIG, readLocal(typeof localStorage !== 'undefined' ? localStorage : null));
 const HUB_ID = 'bagaboo-vr-presence-hub-v1';
 const STALE = 35000;
 export const PRESENCE = { ok: false, online: 0, solo: 0, rooms: [], role: 'none' };
@@ -22,7 +24,7 @@ function retry(ms) { clearTimeout(retryT); retryT = setTimeout(tryHub, ms + Math
 function tryHub() {
     if (typeof Peer === 'undefined') return;
     cleanup();
-    const p = new Peer(HUB_ID); hub = p;
+    const p = new Peer(HUB_ID, netOpts()); hub = p;
     p.on('open', () => {
         PRESENCE.role = 'hub';
         p.on('connection', (conn) => {
@@ -39,7 +41,7 @@ function tryHub() {
     p.on('disconnected', () => { if (hub === p) retry(10000); });
 }
 function connectClient() {
-    const p = new Peer(); client = p;
+    const p = new Peer(undefined, netOpts()); client = p;
     p.on('open', () => {
         const c = p.connect(HUB_ID, { reliable: true }); hubConn = c;
         c.on('open', () => { PRESENCE.role = 'client'; sendHello(); });

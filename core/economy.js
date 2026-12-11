@@ -502,7 +502,9 @@ function defaultSave() {
         records: {}, achievements: {}, diff: {}, top: {}, nmWins: {}, questsDone: 0, bonusDays: 0, dailyMode: {}, dailyTop: {}, dailyDone: {}, dailyRuns: 0, stats: {}
     };
 }
-// Podpis zapisu: suma kontrolna z "solą". Wykrywa ręczne zmiany w przeglądarce (nie jest to pełne zabezpieczenie).
+// Podpis zapisu: suma kontrolna FNV z "solą" wbudowaną w kod. Wykrywa PRZYPADKOWE uszkodzenie i nieświadome edycje w przeglądarce, ale NIE chroni przed fałszerstwem:
+// sól jest jawna, więc każdy może przeliczyć podpis i dać sobie dowolną liczbę Bagabucksów. To świadomy kompromis lokalnej gry bez serwera: zapis, portfel i rekordy
+// są lokalne i nic online na nich nie polega (host nie ufa portfelowi gościa, patrz docs/zaufanie.md). Rankingi i nagrody online wymagałyby liczenia po stronie serwera.
 const SALT = 'bgb-vr-2026-salt';
 function sign(text) { let h = 2166136261; const t = SALT + text; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 export let loadNotice = '';   // komunikat dla gracza po wczytaniu (np. zapis był zmieniony)
