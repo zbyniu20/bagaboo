@@ -1,5 +1,5 @@
 // ==========================================
-// BagaBooModMenu: sekretne menu admina. Otwiera się przytrzymaniem B (prawy kontroler) przez 2 s; na komputerze klawisz B.
+// BagaBooModMenu: sekretne menu admina. Otwiera się przytrzymaniem B (prawy kontroler) przez 2 s; na komputerze klawisz B. Po otwarciu ekran leży na lewej dłoni jak telefon (mały), obsługa drugą ręką.
 // Tylko dla kont z MODMENU_NAMES (core/config.js), po zalogowaniu na serwerze kont (core/auth.js); dla innych graczy menu nie istnieje i nic nie reaguje.
 // Opcje (stan w core/modstate.js):
 //   BOOST      3 x prędkość ruchu                                          (efekt: player.js)
@@ -15,7 +15,7 @@ import { Terminal, terminals, toast } from './terminal.js';
 import { MOD, resetMods, SIZE_MIN, SIZE_MAX } from './modstate.js';
 import { account } from './auth.js';
 import { isModMenuUser } from './config.js';
-import { triggerDown } from './player.js';
+import { triggerDown, hands } from './player.js';
 import { remoteAvatars, playersState } from './network.js';
 import { buzz } from './haptics.js';
 import { GAMES_CALM } from './settings.js';
@@ -86,13 +86,25 @@ function ensureMenu() {
     const i = terminals.indexOf(term); if (i >= 0) terminals.splice(i, 1);   // zamknięte menu nie bierze udziału w celowaniu (wraca do listy przy otwarciu)
 }
 let placedSize = 1;
-function placeMenu() {   // menu przed twarzą, w skali gracza (po zmianie rozmiaru ustawiane od nowa, żeby nie zostało małe albo daleko)
-    camera.getWorldPosition(_p); camera.getWorldDirection(_d); _d.y = 0;
-    if (_d.lengthSq() < 0.01) _d.set(0, 0, -1);
-    _d.normalize();
-    mesh.scale.setScalar(MOD.size);
-    mesh.position.copy(_p).addScaledVector(_d, 1.0 * MOD.size); mesh.position.y -= 0.1 * MOD.size;
-    mesh.lookAt(_p.x, mesh.position.y, _p.z);
+const _h = new THREE.Vector3();
+// Menu jak telefon: w VR leży na lewej dłoni (mały ekran 0,34 m, zwrócony do oczu), a klika się go drugą ręką (laser prawego kontrolera);
+// na komputerze wisi mniejsze, w dolnej części widoku
+function placeMenu() {
+    camera.getWorldPosition(_p);
+    const hl = renderer.xr.isPresenting && hands.L ? hands.L : null;
+    if (hl) {
+        hl.getWorldPosition(_h); _d.copy(_p).sub(_h); _d.y = 0; if (_d.lengthSq() < 0.01) _d.set(0, 0, -1); _d.normalize();
+        mesh.scale.setScalar(0.24 * MOD.size);
+        mesh.position.copy(_h).addScaledVector(_d, 0.06 * MOD.size); mesh.position.y += 0.14 * MOD.size;   // nad grzbietem dłoni, żeby laser lewej ręki nie trafiał w ekran
+        mesh.lookAt(_p.x, _p.y - 0.1 * MOD.size, _p.z);
+    } else {
+        camera.getWorldDirection(_d); _d.y = 0;
+        if (_d.lengthSq() < 0.01) _d.set(0, 0, -1);
+        _d.normalize();
+        mesh.scale.setScalar(0.5 * MOD.size);
+        mesh.position.copy(_p).addScaledVector(_d, 0.8 * MOD.size); mesh.position.y -= 0.25 * MOD.size;
+        mesh.lookAt(_p.x, mesh.position.y, _p.z);
+    }
     placedSize = MOD.size;
 }
 function openMenu() {
@@ -151,6 +163,6 @@ export function updateModMenu(dt) {
         const d = (trigPressed('right', 1) ? 1 : 0) - (trigPressed('left', 0) ? 1 : 0);
         if (d) MOD.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, MOD.size * Math.exp(d * SIZE_RATE * dt)));
     }
-    if (MOD.open && term) { term.dirty = true; if (mesh && placedSize !== MOD.size) placeMenu(); }
+    if (MOD.open && term) { term.dirty = true; if (mesh) placeMenu(); }   // menu podąża za lewą dłonią
     updateXray();
 }

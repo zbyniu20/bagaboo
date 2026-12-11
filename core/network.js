@@ -13,6 +13,7 @@ import { markAllDirty, toast } from './terminal.js';
 import { rankOf, setLocalMod, isStaffName, isOwnerName, isUltimateName, isReservedNick, canPunish, BANS_CLEARED, isModMenuUser } from './config.js';
 import { MOD } from './modstate.js';
 import * as BL from './bodylogic.js';
+import { joinShow, joinStage, joinHide } from './joinui.js';
 import { getAudioContext, stinger } from './audio.js';
 import { GAMES_CALM, SETTINGS } from './settings.js';
 import { account as myAccount, vouch, verifyProof, randomNonce } from './auth.js';
@@ -487,7 +488,7 @@ function resetPeer() {
     playersState = Object.create(null);
     leaving = false;
 }
-export function leaveNetwork(msg) { resetPeer(); NET.mode = 'solo'; NET.busy = false; myPeerId = 'solo-player'; setStatus(msg || 'Playing solo.'); }
+export function leaveNetwork(msg) { joinHide(false); resetPeer(); NET.mode = 'solo'; NET.busy = false; myPeerId = 'solo-player'; setStatus(msg || 'Playing solo.'); }
 function connById(id) { return clientConnections.find(c => c.peer === id); }
 export function canKick(id) { return NET.mode === 'host' && !!connById(id); }
 function hostStatus() { setStatus('Hosting room ' + NET.code + '. Players: ' + (clientConnections.length + 1) + ' of ' + (MAX_GUESTS + 1) + '.'); }
@@ -609,11 +610,13 @@ export function startJoin(code, cb) {
     cb = cb || {}; code = sanitizeCode(code);
     if (!code) { setStatus('Type a room code first.'); if (cb.fail) cb.fail(); return; }
     resetPeer(); NET.busy = true; NET.code = code; setStatus('Looking for the host of room ' + code + '...');
+    joinShow(code);   // ekran ładowania z paskiem postępu (core/joinui.js)
+    const failJoin = cb.fail; cb = Object.assign({}, cb, { fail: () => { joinHide(false); if (failJoin) failJoin(); } });
     const p = new Peer(); peer = p;
     const to = setTimeout(() => { if (peer === p && NET.busy) { leaveNetwork('No host is online in room ' + code + '. The host has to log in first.'); if (cb.fail) cb.fail(); } }, 9000);
     p.on('call', answerCall);   // inni goście dzwonią do nas głosowo
     p.on('open', (id) => {
-        myPeerId = id;
+        myPeerId = id; joinStage('host');
         const conn = p.connect(GAME_PREFIX + code, { reliable: true }); hostConnection = conn;
         // Tożsamość hosta: host podszywający się pod ekipę (nick zastrzeżony) bez dowodu z serwera kont wyrzuca gościa z pokoju
         const hostNonce = randomNonce(); let hostNick = null, hostGraceOver = false;
@@ -625,7 +628,7 @@ export function startJoin(code, cb) {
             toast('Impersonator detected: you left the room', '#e0533f');
         };
         conn.on('open', () => {
-            clearTimeout(to); NET.busy = false; NET.mode = 'guest'; startVoiceWatch();
+            clearTimeout(to); NET.busy = false; NET.mode = 'guest'; startVoiceWatch(); joinStage('conn');
             setStatus('Joined room ' + code + ' as a guest.');
             if (cb.ok) cb.ok();
             conn.send({ type: 'hostAuth', nonce: hostNonce });   // prosimy hosta o dowód tożsamości z serwera kont
@@ -663,7 +666,7 @@ export function startJoin(code, cb) {
             if (data.type === 'routed') { const m = cleanRouted(data.msg); if (m && routedHandler) routedHandler(m, data.from); return; }
             if (data.type === 'follow') { if (followHandler) followHandler(data.level, data.data || {}); return; }
             if (data.type === 'invite') { if (inviteHandler) inviteHandler(data.level); return; }
-            if (data.type === 'gameState') { if (performance.now() - (meshT || 0) > 2000) { meshT = performance.now(); setTimeout(meshVoice, 0); }
+            if (data.type === 'gameState') { joinStage('state'); joinHide(true); if (performance.now() - (meshT || 0) > 2000) { meshT = performance.now(); setTimeout(meshVoice, 0); }
                 const pl = data.payload.players || {};
                 for (const pId in pl) { if (pId === myPeerId) continue; playersState[pId] = pl[pId]; updateRemote(pId, pl[pId]); }
                 if (hostGraceOver) checkHost();   // po czasie na dowód: nick ekipy bez dowodu = podszywacz

@@ -2719,6 +2719,21 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('mshop tree: pakiety trzymają się drzewa (kolejność w pakiecie, brak pominięcia)', M.canBuyBundle(M.normalizeShop(null), 99999, 'scout').ok && M.canBuyBundle(M.normalizeShop(null), 99999, 'gear').ok && M.MSHOP.BUNDLES.every(b => b.items.every((id, i) => { const r = M.itemOf(id).req; return !r || b.items.indexOf(r) >= 0 && b.items.indexOf(r) < i; })));
         check('mshop tree: wymagania wskazują istniejące dodatki, bez cykli', M.MSHOP.ITEMS.every(it => !it.req || (M.itemOf(it.req) && M.itemOf(it.req).req !== it.id)));
     }
+    // --- ekran ładowania przy dołączaniu (core/joinlogic.js, core/joinui.js) ---
+    {
+        const J = await import(url('core/joinlogic.js'));
+        let st = J.newJoin(), prev = 0, mono = true;
+        for (let i = 0; i < 200; i++) { st = J.joinStep(st, 0.05); if (st.value < prev) mono = false; prev = st.value; }
+        check('join: pasek rośnie i nie przekracza celu etapu', mono && st.value <= J.JOIN.STAGES[0].target + 1e-9);
+        for (const id of ['host', 'conn', 'state']) { st = J.setStage(st, id); for (let i = 0; i < 400; i++) st = J.joinStep(st, 0.05); }
+        check('join: bez końca pasek stoi poniżej 100%', st.value <= J.JOIN.CAP + 1e-9 && st.value > 0.85);
+        const back = J.setStage(st, 'find'); check('join: spóźniony wcześniejszy etap niczego nie cofa', back.stage === 'state');
+        st = J.setStage(st, 'done'); for (let i = 0; i < 400; i++) st = J.joinStep(st, 0.05);
+        check('join: etap done dobija do 100%', st.value > 0.999 && st.shown === 100);
+        check('join: dziwny dt nic nie psuje', J.joinStep(J.newJoin(), NaN).value === 0 && J.joinStep(J.newJoin(), -5).value === 0);
+        const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+        check('join: startJoin pokazuje ekran, a leaveNetwork i błąd go chowają', /joinShow\(code\)/.test(net) && /joinStage\('conn'\)/.test(net) && /export function leaveNetwork\(msg\) \{ joinHide\(false\)/.test(net));
+    }
     // --- Become the Monster: jumpscare złapania i wygląd potwora-gracza ---
     {
         const ms = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8'), av = fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8');
