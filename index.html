@@ -104,6 +104,13 @@ button:disabled { filter: grayscale(0.8) brightness(0.6); cursor: not-allowed; t
 #vrhint { display: inline-block; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #8a736b; }
 #rules { margin-top: 8px; font-size: 11px; line-height: 1.55; color: #5f4d48; }
 #info { position: absolute; top: 10px; width: 100%; text-align: center; color: #fff; font-weight: bold; font-size: 18px; z-index: 100; text-shadow: 2px 2px 4px black; display: none; }
+/* Ekran ładowania całej gry: pasek postępu pobierania plików (loader w index.html) albo pasek bez końca (paczka Vite); znika po wejściu do lobby */
+#boot { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #08040a; color: #c9b8b0; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; pointer-events: none; transition: opacity 0.5s; }
+#boot.gone { opacity: 0; }
+#boot .bar { width: min(320px, 70vw); height: 6px; border-radius: 3px; background: #241418; overflow: hidden; }
+#boot .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff6a20, #ffb060); transition: width 0.2s; }
+#boot.indef .bar i { width: 35%; animation: bootslide 1.2s ease-in-out infinite alternate; }
+@keyframes bootslide { from { margin-left: 0; } to { margin-left: 65%; } }
 /* Przycisk ENTER VR pojawia się dopiero po starcie gry (na stronie startowej go nie ma, żeby niczego nie zasłaniał) */
 #VRButton { display: none !important; }
 .connected #VRButton { display: block !important; border-color: #ff6a20 !important; color: #ff8a40 !important; background: rgba(40,20,20,0.85) !important; }
@@ -134,16 +141,33 @@ button:disabled { filter: grayscale(0.8) brightness(0.6); cursor: not-allowed; t
   map.textContent = JSON.stringify({ imports: imports });
   document.head.appendChild(map);
   window.BAGABOO_VERSION = VERSION;
+  // Wstępne pobranie wszystkich plików z licznikiem (8 równolegle): rozgrzewa pamięć podręczną przeglądarki, więc import modułów po tym idzie z cache, a gracz widzi pasek zamiast pustego ekranu.
+  // Błąd pobrania jednego pliku nie przerywa startu: prawdziwy błąd i tak zgłosi import() poniżej.
+  function prefetch(done) {
+    var bar = document.getElementById('bootBar'), txt = document.getElementById('bootText'), total = FILES.length + 1, n = 0, i = 0;
+    function tick() { n++; if (bar) bar.style.width = Math.round(n / total * 100) + '%'; if (txt) txt.innerText = 'Loading BagaBoo... ' + n + ' / ' + total; }
+    function next() {
+      if (i >= FILES.length) { if (--active === 0) { tick(); done(); } return; }
+      var f = FILES[i++];
+      fetch('./' + f + '?v=' + VERSION).catch(function () {}).then(function () { tick(); next(); });
+    }
+    var active = 8; for (var k = 0; k < 8; k++) next();
+  }
   window.addEventListener('DOMContentLoaded', function () {
-    import('./main.js').catch(function (e) {
-      var s = document.getElementById('status');
-      if (s) { s.style.color = '#ff6a4a'; s.innerText = 'Could not start the game: ' + e.message + '. Check that every file is uploaded with the right name.'; }
-    });
+    var start = function () {
+      import('./main.js').catch(function (e) {
+        var s = document.getElementById('status'), b = document.getElementById('boot');
+        if (b) b.remove();
+        if (s) { s.style.color = '#ff6a4a'; s.innerText = 'Could not start the game: ' + e.message + '. Check that every file is uploaded with the right name.'; }
+      });
+    };
+    if (window.fetch) prefetch(start); else start();
   });
 })();
 </script>
 </head>
 <body>
+<div id="boot" role="status" aria-live="polite"><span id="bootText">Loading BagaBoo...</span><div class="bar"><i id="bootBar"></i></div></div>
 <div id="warnScreen" role="dialog" aria-modal="true" aria-labelledby="warnTitle">
   <div class="box">
     <h2 id="warnTitle">Warning: horror game</h2>

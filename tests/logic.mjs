@@ -2762,6 +2762,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('body: stojący gracz stoi w miejscu, biegnący robi kroki', (() => { const a = B.newGait(); for (let i = 0; i < 60; i++) B.gaitStep(a, 0, 0, 0.016); const b = B.newGait(); for (let i = 0; i < 60; i++) B.gaitStep(b, i * 0.08, 0, 0.016); return a.phase === 0 && a.sp < 0.01 && b.sp > 3 && b.phase !== 0; })());
         check('body: cleanHy odrzuca śmieci', B.cleanHy('x') === 0 && B.cleanHy(-1) === 0 && B.cleanHy(99) === 0 && B.cleanHy(1.6) === 1.6);
         const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+        check('body: nogi awatara to dwie siatki instancjonowane (nie 6 osobnych), z macierzami zapisywanymi po kroku IK', /new THREE\.InstancedMesh\(cyl, mat, 4\), footI = new THREE\.InstancedMesh\(foot, mat, 2\)/.test(fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8')) && /L\.inst\[0\]\.setMatrixAt/.test(fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8')));
         check('body: sieć wysyła hy i odbiorca czyści je cleanHy', /hy: Math\.round/.test(net) && /BL\.cleanHy\(st\.hy\)/.test(net));
     }
     // --- blokada ponownego wejścia do auta po wysiadce (core/vehiclelogic.js, core/vehicles.js) ---
@@ -2833,6 +2834,13 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('sonda: parametr adresu i serializacja', PPr.modeFromQuery('?perf=tour') === 'tour' && PPr.modeFromQuery('?x=1&perf=1') === 'on' && PPr.modeFromQuery('') === 'off' && PPr.modeFromQuery('?perf=zzz') === 'off' && JSON.parse(PPr.serialize(pr, { at: 5, ua: 'x', xr: true, quality: 'medium' })).levels.a.frames === 101);
         const mn = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
         check('sonda: main.js woła perfTick po renderze i wystawia BAGABOO_DEBUG.perf', /renderer\.render\(scene, camera\);\s*perfTick\(rawDt\);/.test(mn) && /perf: \(\) =>/.test(mn));
+    }
+    // --- ekran ładowania całej gry (index.html #boot, ładowarka, vite-entry.js, main.js) ---
+    {
+        const ih = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), ve = fs.readFileSync(path.join(ROOT, 'vite-entry.js'), 'utf8'), mn = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+        check('ładowanie: nakładka z paskiem nie blokuje kliknięć, ma pasek i licznik, a ładowarka pobiera pliki z FILES równolegle', /#boot \{[^}]*pointer-events: none/.test(ih) && /id="bootBar"/.test(ih) && /id="bootText"/.test(ih) && /function prefetch\(done\)/.test(ih) && /FILES\.length \+ 1/.test(ih));
+        check('ładowanie: nakładka znika po lobby i po błędzie (hideBoot), a paczka Vite pokazuje pasek bez końca', /hideBoot\(\);\s*lobbyButtons\(true\)/.test(mn) && /\.catch\(\(e\) => \{ hideBoot\(\)/.test(mn) && /classList\.add\('indef'\)/.test(ve) && /#boot\.indef/.test(ih));
+        check('ładowanie: błąd startu usuwa nakładkę, żeby komunikat był widoczny', /if \(b\) b\.remove\(\)/.test(ih) && /if \(boot\) boot\.remove\(\)/.test(ve));
     }
 }
 done('logic');

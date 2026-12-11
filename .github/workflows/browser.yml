@@ -20,6 +20,8 @@ jobs:
         run: cd tests && npm ci && npx playwright install --with-deps chromium
       - name: Smoke kluczowych poziomów
         run: cd tests && node smoke.mjs lobby,hospital,maze,scarygta
+      - name: Nogi awatara (siatki instancjonowane)
+        run: cd tests && node legs.mjs
   twoclients:
     # Dwa prawdziwe klienty (host i gość) przez lokalny serwer sygnalizacyjny. Tylko informacyjnie, dopóki nie ma pewności, że WebRTC na runnerach zestawia się stabilnie.
     runs-on: ubuntu-latest

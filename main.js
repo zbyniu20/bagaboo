@@ -512,13 +512,16 @@ renderer.xr.addEventListener('sessionstart', () => startXrPerf(renderer.xr.getSe
 renderer.xr.addEventListener('sessionend', stopXrPerf);
 fillMenu();
 $('status').innerText = 'Loading the lobby...';
+// Ekran ładowania (index.html #boot) znika po wejściu do lobby albo po błędzie
+function hideBoot() { const b = document.getElementById('boot'); if (!b) return; b.classList.add('gone'); setTimeout(() => b.remove(), 600); }
 lobbyButtons(false);
 loadLevel('lobby').then(() => {
+    hideBoot();
     lobbyButtons(true); syncAccountUi(); drawScoreboard();
     const ban = NETM.myBanUntil();
     $('status').innerText = ban ? 'You are banned until ' + new Date(ban).toLocaleString() + '. If the owner unbanned you, press Join Room.' : 'Ready. Put on your headset and press Enter VR after starting.';
     if (ban) { lobbyButtons(false); $('btnJoin').disabled = false; }   // zbanowany może tylko dołączyć do pokoju (host może go odbanować)
 })
-    .catch((e) => { console.error(e); $('status').innerText = 'Could not load the level: ' + e.message; });
+    .catch((e) => { hideBoot(); console.error(e); $('status').innerText = 'Could not load the level: ' + e.message; });
 // Uchwyt dla testów w przeglądarce (tests/smoke-dist.mjs sprawdza nim zbudowaną paczkę): ładowanie poziomu i licznik rysowania
 window.BAGABOO_DEBUG = { loadLevel: loadLevel, renderer: renderer, scene: scene, hints: hintDebug, warns: warnSummary, perf: () => ({ mode: PERF.mode, done: PERF.done, summary: PP.summarize(PERF.probe), report: PP.report(PERF.probe, 72) }) };
