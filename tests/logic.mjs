@@ -2706,5 +2706,37 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     const fs2 = await import('fs'), xsrc = fs2.readFileSync(path.join(ROOT, 'core/xmas.js'), 'utf8'), msrc = fs2.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
     check('święta: dekoracje to dwie scalone siatki (korpus i żarówki) bez świateł i bez kolizji, a żarówki nie migają', /mergeGeometries\(/.test(xsrc) && /'xmasBody'/.test(xsrc) && /'xmasGlow'/.test(xsrc) && !/new THREE\.\w*Light\(/.test(xsrc) && !/L\.obstacles\.push/.test(xsrc) && !/Math\.sin\(.*t\)/.test(xsrc));
     check('święta: main.js dekoruje każdy poziom po zbudowaniu i przekierowuje wejście do poziomu sezonowego poza sezonem do sali Levels', /addLevelXmas\(L\.levelId, cfgKind\(id\)\)/.test(msrc) && /levelAvailable\(id, ECO\.dailyDate\(\), location\.search\)/.test(msrc) && /id = 'levels'/.test(msrc));
+    // --- ciało gracza: wzrost, tułów nad podłogą, nogi (core/bodylogic.js) ---
+    {
+        const B = await import(url('core/bodylogic.js'));
+        check('body: wysoki gracz nie jest podnoszony, niski tak (do limitu)', B.liftFor(1.7) === 0 && Math.abs(B.liftFor(1.3) - 0.2) < 1e-9 && B.liftFor(0.8) === B.BODY.MAX_LIFT && B.liftFor(NaN) === 0 && B.liftFor(0) === 0);
+        let sunk = 0, far = 0, bad = 0;
+        for (let hy = 0.3; hy <= 2.2; hy += 0.05) for (const sc of [1, 4]) {
+            const head = 5 + hy, floor = head - hy, drop = 0.35 * sc, ty = B.torsoY(head, hy, sc, drop);
+            if (ty - B.BODY.BELLY * sc < floor) sunk++;
+            const g = B.newGait(); for (let i = 0; i < 40; i++) B.gaitStep(g, i * 0.05, 0, 0.016);
+            const hipY = Math.max(ty - B.BODY.HIP * sc, floor + 0.15 * sc), seg = B.segLength(hipY - floor, sc);
+            for (const f of B.footTargets(g, 0, 0, 0.7, floor, sc)) {
+                if (f.y < floor - 1e-9) sunk++;
+                const k = B.kneeFor({ x: 0, y: hipY, z: 0 }, f, seg, { x: -0.6, y: 0.15, z: -0.8 });
+                if (![k.x, k.y, k.z].every(Number.isFinite)) bad++;
+                if (Math.hypot(k.x, k.y - hipY, k.z) > seg + 1e-6 || Math.hypot(k.foot.x, k.foot.y - hipY, k.foot.z) > 2 * seg + 1e-6) far++;
+            }
+        }
+        check('body: tułów i stopy nigdy pod podłogą dla każdego wzrostu i skali', sunk === 0);
+        check('body: kolano skończone i kości nie za długie', bad === 0 && far === 0);
+        check('body: stojący gracz stoi w miejscu, biegnący robi kroki', (() => { const a = B.newGait(); for (let i = 0; i < 60; i++) B.gaitStep(a, 0, 0, 0.016); const b = B.newGait(); for (let i = 0; i < 60; i++) B.gaitStep(b, i * 0.08, 0, 0.016); return a.phase === 0 && a.sp < 0.01 && b.sp > 3 && b.phase !== 0; })());
+        check('body: cleanHy odrzuca śmieci', B.cleanHy('x') === 0 && B.cleanHy(-1) === 0 && B.cleanHy(99) === 0 && B.cleanHy(1.6) === 1.6);
+        const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+        check('body: sieć wysyła hy i odbiorca czyści je cleanHy', /hy: Math\.round/.test(net) && /BL\.cleanHy\(st\.hy\)/.test(net));
+    }
+    // --- blokada ponownego wejścia do auta po wysiadce (core/vehiclelogic.js, core/vehicles.js) ---
+    {
+        const V = await import(url('core/vehiclelogic.js')), lk = V.newLock('pickup1', 100);
+        check('blokada auta: 5 s po wysiadce nie wsiadasz do TEGO SAMEGO auta', V.REENTER.LOCK === 5 && V.enterLocked(lk, 'pickup1', 100) && V.enterLocked(lk, 'pickup1', 104.9) && !V.enterLocked(lk, 'pickup1', 105));
+        check('blokada auta: inne auto jest wolne od razu, brak blokady nic nie blokuje, a śmieci nie wpuszczają', !V.enterLocked(lk, 'pickup2', 101) && !V.enterLocked(null, 'pickup1', 101) && !V.enterLocked(lk, 'pickup1', NaN) && V.lockLeft(lk, 'pickup1', 101) === 4 && V.lockLeft(lk, 'pickup1', 106) === 0);
+        const src = (await import('fs')).readFileSync(path.join(ROOT, 'core/vehicles.js'), 'utf8');
+        check('blokada auta: wysiadka kierowcy, pasażera i jazdy po szynach ustawia blokadę, a dotyk drzwi i miejsca ją respektuje', (src.match(/G\.lock = VL\.newLock\(/g) || []).length === 3 && /VL\.enterLocked\(G\.lock, car\.id, now\)/.test(src));
+    }
 }
 done('logic');

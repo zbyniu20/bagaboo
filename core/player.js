@@ -15,6 +15,7 @@ import { SPEC } from './spectatelogic.js';
 import { TUT } from './tutoriallogic.js';
 import { newDive, diveStep, slideSpeed, slideVy } from './divelogic.js';
 import { glideK, GLIDE, isUpright } from './glidelogic.js';
+import * as BL from './bodylogic.js';
 
 const radius = 0.35, gorillaStanceOffset = 0.35;   // widok wyżej, bo długie ręce goryla i tak sięgają podłogi
 const POWER = 1.0;            // siła trampolin i limit prędkości (1.0 = normalnie)
@@ -60,7 +61,7 @@ export function buildHands(look) {
 }
 // Wysokość ciała (środka kuli), przy której oczy gracza są na wysokości `eyeY` nad podłogą: siedzenie w aucie zamiast stania na pokładzie (ten sam wzór co obserwator w updatePlayer).
 // W VR kamera jest śledzona fizycznie, więc to przesuwa całą platformę w dół; gracz siedzi, jeśli i fizycznie się ugnie, a jeśli stoi, to jego głowa i tak jest na tej wysokości względem fotela.
-export function seatBodyY(eyeY) { return eyeY - camera.position.y * MOD.size + radius + gorillaStanceOffset * MOD.size; }
+export function seatBodyY(eyeY) { return eyeY - camera.position.y * MOD.size + radius + gorillaStanceOffset * MOD.size - BL.HEIGHT.lift; }
 export function setPlayerPosition(x, y, z) {
     playerBody.position.set(x, y, z); playerBody.velocity.set(0, 0, 0); SAFE.ok = false; SAFE.stuck = 0;   // teleport (portal, odrodzenie): stare bezpieczne miejsce jest nieaktualne
     prevLocal[0].set(0, 0, 0); prevLocal[1].set(0, 0, 0);
@@ -216,7 +217,7 @@ world.addEventListener('postStep', () => {
         if (pass === 2) unresolved = true;
     }
     if (renderer.xr.isPresenting && !MOD.noclip) {
-        const headY = camera.position.y * MOD.size - radius - gorillaStanceOffset * MOD.size;
+        const headY = camera.position.y * MOD.size - radius - gorillaStanceOffset * MOD.size + BL.HEIGHT.lift;
         if (headY > 0.1) for (const o of L.obstacles) if (sphereVsBox(p.x, p.y + headY, p.z, HEAD_RADIUS * MOD.size, o.box3)) pushOut(p, v);
     }
     grounded = false;
@@ -361,7 +362,7 @@ export function updatePlayer(dt, t) {
     }
     if (stepped) { handPushing = false; stepped = false; }
     const bp = playerBody.position, bv = playerBody.velocity, B = L.bounds;   // granice ustawia poziom
-    if (SPEC.on) { bp.x = SPEC.x; bp.z = SPEC.z; bp.y = SPEC.y - camera.position.y * MOD.size + radius + gorillaStanceOffset * MOD.size; bv.set(SPEC.vx, SPEC.vy, SPEC.vz); }   // obserwator: kamera podąża za wybranym graczem (core/spectate.js)
+    if (SPEC.on) { bp.x = SPEC.x; bp.z = SPEC.z; bp.y = SPEC.y - camera.position.y * MOD.size + radius + gorillaStanceOffset * MOD.size - BL.HEIGHT.lift; bv.set(SPEC.vx, SPEC.vy, SPEC.vz); }   // obserwator: kamera podąża za wybranym graczem (core/spectate.js)
     if (bp.x < B.minX) { bp.x = B.minX; bv.x = 0; } if (bp.x > B.maxX) { bp.x = B.maxX; bv.x = 0; }
     if (bp.z < B.minZ) { bp.z = B.minZ; bv.z = 0; } if (bp.z > B.maxZ) { bp.z = B.maxZ; bv.z = 0; }
     const floorY = L.floorY !== undefined ? L.floorY : radius;   // poziomy z przepaścią (Last Tile) wyłączają twardą podłogę
@@ -392,7 +393,8 @@ export function updatePlayer(dt, t) {
     playerRig.quaternion.setFromAxisAngle(_yAxis, baseYaw - headYaw);   // obrót wokół głowy gracza, więc głowa nie przesuwa się w bok
     playerRig.scale.setScalar(MOD.size);   // BagaBooModMenu: size (1 = normalnie); przy skali 1 wzory są takie same jak wcześniej
     const cl = _headLocal.copy(camera.position).multiplyScalar(MOD.size).applyQuaternion(playerRig.quaternion);
-    playerRig.position.set(bp.x - cl.x, bp.y - radius - gorillaStanceOffset * MOD.size, bp.z - cl.z);
+    BL.HEIGHT.lift += (BL.liftFor(standRef) - BL.HEIGHT.lift) * Math.min(1, (lastDt || 0.016) * 2);   // niski gracz płynnie podnoszony do wzorcowej wysokości głowy
+    playerRig.position.set(bp.x - cl.x, bp.y - radius - gorillaStanceOffset * MOD.size + BL.HEIGHT.lift, bp.z - cl.z);
     playerRig.updateMatrixWorld(true);
 }
 const HEAD_TURN_MAX = Math.PI / 2, HEAD_TURN_SMOOTH = 14, HEAD_STICK_DEADZONE = 0.12;

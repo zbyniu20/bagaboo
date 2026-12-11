@@ -126,7 +126,7 @@ function carGeometry(col) {
 // api: { clock() -> s, myKey: 'me', requestStart(carId, routeIndex), onBoard(carId, routeId), onArrive(), dismount(), drive: { requestFree(carId), world() -> { boxes, bounds, blockers }, input() -> { gas, brake, steer },
 //   onStart(carId), onStop(carId), requestBoard(carId), onPassStart(carId), onPassStop(carId, notify), onBump(impact), onRunOver(listaPrzechodniów), onPose(poza), auth() -> bool (host albo solo: tylko on cofa porzucone auta na parking) } }
 export function createVehicles(api) {
-    const G = { geos: [], mats: [], cars: [], ride: null, drv: null, pass: null, lastReq: -9, hold: 0, arrived: false, boards: 0, dismounts: 0, bumps: 0, ranOver: 0, lastPose: 0 };
+    const G = { geos: [], mats: [], cars: [], ride: null, drv: null, pass: null, lastReq: -9, lock: null, hold: 0, arrived: false, boards: 0, dismounts: 0, bumps: 0, ranOver: 0, lastPose: 0 };
     // PODPOWIEDŹ przy aucie (core/hints.js, wpis `dyn` liczony 10 razy na sekundę): najbliższe auto w zasięgu 7 m i to, co gracz może z nim teraz zrobić
     G.carHint = () => {
         if (G.drv || G.pass || G.ride) return null;
@@ -134,6 +134,7 @@ export function createVehicles(api) {
         for (const car of G.cars) { if (!car.m.visible) continue; const d = (car.m.position.x - px) ** 2 + (car.m.position.z - pz) ** 2; if (d < bd) { bd = d; best = car; } }
         if (!best) return null;
         const car = best, fr = car.free, cp = fr ? fr.pose : VL.parkedPose(car.id);
+        if (VL.enterLocked(G.lock, car.id, api.clock())) return { id: 'car:wait', group: 'car-wait', x: cp.x, y: 1.1, z: cp.z, r: 5, pri: 4, vr: 'You can get back in this car in ' + VL.lockLeft(G.lock, car.id, api.clock()) + ' s', pc: 'You can get back in this car in ' + VL.lockLeft(G.lock, car.id, api.clock()) + ' s' };
         if (fr && fr.driver && fr.driver !== api.myKey) {
             for (let k = 0; k < car.spec.SEATS; k++) if (!fr.pass[k]) { const sp = DL.seatPos(fr.pose, car.spec, k); return { id: 'car:seat', group: 'car-seat', x: sp.x, y: 1.1, z: sp.z, r: 5, pri: 4, vr: 'Touch the free seat to ride along', pc: 'Touch the free seat to ride along' }; }
             return null;
@@ -194,7 +195,8 @@ export function createVehicles(api) {
             const dcam = Math.hypot(car.m.position.x - playerBody.position.x, car.m.position.z - playerBody.position.z), vis = VL.carVisible(dcam, car.m.visible);
             if (car.m.visible !== vis) car.m.visible = vis;
             // start jazdy po szynach: dotknięcie klamki wolnego auta stojącego na miejscu parkowania (rzadkie żądania); drzwi kierowcy: swobodna jazda
-            if (!mine && !G.ride && !G.drv && (!f || !f.occ) && now - G.lastReq > 1 && VL.carTouchable(dcam)) {
+            const locked = VL.enterLocked(G.lock, car.id, now);   // 5 s po wysiadce nie wsiadasz do tego samego auta
+            if (!mine && !G.ride && !G.drv && (!f || !f.occ) && now - G.lastReq > 1 && VL.carTouchable(dcam) && !locked) {
                 if (!car.free) for (const h of car.handles) if (touching(h.x, h.y, h.z, VL.RIDE.HANDLE_R)) { G.lastReq = now; api.requestStart(car.id, h.route); break; }
                 const cp = car.free ? car.free.pose : VL.parkedPose(car.id);
                 if (car.pane && !car.broken && !G.drv && !G.pass) for (const h of hands) if (DL.smashHit(h, cp, car.spec)) { car.broken = true; car.pane.visible = false; const w = DL.windowPoint(cp, car.spec); G.burst(w.x, w.y, w.z); G.smashes = (G.smashes || 0) + 1; if (api.drive.onSmash) api.drive.onSmash(car.id, w.x, w.y, w.z); break; }   // szyba: najpierw trzeba ją wybić
@@ -203,7 +205,7 @@ export function createVehicles(api) {
         }
         // PASAŻER: dotknięcie wolnego miejsca na pokładzie auta z kierowcą (host sprawdza `DL.boardCheck`)
         if (!mine && !G.ride && !G.drv && !G.pass && api.drive && api.drive.requestBoard && now - G.lastReq > 1) for (const car of G.cars) {
-            const fr = car.free; if (!fr || !fr.driver || fr.driver === api.myKey || !car.m.visible) continue;
+            const fr = car.free; if (!fr || !fr.driver || fr.driver === api.myKey || !car.m.visible || VL.enterLocked(G.lock, car.id, now)) continue;
             for (let k = 0; k < car.spec.SEATS; k++) if (!fr.pass[k]) { const sp = DL.seatPos(fr.pose, car.spec, k); if (touching(sp.x, 1.1, sp.z, DL.BOARD.TOUCH_R)) { G.lastReq = now; api.drive.requestBoard(car.id); break; } }
             if (now - G.lastReq < 0.01) break;
         }
@@ -246,7 +248,7 @@ export function createVehicles(api) {
             G.hold = gripDown(0) && gripDown(1) ? G.hold + dt : 0; if (G.hold >= VL.RIDE.DISMOUNT_HOLD) { G.hold = 0; G.dismounts++; api.dismount(); }
         } else if (G.ride) {   // dojazd (albo host zwolnił auto): zatrzymujemy ciało na ziemi
             const done = mine && mine.pose.done; if (done) { const p = mine.pose; playerBody.position.set(p.x - Math.sin(p.yaw) * VL.RIDE.BED_BACK, 1.1, p.z - Math.cos(p.yaw) * VL.RIDE.BED_BACK); }
-            playerBody.velocity.set(0, 0, 0); G.ride = null; G.hold = 0; if (done && !G.arrived) { G.arrived = true; api.onArrive(); }
+            playerBody.velocity.set(0, 0, 0); if (G.ride && G.ride.car) G.lock = VL.newLock(G.ride.car, now); G.ride = null; G.hold = 0; if (done && !G.arrived) { G.arrived = true; api.onArrive(); }
         }
     };
     // ----- swobodna jazda lokalnego gracza -----
@@ -259,7 +261,7 @@ export function createVehicles(api) {
     };
     G.endFree = () => {   // wysiadasz przy drzwiach kierowcy; auto zostaje, gdzie jest
         if (!G.drv) return; const car = G.cars.find(c => c.id === G.drv.car), st = G.drv.st; if (car && car.free) { car.free.driver = null; car.free.idle = 0; car.free.pose.v = 0; car.free.pass.fill(null); }
-        const dp = DL.doorPoint(st, G.drv.spec), id = G.drv.car; playerBody.position.set(dp.x + Math.cos(st.yaw) * 0.6, 1.1, dp.z - Math.sin(st.yaw) * 0.6); playerBody.velocity.set(0, 0, 0); G.drv = null; if (api.drive.onStop) api.drive.onStop(id);
+        const dp = DL.doorPoint(st, G.drv.spec), id = G.drv.car; G.lock = VL.newLock(id, api.clock()); playerBody.position.set(dp.x + Math.cos(st.yaw) * 0.6, 1.1, dp.z - Math.sin(st.yaw) * 0.6); playerBody.velocity.set(0, 0, 0); G.drv = null; if (api.drive.onStop) api.drive.onStop(id);
     };
     // tylko testy: teleport auta za kierownicą i ustawienie licznika bezczynności porzuconego auta
     G.teleport = (x, z, yaw) => { if (!G.drv) return false; const car = G.cars.find(c => c.id === G.drv.car); G.drv.st = DL.newCar(x, z, yaw); const b = DL.bodyPos(G.drv.st, G.drv.spec); G.drv.shown = { x: b.x, z: b.z }; G.drv.vx = 0; G.drv.vz = 0; if (car && car.free) car.free.pose = { x: x, z: z, yaw: yaw, v: 0 }; return true; };
@@ -295,7 +297,7 @@ export function createVehicles(api) {
         G.pass = { car: carId, k: k, shown: { x: seat.x, z: seat.z }, vx: 0, vz: 0, hold: 0 }; playerBody.position.set(seat.x, seatBodyY(DL.eyeOf(car.spec) - 0.05), seat.z); if (api.drive.onPassStart) api.drive.onPassStart(carId); return true;
     };
     G.endPass = (notify) => {   // zejście na ziemię po prawej stronie auta (notify: sam wysiadłem; false: host odebrał miejsce)
-        if (!G.pass) return; const d = G.pass, car = G.cars.find(c => c.id === d.car); G.pass = null;
+        if (!G.pass) return; const d = G.pass, car = G.cars.find(c => c.id === d.car); G.pass = null; G.lock = VL.newLock(d.car, api.clock());
         const yaw = car && car.free ? car.free.pose.yaw : 0; playerBody.position.set(d.shown.x - Math.cos(yaw) * 1.3, 1.1, d.shown.z + Math.sin(yaw) * 1.3); playerBody.velocity.set(0, 0, 0);
         if (api.drive.onPassStop) api.drive.onPassStop(d.car, !!notify);
     };

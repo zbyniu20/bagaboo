@@ -5,13 +5,14 @@
 // ==========================================
 import { emoteState, emotePose } from './emotes.js';
 import { THREE, camera, scene, L, CANNON, containBall, playerRig, tex, renderer } from './engine.js';
-import { createAvatar, poseHand, lookKey, animateFace, TAGS, updateAvatarFx, addWound, clearWounds, applyGrime } from './avatar.js';
+import { createAvatar, poseHand, lookKey, animateFace, TAGS, updateAvatarFx, addWound, clearWounds, applyGrime, updateLegs, disposeLegs } from './avatar.js';
 import { createVoiceHub } from './voicehub.js';
 import { getLook, SESSION, SAVE } from './economy.js';
 import { petLookNet, petCarryNet } from './petstore.js';
 import { markAllDirty, toast } from './terminal.js';
 import { rankOf, setLocalMod, isStaffName, isOwnerName, isUltimateName, isReservedNick, canPunish, BANS_CLEARED, isModMenuUser } from './config.js';
 import { MOD } from './modstate.js';
+import * as BL from './bodylogic.js';
 import { getAudioContext, stinger } from './audio.js';
 import { GAMES_CALM, SETTINGS } from './settings.js';
 import { account as myAccount, vouch, verifyProof, randomNonce } from './auth.js';
@@ -368,13 +369,14 @@ function updateRemote(id, st) {
     if (st.h2.g !== undefined) p.handR.userData.rig.target = st.h2.g;
     if (st.em && typeof st.em.id === 'string' && typeof st.em.t === 'number') emotePose(p, st.em.id, st.em.t);   // emotka nadpisuje pozę dłoni i głowy
     const e = new THREE.Euler().setFromQuaternion(p.head.quaternion, 'YXZ');
-    const drop = Math.min((p.torsoDrop || 0.35) * sz, 0.7 * sz);   // olbrzym (ultimate admin x4): tułów nie zapada się pod podłogę, zostaje blisko głowy
+    const hy = BL.cleanHy(st.hy), drop = Math.min((p.torsoDrop || 0.35) * sz, 0.7 * sz);   // olbrzym (ultimate admin x4): tułów nie zapada się pod podłogę, zostaje blisko głowy
     p.torso.rotation.order = 'YXZ';
     if (st.sl) {   // ślizg na brzuchu: tułów leży poziomo za głową
         const lean = 1.35, bx = Math.sin(e.y), bz = Math.cos(e.y);
         p.torso.position.copy(p.head.position).add(new THREE.Vector3(bx * drop * Math.sin(lean), -drop * Math.cos(lean), bz * drop * Math.sin(lean)));
         p.torso.rotation.set(-lean, e.y, 0);
-    } else { p.torso.position.copy(p.head.position).add(new THREE.Vector3(0, -drop, 0)); p.torso.rotation.set(0, e.y, 0); }
+    } else { p.torso.position.copy(p.head.position).add(new THREE.Vector3(0, -drop, 0)); p.torso.rotation.set(0, e.y, 0); p.torso.position.y = BL.torsoY(p.head.position.y, hy, (p.base || 1) * sz, drop); }   // tułów nigdy pod podłogą, bez względu na wzrost
+    updateLegs(p, 1 / 30, hy ? p.head.position.y - hy : NaN, !!st.sl);
     if (p.head.userData.tags) for (const tg of p.head.userData.tags) tg.visible = !TAGS.hidden && !GAMES_CALM.on;   // Hide and Seek i cały BagaBoo Games: bez nazw nad głowami
     p.group.visible = (st.lvl || 'lobby') === L.levelId && !st.sp && !deadAvatars.has(id) && !(NET.mode === 'host' && isHiddenFrom(id, st, myPeerId));   // widać tylko graczy na tym samym poziomie, bez niewidzialnych adminów (goście dostają stan już przefiltrowany przez hosta)
 }
@@ -450,7 +452,7 @@ export function tickDismember(dt) {
         if (b.life > 0.9) { scene.remove(b.sp); b.sp.material.dispose(); blood.splice(i, 1); }
     }
 }
-function removeRemote(id) { if (remoteAvatars[id]) { scene.remove(remoteAvatars[id].group); delete remoteAvatars[id]; } }
+function removeRemote(id) { if (remoteAvatars[id]) { disposeLegs(remoteAvatars[id]); scene.remove(remoteAvatars[id].group); delete remoteAvatars[id]; } }
 // Tryb Become the Monster: chowa awatar gracza, który wygląda jak wybrany potwór
 export function setAvatarHidden(id, hidden) { const a = remoteAvatars[id]; if (a) a.group.visible = !hidden; }
 // Zabity gracz (Scary GTA, core/gtacorpsefx.js): awatar zostaje ukryty u nas także po kolejnych stanach z sieci, aż go odznaczymy (ciało leży w miejscu śmierci)
@@ -752,7 +754,7 @@ export function networkTick(handL, handR) {
         ses: SESSION.wins || 0,   // wygrane w sesji: tablica Bramy Wspólnej w lobby (tylko do wyświetlania, bez nagród)
         pc: petCarryNet(),   // 0 idzie, 1 na rękach, 2 na plecach (odbiorca przyjmuje przez cleanCarry)
         pt: petLookNet(),   // wygląd stworka [kolor, poziom, imię] (tylko liczby; odbiorca przyjmuje go przez cleanLook, pozycję liczy sam)
-        inv: MOD.invisible ? 1 : 0, sz: MOD.size,   // BagaBooModMenu: niewidzialność i rozmiar (host honoruje je tylko dla kont z listy menu)
+        inv: MOD.invisible ? 1 : 0, sz: MOD.size, hy: Math.round((camera.position.y - 0.35 + BL.HEIGHT.lift) * MOD.size * 100) / 100,   // wysokość głowy nad wirtualną podłogą (nogi i tułów awatara u innych)   // BagaBooModMenu: niewidzialność i rozmiar (host honoruje je tylko dla kont z listy menu)
         head: { p: hp.toArray(), q: hq.toArray() },
         h1: { p: l1p.toArray(), q: l1q.toArray(), g: handL.userData.rig.grip },
         h2: { p: l2p.toArray(), q: l2q.toArray(), g: handR.userData.rig.grip },

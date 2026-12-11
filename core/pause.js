@@ -150,7 +150,9 @@ export function pollPauseButtons() {
             if (stick && !prevStick.get(src)) L.onPhoneBtn();
             prevStick.set(src, stick);
         }
-        const pressed = !!((gp.buttons[5] && gp.buttons[5].pressed) || (!phoneStick && stick));
+        // Przycisk MENU lewego kontrolera: standardowe mapowanie WebXR go nie ma (Quest zostawia go systemowi), ale część urządzeń wystawia go jako dodatkowy przycisk (indeks 6 i dalej), więc każdy taki przycisk lewej dłoni otwiera pauzę; Y (5) działa zawsze
+        const menu = src.handedness === 'left' && gp.buttons.some((b, i) => i >= 6 && b && b.pressed);
+        const pressed = !!((gp.buttons[5] && gp.buttons[5].pressed) || (!phoneStick && stick) || menu);
         const was = prev.get(src) || false;
         if (pressed && !was) togglePause();
         prev.set(src, pressed);

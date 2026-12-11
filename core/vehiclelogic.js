@@ -6,6 +6,11 @@
 // Testy: tests/logic.mjs (blok "pojazdy"), w przeglądarce tests/vehicles.mjs.
 // ==========================================
 import { streetGraph, nearestNode, findPath } from './cityai.js';
+// Blokada ponownego wejścia: kto wysiadł z auta (kierowca, pasażer, jazda po szynach), nie wsiądzie do TEGO SAMEGO auta przez REENTER.LOCK sekund (inaczej dotyk drzwi tuż po wysiadce od razu wciągał z powrotem)
+export const REENTER = { LOCK: 5 };
+export const newLock = (carId, now) => ({ car: String(carId), until: (Number.isFinite(now) ? now : 0) + REENTER.LOCK });
+export const enterLocked = (lock, carId, now) => !!lock && lock.car === String(carId) && Number.isFinite(now) && now < lock.until;
+export const lockLeft = (lock, carId, now) => enterLocked(lock, carId, now) ? Math.ceil(lock.until - now) : 0;
 export const RIDE = { VMAX: 7, ACC: 2, ALAT: 2, R: 6, DS: 0.5, BED_BACK: 1.1, BED_Y: 0.8, START_R: 3.4, HANDLE_R: 0.6, FREE_AFTER: 1.5, MAX_AGE: 120, DISMOUNT_HOLD: 0.5, EXIT_HOLD: 0.3, MIN_STOP: 12, STOP_END: 4, MAX_STOPS: 32 };
 // at: gdzie stoi (przyciągane do najbliższego węzła ulicy), routes: cele (przyciągane do węzłów), nazwy po angielsku (pokazuje je napis)
 export const VEHICLES = [

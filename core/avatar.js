@@ -6,6 +6,7 @@ import { THREE, tex, seg, V3 } from './engine.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LP } from './config.js';
+import * as BL from './bodylogic.js';
 import { SETTINGS } from './settings.js';
 import { shellCount, shellsVisible, shellOffset, shellCut, shellShade, grimeFor, mixFur, furRoughness, addWound as addWoundList, droolLevel, lidFactor, tremor } from './avatarfxlogic.js';
 import { makeCanvas, toTex, mkRng, normalFor } from './textures.js';
@@ -138,7 +139,7 @@ function skinMaterialRaw(look) {
     // Gołe dłonie mają ten sam kolor co postać gracza (albo skórka)
     const k = SKINS[look.skin];
     if (k && k.metal) return new THREE.MeshStandardMaterial({ map: tex.skin, color: furColor(look), metalness: 0.7, roughness: 0.3, envMapIntensity: Math.max(0.8, ENV) });
-    return sssify(new THREE.MeshPhysicalMaterial({ map: tex.skin, bumpMap: tex.skin, bumpScale: 0.25, color: furColor(look).multiplyScalar(SCARY ? 0.55 : 1), roughness: 0.5, sheen: 0.6, sheenColor: new THREE.Color(SCARY ? 0x5a3a34 : 0xff8f70), sheenRoughness: 0.45, clearcoat: 0.06, clearcoatRoughness: 0.6, envMapIntensity: ENV }), 0.16);
+    return sssify(new THREE.MeshPhysicalMaterial({ color: furColor(look), roughness: 0.62, sheen: 0.6, sheenColor: new THREE.Color(SCARY ? 0x5a3a34 : 0xff8f70), sheenRoughness: 0.45, clearcoat: 0.06, clearcoatRoughness: 0.6, envMapIntensity: ENV }), 0.16);
 }
 function nailMaterial(look) {
     if (look.gloves && look.gloves !== 'none') return null;
@@ -157,7 +158,7 @@ function sleeveMaterialRaw(look) {
     return new THREE.MeshStandardMaterial(Object.assign(base, { map: furTexture(), color: furColor(look).multiplyScalar(0.7), roughness: 0.95, bumpMap: furTexture(), bumpScale: 2 }));
 }
 function fingerSeg(r, len) {
-    const g = new THREE.CapsuleGeometry(r, Math.max(0.002, len - r), 4, 12);
+    const g = new THREE.CapsuleGeometry(r, Math.max(0.002, len - r), 8, 24);
     g.rotateX(Math.PI / 2); g.translate(0, 0, -len / 2);
     return g;
 }
@@ -175,15 +176,15 @@ export function createRealHand(isLeft, look) {
     // Statyczne części skóry dłoni (dłoń, kłąb kciuka, kłąb małego palca, nadgarstek i kostki palców) to JEDNA scalona siatka: stały układ względem `model`, więc 5 siatek (wywołań rysowania) mniej na rękę (czyli i na każdego zdalnego gracza)
     const statics = [], _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
     const place = (geo, px, py, pz, sx, sy, sz, rx) => { _q.setFromEuler(_e.set(rx || 0, 0, 0)); geo.applyMatrix4(_m.compose(new THREE.Vector3(px, py, pz), _q, new THREE.Vector3(sx, sy, sz))); if (geo.index) { const ni = geo.toNonIndexed(); geo.dispose(); geo = ni; } statics.push(geo); };   // mergeGeometries wymaga wszystkich albo żadnej indeksowanej
-    place(new RoundedBoxGeometry(0.074, 0.028, 0.094, 3, 0.012), 0, 0, 0, 1, 1, 1);
-    place(new THREE.SphereGeometry(1, 14, 10), -0.027 * side, -0.007, 0.014, 0.022, 0.014, 0.032);   // kłąb kciuka
-    place(new THREE.SphereGeometry(1, 14, 10), 0.028 * side, -0.006, 0.018, 0.016, 0.012, 0.03);   // kłąb małego palca
-    place(new THREE.CylinderGeometry(0.026, 0.024, 0.05, 16), 0, 0, 0.068, 1.2, 1, 0.75, Math.PI / 2);   // nadgarstek
+    place(new RoundedBoxGeometry(0.074, 0.028, 0.094, 6, 0.013), 0, 0, 0, 1, 1, 1);
+    place(new THREE.SphereGeometry(1, 28, 18), -0.027 * side, -0.007, 0.014, 0.022, 0.014, 0.032);   // kłąb kciuka
+    place(new THREE.SphereGeometry(1, 28, 18), 0.028 * side, -0.006, 0.018, 0.016, 0.012, 0.03);   // kłąb małego palca
+    place(new THREE.CylinderGeometry(0.026, 0.024, 0.05, 32), 0, 0, 0.068, 1.2, 1, 0.75, Math.PI / 2);   // nadgarstek
     const cuff = add(new THREE.CylinderGeometry(0.036, 0.04, 0.05, 20, 1, true), sleeveMaterial(look), model);
     cuff.rotation.x = Math.PI / 2; cuff.position.set(0, 0, 0.11); cuff.scale.set(1.15, 1, 0.85);
     const fingers = [];
     for (const f of FINGER_DEFS) {
-        place(new THREE.SphereGeometry(f.r * 1.15, 10, 8), f.x * side, 0.006, -0.044, 1, 1, 1);   // kostka palca (statyczna)
+        place(new THREE.SphereGeometry(f.r * 1.15, 20, 14), f.x * side, 0.006, -0.044, 1, 1, 1);   // kostka palca (statyczna)
         const base = new THREE.Group(); base.rotation.order = 'YXZ'; base.position.set(f.x * side, 0.003, -0.046); base.rotation.y = f.splay * side; model.add(base);
         const joints = [base]; let parent = base, r = f.r;
         for (let k = 0; k < 3; k++) {
@@ -465,7 +466,7 @@ function buildCarrot(earsGroup) {
     return g;
 }
 // Straszniejszy goryl (styl Gorilla Tag, niski poligon): szeroki grymas z kłami, gniewne powieki, blizny, krew; w createHead i na tułowiu kolce i rysy pazurów
-const SCARY = true;
+const SCARY = false;   // gracz wygląda normalnie (bez strasznych dodatków)
 const FLAT = true;   // wygląd jak Gorilla Tag: gładkie, jednolite ciało z brązową twarzą i brzuchem zamiast futra warstwowego
 const CHEST_Z = -0.146;   // płaszczyzna wygolonego pola na piersi (przód klatki to z = -0.14)
 const FACE_Z = -0.133;   // płaszczyzna pola twarzy (wygolonego prostokąta w futrze) przed czołem kwadratowej czaszki (czoło głowy to z = -0.13)
@@ -770,6 +771,35 @@ export function addRoleTag(head, look) {
     });
     return first;
 }
+// Nogi wyliczane z głowy (core/bodylogic.js): dwukostkowe IK, krok z prędkości tułowia, stopy zawsze nad podłogą
+const _legY = new THREE.Vector3(0, 1, 0), _legV = new THREE.Vector3();
+function buildLegs(look, sc) {
+    const group = new THREE.Group(), mat = furMat(look), r = 0.058 * sc, mk = (geo) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; group.add(m); return m; };
+    const cyl = new THREE.CylinderGeometry(r, r * 0.86, 1, 14), foot = new RoundedBoxGeometry(0.1 * sc, 0.06 * sc, 0.19 * sc, 3, 0.02 * sc);
+    const legs = [0, 1].map(() => ({ thigh: mk(cyl), shin: mk(cyl), foot: mk(foot) }));
+    return { group, legs, gait: BL.newGait(), geos: [cyl, foot], mat, sc };
+}
+function limb(m, p, q) {   // walec od punktu p do q
+    _legV.set(q.x - p.x, q.y - p.y, q.z - p.z); const len = _legV.length() || 1e-4;
+    m.position.set((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2); m.quaternion.setFromUnitVectors(_legY, _legV.multiplyScalar(1 / len)); m.scale.set(1, len, 1);
+}
+// floorY: wysokość podłogi pod graczem (NaN = nieznana, nogi ukryte); hip: początek tułowia w świecie
+export function updateLegs(av, dt, floorY, hide) {
+    const L = av && av.legs; if (!L) return;
+    const known = Number.isFinite(floorY) && !hide; L.group.visible = known;
+    if (!known) { L.gait.x = NaN; return; }
+    const t = av.torso, yaw = t.rotation.y, sc = L.sc * (av.sz || 1), hipY = Math.max(t.position.y - BL.BODY.HIP * sc, floorY + 0.15 * sc);
+    BL.gaitStep(L.gait, t.position.x, t.position.z, dt);
+    const feet = BL.footTargets(L.gait, t.position.x, t.position.z, yaw, floorY, sc), seg = BL.segLength(hipY - floorY, sc), fwd = { x: -Math.sin(yaw), y: 0.15, z: -Math.cos(yaw) };
+    for (let i = 0; i < 2; i++) {
+        const side = i === 0 ? -1 : 1, hip = { x: t.position.x + Math.cos(yaw) * side * BL.BODY.LAT * sc, y: hipY, z: t.position.z - Math.sin(yaw) * side * BL.BODY.LAT * sc };
+        const k = BL.kneeFor(hip, feet[i], seg, fwd), lg = L.legs[i];
+        limb(lg.thigh, hip, k); limb(lg.shin, k, k.foot);
+        lg.thigh.scale.x = lg.thigh.scale.z = lg.shin.scale.x = lg.shin.scale.z = sc;
+        lg.foot.position.set(k.foot.x - Math.sin(yaw) * 0.04 * sc, k.foot.y + 0.03 * sc, k.foot.z - Math.cos(yaw) * 0.04 * sc); lg.foot.rotation.set(0, yaw, 0); lg.foot.scale.setScalar(1);
+    }
+}
+export function disposeLegs(av) { const L = av && av.legs; if (!L) return; for (const g of L.geos) g.dispose(); L.mat.dispose(); L.group.parent && L.group.parent.remove(L.group); av.legs = null; }
 export const ULTIMATE_SCALE = 4;   // ultimate admin: skala awatara 4 (zmniejszona o połowę z 8)
 export function createAvatar(look) {
     const group = new THREE.Group(), ult = look.skin === 'ultimate', sc = ult ? ULTIMATE_SCALE : 1;
@@ -780,6 +810,7 @@ export function createAvatar(look) {
     const armL = createGorillaArm(look), armR = createGorillaArm(look);
     if (ult) for (const a of [armL, armR]) a.geometry = a.geometry.clone().scale(sc, 1, sc);
     group.add(handL, handR, armL, armR);
+    const legs = buildLegs(look, sc); group.add(legs.group);
     const hammer = buildHammer(look.tool); if (hammer) handR.add(hammer);   // inni gracze widzą młotek w dłoni
     // Ramiona dociągane do dłoni tuż przed rysowaniem
     // Oddychanie: klatka piersiowa lekko pulsuje (każdy avatar ma własną fazę). Zmiana skali działa od następnej klatki, więc jest płynna.
@@ -790,7 +821,7 @@ export function createAvatar(look) {
         chest.scale.set(1 + b * 0.012, 1 + b * 0.022, 1 + b * 0.03);
         if (torso.userData.tail) { const tm = performance.now() * 0.004 + breathPh; torso.userData.tail.rotation.y = Math.sin(tm) * 0.32; torso.userData.tail.rotation.x = Math.sin(tm * 0.5) * 0.06; }   // ogon Furas merda
     };
-    return { group, torso, head, handL, handR, armL, armR, base: sc, key: lookKey(look), torsoDrop: 0.35 * sc };
+    return { group, torso, head, handL, handR, armL, armR, legs, base: sc, key: lookKey(look), torsoDrop: 0.35 * sc };
 }
 
 // Mimika przy rozmowie: level 0..1 (głośność), pitch 0..1 (wysokość głosu).
@@ -826,7 +857,7 @@ export function updateAvatarFx(av, camera, xr, level, t) {
 }
 const woundMat = new THREE.MeshStandardMaterial({ color: 0x5a0606, roughness: 0.35, polygonOffset: true, polygonOffsetFactor: -2 });
 export function addWound(av, seed) {
-    if (!av || !av.torso) return;
+    if (!SCARY || !av || !av.torso) return;   // plamy krwi to straszny dodatek: tylko przy SCARY
     const g = av.torso, list = g.userData.wounds || (g.userData.wounds = []), spec = addWoundList(list.map(w => w.spec), seed);
     while (list.length >= spec.length) { const old = list.shift(); g.remove(old.mesh); old.mesh.geometry.dispose(); }
     const sp = spec[spec.length - 1], m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), woundMat);
