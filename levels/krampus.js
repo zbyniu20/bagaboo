@@ -42,7 +42,7 @@ function build3D() {
 function buildDecor() {
     const R = T.mkRng(7171);
     S.lamps = [];
-    for (const x of [-18, -6, 6, 18]) for (const z of [-8, 8]) {
+    for (const x of [-30, -18, -6, 6, 18, 30]) for (const z of [-12, 12]) {
         const l = new THREE.PointLight(0xffd8a0, 24, 20, 1.6); l.position.set(x, H - 0.7, z); L.root.add(l);
         const f = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.3), new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xffd8a0, emissiveIntensity: 1.3 })); f.position.set(x, H - 0.1, z); L.root.add(f);
         S.lamps.push({ l: l, ph: R() * 6 + x });
@@ -62,7 +62,7 @@ function buildDecor() {
     const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), new THREE.MeshBasicMaterial({ color: 0xffd040, toneMapped: false })); star.scale.set(1, 1.3, 0.4); star.position.set(KL.TREE.x, 4.65, KL.TREE.z); L.root.add(star); S.star = star;
     const sc = T.makeCanvas(512, 96), cx = sc.getContext('2d'); cx.fillStyle = '#3a0c0c'; cx.fillRect(0, 0, 512, 96); cx.fillStyle = '#ffe8c0'; cx.font = 'bold 50px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText("SANTA'S WORKSHOP", 256, 50);
     const sign = new THREE.CanvasTexture(sc); S.tex.push(sign);
-    for (const x of [-16, 16]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.75), new THREE.MeshBasicMaterial({ map: sign })); m.position.set(x, 4.4, -HZ + 0.03); L.root.add(m); }
+    for (const x of [-26, -10, 10, 26]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.75), new THREE.MeshBasicMaterial({ map: sign })); m.position.set(x, 4.4, -HZ + 0.03); L.root.add(m); }
 }
 function buildGifts() {
     hintMeshes('krampus:gift', 'krampus-gift', () => S.giftMesh, 'Walk up to the gift to take it. It jingles loudly!', 9);
