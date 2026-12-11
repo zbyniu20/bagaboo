@@ -1,4 +1,5 @@
-// ==========================================
+
+import { warn } from './warn.js';// ==========================================
 // Syntezator szeptu (Web Audio): zdarzenia z core/voicelogic.js (samogłoski, szum, zwarcia, nosowe) -> szept przez trzy równoległe filtry formantów.
 // Stała liczba węzłów na frazę (ok. 20), niezależnie od jej długości: zmienia się tylko automatyzacja parametrów, więc graf audio się nie rozrasta. Po końcu wszystkie
 // źródła są zatrzymywane, a węzły odłączane. buildVoice przyjmuje dowolny kontekst (także OfflineAudioContext, dla testów) i miejsce docelowe (np. panner z outAt).
@@ -28,7 +29,7 @@ export function buildVoice(ctx, events, profile, dest, noise, vol) {
     }
     osc.frequency.linearRampToValueAtTime(pr.f0 * 0.93, t);   // opadająca intonacja
     const end = t + 0.2, total = end - t0; let stopped = false;
-    const stop = () => { if (stopped) return; stopped = true; try { nsrc.stop(); osc.stop(); } catch (e) {} try { out.disconnect(); } catch (e) {} };
+    const stop = () => { if (stopped) return; stopped = true; try { nsrc.stop(); osc.stop(); } catch (e) { warn('voice-stop', e); } try { out.disconnect(); } catch (e) { warn('voice-stop', e); } };
     nsrc.start(t0); osc.start(t0); nsrc.stop(end); osc.stop(end);
     const api = { duration: total, stop: stop, onend: null };
     nsrc.onended = () => { stop(); if (api.onend) api.onend(); };

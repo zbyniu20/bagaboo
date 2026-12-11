@@ -2,6 +2,7 @@
 // START GRY: menu, ładowanie poziomów (z ekranem ładowania), drużyna za hostem, pauza, winieta,
 // tryb testowy na komputerze, okienko błędów, zapis przy wyjściu, pętla gry
 // ==========================================
+import { warnSummary } from './core/warn.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { updateDebug } from './core/debug.js';
 import { THREE, scene, camera, renderer, L, clearLevel, applyLighting, lighting } from './core/engine.js';
@@ -500,4 +501,4 @@ loadLevel('lobby').then(() => {
 })
     .catch((e) => { console.error(e); $('status').innerText = 'Could not load the level: ' + e.message; });
 // Uchwyt dla testów w przeglądarce (tests/smoke-dist.mjs sprawdza nim zbudowaną paczkę): ładowanie poziomu i licznik rysowania
-window.BAGABOO_DEBUG = { loadLevel: loadLevel, renderer: renderer, scene: scene, hints: hintDebug };
+window.BAGABOO_DEBUG = { loadLevel: loadLevel, renderer: renderer, scene: scene, hints: hintDebug, warns: warnSummary };

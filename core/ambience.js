@@ -19,6 +19,7 @@ import { SAVE } from './economy.js';
 import { setAmbientDuck, audioBus, spatial, noiseBuf, creak, bang, whisper, setRoom, breath, growl, step, stinger, pa, childLaugh, micLevel, setTension } from './audio.js';
 import { GAMES_CALM, SETTINGS } from './settings.js';
 
+import { warn } from './warn.js';
 // loops: stałe źródła [typ, [[x,y,z], ...]], rand: losowe odgłosy { t: typ, e: [min,max] s między, d: [min,max] m od gracza, v: głośność }
 const DEFS = Object.fromEntries(LEVEL_DEFS.filter(d => d.ambience).map(d => [d.id, d.ambience]));   // z core/registry.js
 export const DREAD = { silent: false, hush: false, near: 99, tension: 0, apps: 0, scared: 0, fogMul: 1, voice: 0 };   // voice: wygładzony poziom głosu z mikrofonu 0..1 (poziomy z potworami: heardVoice)   // fogMul: mnożnik gęstości mgły ustawiany przez tryb (np. Final Hunt w Become the Monster)   // stan reżysera grozy (dreadUpdate): odległość do najbliższego potwora i napięcie 0..1
@@ -122,7 +123,7 @@ export function dreadAppear(kind) {   // też dla testów: wymusza zjawę
         const x = _ap.x + Math.sin(a) * dist, z = _ap.z + Math.cos(a) * dist;
         if (!freeSpot(x, z)) continue;
         const f = appFigure(); f.position.set(x, L.floorY || 0, z); f.rotation.y = Math.atan2(_ap.x - x, _ap.z - z); f.visible = true; app.live = kind === 'behind' ? 1.6 : 2.3; app.kind = kind; DREAD.apps++;
-        if (kind === 'behind') whisper({ x: x, y: 1.4, z: z }); else try { stinger({ x: x, y: 1.4, z: z }); } catch (e) {}
+        if (kind === 'behind') whisper({ x: x, y: 1.4, z: z }); else try { stinger({ x: x, y: 1.4, z: z }); } catch (e) { warn('ambience', e); }
         return true;
     }
     return false;
@@ -146,25 +147,25 @@ export function dreadUpdate(dt) {
         const d = Math.hypot(m.x - _dp.x, m.z - _dp.z);
         if (d < near) { near = d; nearM = m; }
         const tl = dst.tell[i] || (dst.tell[i] = newTell());
-        if (!GAMES_CALM.on && dst.scaredT <= 0 && tellStep(tl, d, dt)) { try { growl({ x: m.x, y: (m.y || 0) + 1.4, z: m.z }); hapticPlay('heartbeat', 0.9, 'both'); } catch (e) {} }
+        if (!GAMES_CALM.on && dst.scaredT <= 0 && tellStep(tl, d, dt)) { try { growl({ x: m.x, y: (m.y || 0) + 1.4, z: m.z }); hapticPlay('heartbeat', 0.9, 'both'); } catch (e) { warn('ambience', e); } }
         // kroki: ciężkie, gdy potwór się przemieszcza
         const lp = dst.last[i]; dst.last[i] = { x: m.x, z: m.z };
         if (lp && d < 24) { const sp = Math.hypot(m.x - lp.x, m.z - lp.z) / Math.max(dt, 0.001); if (sp > 0.6 && sp < 14) { dst.stepT[i] = (dst.stepT[i] || 0) - dt; if (dst.stepT[i] <= 0) { dst.stepT[i] = Math.max(0.28, 0.75 - sp * 0.07); step(Math.max(0.15, Math.min(1, 1.3 - d / 20)), { x: m.x, y: m.y || 0, z: m.z }); } } }
     }
     const a = near < 16 ? 1 - near / 16 : 0;
-    if (dst.scaredT > 0) { dst.scaredT -= dt; if (dst.scaredT <= 0 && dst.hideFn) { try { dst.hideFn(false); } catch (e) {} dst.hideFn = null; } }
+    if (dst.scaredT > 0) { dst.scaredT -= dt; if (dst.scaredT <= 0 && dst.hideFn) { try { dst.hideFn(false); } catch (e) { warn('ambience', e); } dst.hideFn = null; } }
     // celowa cisza: tłumi tylko ambient, drone i warstwę napięcia (szyna ambient), nigdy sygnałów zagrożenia
     { const en = !!list && silenceAllowed(L.levelId, GAMES_CALM.on) && dst.scaredT <= 0, sv = silenceStep(SIL, dt, a, near < 9, en, Math.random);
       DREAD.silent = en && sv.gain < 0.5; const g = sv.gain > 0.997 ? 1 : sv.gain; if (Math.abs(g - lastDuck) > 0.003) { setAmbientDuck(g); lastDuck = g; }
-      if (sv.event === 'cue') try { creak(0.3, aroundPlayer([9, 14])); } catch (e) {} }
-    DREAD.near = near; DREAD.tension = a; try { setTension(dread && dread.id === L.levelId ? Math.max(a, dst.scaredT > 0 ? 1 : 0) : 0, dt, near < 9); } catch (e) {} DREAD.hush = near < 9 || dst.scaredT > 0;
+      if (sv.event === 'cue') try { creak(0.3, aroundPlayer([9, 14])); } catch (e) { warn('ambience', e); } }
+    DREAD.near = near; DREAD.tension = a; try { setTension(dread && dread.id === L.levelId ? Math.max(a, dst.scaredT > 0 ? 1 : 0) : 0, dt, near < 9); } catch (e) { warn('ambience', e); } DREAD.hush = near < 9 || dst.scaredT > 0;
     // zjawy: tylko gdy poziom je dopuszcza, nic nie goni i nie trwa jumpscare
     if (dread && dread.id === L.levelId && dread.app && !GAMES_CALM.on) {
         if (app.id !== dread.id) { app.id = dread.id; app.fig = null; app.t = 30 + Math.random() * 30; app.live = 0; }
         if (app.live > 0) {
             app.live -= dt; camera.getWorldDirection(_fw); const f = app.fig, dx = f.position.x - _dp.x, dz = f.position.z - _dp.z, dl = Math.hypot(dx, dz) || 1, cosA = (dx * _fw.x + dz * _fw.z) / (dl * (Math.hypot(_fw.x, _fw.z) || 1));
             const looked = cosA > (app.kind === 'behind' ? 0.55 : 0.91);   // spojrzałeś na nią (ok. 55° dla stojącej z tyłu, ok. 24° z boku)
-            if (looked || app.live <= 0) { f.visible = false; app.live = 0; if (looked && app.kind === 'side') try { stinger({ x: f.position.x, y: 1.4, z: f.position.z }); } catch (e) {} }
+            if (looked || app.live <= 0) { f.visible = false; app.live = 0; if (looked && app.kind === 'side') try { stinger({ x: f.position.x, y: 1.4, z: f.position.z }); } catch (e) { warn('ambience', e); } }
         } else {
             app.t -= dt;
             if (app.t <= 0) { if (near > 20 && dst.scaredT <= 0) { dreadAppear(Math.random() < 0.3 ? 'behind' : 'side'); } app.t = 45 + Math.random() * 50; }
