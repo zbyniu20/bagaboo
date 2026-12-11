@@ -2706,6 +2706,19 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     const fs2 = await import('fs'), xsrc = fs2.readFileSync(path.join(ROOT, 'core/xmas.js'), 'utf8'), msrc = fs2.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
     check('święta: dekoracje to dwie scalone siatki (korpus i żarówki) bez świateł i bez kolizji, a żarówki nie migają', /mergeGeometries\(/.test(xsrc) && /'xmasBody'/.test(xsrc) && /'xmasGlow'/.test(xsrc) && !/new THREE\.\w*Light\(/.test(xsrc) && !/L\.obstacles\.push/.test(xsrc) && !/Math\.sin\(.*t\)/.test(xsrc));
     check('święta: main.js dekoruje każdy poziom po zbudowaniu i przekierowuje wejście do poziomu sezonowego poza sezonem do sali Levels', /addLevelXmas\(L\.levelId, cfgKind\(id\)\)/.test(msrc) && /levelAvailable\(id, ECO\.dailyDate\(\), location\.search\)/.test(msrc) && /id = 'levels'/.test(msrc));
+    // --- sklep Become the Monster jako drzewo dodatków ---
+    {
+        const M = await import(url('core/mshoplogic.js'));
+        let sh = M.normalizeShop(null);
+        check('mshop tree: dziecko zablokowane bez rodzica', M.canBuy(sh, 99999, 'early').reason === 'locked' && M.canBuy(sh, 99999, 'map').reason === 'locked' && M.canBuy(sh, 99999, 'night').reason === 'locked' && M.canBuy(sh, 99999, 'radar').ok && M.canBuy(sh, 99999, 'boots').ok);
+        sh = M.buy(sh, 'radar');
+        check('mshop tree: kupno rodzica odblokowuje dziecko, wnuk nadal zamknięty', M.canBuy(sh, 99999, 'early').ok && M.canBuy(sh, 99999, 'map').reason === 'locked');
+        sh = M.buy(sh, 'early'); check('mshop tree: wnuk po dziecku', M.canBuy(sh, 99999, 'map').ok);
+        sh.items.radar = 0; sh = M.normalizeShop(sh); check('mshop tree: odblokowanie zostaje po wygaśnięciu rund', M.isOwned(sh, 'radar') && M.canBuy(sh, 99999, 'map').ok);
+        check('mshop tree: stary zapis z samym wnukiem odblokowuje przodków', M.isOwned(M.normalizeShop({ items: { map: 3 } }), 'early') && M.isOwned(M.normalizeShop({ items: { map: 3 } }), 'radar'));
+        check('mshop tree: pakiety trzymają się drzewa (kolejność w pakiecie, brak pominięcia)', M.canBuyBundle(M.normalizeShop(null), 99999, 'scout').ok && M.canBuyBundle(M.normalizeShop(null), 99999, 'gear').ok && M.MSHOP.BUNDLES.every(b => b.items.every((id, i) => { const r = M.itemOf(id).req; return !r || b.items.indexOf(r) >= 0 && b.items.indexOf(r) < i; })));
+        check('mshop tree: wymagania wskazują istniejące dodatki, bez cykli', M.MSHOP.ITEMS.every(it => !it.req || (M.itemOf(it.req) && M.itemOf(it.req).req !== it.id)));
+    }
     // --- Become the Monster: jumpscare złapania i wygląd potwora-gracza ---
     {
         const ms = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8'), av = fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8');

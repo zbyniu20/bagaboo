@@ -204,20 +204,21 @@ const ambientMul = (md) => (md.hemiMul || 1) * (md.id === 'lobby' ? 1 : MSL.nigh
 const shopBoard = new Terminal((t) => {
     t.background();
     if (!S) return;
-    const shop = getShop(), M = MSL.MSHOP, fail = (b) => toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : b.reason === 'full' ? 'Already at the ' + M.MAX + ' round limit' : 'Cannot buy', '#ff6a6a');
-    t.header('Runner shop', SAVE.wallet + ' ' + CURRENCY + '. Each buy adds ' + M.ROUNDS + ' rounds, max ' + M.MAX + '.', AMBER_DIM);
+    const shop = getShop(), M = MSL.MSHOP, fail = (b) => toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : b.reason === 'full' ? 'Already at the ' + M.MAX + ' round limit' : b.reason === 'locked' ? 'Unlock ' + (MSL.itemOf(b.req) ? MSL.itemOf(b.req).name : 'the previous add-on') + ' first' : 'Cannot buy', '#ff6a6a');
+    t.header('Runner shop: add-on tree', SAVE.wallet + ' ' + CURRENCY + '. Buy a parent to unlock its child. +' + M.ROUNDS + ' rounds per buy, max ' + M.MAX + '.', AMBER_DIM);
     M.ITEMS.forEach((it, i) => {
-        const y = 118 + i * 76, left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id);
-        t.text(it.name, 40, y + 20, 30, left > 0 ? OK_COL : AMBER, 'left');
-        t.text(it.text, 40, y + 54, 21, AMBER_DIM, 'left');
+        const y = 118 + i * 76, left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id), depth = it.req ? (MSL.itemOf(it.req).req ? 2 : 1) : 0, x0 = 40 + depth * 34, locked = r.reason === 'locked';
+        if (depth) t.text('\u2514', x0 - 24, y + 22, 26, AMBER_DIM, 'left');   // gałąź drzewa: dodatek wisi pod poprzednikiem
+        t.text(it.name + (locked ? ' (locked)' : ''), x0, y + 20, 30, left > 0 ? OK_COL : locked ? AMBER_DIM : AMBER, 'left');
+        t.text(locked ? 'Needs ' + MSL.itemOf(it.req).name : it.branch + ': ' + it.text, x0, y + 54, 21, AMBER_DIM, 'left');
         t.text(left > 0 ? left + ' / ' + M.MAX + (left === 1 ? ' round' : ' rounds') : '', 640, y + 34, 24, OK_COL, 'center');
-        t.btn('buy' + it.id, 770, y + 2, 230, 66, r.reason === 'full' ? 'MAX' : (left > 0 ? '+' + M.ROUNDS + ' for ' : 'Buy ') + it.price, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' +' + M.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else fail(b); }, { size: 26, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
+        t.btn('buy' + it.id, 770, y + 2, 230, 66, locked ? 'LOCKED' : r.reason === 'full' ? 'MAX' : (left > 0 ? '+' + M.ROUNDS + ' for ' : 'Buy ') + it.price, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' +' + M.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else fail(b); }, { size: 26, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
     });
     M.BUNDLES.forEach((b, i) => {
         const r = MSL.canBuyBundle(shop, SAVE.wallet, b.id), save = MSL.bundleFull(b) - b.price;
         t.btn('pack' + b.id, 30 + i * 494, 508, 470, 70, b.name + ' ' + b.price + ' (save ' + save + ')', () => { const q = buyPack(b.id); if (q.ok) { toast(b.name + ': +' + M.ROUNDS + ' rounds each', '#9aff60'); shopBoard.dirty = true; } else fail(q); }, { size: 24, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
     });
-    t.text('Scout: radar, early, map. Gear: night eyes, boots. Only you feel the effects.', 40, 612, 21, AMBER_DIM, 'left');
+    t.text('Scout: radar > early > map. Gear: boots > night eyes. Only you feel the effects.', 40, 612, 21, AMBER_DIM, 'left');
     t.scanlines();
 });
 
