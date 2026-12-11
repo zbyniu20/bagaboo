@@ -23,7 +23,6 @@ import * as N from '../core/network.js';
 import * as SFX from '../core/audio.js';
 import { buzz } from '../core/haptics.js';
 import { buildDoor, cameraPanel, panelBg, drawInstructions, createJumpscare , introSeen } from '../core/levelkit.js';
-import { buildMonsterSkin } from '../core/monsterskins.js';
 import { createHead } from '../core/avatar.js';
 import { ARRIVAL_FROM_MONSTER } from './games.js';
 import { MAPS, generateMap, pickMap, cleanMapPick, lobbyMap, cleanVotes, cleanOptions, pickOptions, LOBBY } from '../core/monstermaps.js';
@@ -89,6 +88,7 @@ export function build() {
     S.hud = cameraPanel(1024, 200, 0.42, 0.082, 0.2, -0.75, 990);
     // Jumpscare'y w losowych chwilach: twarz pod nosem albo postać, która wyskakuje zza rogu i rzuca się na gracza
     S.scare = createJumpscare({ seed: 9911 });
+    S.catchScare = createJumpscare({ seed: 5151, calmOk: true, soft: true, scale: 2.1 });   // pysk potwora przy złapaniu (bot i gracz-potwór), obok animacji urwania
     S.nextScare = SCARE_MIN + Math.random() * (SCARE_MAX - SCARE_MIN);
     const ap = buildMannequin(T.mkRng(31337)); ap.group.visible = false; L.root.add(ap.group);
     ap.group.traverse(o => { if (o.isMesh && o.material && o.material.map) o.material = new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.9 }); });
@@ -204,20 +204,21 @@ const ambientMul = (md) => (md.hemiMul || 1) * (md.id === 'lobby' ? 1 : MSL.nigh
 const shopBoard = new Terminal((t) => {
     t.background();
     if (!S) return;
-    const shop = getShop(), M = MSL.MSHOP, fail = (b) => toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : b.reason === 'full' ? 'Already at the ' + M.MAX + ' round limit' : 'Cannot buy', '#ff6a6a');
-    t.header('Runner shop', SAVE.wallet + ' ' + CURRENCY + '. Each buy adds ' + M.ROUNDS + ' rounds, max ' + M.MAX + '.', AMBER_DIM);
+    const shop = getShop(), M = MSL.MSHOP, fail = (b) => toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : b.reason === 'full' ? 'Already at the ' + M.MAX + ' round limit' : b.reason === 'locked' ? 'Unlock ' + (MSL.itemOf(b.req) ? MSL.itemOf(b.req).name : 'the previous add-on') + ' first' : 'Cannot buy', '#ff6a6a');
+    t.header('Runner shop: add-on tree', SAVE.wallet + ' ' + CURRENCY + '. Buy a parent to unlock its child. +' + M.ROUNDS + ' rounds per buy, max ' + M.MAX + '.', AMBER_DIM);
     M.ITEMS.forEach((it, i) => {
-        const y = 118 + i * 76, left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id);
-        t.text(it.name, 40, y + 20, 30, left > 0 ? OK_COL : AMBER, 'left');
-        t.text(it.text, 40, y + 54, 21, AMBER_DIM, 'left');
+        const y = 118 + i * 76, left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id), depth = it.req ? (MSL.itemOf(it.req).req ? 2 : 1) : 0, x0 = 40 + depth * 34, locked = r.reason === 'locked';
+        if (depth) t.text('\u2514', x0 - 24, y + 22, 26, AMBER_DIM, 'left');   // gałąź drzewa: dodatek wisi pod poprzednikiem
+        t.text(it.name + (locked ? ' (locked)' : ''), x0, y + 20, 30, left > 0 ? OK_COL : locked ? AMBER_DIM : AMBER, 'left');
+        t.text(locked ? 'Needs ' + MSL.itemOf(it.req).name : it.branch + ': ' + it.text, x0, y + 54, 21, AMBER_DIM, 'left');
         t.text(left > 0 ? left + ' / ' + M.MAX + (left === 1 ? ' round' : ' rounds') : '', 640, y + 34, 24, OK_COL, 'center');
-        t.btn('buy' + it.id, 770, y + 2, 230, 66, r.reason === 'full' ? 'MAX' : (left > 0 ? '+' + M.ROUNDS + ' for ' : 'Buy ') + it.price, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' +' + M.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else fail(b); }, { size: 26, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
+        t.btn('buy' + it.id, 770, y + 2, 230, 66, locked ? 'LOCKED' : r.reason === 'full' ? 'MAX' : (left > 0 ? '+' + M.ROUNDS + ' for ' : 'Buy ') + it.price, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' +' + M.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else fail(b); }, { size: 26, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
     });
     M.BUNDLES.forEach((b, i) => {
         const r = MSL.canBuyBundle(shop, SAVE.wallet, b.id), save = MSL.bundleFull(b) - b.price;
         t.btn('pack' + b.id, 30 + i * 494, 508, 470, 70, b.name + ' ' + b.price + ' (save ' + save + ')', () => { const q = buyPack(b.id); if (q.ok) { toast(b.name + ': +' + M.ROUNDS + ' rounds each', '#9aff60'); shopBoard.dirty = true; } else fail(q); }, { size: 24, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
     });
-    t.text('Scout: radar, early, map. Gear: night eyes, boots. Only you feel the effects.', 40, 612, 21, AMBER_DIM, 'left');
+    t.text('Scout: radar > early > map. Gear: boots > night eyes. Only you feel the effects.', 40, 612, 21, AMBER_DIM, 'left');
     t.scanlines();
 });
 
@@ -432,7 +433,7 @@ function localDismember(code) {
     if (code === S.localDm) return;
     const prev = S.localDm || 0; S.localDm = code;
     if (!code) { S.tearT = 0; S.flashA = 0; clearLocalTear(); if (hands.L) hands.L.visible = true; if (hands.R) hands.R.visible = true; return; }
-    if (code & ~prev) { S.tearT = TEAR_TIME; S.tearNew = code & ~prev; startLocalTear(S.tearNew); toast(prev ? 'It grabs you again...' : 'The monster grabs you...', '#ff3a2a'); }   // także druga ręka po pierwszej dostaje animację
+    if (code & ~prev) { S.tearT = TEAR_TIME; S.tearNew = code & ~prev; startLocalTear(S.tearNew); if (S.catchScare) S.catchScare.trigger({ big: lostHead(S.tearNew) || (code & 3) === 3 }); toast(prev ? 'It grabs you again...' : 'The monster grabs you...', '#ff3a2a'); }   // także druga ręka po pierwszej dostaje animację
 }
 // Animacja widziana oczami ofiary (3D, bez napisów): z miejsca ręki (albo szyi) potwór wyciąga kopię części, która rozciąga się na żylastym pasie,
 // cieniejącym i tryskającym krwią; po TEAR_TIME pas pęka, a część odlatuje łukiem i leży na ziemi. Prawdziwa ręka (śledzona) znika dopiero po zerwaniu.
@@ -720,24 +721,13 @@ function drawHud() {
     x.fillStyle = '#ffd8d0'; x.fillText(S.phase === 'play' && S.mon !== 'bot' ? 'Caught ' + S.caught.size : (N.NET.mode === 'solo' ? 'Solo vs the mannequin' : 'Players here: ' + total), 330, 110);
     S.hud.update();
 }
-// Skórka potwora: gracz-potwór (u innych) wygląda jak wybrany potwór z jego zakładki BagaBoo Games
+// Wygląd potwora: gracz-potwór (u innych) ma pełny awatar w wyglądzie potwora (ciemna skóra, świecące oczy, pazury, większy), więc ma tę samą ruchomość ciała co zwykły gracz: głowa, ręce, tułów i nogi idą za śledzeniem
 function updateSkins(mon, mpos, t) {
-    for (const key in S.skins) S.skins[key].group.visible = false;
-    for (const id in N.playersState) N.setAvatarHidden(id, false);
-    if (!mon || mon === 'me' || mon === 'bot' || !mpos) return;
-    const st = N.playersState[mon], skin = st && st.profile ? st.profile.mskin : 'none';
-    if (!skin || skin === 'none') return;
-    const key = mon + ':' + skin;
-    if (!S.skins[key]) { const m = buildMonsterSkin(skin); if (!m) return; m.group.scale.setScalar(1.15); L.root.add(m.group); S.skins[key] = m; }
-    const m = S.skins[key]; m.group.visible = true; m.group.position.copy(mpos);
-    if (st.head && st.head.q) { const q = new THREE.Quaternion().fromArray(st.head.q), e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); m.group.rotation.set(0, e.y + Math.PI, 0); }   // modele patrzą w stronę +Z, a kamera gracza w -Z, więc obrót o 180°
-    m.animate(t);
-    N.setAvatarHidden(mon, true);
-    S.tag.visible = false;
+    for (const id in N.playersState) { N.setAvatarHidden(id, false); N.setMonsterLook(id, !!mon && mon !== 'me' && mon !== 'bot' && id === mon); }
 }
 // Losowe jumpscare'y w losowym czasie i miejscu (u każdego gracza osobno)
 function randomScares(dt, t, p) {
-    S.scare.update(dt);
+    S.scare.update(dt); if (S.catchScare) S.catchScare.update(dt);
     if (GAMES_CALM.on || S.phase === 'lobby') return;   // BagaBoo Games: bez jumpscare'ów i zjaw
     const a = S.appar;
     if (a.t >= 0) {
@@ -767,7 +757,7 @@ export function dispose() {
     clearMapSense();
     stopSpectate(false);
     N.setSpectatorCheck(null);
-    if (S) { S.scare.dispose(); for (const id in N.playersState) N.setAvatarHidden(id, false); N.clearDismember(); camera.remove(S.flash); clearLocalTear(); for (const h of S.tornHeads) h.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S.neckGeo.dispose(); S.neckMat.dispose(); S.blobGeo.dispose(); S.sinewGeo.dispose(); S.sinewMat.dispose(); camera.remove(S.fear); if (S.final || S.fogBase) setFinalLook(false); DREAD.fogMul = 1; for (const mk of S.marks) L.root.remove(mk); setDread(null); if (hands.L) hands.L.visible = true; if (hands.R) hands.R.visible = true; }
+    if (S) { S.scare.dispose(); if (S.catchScare) S.catchScare.dispose(); for (const id in N.playersState) { N.setAvatarHidden(id, false); N.setMonsterLook(id, false); } N.clearDismember(); camera.remove(S.flash); clearLocalTear(); for (const h of S.tornHeads) h.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S.neckGeo.dispose(); S.neckMat.dispose(); S.blobGeo.dispose(); S.sinewGeo.dispose(); S.sinewMat.dispose(); camera.remove(S.fear); if (S.final || S.fogBase) setFinalLook(false); DREAD.fogMul = 1; for (const mk of S.marks) L.root.remove(mk); setDread(null); if (hands.L) hands.L.visible = true; if (hands.R) hands.R.visible = true; }
     if (S) { setTint(false); S.hud.dispose(); S.intro.dispose(); S.board = null; }
     if (S && S.glb) { L.root.remove(S.glb.group); S.glb.dispose(); S.glb = null; }
     L.moveScale = 1;

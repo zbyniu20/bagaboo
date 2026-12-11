@@ -191,9 +191,9 @@ export function createJumpscare(o) {
     let t = -1, big = false, lastQ = -1;   // big: rzadszy (15%), mocniejszy atak: drugi skok na twarz i dłuższa sekwencja
     return {
         active() { return t >= 0; },
-        trigger() { if (t >= 0 || GAMES_CALM.on) return false; if (SETTINGS.jumpscares === false) return false;   // poziom brutalności gracza (łagodny = bez jumpscare'ów)
+        trigger(arg) { if (t >= 0 || (GAMES_CALM.on && !o.calmOk)) return false;   // calmOk: jumpscare złapania w Become the Monster (tylko on, tylko ten przypadek) if (SETTINGS.jumpscares === false) return false;   // poziom brutalności gracza (łagodny = bez jumpscare'ów)
           // BagaBoo Games: bez jumpscare'ów
-            t = 0; lastQ = -1; big = !gooby && Math.random() < 0.15; g.visible = true; SFX.scare(noob ? 'noob' : gooby, V.eye ? o.variant : null, big); if (!gooby) dreadScared(); return true; },
+            t = 0; lastQ = -1; big = !gooby && (arg && arg.big !== undefined ? !!arg.big : Math.random() < 0.15); g.visible = true; SFX.scare(noob ? 'noob' : gooby, V.eye ? o.variant : null, big, !!o.calmOk); if (!gooby) dreadScared(); return true; },
         update(dt) {
             if (t < 0) return;
             t += dt;
@@ -212,7 +212,7 @@ export function createJumpscare(o) {
             if (head.userData.eyes) for (const e of head.userData.eyes) e.scale.setScalar(0.17 + 0.06 * Math.abs(Math.sin(t * 25)));
             const ph = Math.floor(t / 0.04) % 4;
             white.material.opacity = t < 0.07 ? 0.85 : (t < 0.4 && ph === 3 ? 0.35 : (big && t > 1.3 && t < 1.36 ? 0.8 : 0));   // biały błysk na starcie, krótkie rozbłyski (i przy drugim skoku)
-            if (t < fadeT) { red.material.opacity = ph === 0 || ph === 2 ? 0.65 : 0; black.material.opacity = ph === 1 ? 0.95 : 0.5; }
+            if (t < fadeT) { red.material.opacity = (ph === 0 || ph === 2 ? 0.65 : 0) * (o.soft ? 0.7 : 1); black.material.opacity = (ph === 1 ? 0.95 : 0.5) * (o.soft ? 0.12 : 1); }   // soft: ciemność ledwo zasłania oderwaną część widzianą w kadrze
             else { const f = Math.max(0, 1 - (t - fadeT) / 0.8); red.material.opacity = 0.4 * f; black.material.opacity = 0.65 * f; }
             vig.material.opacity = Math.min(1, t * 6) * (t < fadeT + 0.2 ? 1 : Math.max(0, 1 - (t - fadeT - 0.2) / 0.6)); vig.scale.setScalar(1 - Math.min(0.25, t * 0.2));   // krwawa winieta zaciska się
             if (t > endT) { g.visible = false; t = -1; }

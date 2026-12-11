@@ -2706,5 +2706,71 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     const fs2 = await import('fs'), xsrc = fs2.readFileSync(path.join(ROOT, 'core/xmas.js'), 'utf8'), msrc = fs2.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
     check('święta: dekoracje to dwie scalone siatki (korpus i żarówki) bez świateł i bez kolizji, a żarówki nie migają', /mergeGeometries\(/.test(xsrc) && /'xmasBody'/.test(xsrc) && /'xmasGlow'/.test(xsrc) && !/new THREE\.\w*Light\(/.test(xsrc) && !/L\.obstacles\.push/.test(xsrc) && !/Math\.sin\(.*t\)/.test(xsrc));
     check('święta: main.js dekoruje każdy poziom po zbudowaniu i przekierowuje wejście do poziomu sezonowego poza sezonem do sali Levels', /addLevelXmas\(L\.levelId, cfgKind\(id\)\)/.test(msrc) && /levelAvailable\(id, ECO\.dailyDate\(\), location\.search\)/.test(msrc) && /id = 'levels'/.test(msrc));
+    // --- sklep Become the Monster jako drzewo dodatków ---
+    {
+        const M = await import(url('core/mshoplogic.js'));
+        let sh = M.normalizeShop(null);
+        check('mshop tree: dziecko zablokowane bez rodzica', M.canBuy(sh, 99999, 'early').reason === 'locked' && M.canBuy(sh, 99999, 'map').reason === 'locked' && M.canBuy(sh, 99999, 'night').reason === 'locked' && M.canBuy(sh, 99999, 'radar').ok && M.canBuy(sh, 99999, 'boots').ok);
+        sh = M.buy(sh, 'radar');
+        check('mshop tree: kupno rodzica odblokowuje dziecko, wnuk nadal zamknięty', M.canBuy(sh, 99999, 'early').ok && M.canBuy(sh, 99999, 'map').reason === 'locked');
+        sh = M.buy(sh, 'early'); check('mshop tree: wnuk po dziecku', M.canBuy(sh, 99999, 'map').ok);
+        sh.items.radar = 0; sh = M.normalizeShop(sh); check('mshop tree: odblokowanie zostaje po wygaśnięciu rund', M.isOwned(sh, 'radar') && M.canBuy(sh, 99999, 'map').ok);
+        check('mshop tree: stary zapis z samym wnukiem odblokowuje przodków', M.isOwned(M.normalizeShop({ items: { map: 3 } }), 'early') && M.isOwned(M.normalizeShop({ items: { map: 3 } }), 'radar'));
+        check('mshop tree: pakiety trzymają się drzewa (kolejność w pakiecie, brak pominięcia)', M.canBuyBundle(M.normalizeShop(null), 99999, 'scout').ok && M.canBuyBundle(M.normalizeShop(null), 99999, 'gear').ok && M.MSHOP.BUNDLES.every(b => b.items.every((id, i) => { const r = M.itemOf(id).req; return !r || b.items.indexOf(r) >= 0 && b.items.indexOf(r) < i; })));
+        check('mshop tree: wymagania wskazują istniejące dodatki, bez cykli', M.MSHOP.ITEMS.every(it => !it.req || (M.itemOf(it.req) && M.itemOf(it.req).req !== it.id)));
+    }
+    // --- ekran ładowania przy dołączaniu (core/joinlogic.js, core/joinui.js) ---
+    {
+        const J = await import(url('core/joinlogic.js'));
+        let st = J.newJoin(), prev = 0, mono = true;
+        for (let i = 0; i < 200; i++) { st = J.joinStep(st, 0.05); if (st.value < prev) mono = false; prev = st.value; }
+        check('join: pasek rośnie i nie przekracza celu etapu', mono && st.value <= J.JOIN.STAGES[0].target + 1e-9);
+        for (const id of ['host', 'conn', 'state']) { st = J.setStage(st, id); for (let i = 0; i < 400; i++) st = J.joinStep(st, 0.05); }
+        check('join: bez końca pasek stoi poniżej 100%', st.value <= J.JOIN.CAP + 1e-9 && st.value > 0.85);
+        const back = J.setStage(st, 'find'); check('join: spóźniony wcześniejszy etap niczego nie cofa', back.stage === 'state');
+        st = J.setStage(st, 'done'); for (let i = 0; i < 400; i++) st = J.joinStep(st, 0.05);
+        check('join: etap done dobija do 100%', st.value > 0.999 && st.shown === 100);
+        check('join: dziwny dt nic nie psuje', J.joinStep(J.newJoin(), NaN).value === 0 && J.joinStep(J.newJoin(), -5).value === 0);
+        const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+        check('join: startJoin pokazuje ekran, a leaveNetwork i błąd go chowają', /joinShow\(code\)/.test(net) && /joinStage\('conn'\)/.test(net) && /export function leaveNetwork\(msg\) \{ joinHide\(false\)/.test(net));
+    }
+    // --- Become the Monster: jumpscare złapania i wygląd potwora-gracza ---
+    {
+        const ms = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8'), av = fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8');
+        check('catch scare: złapanie (bot i gracz-potwór idą przez S.dm) uruchamia pysk potwora, także w trybie spokojnym', /createJumpscare\(\{[^}]*calmOk: true/.test(ms) && /S\.catchScare\.trigger\(\{ big:/.test(ms) && /S\.catchScare\.update\(dt\)/.test(ms) && /S\.catchScare\.dispose\(\)/.test(ms));
+        check('monster look: gracz-potwór to pełny awatar (look.monster), sprzątany przy wyjściu', /setMonsterLook\(id, !!mon/.test(ms) && /setMonsterLook\(id, false\)/.test(ms) && /look\.monster \? 'M'/.test(av));
+    }
+    // --- ciało gracza: wzrost, tułów nad podłogą, nogi (core/bodylogic.js) ---
+    {
+        const B = await import(url('core/bodylogic.js'));
+        check('body: wysoki gracz nie jest podnoszony, niski tak (do limitu)', B.liftFor(1.7) === 0 && Math.abs(B.liftFor(1.3) - 0.2) < 1e-9 && B.liftFor(0.8) === B.BODY.MAX_LIFT && B.liftFor(NaN) === 0 && B.liftFor(0) === 0);
+        let sunk = 0, far = 0, bad = 0;
+        for (let hy = 0.3; hy <= 2.2; hy += 0.05) for (const sc of [1, 4]) {
+            const head = 5 + hy, floor = head - hy, drop = 0.35 * sc, ty = B.torsoY(head, hy, sc, drop);
+            if (ty - B.BODY.BELLY * sc < floor) sunk++;
+            const g = B.newGait(); for (let i = 0; i < 40; i++) B.gaitStep(g, i * 0.05, 0, 0.016);
+            const hipY = Math.max(ty - B.BODY.HIP * sc, floor + 0.15 * sc), seg = B.segLength(hipY - floor, sc);
+            for (const f of B.footTargets(g, 0, 0, 0.7, floor, sc)) {
+                if (f.y < floor - 1e-9) sunk++;
+                const k = B.kneeFor({ x: 0, y: hipY, z: 0 }, f, seg, { x: -0.6, y: 0.15, z: -0.8 });
+                if (![k.x, k.y, k.z].every(Number.isFinite)) bad++;
+                if (Math.hypot(k.x, k.y - hipY, k.z) > seg + 1e-6 || Math.hypot(k.foot.x, k.foot.y - hipY, k.foot.z) > 2 * seg + 1e-6) far++;
+            }
+        }
+        check('body: tułów i stopy nigdy pod podłogą dla każdego wzrostu i skali', sunk === 0);
+        check('body: kolano skończone i kości nie za długie', bad === 0 && far === 0);
+        check('body: stojący gracz stoi w miejscu, biegnący robi kroki', (() => { const a = B.newGait(); for (let i = 0; i < 60; i++) B.gaitStep(a, 0, 0, 0.016); const b = B.newGait(); for (let i = 0; i < 60; i++) B.gaitStep(b, i * 0.08, 0, 0.016); return a.phase === 0 && a.sp < 0.01 && b.sp > 3 && b.phase !== 0; })());
+        check('body: cleanHy odrzuca śmieci', B.cleanHy('x') === 0 && B.cleanHy(-1) === 0 && B.cleanHy(99) === 0 && B.cleanHy(1.6) === 1.6);
+        const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+        check('body: sieć wysyła hy i odbiorca czyści je cleanHy', /hy: Math\.round/.test(net) && /BL\.cleanHy\(st\.hy\)/.test(net));
+    }
+    // --- blokada ponownego wejścia do auta po wysiadce (core/vehiclelogic.js, core/vehicles.js) ---
+    {
+        const V = await import(url('core/vehiclelogic.js')), lk = V.newLock('pickup1', 100);
+        check('blokada auta: 5 s po wysiadce nie wsiadasz do TEGO SAMEGO auta', V.REENTER.LOCK === 5 && V.enterLocked(lk, 'pickup1', 100) && V.enterLocked(lk, 'pickup1', 104.9) && !V.enterLocked(lk, 'pickup1', 105));
+        check('blokada auta: inne auto jest wolne od razu, brak blokady nic nie blokuje, a śmieci nie wpuszczają', !V.enterLocked(lk, 'pickup2', 101) && !V.enterLocked(null, 'pickup1', 101) && !V.enterLocked(lk, 'pickup1', NaN) && V.lockLeft(lk, 'pickup1', 101) === 4 && V.lockLeft(lk, 'pickup1', 106) === 0);
+        const src = (await import('fs')).readFileSync(path.join(ROOT, 'core/vehicles.js'), 'utf8');
+        check('blokada auta: wysiadka kierowcy, pasażera i jazdy po szynach ustawia blokadę, a dotyk drzwi i miejsca ją respektuje', (src.match(/G\.lock = VL\.newLock\(/g) || []).length === 3 && /VL\.enterLocked\(G\.lock, car\.id, now\)/.test(src));
+    }
 }
 done('logic');

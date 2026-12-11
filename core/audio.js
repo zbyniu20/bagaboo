@@ -257,8 +257,8 @@ function noobVoice(t0, f0, vol) {
     n.connect(nf); nf.connect(ng); ng.connect(out); n.start(t0 + 0.72);
 }
 // Pełny jumpscare: cisza, potem uderzenie basu, przesterowany wrzask i zgrzyt dysonansu; gooby = true dokłada głos "gooby"
-export function scare(gooby, variant, big) {   // gooby: true = głos "gooby", 'noob' = głos "noob" (ultimate admin dotknął ręką)
-    if (!ctx || GAMES_CALM.on) return;   // w BagaBoo Games nie ma jumpscare'ów (dźwięk też)
+export function scare(gooby, variant, big, calmOk) {   // gooby: true = głos "gooby", 'noob' = głos "noob" (ultimate admin dotknął ręką)
+    if (!ctx || (GAMES_CALM.on && !calmOk)) return;   // calmOk: złapanie w Become the Monster; w BagaBoo Games nie ma jumpscare'ów (dźwięk też)
     if (hooks.onScare) hooks.onScare();
     const t0 = ctx.currentTime;
     duckDrone(t0); lastLoud = t0 + 1.2; bumpThreat(1, 5);

@@ -914,7 +914,7 @@ function monFxTick(dt) {
         const bid = GTA_BEAST[v.id]; S.monDisc = S.monDisc || new Set();
         if (bid && !S.monDisc.has(bid) && Math.hypot(_p.x - v.x, _p.z - v.z) < (v.id === 'stalker' ? 30 : 45)) { S.monDisc.add(bid); discoverBeast(bid); }
         const key = v.id + '#' + v.n;
-        if (!S.monSeen.has(key)) { S.monSeen.add(key); if (v.id === 'collector') toast('The Collector walks the streets. Shoot it, but never turn your back.', '#ffb040'); else if (v.id === 'warden') toast('Something stirs at the end of the pier...', '#40ffe0'); else if (v.id === 'hunter') toast('A bounty hunter is tracking you. Lose your stars or keep moving!', '#ff7a4a'); }
+        if (!S.monSeen.has(key)) { S.monSeen.add(key); if (v.id === 'collector') toast('Night boss: The Collector rises after the second horde. It hunts everyone. Shoot it, never turn your back.', '#ffb040'); else if (v.id === 'stalker') toast('The Stalker appears in the blackout. It only moves when you do not look at it.', '#c0a0ff'); else if (v.id === 'warden') toast('The Warden guards the pier. It only attacks near the pier.', '#40ffe0'); else if (v.id === 'hunter') toast('Your bounty is high, so a hunter was sent after you. Lose your stars or keep moving!', '#ff7a4a'); }
         if (v.st === 'dead' && v.id !== 'hunter') monReward(v);
     }
     S.monfx.update(S.mon.list, dt, S.clock);

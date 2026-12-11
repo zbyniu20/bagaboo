@@ -5,13 +5,15 @@
 // ==========================================
 import { emoteState, emotePose } from './emotes.js';
 import { THREE, camera, scene, L, CANNON, containBall, playerRig, tex, renderer } from './engine.js';
-import { createAvatar, poseHand, lookKey, animateFace, TAGS, updateAvatarFx, addWound, clearWounds, applyGrime } from './avatar.js';
+import { createAvatar, poseHand, lookKey, animateFace, TAGS, updateAvatarFx, addWound, clearWounds, applyGrime, updateLegs, disposeLegs } from './avatar.js';
 import { createVoiceHub } from './voicehub.js';
 import { getLook, SESSION, SAVE } from './economy.js';
 import { petLookNet, petCarryNet } from './petstore.js';
 import { markAllDirty, toast } from './terminal.js';
 import { rankOf, setLocalMod, isStaffName, isOwnerName, isUltimateName, isReservedNick, canPunish, BANS_CLEARED, isModMenuUser } from './config.js';
 import { MOD } from './modstate.js';
+import * as BL from './bodylogic.js';
+import { joinShow, joinStage, joinHide } from './joinui.js';
 import { getAudioContext, stinger } from './audio.js';
 import { GAMES_CALM, SETTINGS } from './settings.js';
 import { account as myAccount, vouch, verifyProof, randomNonce } from './auth.js';
@@ -348,11 +350,15 @@ function meshVoice() {
 }
 
 // --- Awatary innych graczy ---
+// Become the Monster: gracz-potwór dostaje pełny awatar w wyglądzie potwora (to samo śledzenie głowy, rąk, tułowia i nóg co zwykły awatar)
+const monsterLook = new Set();
+export function setMonsterLook(id, on) { if (on ? monsterLook.has(id) : !monsterLook.has(id)) return; if (on) monsterLook.add(id); else monsterLook.delete(id); }
 function updateRemote(id, st) {
     if (!st || !st.head || !st.profile) return;
-    const k = lookKey(st.profile);
+    const prof = monsterLook.has(id) ? Object.assign({}, st.profile, { monster: true, hat: 'none', mask: 'none', glasses: 'none', skin: 'default' }) : st.profile;
+    const k = lookKey(prof);
     if (remoteAvatars[id] && remoteAvatars[id].key !== k) removeRemote(id);   // gracz zmienił wygląd w sklepie
-    if (!remoteAvatars[id]) { const a = createAvatar(st.profile); scene.add(a.group); remoteAvatars[id] = a; }
+    if (!remoteAvatars[id]) { const a = createAvatar(prof); scene.add(a.group); remoteAvatars[id] = a; }
     const p = remoteAvatars[id];
     if (p.grimeLv !== L.levelId) { p.grimeLv = L.levelId; applyGrime(p, L.levelId); }   // mokre i brudne futro wg poziomu
     const sz = Math.max(0.25, Math.min(8, +st.sz || 1));   // rozmiar goryla z BagaBooModMenu (host zeruje go u graczy spoza listy menu)
@@ -368,13 +374,14 @@ function updateRemote(id, st) {
     if (st.h2.g !== undefined) p.handR.userData.rig.target = st.h2.g;
     if (st.em && typeof st.em.id === 'string' && typeof st.em.t === 'number') emotePose(p, st.em.id, st.em.t);   // emotka nadpisuje pozę dłoni i głowy
     const e = new THREE.Euler().setFromQuaternion(p.head.quaternion, 'YXZ');
-    const drop = Math.min((p.torsoDrop || 0.35) * sz, 0.7 * sz);   // olbrzym (ultimate admin x4): tułów nie zapada się pod podłogę, zostaje blisko głowy
+    const hy = BL.cleanHy(st.hy), drop = Math.min((p.torsoDrop || 0.35) * sz, 0.7 * sz);   // olbrzym (ultimate admin x4): tułów nie zapada się pod podłogę, zostaje blisko głowy
     p.torso.rotation.order = 'YXZ';
     if (st.sl) {   // ślizg na brzuchu: tułów leży poziomo za głową
         const lean = 1.35, bx = Math.sin(e.y), bz = Math.cos(e.y);
         p.torso.position.copy(p.head.position).add(new THREE.Vector3(bx * drop * Math.sin(lean), -drop * Math.cos(lean), bz * drop * Math.sin(lean)));
         p.torso.rotation.set(-lean, e.y, 0);
-    } else { p.torso.position.copy(p.head.position).add(new THREE.Vector3(0, -drop, 0)); p.torso.rotation.set(0, e.y, 0); }
+    } else { p.torso.position.copy(p.head.position).add(new THREE.Vector3(0, -drop, 0)); p.torso.rotation.set(0, e.y, 0); p.torso.position.y = BL.torsoY(p.head.position.y, hy, (p.base || 1) * sz, drop); }   // tułów nigdy pod podłogą, bez względu na wzrost
+    updateLegs(p, 1 / 30, hy ? p.head.position.y - hy : NaN, !!st.sl);
     if (p.head.userData.tags) for (const tg of p.head.userData.tags) tg.visible = !TAGS.hidden && !GAMES_CALM.on;   // Hide and Seek i cały BagaBoo Games: bez nazw nad głowami
     p.group.visible = (st.lvl || 'lobby') === L.levelId && !st.sp && !deadAvatars.has(id) && !(NET.mode === 'host' && isHiddenFrom(id, st, myPeerId));   // widać tylko graczy na tym samym poziomie, bez niewidzialnych adminów (goście dostają stan już przefiltrowany przez hosta)
 }
@@ -450,7 +457,7 @@ export function tickDismember(dt) {
         if (b.life > 0.9) { scene.remove(b.sp); b.sp.material.dispose(); blood.splice(i, 1); }
     }
 }
-function removeRemote(id) { if (remoteAvatars[id]) { scene.remove(remoteAvatars[id].group); delete remoteAvatars[id]; } }
+function removeRemote(id) { if (remoteAvatars[id]) { disposeLegs(remoteAvatars[id]); scene.remove(remoteAvatars[id].group); delete remoteAvatars[id]; } }
 // Tryb Become the Monster: chowa awatar gracza, który wygląda jak wybrany potwór
 export function setAvatarHidden(id, hidden) { const a = remoteAvatars[id]; if (a) a.group.visible = !hidden; }
 // Zabity gracz (Scary GTA, core/gtacorpsefx.js): awatar zostaje ukryty u nas także po kolejnych stanach z sieci, aż go odznaczymy (ciało leży w miejscu śmierci)
@@ -481,7 +488,7 @@ function resetPeer() {
     playersState = Object.create(null);
     leaving = false;
 }
-export function leaveNetwork(msg) { resetPeer(); NET.mode = 'solo'; NET.busy = false; myPeerId = 'solo-player'; setStatus(msg || 'Playing solo.'); }
+export function leaveNetwork(msg) { joinHide(false); resetPeer(); NET.mode = 'solo'; NET.busy = false; myPeerId = 'solo-player'; setStatus(msg || 'Playing solo.'); }
 function connById(id) { return clientConnections.find(c => c.peer === id); }
 export function canKick(id) { return NET.mode === 'host' && !!connById(id); }
 function hostStatus() { setStatus('Hosting room ' + NET.code + '. Players: ' + (clientConnections.length + 1) + ' of ' + (MAX_GUESTS + 1) + '.'); }
@@ -603,11 +610,13 @@ export function startJoin(code, cb) {
     cb = cb || {}; code = sanitizeCode(code);
     if (!code) { setStatus('Type a room code first.'); if (cb.fail) cb.fail(); return; }
     resetPeer(); NET.busy = true; NET.code = code; setStatus('Looking for the host of room ' + code + '...');
+    joinShow(code);   // ekran ładowania z paskiem postępu (core/joinui.js)
+    const failJoin = cb.fail; cb = Object.assign({}, cb, { fail: () => { joinHide(false); if (failJoin) failJoin(); } });
     const p = new Peer(); peer = p;
     const to = setTimeout(() => { if (peer === p && NET.busy) { leaveNetwork('No host is online in room ' + code + '. The host has to log in first.'); if (cb.fail) cb.fail(); } }, 9000);
     p.on('call', answerCall);   // inni goście dzwonią do nas głosowo
     p.on('open', (id) => {
-        myPeerId = id;
+        myPeerId = id; joinStage('host');
         const conn = p.connect(GAME_PREFIX + code, { reliable: true }); hostConnection = conn;
         // Tożsamość hosta: host podszywający się pod ekipę (nick zastrzeżony) bez dowodu z serwera kont wyrzuca gościa z pokoju
         const hostNonce = randomNonce(); let hostNick = null, hostGraceOver = false;
@@ -619,7 +628,7 @@ export function startJoin(code, cb) {
             toast('Impersonator detected: you left the room', '#e0533f');
         };
         conn.on('open', () => {
-            clearTimeout(to); NET.busy = false; NET.mode = 'guest'; startVoiceWatch();
+            clearTimeout(to); NET.busy = false; NET.mode = 'guest'; startVoiceWatch(); joinStage('conn');
             setStatus('Joined room ' + code + ' as a guest.');
             if (cb.ok) cb.ok();
             conn.send({ type: 'hostAuth', nonce: hostNonce });   // prosimy hosta o dowód tożsamości z serwera kont
@@ -657,7 +666,7 @@ export function startJoin(code, cb) {
             if (data.type === 'routed') { const m = cleanRouted(data.msg); if (m && routedHandler) routedHandler(m, data.from); return; }
             if (data.type === 'follow') { if (followHandler) followHandler(data.level, data.data || {}); return; }
             if (data.type === 'invite') { if (inviteHandler) inviteHandler(data.level); return; }
-            if (data.type === 'gameState') { if (performance.now() - (meshT || 0) > 2000) { meshT = performance.now(); setTimeout(meshVoice, 0); }
+            if (data.type === 'gameState') { joinStage('state'); joinHide(true); if (performance.now() - (meshT || 0) > 2000) { meshT = performance.now(); setTimeout(meshVoice, 0); }
                 const pl = data.payload.players || {};
                 for (const pId in pl) { if (pId === myPeerId) continue; playersState[pId] = pl[pId]; updateRemote(pId, pl[pId]); }
                 if (hostGraceOver) checkHost();   // po czasie na dowód: nick ekipy bez dowodu = podszywacz
@@ -752,7 +761,7 @@ export function networkTick(handL, handR) {
         ses: SESSION.wins || 0,   // wygrane w sesji: tablica Bramy Wspólnej w lobby (tylko do wyświetlania, bez nagród)
         pc: petCarryNet(),   // 0 idzie, 1 na rękach, 2 na plecach (odbiorca przyjmuje przez cleanCarry)
         pt: petLookNet(),   // wygląd stworka [kolor, poziom, imię] (tylko liczby; odbiorca przyjmuje go przez cleanLook, pozycję liczy sam)
-        inv: MOD.invisible ? 1 : 0, sz: MOD.size,   // BagaBooModMenu: niewidzialność i rozmiar (host honoruje je tylko dla kont z listy menu)
+        inv: MOD.invisible ? 1 : 0, sz: MOD.size, hy: Math.round((camera.position.y - 0.35 + BL.HEIGHT.lift) * MOD.size * 100) / 100,   // wysokość głowy nad wirtualną podłogą (nogi i tułów awatara u innych)   // BagaBooModMenu: niewidzialność i rozmiar (host honoruje je tylko dla kont z listy menu)
         head: { p: hp.toArray(), q: hq.toArray() },
         h1: { p: l1p.toArray(), q: l1q.toArray(), g: handL.userData.rig.grip },
         h2: { p: l2p.toArray(), q: l2q.toArray(), g: handR.userData.rig.grip },
