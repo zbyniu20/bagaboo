@@ -1,4 +1,4 @@
-// Test w przeglądarce: nogi awatara to dwie siatki instancjonowane (a nie 6 osobnych), poruszają się z tułowiem, a dispose sprząta wszystko.
+// Test w przeglądarce: (1) wygląd z prawdziwego getLook() przechodzi przez cleanProfile bez utraty pól (host nie może po cichu wycinać np. ról), (2) nogi awatara to dwie siatki instancjonowane (a nie 6 osobnych), poruszają się z tułowiem, a dispose sprząta wszystko.
 // Użycie: cd tests && CHROMIUM_PATH=... node legs.mjs
 import { chromium } from 'playwright';
 import fs from 'fs';
@@ -38,7 +38,17 @@ const r = await page.evaluate(async () => {
     A.disposeLegs(av); out.disposed = av.legs === null;
     scene.remove(av.group); return out;
 });
-const checks = { 'legs: dwie siatki zamiast sześciu': r.hasLegs && r.meshes === 2, 'legs: obie są instancjonowane (4 walce, 2 stopy)': r.inst && r.counts.join() === '4,2', 'legs: macierze instancji są ustawiane': r.moved && r.visible, 'legs: nogi idą za tułowiem': r.walked, 'legs: macierze skończone': r.finite, 'legs: nieznana podłoga chowa nogi': r.hiddenUnknown, 'legs: dispose sprząta': r.disposed, 'legs: brak błędów strony': errs.length === 0 };
+const rt = await page.evaluate(async () => {
+    const E = await import('/core/economy.js'), S = await import('/core/statelogic.js'), res = [];
+    const same = () => { const a = E.getLook(); return JSON.stringify(S.cleanProfile(a)) === JSON.stringify(a) ? null : { got: JSON.stringify(S.cleanProfile(a)), want: JSON.stringify(a) }; };
+    res.push(same());
+    E.SAVE.profile.name = 'BoyIsGamer'; E.SAVE.profile.roleTagsOff = ['mod', 'admin']; E.SAVE.equipped.hat = 'crown'; E.SAVE.equipped.skin = 'therian'; E.SAVE.profile.hideTag = true;
+    res.push(same());
+    const st = { profile: E.getLook(), head: { p: [0, 1.6, 0], q: [0, 0, 0, 1] }, h1: { p: [0.2, 1, 0], q: [0, 0, 0, 1], g: 0.22 }, h2: { p: [-0.2, 1, 0], q: [0, 0, 0, 1], g: 0.22 } };
+    const c = S.cleanState(st, Date.now()); res.push(c && c.h1.g === 0.22 && JSON.stringify(c.profile) === JSON.stringify(st.profile) ? null : { state: 'cleanState zmienił profil albo chwyt' });
+    return res.filter(Boolean);
+});
+const checks = { 'profil: getLook() przechodzi przez cleanProfile bez zmian (także profil ekipy z rolami i skórką)': rt.length === 0, 'legs: dwie siatki zamiast sześciu': r.hasLegs && r.meshes === 2, 'legs: obie są instancjonowane (4 walce, 2 stopy)': r.inst && r.counts.join() === '4,2', 'legs: macierze instancji są ustawiane': r.moved && r.visible, 'legs: nogi idą za tułowiem': r.walked, 'legs: macierze skończone': r.finite, 'legs: nieznana podłoga chowa nogi': r.hiddenUnknown, 'legs: dispose sprząta': r.disposed, 'legs: brak błędów strony': errs.length === 0 };
 let bad = 0; for (const k in checks) { console.log(checks[k] ? 'ok  ' : 'FAIL', k); if (!checks[k]) bad++; }
-if (bad) console.log(JSON.stringify(r), errs.slice(0, 3));
+if (bad) console.log(JSON.stringify(r), JSON.stringify(rt), errs.slice(0, 3));
 await browser.close(); server.close(); process.exit(bad ? 1 : 0);

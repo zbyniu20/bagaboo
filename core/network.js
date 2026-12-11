@@ -533,7 +533,7 @@ function handleGuest(conn) {
     conn.on('data', (data) => {
         if (!data || typeof data !== 'object' || !clientConnections.includes(conn)) return;
         if (!conn.bucket) conn.bucket = SL.newBucket(performance.now());
-        if (!SL.take(conn.bucket, performance.now())) { if (SL.shouldKick(conn.bucket)) kickConn(conn, null); return; }   // zalew wiadomości: odrzucamy, a uporczywego gościa odłączamy
+        if (SL.isThrottled(data.type) && !SL.take(conn.bucket, performance.now())) return;   // tylko stan i ruch obiektów (następna klatka je nadpisze); zdarzeń nigdy nie odrzucamy, nikogo nie odłączamy automatycznie
         if (data.type === 'auth') {
             const nonce = conn.authNonce; conn.authNonce = null;   // nonce jest jednorazowy
             if (!nonce || typeof data.proof !== 'string' || data.proof.length > 2000) return;

@@ -2787,13 +2787,33 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('stan gracza: obce pola i prototypy są wycięte, a profil jest płaski', (() => { const c = bad((g) => { g.evil = { x: 1 }; g.__proto__ = { y: 1 }; g.profile.nested = { a: 1 }; g.profile.longs = 'x'.repeat(500); g.profile.arr = ['a', 5, 'b']; }); return c && c.evil === undefined && c.profile.nested === undefined && c.profile.longs.length === 64 && c.profile.arr.length === 2; })());
         check('stan gracza: śmieci zamiast stanu nie przechodzą', SL.cleanState(null) === null && SL.cleanState('x') === null && SL.cleanState([]) === null && SL.cleanState({}) === null);
         check('stan gracza: zły typ flag i emotki jest normalizowany', (() => { const c = bad((g) => { g.inv = 'tak'; g.em = { id: 5, t: 1 }; g.pc = 7; }); return c && c.inv === 1 && c.em === undefined && c.pc === 2; })());
-        const b = SL.newBucket(0); let pass = 0; for (let i = 0; i < 1000; i++) if (SL.take(b, 0)) pass++;
-        check('limit wiadomości: zalew w jednej chwili przechodzi tylko w granicach salwy, odcięcie dopiero po długim zalewie', pass === SL.RATE.burst && !SL.shouldKick(b) && (() => { for (let i = 0; i < SL.RATE.kickAfter * SL.RATE.perSec; i++) SL.take(b, 0); return SL.shouldKick(b); })());
-        const c2 = SL.newBucket(0); let okc = 0; for (let t = 0; t < 10000; t += 10) if (SL.take(c2, t)) okc++;
-        check('limit wiadomości: normalne 100 wiadomości na sekundę nigdy nie jest odrzucane', okc === 1000 && c2.bad === 0);
+        const b = SL.newBucket(0); let pass = 0; for (let i = 0; i < 5000; i++) if (SL.take(b, 0)) pass++;
+        check('limit wiadomości: zalew w jednej chwili przechodzi tylko w granicach salwy, nadmiar jest liczony jako odrzucony', pass === SL.RATE.burst && b.dropped === 5000 - SL.RATE.burst);
+        // 120 Hz stanu + 120 Hz objectMove (trzymana piłka) przez 60 s w jednym wiadrze: nigdy nic nie odrzucone
+        const hz = SL.newBucket(0); let lost = 0; for (let t = 0; t < 60000; t += 1000 / 120) { if (!SL.take(hz, t)) lost++; if (!SL.take(hz, t)) lost++; }
+        check('limit wiadomości: 120 Hz stanu i 120 Hz objectMove przez 60 s nigdy nie jest odrzucane', lost === 0 && hz.dropped === 0);
+        // przestój hosta 10 s, potem cała kolejka naraz (1200 wiadomości stanu): nadmiar odpada, ale potem normalny ruch przechodzi i NIC nie powoduje odłączenia
+        const st = SL.newBucket(0); for (let t = 0; t < 5000; t += 1000 / 120) SL.take(st, t); let burstOk = 0; for (let i = 0; i < 1200; i++) if (SL.take(st, 15000)) burstOk++;
+        let after = 0; for (let t = 15000 + 8; t < 16000; t += 1000 / 120) if (SL.take(st, t)) after++;
+        check('limit wiadomości: po przestoju hosta nadmiar stanu odpada, a potem ruch wraca do normy bez odłączania', burstOk === SL.RATE.burst && after >= 119 && typeof SL.shouldKick === 'undefined');
+        check('limit wiadomości: obejmuje tylko playerUpdate i objectMove, zdarzenia (lvl, auth, modreq, route, report, mute, hostAuth) nigdy', SL.isThrottled('playerUpdate') && SL.isThrottled('objectMove') && ['lvl', 'auth', 'modreq', 'route', 'report', 'mute', 'hostAuth'].every((t) => !SL.isThrottled(t)));
         const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
-        check('trustOf: ranga, ekipa i menu moderatora liczą się w jednym miejscu, bez rozproszonych isModMenuUser(verifiedNickOf(...))', /export function trustOf\(id\)/.test(net) && !/isModMenuUser\(verifiedNickOf/.test(net) && !/isModMenuUser\(conn\.vNick/.test(net) && (net.match(/trustOf\(/g) || []).length >= 8);
-        check('stan gracza: host i gość przyjmują stan WYŁĄCZNIE przez cleanState, a zalew wiadomości odcina bramka', /SL\.cleanState\(data\.payload/.test(net) && /SL\.cleanState\(pl\[pId\]/.test(net) && /SL\.take\(conn\.bucket/.test(net));
+        check('trustOf: nick pochodzi WYŁĄCZNIE z verifiedNickOf (dowód z konta), a ranga, ekipa i menu moderatora liczą się w jednym miejscu, bez rozproszonych isModMenuUser(verifiedNickOf(...))', /export function trustOf\(id\) \{\s*const nick = verifiedNickOf\(id\);/.test(net) && !/isModMenuUser\(verifiedNickOf/.test(net) && !/isModMenuUser\(conn\.vNick/.test(net) && (net.match(/trustOf\(/g) || []).length >= 8);
+        {   // każde pole stanu wysyłanego przez klienta musi być obsłużone przez cleanState (inaczej host je po cichu wytnie u wszystkich)
+            const at = net.indexOf('const myState = {'), body = net.slice(at + 'const myState = '.length); let depth = 0, i = 0, inStr = '', keys = [];
+            for (; i < body.length; i++) {
+                const c = body[i];
+                if (inStr) { if (c === '\\') i++; else if (c === inStr) inStr = ''; continue; }
+                if (c === '/' && body[i + 1] === '/') { while (i < body.length && body[i] !== '\n') i++; continue; }
+                if (c === "'" || c === '"' || c === '`') { inStr = c; continue; }
+                if ('({['.includes(c)) depth++;
+                else if (')}]'.includes(c)) { depth--; if (depth === 0) break; }
+                else if (depth === 1 && /[A-Za-z_]/.test(c) && /[^\w$.]/.test(body[i - 1] || ' ')) { const m = /^(\w+)\s*:/.exec(body.slice(i)); if (m) { keys.push(m[1]); i += m[0].length - 1; } }
+            }
+            const slSrc = fs.readFileSync(path.join(ROOT, 'core/statelogic.js'), 'utf8'), missing = keys.filter((k) => !new RegExp('\\bpl\\.' + k + '\\b|out\\.' + k + '\\b|\\b' + k + ':').test(slSrc));
+            check('stan gracza: każde pole literału myState w network.js jest obsłużone w statelogic.js (' + keys.length + ' pól)', keys.length >= 15 && missing.length === 0, missing.join(','));
+        }
+        check('stan gracza: host i gość przyjmują stan WYŁĄCZNIE przez cleanState, a zalew wiadomości odcina bramka', /SL\.cleanState\(data\.payload/.test(net) && /SL\.cleanState\(pl\[pId\]/.test(net) && /SL\.isThrottled\(data\.type\) && !SL\.take\(conn\.bucket/.test(net) && !/shouldKick/.test(net));
     }
     // --- wspólne logowanie połkniętych błędów (core/warn.js) ---
     {

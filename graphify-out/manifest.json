@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "core/network.js": {
-    "mtime": 1797024778.8732307,
-    "seen": 1797025599.4382863,
-    "ast_hash": "0f39f974f698d0997f3d82533e3ff6d5",
+    "mtime": 1797025780.973852,
+    "seen": 1797025953.3568506,
+    "ast_hash": "18a3ab709a22142d46152169d048c022",
     "semantic_hash": ""
   },
   "core/pause.js": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1797025411.671059,
-    "seen": 1797025599.4384944,
-    "ast_hash": "111aca0e2cfb1fc0af0698b821dbdd04",
+    "mtime": 1797025882.3452473,
+    "seen": 1797025953.3569818,
+    "ast_hash": "96adaacf90904d834e42965966a7ade2",
     "semantic_hash": ""
   },
   "tests/package.json": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797025006.1218777,
-    "seen": 1797025599.4391377,
-    "ast_hash": "4c15d70caa674210f32aff8607da6cbd",
+    "mtime": 1797025873.7827694,
+    "seen": 1797025953.3573256,
+    "ast_hash": "2cf97947088dbea78764091d0a5e1aa9",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797025442.7059314,
-    "seen": 1797025599.4386678,
-    "ast_hash": "f7e19bd69cbe08fd6137277e66fcc244",
+    "mtime": 1797025890.7535954,
+    "seen": 1797025953.3570626,
+    "ast_hash": "8c6c26f24ff681c3565fac1a2f83f402",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -12252,9 +12252,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/browser.yml": {
-    "mtime": 1797025363.027482,
-    "seen": 1797025599.4378715,
-    "ast_hash": "bd700368340d75ba9751005307bd5f9b",
+    "mtime": 1797025882.3455682,
+    "seen": 1797025953.356568,
+    "ast_hash": "8f2e0b9b59fd31e4ebf2f15bf64ab1b4",
     "semantic_hash": ""
   },
   "core/netconfig.js": {
@@ -12270,9 +12270,9 @@
     "semantic_hash": ""
   },
   "core/statelogic.js": {
-    "mtime": 1797024421.1378949,
-    "seen": 1797025599.4383683,
-    "ast_hash": "78cb9b9979357e434781cea4d43e613f",
+    "mtime": 1797025780.9733121,
+    "seen": 1797025953.3569057,
+    "ast_hash": "e79fdb85082608d3b27a68f77e396ed9",
     "semantic_hash": ""
   },
   "core/warn.js": {
@@ -12282,9 +12282,9 @@
     "semantic_hash": ""
   },
   "tests/legs.mjs": {
-    "mtime": 1797025353.541928,
-    "seen": 1797025599.438654,
-    "ast_hash": "92318eeb0e0d78ff79653406c6de9831",
+    "mtime": 1797025838.3149273,
+    "seen": 1797025953.357056,
+    "ast_hash": "467d173ea5c2e9a1eb530e515a1d4052",
     "semantic_hash": ""
   },
   "tests/perfreport.mjs": {

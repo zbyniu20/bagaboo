@@ -65,13 +65,17 @@ export function cleanState(pl, now) {
     return out;
 }
 
-// Limit częstości wiadomości na połączenie: wiadra żetonów. Zwraca true, gdy wiadomość wolno przyjąć.
-export const RATE = { perSec: 150, burst: 200, kickAfter: 8 };
-export function newBucket(now) { return { tokens: RATE.burst, t: now || 0, bad: 0 }; }
+// Limit częstości TYLKO dla wiadomości, które następna klatka i tak nadpisuje (playerUpdate, objectMove): wiadro żetonów na połączenie.
+// NIGDY nie odrzucamy wiadomości zdarzeń (strzały, `lvl`, auth, modreq, zgłoszenia): ich utrata to błąd rozgrywki, a nie pominięta klatka.
+// Nie ma automatycznego odłączania: po przestoju hosta (budowa dużego poziomu trwa sekundy) kolejka dochodzi naraz i uczciwy gość wyglądałby jak zalew.
+// Wiadro jest hojne (realne szczyty to 120 Hz stanu + 120 Hz objectMove przy trzymanej piłce), a ochroną przed zalewem jest samo odrzucanie nadmiaru.
+export const RATE = { perSec: 400, burst: 600 };
+export const THROTTLED = new Set(['playerUpdate', 'objectMove']);
+export const isThrottled = (type) => THROTTLED.has(type);
+export function newBucket(now) { return { tokens: RATE.burst, t: now || 0, dropped: 0 }; }
 export function take(b, now) {
     const dt = Math.max(0, (now - b.t) / 1000); b.t = now;
     b.tokens = Math.min(RATE.burst, b.tokens + dt * RATE.perSec);
-    if (b.tokens >= 1) { b.tokens -= 1; if (b.bad > 0 && b.tokens > RATE.burst / 2) b.bad = 0; return true; }
-    b.bad++; return false;
+    if (b.tokens >= 1) { b.tokens -= 1; return true; }
+    b.dropped++; return false;
 }
-export const shouldKick = (b) => b.bad >= RATE.kickAfter * RATE.perSec;   // ponad 8 s ciągłego zalewu

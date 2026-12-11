@@ -24,6 +24,7 @@ jobs:
         run: cd tests && node legs.mjs
   twoclients:
     # Dwa prawdziwe klienty (host i gość) przez lokalny serwer sygnalizacyjny. Tylko informacyjnie, dopóki nie ma pewności, że WebRTC na runnerach zestawia się stabilnie.
+    # UWAGA: `continue-on-error` nie zdejmuje czerwonego znaku z samego zadania w liście checków; bramka scalania ma patrzeć na `fast`, `build`, `types` i `smoke`, nie na `twoclients`.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
@@ -35,4 +36,4 @@ jobs:
       - name: Zależności i Chromium
         run: cd tests && npm ci && npx playwright install --with-deps chromium
       - name: Test dwóch klientów
-        run: cd tests && node twoclients.mjs
+        run: cd tests && timeout 240 node twoclients.mjs

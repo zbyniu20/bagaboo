@@ -10,6 +10,7 @@ function perfTick(rawDt) {
     if (PERF.mode === 'off' || PERF.done) return;
     const info = renderer.info.render;
     if (PERF.mode === 'on') { PP.sample(PERF.probe, L.levelId, rawDt * 1000, info.calls, info.triangles); return; }
+    if (document.getElementById('boot')) return;   // trasa startuje dopiero po ekranie ładowania (inaczej drugie loadLevel ścigałoby się z ładowaniem lobby)
     PERF.t += rawDt;   // trasa: czas liczymy od pierwszej klatki, poziom zmienia się według planu
     const at = PP.tourAt(PERF.t);
     if (at.phase === 'done') {
@@ -19,7 +20,7 @@ function perfTick(rawDt) {
         console.log('[bagaboo perf]\n' + txt); toast('Perf tour done. Results: localStorage bagaboo_perf', '#9aff60');
         return;
     }
-    if (at.index !== PERF.idx) { PERF.idx = at.index; loadLevel(at.level).catch((e) => console.error('perf tour', e)); return; }
+    if (at.index !== PERF.idx) { PERF.idx = at.index; if (L.levelId !== at.level) loadLevel(at.level).catch((e) => console.error('perf tour', e)); return; }
     if (at.phase === 'collect' && L.levelId === at.level) PP.sample(PERF.probe, at.level, rawDt * 1000, info.calls, info.triangles);
 }
 import { VRButton } from 'three/addons/webxr/VRButton.js';
