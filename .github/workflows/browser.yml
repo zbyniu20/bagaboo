@@ -1,0 +1,39 @@
+# Testy w przeglądarce (Chromium, programowy GL): smoke kilku kluczowych poziomów i test dwóch prawdziwych klientów przez PeerJS.
+# Osobno od check.yml (testy szybkie i typy), żeby wolniejszy i bardziej kapryśny test nie blokował szybkich kontroli.
+# Smoke wszystkich poziomów zostaje lokalny (`cd tests && node smoke.mjs`): tutaj tylko poziomy, które łapią błędy ładowania najczęściej.
+name: browser
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Zależności i Chromium
+        run: cd tests && npm ci && npx playwright install --with-deps chromium
+      - name: Smoke kluczowych poziomów
+        run: cd tests && node smoke.mjs lobby,hospital,maze,scarygta
+      - name: Nogi awatara (siatki instancjonowane)
+        run: cd tests && node legs.mjs
+  twoclients:
+    # Dwa prawdziwe klienty (host i gość) przez lokalny serwer sygnalizacyjny. Tylko informacyjnie, dopóki nie ma pewności, że WebRTC na runnerach zestawia się stabilnie.
+    # UWAGA: `continue-on-error` nie zdejmuje czerwonego znaku z samego zadania w liście checków; bramka scalania ma patrzeć na `fast`, `build`, `types` i `smoke`, nie na `twoclients`.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Zależności i Chromium
+        run: cd tests && npm ci && npx playwright install --with-deps chromium
+      - name: Test dwóch klientów
+        run: cd tests && timeout 240 node twoclients.mjs

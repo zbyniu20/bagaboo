@@ -1,0 +1,146 @@
+{
+ "main.js": {
+  "long": 1,
+  "max": 413
+ },
+ "core/annexgallery.js": {
+  "long": 1,
+  "max": 425
+ },
+ "core/audio.js": {
+  "long": 2,
+  "max": 446
+ },
+ "core/avatar.js": {
+  "long": 1,
+  "max": 416
+ },
+ "core/citylayout.js": {
+  "long": 2,
+  "max": 754
+ },
+ "core/citysim.js": {
+  "long": 2,
+  "max": 410
+ },
+ "core/copcarlogic.js": {
+  "long": 1,
+  "max": 425
+ },
+ "core/cosmetics.js": {
+  "long": 1,
+  "max": 563
+ },
+ "core/engine.js": {
+  "long": 2,
+  "max": 535
+ },
+ "core/glbmonster.js": {
+  "long": 2,
+  "max": 581
+ },
+ "core/graffiti.js": {
+  "long": 1,
+  "max": 420
+ },
+ "core/gtacrowdfx.js": {
+  "long": 2,
+  "max": 569
+ },
+ "core/gtaeggs.js": {
+  "long": 1,
+  "max": 468
+ },
+ "core/gtaencountersfx.js": {
+  "long": 1,
+  "max": 455
+ },
+ "core/gtaextras.js": {
+  "long": 2,
+  "max": 523
+ },
+ "core/gtaprops.js": {
+  "long": 3,
+  "max": 582
+ },
+ "core/helilogic.js": {
+  "long": 1,
+  "max": 407
+ },
+ "core/joinui.js": {
+  "long": 1,
+  "max": 486
+ },
+ "core/levelcards.js": {
+  "long": 18,
+  "max": 785
+ },
+ "core/levelkit.js": {
+  "long": 1,
+  "max": 451
+ },
+ "core/petmodel.js": {
+  "long": 2,
+  "max": 456
+ },
+ "core/registry.js": {
+  "long": 6,
+  "max": 477
+ },
+ "core/textures.js": {
+  "long": 2,
+  "max": 639
+ },
+ "core/ui.js": {
+  "long": 1,
+  "max": 468
+ },
+ "core/vehicles.js": {
+  "long": 6,
+  "max": 911
+ },
+ "core/visuals.js": {
+  "long": 1,
+  "max": 439
+ },
+ "levels/cemetery.js": {
+  "long": 3,
+  "max": 440
+ },
+ "levels/home.js": {
+  "long": 1,
+  "max": 412
+ },
+ "levels/hotel.js": {
+  "long": 3,
+  "max": 902
+ },
+ "levels/laundry.js": {
+  "long": 1,
+  "max": 509
+ },
+ "levels/memory.js": {
+  "long": 1,
+  "max": 451
+ },
+ "levels/monster.js": {
+  "long": 7,
+  "max": 690
+ },
+ "levels/room000.js": {
+  "long": 1,
+  "max": 483
+ },
+ "levels/scarygta.js": {
+  "long": 27,
+  "max": 1754
+ },
+ "levels/staff.js": {
+  "long": 1,
+  "max": 483
+ },
+ "levels/well.js": {
+  "long": 1,
+  "max": 424
+ }
+}

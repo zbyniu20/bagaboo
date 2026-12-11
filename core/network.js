@@ -13,6 +13,9 @@ import { markAllDirty, toast } from './terminal.js';
 import { rankOf, setLocalMod, isStaffName, isOwnerName, isUltimateName, isReservedNick, canPunish, BANS_CLEARED, isModMenuUser } from './config.js';
 import { MOD } from './modstate.js';
 import * as BL from './bodylogic.js';
+import * as SL from './statelogic.js';
+import { NET_CONFIG, peerOptions, readLocal } from './netconfig.js';
+const netOpts = () => peerOptions(NET_CONFIG, readLocal(typeof localStorage !== 'undefined' ? localStorage : null));   // własny serwer sygnalizacyjny i TURN (core/netconfig.js)
 import { joinShow, joinStage, joinHide } from './joinui.js';
 import { getAudioContext, stinger } from './audio.js';
 import { GAMES_CALM, SETTINGS } from './settings.js';
@@ -20,6 +23,7 @@ import { account as myAccount, vouch, verifyProof, randomNonce } from './auth.js
 import { lostLeft, lostRight, lostHead } from './dismemberlogic.js';
 import { SPEC } from './spectatelogic.js';
 
+import { warn } from './warn.js';
 /* global Peer */
 export const GAME_PREFIX = 'bagaboo-vr-v3-';
 export const MAX_GUESTS = 9;
@@ -128,7 +132,7 @@ export function selfBan(ms) { try { localStorage.setItem(MY_BAN_KEY, String(Date
 function checkIntruder(id, st) {
     if (NET.mode !== 'host' || !st || st.lvl !== 'staff' || !st.profile) return;
     const conn = connById(id);
-    if (isStaffName(conn && conn.vNick || '') || invitedToStaff.has(id)) return;   // ekipą jest tylko ten, kto ma dowód z serwera kont (nick zgłoszony przez klienta nic nie znaczy)
+    if (trustOf(id).staff || invitedToStaff.has(id)) return;   // ekipą jest tylko ten, kto ma dowód z serwera kont (nick zgłoszony przez klienta nic nie znaczy)
     if (!conn || conn.cheaterSent) return;
     conn.cheaterSent = true;
     const b = banList(); b[st.profile.name.toLowerCase()] = Date.now() + WEEK; saveBanList(b);
@@ -145,16 +149,22 @@ function verifiedNickOf(id) {
     if (id === myPeerId) { const a = myAccount(); return a ? a.nick : ''; }
     const c = connById(id); return c && c.vNick ? c.vNick : '';
 }
+// JEDNO miejsce decyzji o zaufaniu do gracza: wszystko (ranga, menu moderatora, ekipa, niewidzialność) liczy się z nicku potwierdzonego przez serwer kont,
+// nigdy z nicku zgłoszonego przez klienta. Nowa rola albo uprawnienie ma wejść tutaj, a nie do kolejnego `rankOf(...)` rozsianego po pliku.
+export function trustOf(id) {
+    const nick = verifiedNickOf(id);
+    return { nick: nick, verified: !!nick, rank: rankOf(nick), staff: isStaffName(nick), modMenu: isModMenuUser(nick) };
+}
 // Niewidzialność (BagaBooModMenu): liczy się tylko u gracza ze zweryfikowanym kontem z listy menu. Admini z menu zawsze widzą się nawzajem.
 function isHiddenFrom(id, st, viewerId) {
-    if (!st || !st.inv || !isModMenuUser(verifiedNickOf(id))) return false;
-    return !isModMenuUser(verifiedNickOf(viewerId));
+    if (!st || !st.inv || !trustOf(id).modMenu) return false;
+    return !trustOf(viewerId).modMenu;
 }
 
 // Host wykonuje polecenie moderatora: kick, ban, invite, mod (nadanie / odebranie roli)
 // byNick to ZWERYFIKOWANY nick wywołującego (pusty = brak uprawnień). Ranga celu też liczy się tylko ze zweryfikowanego nicku.
 function performMod(action, targetId, byNick, extra) {
-    const by = rankOf(byNick || ''), targetNick = verifiedNickOf(targetId), targetName = targetNick || nameOf(targetId), target = rankOf(targetNick);
+    const by = rankOf(byNick || ''), tt = trustOf(targetId), targetNick = tt.nick, targetName = targetNick || nameOf(targetId), target = tt.rank;
     if (by === 0) return;
     if (action === 'gooby') {   // Nothing Hammer: to tylko jumpscare, więc bez sprawdzania rangi celu; cel to gość (wiadomość) albo sam host (od razu)
         const gc = connById(targetId);
@@ -236,7 +246,7 @@ function readVoice(an) {
 // Mój własny głos (do odbicia w lustrze)
 export function myVoice() {
     const ac = getAudioContext();
-    if (!myAn && ac && voice.stream) { try { myAn = makeAnalyser(ac, ac.createMediaStreamSource(voice.stream)); } catch (e) {} }
+    if (!myAn && ac && voice.stream) { try { myAn = makeAnalyser(ac, ac.createMediaStreamSource(voice.stream)); } catch (e) { warn('audio', e); } }
     return voice.on ? readVoice(myAn) : { level: 0, pitch: 0.5 };
 }
 // Gość słyszy miks hosta, więc poziomu głosu poszczególnych graczy nie wyliczy ze strumienia: każdy gracz podaje swój poziom (vl, vp) w stanie
@@ -277,7 +287,7 @@ function playAudioStream(stream, peerId) {
     document.getElementById('audio-container').appendChild(a); audioEls[peerId] = a;
     tryPlay(a);
     const ac = getAudioContext();
-    if (ac) { try { voiceAn[peerId] = makeAnalyser(ac, ac.createMediaStreamSource(stream)); } catch (e) {} }
+    if (ac) { try { voiceAn[peerId] = makeAnalyser(ac, ac.createMediaStreamSource(stream)); } catch (e) { warn('audio', e); } }
     markAllDirty();
 }
 function removeAudio(id, keepCall) {
@@ -434,7 +444,7 @@ function finishTear(id, p, code, from) {
     restoreScale(p); applyDismember(p, code);
     const floor = p.head.position.y - 1.6, nw = code & ~(from || 0);   // do ziemi lecą tylko nowo urwane części
     if (lostLeft(nw)) throwPart(p.handL, id, floor); if (lostRight(nw)) throwPart(p.handR, id, floor); if (lostHead(nw)) throwPart(p.head, id, floor + 0.12);
-    try { stinger(p.head.position); } catch (e) {}
+    try { stinger(p.head.position); } catch (e) { warn('audio', e); }
 }
 function clearDebris(id) { for (let i = debris.length - 1; i >= 0; i--) if (!id || debris[i].id === id) { scene.remove(debris[i].obj); debris.splice(i, 1); } }
 export function clearDismember() { for (const id in dismembered) { delete dismembered[id]; delete tears[id]; const p = remoteAvatars[id]; if (p) { applyDismember(p, 0); restoreScale(p); clearWounds(p); } } clearDebris(); for (const b of blood) { scene.remove(b.sp); b.sp.material.dispose(); } blood.length = 0; }
@@ -498,7 +508,7 @@ export function startHost(code, cb) {
     cb = cb || {}; code = sanitizeCode(code);
     if (!code) { setStatus('Type a room code first.'); if (cb.fail) cb.fail(); return; }
     resetPeer(); NET.busy = true; NET.code = code; setStatus('Creating room ' + code + '...');
-    const p = new Peer(GAME_PREFIX + code); peer = p;
+    const p = new Peer(GAME_PREFIX + code, netOpts()); peer = p;
     const to = setTimeout(() => { if (peer === p && NET.busy) { leaveNetwork('The server did not answer. Try again.'); if (cb.fail) cb.fail(); } }, 9000);
     p.on('open', (id) => { clearTimeout(to); NET.busy = false; NET.mode = 'host'; myPeerId = id; hostStatus(); startVoiceWatch(); if (cb.ok) cb.ok(); });
     p.on('error', (err) => {
@@ -522,6 +532,8 @@ function handleGuest(conn) {
     });
     conn.on('data', (data) => {
         if (!data || typeof data !== 'object' || !clientConnections.includes(conn)) return;
+        if (!conn.bucket) conn.bucket = SL.newBucket(performance.now());
+        if (SL.isThrottled(data.type) && !SL.take(conn.bucket, performance.now())) return;   // tylko stan i ruch obiektów (następna klatka je nadpisze); zdarzeń nigdy nie odrzucamy, nikogo nie odłączamy automatycznie
         if (data.type === 'auth') {
             const nonce = conn.authNonce; conn.authNonce = null;   // nonce jest jednorazowy
             if (!nonce || typeof data.proof !== 'string' || data.proof.length > 2000) return;
@@ -537,8 +549,8 @@ function handleGuest(conn) {
             conn.hostAuthDone = true;   // jedna prośba na połączenie: bez zalewania serwera kont
             vouchRetry(HOST_AUD_PREFIX + GAME_PREFIX + NET.code, data.nonce, 3).then((proof) => { if (proof && conn.open) { try { conn.send({ type: 'hostProof', proof: proof }); } catch (e) {} } });
         } else if (data.type === 'playerUpdate') {
-            const pl = data.payload;
-            if (!pl || typeof pl !== 'object' || !pl.profile || typeof pl.profile !== 'object') return;
+            const pl = SL.cleanState(data.payload, Date.now());   // host nie ufa żadnemu polu stanu: skończone liczby w zakresach, biała lista pól
+            if (!pl) return;
             let nm = typeof pl.profile.name === 'string' ? pl.profile.name.slice(0, 16) : '';
             // Tożsamość: zalogowany gracz gra pod nickiem swojego konta; nick zastrzeżony dla ekipy bez dowodu nie wchodzi do gry
             if (conn.vNick) { pl.profile.name = nm = conn.vNick; }
@@ -555,7 +567,7 @@ function handleGuest(conn) {
                     try { conn.send({ type: 'banned', until: until }); } catch (e) {} kickConn(conn, null); return;
                 }
             }
-            if (!isModMenuUser(conn.vNick)) { pl.inv = 0; pl.sz = 1; }   // niewidzialność i rozmiar z BagaBooModMenu tylko dla zweryfikowanych kont z listy menu
+            if (!trustOf(conn.peer).modMenu) { pl.inv = 0; pl.sz = 1; }   // niewidzialność i rozmiar z BagaBooModMenu tylko dla zweryfikowanych kont z listy menu
             pl.sp = pl.sp && spectatorCheck && spectatorCheck(conn.peer) ? 1 : 0;   // obserwator tylko po potwierdzeniu przez poziom (host liczy to z własnego widoku rundy)
             playersState[conn.peer] = pl; updateRemote(conn.peer, pl); checkIntruder(conn.peer, pl);
         } else if (data.type === 'objectMove') { if (typeof data.id !== 'string' || data.id.length > 64) return; sharedObjectsState[data.id] = data.payload; syncObject(data.id, data.payload); }
@@ -569,7 +581,7 @@ function handleGuest(conn) {
         else if (data.type === 'modreq') {
             if (typeof data.action !== 'string' || (data.target !== null && data.target !== undefined && typeof data.target !== 'string')) return;
             const extra = typeof data.extra === 'string' ? data.extra.slice(0, 16) : !!data.extra;
-            performMod(data.action, data.target === myPeerId ? null : data.target, verifiedNickOf(conn.peer), extra);   // ranga wywołującego tylko z dowodu konta
+            performMod(data.action, data.target === myPeerId ? null : data.target, trustOf(conn.peer).nick, extra);   // ranga wywołującego tylko z dowodu konta
         }
         else if (data.type === 'report' && data.payload) {
             const from = (playersState[conn.peer] && playersState[conn.peer].profile) ? playersState[conn.peer].profile.name : 'Guest';
@@ -612,7 +624,7 @@ export function startJoin(code, cb) {
     resetPeer(); NET.busy = true; NET.code = code; setStatus('Looking for the host of room ' + code + '...');
     joinShow(code);   // ekran ładowania z paskiem postępu (core/joinui.js)
     const failJoin = cb.fail; cb = Object.assign({}, cb, { fail: () => { joinHide(false); if (failJoin) failJoin(); } });
-    const p = new Peer(); peer = p;
+    const p = new Peer(undefined, netOpts()); peer = p;
     const to = setTimeout(() => { if (peer === p && NET.busy) { leaveNetwork('No host is online in room ' + code + '. The host has to log in first.'); if (cb.fail) cb.fail(); } }, 9000);
     p.on('call', answerCall);   // inni goście dzwonią do nas głosowo
     p.on('open', (id) => {
@@ -668,7 +680,7 @@ export function startJoin(code, cb) {
             if (data.type === 'invite') { if (inviteHandler) inviteHandler(data.level); return; }
             if (data.type === 'gameState') { joinStage('state'); joinHide(true); if (performance.now() - (meshT || 0) > 2000) { meshT = performance.now(); setTimeout(meshVoice, 0); }
                 const pl = data.payload.players || {};
-                for (const pId in pl) { if (pId === myPeerId) continue; playersState[pId] = pl[pId]; updateRemote(pId, pl[pId]); }
+                for (const pId in pl) { if (pId === myPeerId) continue; const cs = SL.cleanState(pl[pId], Date.now()); if (!cs) continue; playersState[pId] = cs; updateRemote(pId, cs); }   // także stan od hosta przechodzi walidację
                 if (hostGraceOver) checkHost();   // po czasie na dowód: nick ekipy bez dowodu = podszywacz
                 for (const pId in remoteAvatars) if (!pl[pId]) removeRemote(pId);
                 for (const pId in playersState) if (!pl[pId]) { delete playersState[pId]; removeAudio(pId); }
@@ -780,11 +792,11 @@ export function networkTick(handL, handR) {
         // UWAGA: playersState i sharedObjectsState nie mają prototypu (Object.create(null)), a serializator PeerJS (BinaryPack) czyta value.constructor i na takim obiekcie rzuca
         // "Cannot read properties of undefined (reading 'toString')": wysyłamy więc zwykłe kopie. Bez tego goście nie dostawali żadnego stanu i nikogo nie widzieli.
         const all = Object.assign({}, playersState), objs = Object.assign({}, sharedObjectsState);
-        let hidden = null; for (const id in all) { const s = all[id]; if (s && s.inv && isModMenuUser(verifiedNickOf(id))) (hidden || (hidden = [])).push(id); }
+        let hidden = null; for (const id in all) { const s = all[id]; if (s && s.inv && trustOf(id).modMenu) (hidden || (hidden = [])).push(id); }
         clientConnections.forEach(c => {
             if (!c.open) return;
             let pl = all;
-            if (hidden && !isModMenuUser(verifiedNickOf(c.peer))) { pl = {}; for (const id in all) if (!hidden.includes(id)) pl[id] = all[id]; }
+            if (hidden && !trustOf(c.peer).modMenu) { pl = {}; for (const id in all) if (!hidden.includes(id)) pl[id] = all[id]; }
             try { c.send({ type: 'gameState', payload: { players: pl, objects: objs } }); } catch (e) { console.error('gameState send failed', e); }
         });
     } else if (hostConnection && hostConnection.open) {

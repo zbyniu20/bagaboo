@@ -10,12 +10,13 @@ export const API_URL = 'https://bagaboo-api.bagaboo-api.workers.dev';
 const SERVER_KEY = { kty: 'EC', crv: 'P-256', x: 'AGYlRJ1xTyj3QBHSlF9-P3uVBTBEAWKO_l6xAR0wxCE', y: 'rQlXVK8g7NcIhxTMPWsMMr3o83efg_4H-VkT3rw-UlU' };
 import { FEATURES } from './config.js';
 import { localAccount, signProof, verifyLocal, signOut } from './staffkey.js';
+import { warn } from './warn.js';
 const SESSION_KEY = 'bagaboo_session';
 export const NICK_RE = /^[A-Za-z0-9_-]{3,16}$/;
 
 const listeners = [];
 export function onAuthChange(fn) { listeners.push(fn); }
-function notify() { const a = account(); listeners.forEach(f => { try { f(a); } catch (e) {} }); }
+function notify() { const a = account(); listeners.forEach(f => { try { f(a); } catch (e) { warn('auth-listener', e); } }); }
 
 function b64uToBytes(s) {
     s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';

@@ -7,6 +7,7 @@ import { renderer } from './engine.js';
 import { SETTINGS } from './settings.js';
 import { shape, canPulse } from './hapticlogic.js';
 
+import { warn } from './warn.js';
 const lastPulse = {};
 export const hapticStats = { pulses: 0, blocked: 0 };
 function actuators(hand) {
@@ -27,7 +28,7 @@ export function buzz(hand, intensity, ms) {
         try {
             if (act.pulse) act.pulse(v, ms);
             else if (act.playEffect) act.playEffect('dual-rumble', { duration: ms, strongMagnitude: v, weakMagnitude: v });
-        } catch (e) {}
+        } catch (e) { warn('haptics', e); }
     }
 }
 // Wzór zdarzenia: name z PATTERNS, scale 0..1,5 (zwykle z odległości), side 'left' | 'right' (opcjonalnie)
@@ -40,7 +41,7 @@ export function hapticPlay(name, scale, side) {
             for (const { act, key } of actuators(p.hand)) {
                 if (!canPulse(lastPulse, key, now)) { hapticStats.blocked++; continue; }
                 lastPulse[key] = now; hapticStats.pulses++;
-                try { if (act.pulse) act.pulse(p.i, p.ms); else if (act.playEffect) act.playEffect('dual-rumble', { duration: p.ms, strongMagnitude: p.i, weakMagnitude: p.i }); } catch (e) {}
+                try { if (act.pulse) act.pulse(p.i, p.ms); else if (act.playEffect) act.playEffect('dual-rumble', { duration: p.ms, strongMagnitude: p.i, weakMagnitude: p.i }); } catch (e) { warn('haptics', e); }
             }
         };
         if (p.at > 0) setTimeout(fire, p.at); else fire();

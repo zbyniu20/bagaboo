@@ -774,10 +774,14 @@ export function addRoleTag(head, look) {
 // Nogi wyliczane z głowy (core/bodylogic.js): dwukostkowe IK, krok z prędkości tułowia, stopy zawsze nad podłogą
 const _legY = new THREE.Vector3(0, 1, 0), _legV = new THREE.Vector3();
 function buildLegs(look, sc) {
-    const group = new THREE.Group(), mat = furMat(look), r = 0.058 * sc, mk = (geo) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; group.add(m); return m; };
+    // Nogi to DWIE siatki instancjonowane (4 walce: uda i golenie, 2 stopy), a nie 6 osobnych: -4 wywołania rysowania na każdego zdalnego gracza.
+    // Pozycje liczą pośrednie Object3D (`limb` i reszta bez zmian), a po kroku ich macierze trafiają do instancji.
+    const group = new THREE.Group(), mat = furMat(look), r = 0.058 * sc;
     const cyl = new THREE.CylinderGeometry(r, r * 0.86, 1, 14), foot = new RoundedBoxGeometry(0.1 * sc, 0.06 * sc, 0.19 * sc, 3, 0.02 * sc);
-    const legs = [0, 1].map(() => ({ thigh: mk(cyl), shin: mk(cyl), foot: mk(foot) }));
-    return { group, legs, gait: BL.newGait(), geos: [cyl, foot], mat, sc };
+    const cylI = new THREE.InstancedMesh(cyl, mat, 4), footI = new THREE.InstancedMesh(foot, mat, 2);
+    for (const im of [cylI, footI]) { im.castShadow = true; im.frustumCulled = false; group.add(im); }   // granice instancji liczone z geometrii bazowej w początku układu, więc bez przycinania widokiem
+    const legs = [0, 1].map(() => ({ thigh: new THREE.Object3D(), shin: new THREE.Object3D(), foot: new THREE.Object3D() }));
+    return { group, legs, inst: [cylI, footI], gait: BL.newGait(), geos: [cyl, foot], mat, sc };
 }
 function limb(m, p, q) {   // walec od punktu p do q
     _legV.set(q.x - p.x, q.y - p.y, q.z - p.z); const len = _legV.length() || 1e-4;
@@ -797,9 +801,12 @@ export function updateLegs(av, dt, floorY, hide) {
         limb(lg.thigh, hip, k); limb(lg.shin, k, k.foot);
         lg.thigh.scale.x = lg.thigh.scale.z = lg.shin.scale.x = lg.shin.scale.z = sc;
         lg.foot.position.set(k.foot.x - Math.sin(yaw) * 0.04 * sc, k.foot.y + 0.03 * sc, k.foot.z - Math.cos(yaw) * 0.04 * sc); lg.foot.rotation.set(0, yaw, 0); lg.foot.scale.setScalar(1);
+        for (const o of [lg.thigh, lg.shin, lg.foot]) o.updateMatrix();
+        L.inst[0].setMatrixAt(i * 2, lg.thigh.matrix); L.inst[0].setMatrixAt(i * 2 + 1, lg.shin.matrix); L.inst[1].setMatrixAt(i, lg.foot.matrix);
     }
+    L.inst[0].instanceMatrix.needsUpdate = true; L.inst[1].instanceMatrix.needsUpdate = true;
 }
-export function disposeLegs(av) { const L = av && av.legs; if (!L) return; for (const g of L.geos) g.dispose(); L.mat.dispose(); L.group.parent && L.group.parent.remove(L.group); av.legs = null; }
+export function disposeLegs(av) { const L = av && av.legs; if (!L) return; for (const im of L.inst) im.dispose(); for (const g of L.geos) g.dispose(); L.mat.dispose(); L.group.parent && L.group.parent.remove(L.group); av.legs = null; }
 export const ULTIMATE_SCALE = 4;   // ultimate admin: skala awatara 4 (zmniejszona o połowę z 8)
 export function createAvatar(look) {
     const group = new THREE.Group(), ult = look.skin === 'ultimate', sc = ult ? ULTIMATE_SCALE : (look.monster ? 1.25 : 1);

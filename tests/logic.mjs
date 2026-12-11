@@ -149,7 +149,7 @@ let callers = 0;
 for (const m of net.matchAll(/(?<!function )\bperformMod\(([^;]*?)\);/g)) {
     callers++;
     const args = m[1].split(',').map(s => s.trim());
-    check('network.js: performMod caller rank comes from a verified nick or the local account', /^(verifiedNickOf\(|me$)/.test(args[2] || ''), m[0].slice(0, 90));
+    check('network.js: performMod caller rank comes from a verified nick or the local account', /^(verifiedNickOf\(|trustOf\(|me$)/.test(args[2] || ''), m[0].slice(0, 90));
 }
 check('network.js: performMod has callers to inspect', callers >= 2, callers);
 check('network.js: the host keeps the verified nick in conn.vNick', /conn\.vNick\s*=/.test(net));
@@ -353,7 +353,7 @@ const PL = await import(url('core/petlogic.js'));
     check('perf: the VR governor shares the pure logic and the desktop one runs only outside VR', /from '\.\/perflogic\.js'/.test(rd('core/xrperf.js')) && /export \{ GOV, govern \}/.test(rd('core/xrperf.js')) && /else updateDesktopPerf\(rawDt\)/.test(rd('main.js')) && /resetDesktopPerf\(\)/.test(rd('main.js')) && /if \(document\.hidden\) return;/.test(rd('core/desktopperf.js')));
         const rootPkg = JSON.parse(rd('package.json')), testPkg = JSON.parse(rd('tests/package.json')), vite = rd('vite.config.js'), main = rd('main.js'), pages = rd('.github/workflows/pages.yml');
     check('bundle: three, cannon-es and peerjs have the same version in the root package.json, tests/package.json and the CDN loader in index.html', ['three', 'cannon-es', 'peerjs'].every(n => rootPkg.dependencies[n] === testPkg.devDependencies[n]) && html.includes("'" + rootPkg.dependencies.three + "';") && html.includes('cannon-es@' + rootPkg.dependencies['cannon-es']) && html.includes('peerjs@' + rootPkg.dependencies.peerjs));
-    check('bundle: the Vite build swaps the loader for vite-entry.js, defines the bundled flag, and main.js loads levels through import.meta.glob only when bundled (plain import() otherwise)', /bagabooHtml/.test(vite) && /__BAGABOO_BUNDLED__: true/.test(vite) && /order: 'pre'/.test(vite) && /typeof __BAGABOO_BUNDLED__ !== 'undefined' \? import\.meta\.glob\('\.\/levels\/\*\.js'\) : null/.test(main) && /\(GLOB && GLOB\[p\]\) \? GLOB\[p\]\(\) : import\(p\)/.test(main) && /loadModule\(cfg\.path\)/.test(main) && /window\.BAGABOO_DEBUG = \{ loadLevel: loadLevel, renderer: renderer, scene: scene(, hints: hintDebug)? \}/.test(main) && /window\.Peer = Peer/.test(rd('vite-entry.js')));
+    check('bundle: the Vite build swaps the loader for vite-entry.js, defines the bundled flag, and main.js loads levels through import.meta.glob only when bundled (plain import() otherwise)', /bagabooHtml/.test(vite) && /__BAGABOO_BUNDLED__: true/.test(vite) && /order: 'pre'/.test(vite) && /typeof __BAGABOO_BUNDLED__ !== 'undefined' \? import\.meta\.glob\('\.\/levels\/\*\.js'\) : null/.test(main) && /\(GLOB && GLOB\[p\]\) \? GLOB\[p\]\(\) : import\(p\)/.test(main) && /loadModule\(cfg\.path\)/.test(main) && /window\.BAGABOO_DEBUG = \{ loadLevel: loadLevel, renderer: renderer, scene: scene(, hints: hintDebug)?(, warns: warnSummary)?(, perf: [^}]*\}\))? \}/.test(main) && /window\.Peer = Peer/.test(rd('vite-entry.js')));
     check('bundle: the CI builds the bundle, and the Pages workflow deploys on pushes to main only (plus manual runs), runs the fast tests before publishing and never the smoke tests', /npm run build/.test(ci) && /push:\s*\n\s*branches: \[main\]/.test(pages) && /workflow_dispatch:/.test(pages) && !/pull_request/.test(pages.replace(/#.*$/gm, '')) && /cd tests && npm run fast/.test(pages) && pages.indexOf('npm run fast') < pages.indexOf('npm run build') && pages.indexOf('npm run build') < pages.indexOf('deploy-pages') && !/smoke/.test(pages.replace(/#.*$/gm, '')));
     check('types: tsconfig checks only existing pure modules (no THREE, DOM or network code), and `npm run types` is wired', tsc.files.length >= 10 && tsc.files.every(f => fs.existsSync(path.join(ROOT, 'tests', f)) && !/^\s*import .*['"]three|from '\.\/engine\.js'/m.test(rd(f.replace('../', '')))) && /"types": "tsc -p tsconfig\.json"/.test(rd('tests/package.json')));
     check('ci: the workflow runs the fast tests and the type check on pull requests and main, and never the browser smoke tests', /npm run fast/.test(ci) && /npm run types/.test(ci) && /pull_request/.test(ci) && !/smoke/.test(ci.replace(/#.*$/gm, '')));
@@ -2762,6 +2762,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('body: stojący gracz stoi w miejscu, biegnący robi kroki', (() => { const a = B.newGait(); for (let i = 0; i < 60; i++) B.gaitStep(a, 0, 0, 0.016); const b = B.newGait(); for (let i = 0; i < 60; i++) B.gaitStep(b, i * 0.08, 0, 0.016); return a.phase === 0 && a.sp < 0.01 && b.sp > 3 && b.phase !== 0; })());
         check('body: cleanHy odrzuca śmieci', B.cleanHy('x') === 0 && B.cleanHy(-1) === 0 && B.cleanHy(99) === 0 && B.cleanHy(1.6) === 1.6);
         const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+        check('body: nogi awatara to dwie siatki instancjonowane (nie 6 osobnych), z macierzami zapisywanymi po kroku IK', /new THREE\.InstancedMesh\(cyl, mat, 4\), footI = new THREE\.InstancedMesh\(foot, mat, 2\)/.test(fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8')) && /L\.inst\[0\]\.setMatrixAt/.test(fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8')));
         check('body: sieć wysyła hy i odbiorca czyści je cleanHy', /hy: Math\.round/.test(net) && /BL\.cleanHy\(st\.hy\)/.test(net));
     }
     // --- blokada ponownego wejścia do auta po wysiadce (core/vehiclelogic.js, core/vehicles.js) ---
@@ -2771,6 +2772,95 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('blokada auta: inne auto jest wolne od razu, brak blokady nic nie blokuje, a śmieci nie wpuszczają', !V.enterLocked(lk, 'pickup2', 101) && !V.enterLocked(null, 'pickup1', 101) && !V.enterLocked(lk, 'pickup1', NaN) && V.lockLeft(lk, 'pickup1', 101) === 4 && V.lockLeft(lk, 'pickup1', 106) === 0);
         const src = (await import('fs')).readFileSync(path.join(ROOT, 'core/vehicles.js'), 'utf8');
         check('blokada auta: wysiadka kierowcy, pasażera i jazdy po szynach ustawia blokadę, a dotyk drzwi i miejsca ją respektuje', (src.match(/G\.lock = VL\.newLock\(/g) || []).length === 3 && /VL\.enterLocked\(G\.lock, car\.id, now\)/.test(src));
+    }
+    // --- walidacja stanu gracza u hosta (core/statelogic.js) ---
+    {
+        const SL = await import(url('core/statelogic.js'));
+        const good = () => ({ profile: { name: 'Ann', hat: 'crown', color: '#ff0000' }, lvl: 'lobby', head: { p: [0, 1.6, 0], q: [0, 0, 0, 1] }, h1: { p: [0.3, 1, 0], q: [0, 0, 0, 1], g: 0.5 }, h2: { p: [-0.3, 1, 0], q: [0, 0, 0, 1], g: 0 }, sz: 1, hy: 1.5, sb: 0, sl: 0, sp: 0, vl: 0.2, vp: 0.5, s: { h: 3, j: 2, e: 10 } });
+        const ok = SL.cleanState(good(), 1e12);
+        check('stan gracza: poprawny stan przechodzi, pola są zachowane', !!ok && ok.profile.name === 'Ann' && ok.head.p[1] === 1.6 && ok.h1.g === 0.5 && ok.lvl === 'lobby' && ok.s.j === 2);
+        const bad = (f) => { const g = good(); f(g); return SL.cleanState(g, 1e12); };
+        check('stan gracza: NaN, Infinity i 1e9 w pozycji odrzucają stan', bad((g) => { g.head.p[0] = NaN; }) === null && bad((g) => { g.h1.p[1] = Infinity; }) === null && bad((g) => { g.h2.p[2] = 1e9; }) === null);
+        check('stan gracza: zła długość krotki, brak dłoni i zły kwaternion odrzucają stan', bad((g) => { g.head.p = [0, 1]; }) === null && bad((g) => { delete g.h1; }) === null && bad((g) => { g.head.q = [0, 0, 0, 0]; }) === null && bad((g) => { g.head.q = [5, 5, 5, 5]; }) === null);
+        check('stan gracza: dłoń daleko od głowy (rozciągnięte ramię) odrzuca stan', bad((g) => { g.h1.p = [500, 1, 0]; }) === null);
+        check('stan gracza: rozmiar, hy, głośność i ban z przyszłości są przycinane', (() => { const c = bad((g) => { g.sz = 1e9; g.hy = 1e9; g.vl = 9; g.sb = 9e15; }); return c && c.sz === 8 && c.hy === 20 && c.vl === 1 && c.sb <= 1e12 + 7 * 864e5 + 1; })());
+        check('stan gracza: obce pola i prototypy są wycięte, a profil jest płaski', (() => { const c = bad((g) => { g.evil = { x: 1 }; g.__proto__ = { y: 1 }; g.profile.nested = { a: 1 }; g.profile.longs = 'x'.repeat(500); g.profile.arr = ['a', 5, 'b']; }); return c && c.evil === undefined && c.profile.nested === undefined && c.profile.longs.length === 64 && c.profile.arr.length === 2; })());
+        check('stan gracza: śmieci zamiast stanu nie przechodzą', SL.cleanState(null) === null && SL.cleanState('x') === null && SL.cleanState([]) === null && SL.cleanState({}) === null);
+        check('stan gracza: zły typ flag i emotki jest normalizowany', (() => { const c = bad((g) => { g.inv = 'tak'; g.em = { id: 5, t: 1 }; g.pc = 7; }); return c && c.inv === 1 && c.em === undefined && c.pc === 2; })());
+        const b = SL.newBucket(0); let pass = 0; for (let i = 0; i < 5000; i++) if (SL.take(b, 0)) pass++;
+        check('limit wiadomości: zalew w jednej chwili przechodzi tylko w granicach salwy, nadmiar jest liczony jako odrzucony', pass === SL.RATE.burst && b.dropped === 5000 - SL.RATE.burst);
+        // 120 Hz stanu + 120 Hz objectMove (trzymana piłka) przez 60 s w jednym wiadrze: nigdy nic nie odrzucone
+        const hz = SL.newBucket(0); let lost = 0; for (let t = 0; t < 60000; t += 1000 / 120) { if (!SL.take(hz, t)) lost++; if (!SL.take(hz, t)) lost++; }
+        check('limit wiadomości: 120 Hz stanu i 120 Hz objectMove przez 60 s nigdy nie jest odrzucane', lost === 0 && hz.dropped === 0);
+        // przestój hosta 10 s, potem cała kolejka naraz (1200 wiadomości stanu): nadmiar odpada, ale potem normalny ruch przechodzi i NIC nie powoduje odłączenia
+        const st = SL.newBucket(0); for (let t = 0; t < 5000; t += 1000 / 120) SL.take(st, t); let burstOk = 0; for (let i = 0; i < 1200; i++) if (SL.take(st, 15000)) burstOk++;
+        let after = 0; for (let t = 15000 + 8; t < 16000; t += 1000 / 120) if (SL.take(st, t)) after++;
+        check('limit wiadomości: po przestoju hosta nadmiar stanu odpada, a potem ruch wraca do normy bez odłączania', burstOk === SL.RATE.burst && after >= 119 && typeof SL.shouldKick === 'undefined');
+        check('limit wiadomości: obejmuje tylko playerUpdate i objectMove, zdarzenia (lvl, auth, modreq, route, report, mute, hostAuth) nigdy', SL.isThrottled('playerUpdate') && SL.isThrottled('objectMove') && ['lvl', 'auth', 'modreq', 'route', 'report', 'mute', 'hostAuth'].every((t) => !SL.isThrottled(t)));
+        const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+        check('trustOf: nick pochodzi WYŁĄCZNIE z verifiedNickOf (dowód z konta), a ranga, ekipa i menu moderatora liczą się w jednym miejscu, bez rozproszonych isModMenuUser(verifiedNickOf(...))', /export function trustOf\(id\) \{\s*const nick = verifiedNickOf\(id\);/.test(net) && !/isModMenuUser\(verifiedNickOf/.test(net) && !/isModMenuUser\(conn\.vNick/.test(net) && (net.match(/trustOf\(/g) || []).length >= 8);
+        {   // każde pole stanu wysyłanego przez klienta musi być obsłużone przez cleanState (inaczej host je po cichu wytnie u wszystkich)
+            const at = net.indexOf('const myState = {'), body = net.slice(at + 'const myState = '.length); let depth = 0, i = 0, inStr = '', keys = [];
+            for (; i < body.length; i++) {
+                const c = body[i];
+                if (inStr) { if (c === '\\') i++; else if (c === inStr) inStr = ''; continue; }
+                if (c === '/' && body[i + 1] === '/') { while (i < body.length && body[i] !== '\n') i++; continue; }
+                if (c === "'" || c === '"' || c === '`') { inStr = c; continue; }
+                if ('({['.includes(c)) depth++;
+                else if (')}]'.includes(c)) { depth--; if (depth === 0) break; }
+                else if (depth === 1 && /[A-Za-z_]/.test(c) && /[^\w$.]/.test(body[i - 1] || ' ')) { const m = /^(\w+)\s*:/.exec(body.slice(i)); if (m) { keys.push(m[1]); i += m[0].length - 1; } }
+            }
+            const slSrc = fs.readFileSync(path.join(ROOT, 'core/statelogic.js'), 'utf8'), missing = keys.filter((k) => !new RegExp('\\bpl\\.' + k + '\\b|out\\.' + k + '\\b|\\b' + k + ':').test(slSrc));
+            check('stan gracza: każde pole literału myState w network.js jest obsłużone w statelogic.js (' + keys.length + ' pól)', keys.length >= 15 && missing.length === 0, missing.join(','));
+        }
+        check('stan gracza: host i gość przyjmują stan WYŁĄCZNIE przez cleanState, a zalew wiadomości odcina bramka', /SL\.cleanState\(data\.payload/.test(net) && /SL\.cleanState\(pl\[pId\]/.test(net) && /SL\.isThrottled\(data\.type\) && !SL\.take\(conn\.bucket/.test(net) && !/shouldKick/.test(net));
+    }
+    // --- wspólne logowanie połkniętych błędów (core/warn.js) ---
+    {
+        const W = await import(url('core/warn.js')), quiet = console.warn; console.warn = () => {};
+        for (let i = 0; i < 12; i++) W.warn('ctx-a', new Error('boom ' + i));
+        W.warn('ctx-b', 'napis'); for (let i = 0; i < 200; i++) W.warn('flood-' + i, 'x');
+        console.warn = quiet;
+        const sm = W.warnSummary();
+        check('warn: liczy po kontekście, zapamiętuje ostatni błąd i nie rośnie bez końca', sm.counts['ctx-a'] === 12 && sm.last && typeof sm.last.msg === 'string' && Object.keys(sm.counts).length <= 60 && sm.total === 213);
+        const ar = (await import('fs')).readFileSync(path.join(ROOT, 'core/ambience.js'), 'utf8'), nw = (await import('fs')).readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+        check('warn: dźwięk reżysera grozy i analizatory głosu logują błędy zamiast je połykać', (ar.match(/warn\('ambience'/g) || []).length >= 5 && /warn\('audio'/.test(nw));
+    }
+    // --- konfiguracja połączeń: własny serwer sygnalizacyjny i TURN (core/netconfig.js) ---
+    {
+        const NC = await import(url('core/netconfig.js'));
+        check('netconfig: bez konfiguracji opcje są puste, czyli zachowanie jak dotąd (publiczny PeerJS Cloud)', Object.keys(NC.peerOptions(NC.NET_CONFIG, null)).length === 0 && NC.NET_CONFIG.signal === null && NC.NET_CONFIG.ice.length === 0);
+        const o = NC.peerOptions({ signal: { host: 'peer.example.com', port: 9000, path: '/bgb', secure: true, key: 'k1' }, ice: [{ urls: 'turn:turn.example.com:3478', username: 'u', credential: 'p' }] }, null);
+        check('netconfig: własny serwer i TURN trafiają do opcji, a STUN zostaje', o.host === 'peer.example.com' && o.port === 9000 && o.path === '/bgb' && o.secure === true && o.key === 'k1' && o.config.iceServers.length === NC.DEFAULT_ICE.length + 1 && NC.hasRelay(o) && !NC.hasRelay({}));
+        check('netconfig: śmieci są odrzucane (zły host, schemat javascript:, turn bez hasła, port poza zakresem)', Object.keys(NC.peerOptions({ signal: { host: 'a b', port: 1 }, ice: [{ urls: 'javascript:alert(1)' }, { urls: 'turn:x.example.com:3478' }, { urls: 5 }, null] }, null)).length === 0 && NC.cleanSignal({ host: 'ok.example.com', port: 99999 }).port === 443 && NC.cleanSignal({ host: 'ok.example.com', path: '../x' }).path === '/');
+        check('netconfig: lokalna konfiguracja (localStorage) wygrywa z kodem, a uszkodzony zapis jest ignorowany', NC.peerOptions({ signal: { host: 'a.example.com' } }, { signal: { host: 'b.example.com' } }).host === 'b.example.com' && NC.readLocal({ getItem: () => '{zepsute' }) === null && NC.readLocal({ getItem: () => '{"ice":[]}' }).ice.length === 0);
+        const nw = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8'), pr = fs.readFileSync(path.join(ROOT, 'core/presence.js'), 'utf8');
+        check('netconfig: host, gość i centrala obecności tworzą Peer z tymi samymi opcjami (bez gołego new Peer())', /new Peer\(GAME_PREFIX \+ code, netOpts\(\)\)/.test(nw) && /new Peer\(undefined, netOpts\(\)\)/.test(nw) && /new Peer\(HUB_ID, netOpts\(\)\)/.test(pr) && /new Peer\(undefined, netOpts\(\)\)/.test(pr));
+    }
+    // --- sonda wydajności (core/perfprobe.js) ---
+    {
+        const PPr = await import(url('core/perfprobe.js')), pr = PPr.newProbe();
+        for (let i = 0; i < 100; i++) PPr.sample(pr, 'a', 13.9, 120, 50000);
+        PPr.sample(pr, 'a', 40, 200, 90000); PPr.sample(pr, 'a', NaN, 1, 1); PPr.sample(pr, 'a', -3, 1, 1); PPr.sample(pr, 'a', 99999, 1, 1); PPr.sample(pr, null, 10, 1, 1);
+        const sm = PPr.summarize(pr).a;
+        check('sonda: liczy FPS, zacięcia i maksima, a NaN, ujemne, absurdalne i bez poziomu pomija', sm.frames === 101 && sm.stutters === 1 && sm.maxMs === 40 && sm.calls === 200 && sm.tris === 90000 && sm.fps > 60 && sm.fps < 75);
+        check('sonda: ocena względem progów (FPS i zacięcia; wywołania tylko informacyjnie, bo licznik wlicza cienie) i brak próbek to porażka', !PPr.verdict(sm, 72).ok && PPr.verdict(sm, 72).issues.length >= 1 && !PPr.verdict(PPr.summarizeLevel({ ms: [], calls: 0, tris: 0 })).ok && PPr.verdict({ frames: 9, fps: 90, stutters: 0, calls: 100 }, 72).ok && PPr.verdict({ frames: 9, fps: 90, stutters: 0, calls: 900 }, 72).ok && !PPr.verdict({ frames: 9, fps: 50, stutters: 0, calls: 10 }, 72).ok);
+        const p2 = PPr.newProbe({ maxSamples: 50 }); for (let i = 0; i < 500; i++) PPr.sample(p2, 'b', 10 + (i % 3), 1, 1);
+        check('sonda: pamięć jest ograniczona (najstarsze próbki wypadają)', p2.levels.b.ms.length === 50);
+        const T = PPr.TOUR, per = T.seconds + T.settle;
+        check('sonda: trasa przechodzi po kolei przez wszystkie poziomy (ustalanie, zbieranie, koniec)', PPr.tourAt(0).level === T.levels[0] && PPr.tourAt(0).phase === 'settle' && PPr.tourAt(T.settle + 0.1).phase === 'collect' && PPr.tourAt(per + 0.1).level === T.levels[1] && PPr.tourAt(PPr.tourLength() + 1).phase === 'done' && PPr.tourLength() === per * T.levels.length && T.levels.length === 5);
+        const regd = await import(url('core/registry.js'));
+        check('sonda: poziomy trasy istnieją w rejestrze', T.levels.every((id) => regd.LEVEL_DEFS.some((d) => d.id === id)));
+        check('sonda: parametr adresu i serializacja', PPr.modeFromQuery('?perf=tour') === 'tour' && PPr.modeFromQuery('?x=1&perf=1') === 'on' && PPr.modeFromQuery('') === 'off' && PPr.modeFromQuery('?perf=zzz') === 'off' && JSON.parse(PPr.serialize(pr, { at: 5, ua: 'x', xr: true, quality: 'medium' })).levels.a.frames === 101);
+        const mn = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+        check('sonda: main.js woła perfTick po renderze i wystawia BAGABOO_DEBUG.perf', /renderer\.render\(scene, camera\);\s*perfTick\(rawDt\);/.test(mn) && /perf: \(\) =>/.test(mn));
+    }
+    // --- ekran ładowania całej gry (index.html #boot, ładowarka, vite-entry.js, main.js) ---
+    {
+        const ih = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), ve = fs.readFileSync(path.join(ROOT, 'vite-entry.js'), 'utf8'), mn = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+        check('ładowanie: nakładka z paskiem nie blokuje kliknięć, ma pasek i licznik, a ładowarka pobiera pliki z FILES równolegle', /#boot \{[^}]*pointer-events: none/.test(ih) && /id="bootBar"/.test(ih) && /id="bootText"/.test(ih) && /function prefetch\(done\)/.test(ih) && /FILES\.length \+ 1/.test(ih));
+        check('ładowanie: nakładka znika po lobby i po błędzie (hideBoot), a paczka Vite pokazuje pasek bez końca', /hideBoot\(\);\s*lobbyButtons\(true\)/.test(mn) && /\.catch\(\(e\) => \{ hideBoot\(\)/.test(mn) && /classList\.add\('indef'\)/.test(ve) && /#boot\.indef/.test(ih));
+        check('ładowanie: błąd startu usuwa nakładkę, żeby komunikat był widoczny', /if \(b\) b\.remove\(\)/.test(ih) && /if \(boot\) boot\.remove\(\)/.test(ve));
     }
 }
 done('logic');

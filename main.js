@@ -2,6 +2,27 @@
 // START GRY: menu, ładowanie poziomów (z ekranem ładowania), drużyna za hostem, pauza, winieta,
 // tryb testowy na komputerze, okienko błędów, zapis przy wyjściu, pętla gry
 // ==========================================
+import { warnSummary } from './core/warn.js';
+import * as PP from './core/perfprobe.js';
+// Sonda wydajności (core/perfprobe.js): ?perf=1 zbiera w tle, ?perf=tour sama przechodzi przez poziomy i zapisuje wynik (localStorage `bagaboo_perf`, konsola, toast)
+const PERF = { mode: PP.modeFromQuery(location.search), probe: PP.newProbe(), t: 0, idx: -1, done: false };
+function perfTick(rawDt) {
+    if (PERF.mode === 'off' || PERF.done) return;
+    const info = renderer.info.render;
+    if (PERF.mode === 'on') { PP.sample(PERF.probe, L.levelId, rawDt * 1000, info.calls, info.triangles); return; }
+    if (document.getElementById('boot')) return;   // trasa startuje dopiero po ekranie ładowania (inaczej drugie loadLevel ścigałoby się z ładowaniem lobby)
+    PERF.t += rawDt;   // trasa: czas liczymy od pierwszej klatki, poziom zmienia się według planu
+    const at = PP.tourAt(PERF.t);
+    if (at.phase === 'done') {
+        PERF.done = true;
+        const txt = PP.report(PERF.probe, 72);
+        try { localStorage.setItem(PP.STORE_KEY, PP.serialize(PERF.probe, { at: Date.now(), ua: navigator.userAgent, xr: renderer.xr.isPresenting, quality: SETTINGS.quality })); } catch (e) { /* storage niedostępny */ }
+        console.log('[bagaboo perf]\n' + txt); toast('Perf tour done. Results: localStorage bagaboo_perf', '#9aff60');
+        return;
+    }
+    if (at.index !== PERF.idx) { PERF.idx = at.index; if (L.levelId !== at.level) loadLevel(at.level).catch((e) => console.error('perf tour', e)); return; }
+    if (at.phase === 'collect' && L.levelId === at.level) PP.sample(PERF.probe, at.level, rawDt * 1000, info.calls, info.triangles);
+}
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { updateDebug } from './core/debug.js';
 import { THREE, scene, camera, renderer, L, clearLevel, applyLighting, lighting } from './core/engine.js';
@@ -479,6 +500,7 @@ renderer.setAnimationLoop(() => {
     redrawTerminals();
     updateToast(dt); updateHints(dt); updateInvite(dt);
     renderer.render(scene, camera);
+    perfTick(rawDt);
 });
 
 // --- Start ---
@@ -491,13 +513,16 @@ renderer.xr.addEventListener('sessionstart', () => startXrPerf(renderer.xr.getSe
 renderer.xr.addEventListener('sessionend', stopXrPerf);
 fillMenu();
 $('status').innerText = 'Loading the lobby...';
+// Ekran ładowania (index.html #boot) znika po wejściu do lobby albo po błędzie
+function hideBoot() { const b = document.getElementById('boot'); if (!b) return; b.classList.add('gone'); setTimeout(() => b.remove(), 600); }
 lobbyButtons(false);
 loadLevel('lobby').then(() => {
+    hideBoot();
     lobbyButtons(true); syncAccountUi(); drawScoreboard();
     const ban = NETM.myBanUntil();
     $('status').innerText = ban ? 'You are banned until ' + new Date(ban).toLocaleString() + '. If the owner unbanned you, press Join Room.' : 'Ready. Put on your headset and press Enter VR after starting.';
     if (ban) { lobbyButtons(false); $('btnJoin').disabled = false; }   // zbanowany może tylko dołączyć do pokoju (host może go odbanować)
 })
-    .catch((e) => { console.error(e); $('status').innerText = 'Could not load the level: ' + e.message; });
+    .catch((e) => { hideBoot(); console.error(e); $('status').innerText = 'Could not load the level: ' + e.message; });
 // Uchwyt dla testów w przeglądarce (tests/smoke-dist.mjs sprawdza nim zbudowaną paczkę): ładowanie poziomu i licznik rysowania
-window.BAGABOO_DEBUG = { loadLevel: loadLevel, renderer: renderer, scene: scene, hints: hintDebug };
+window.BAGABOO_DEBUG = { loadLevel: loadLevel, renderer: renderer, scene: scene, hints: hintDebug, warns: warnSummary, perf: () => ({ mode: PERF.mode, done: PERF.done, summary: PP.summarize(PERF.probe), report: PP.report(PERF.probe, 72) }) };
