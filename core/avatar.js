@@ -72,7 +72,7 @@ const SKINS = {
     cheater: { fur: 0x39ff14, face: 0xff00aa, glowEyes: true }   // przyłapany haker: jaskrawozielony z różową twarzą, na zawsze
 };
 Object.assign(SKINS, EXTRA_SKINS);   // nowe skórki (sezonowe i za wyzwania)
-export function furColor(look) { const k = SKINS[look.skin]; return new THREE.Color(k ? k.fur : (look.color || '#3d2314')); }
+export function furColor(look) { if (look.monster) return new THREE.Color(0x3a1815); const k = SKINS[look.skin]; return new THREE.Color(k ? k.fur : (look.color || '#3d2314')); }
 
 // Skóra z podpowierzchniowym rozpraszaniem (tani trik): czerwonawa poświata na krawędziach, tam gdzie światło przechodzi przez cienką skórę
 function sssify(mat, k) {
@@ -192,7 +192,7 @@ export function createRealHand(isLeft, look) {
             if (k > 0) { j.position.z = -f.len[k - 1]; parent.add(j); joints.push(j); }
             add(fingerSeg(r, f.len[k]), skin, j);
             if (k === 2 && nailMat) { const n = add(NAIL_GEO, nailMat, j); n.position.set(0, r * 0.62, -f.len[2] * 0.6); n.scale.set(r * 0.8, r * 0.25, f.len[2] * 0.33); }
-            if (k === 2 && SCARY) claw(j, r, f.len[2], 0.044);
+            if (k === 2 && (SCARY || look.monster)) claw(j, r, f.len[2], 0.044);
             parent = j; r *= 0.88;
         }
         fingers.push(joints);
@@ -205,7 +205,7 @@ export function createRealHand(isLeft, look) {
         if (k > 0) { j.position.z = -tl[k - 1]; tp.add(j); thumb.push(j); }
         add(fingerSeg(tr, tl[k]), skin, j);
         if (k === 2 && nailMat) { const n = add(NAIL_GEO, nailMat, j); n.position.set(0, tr * 0.62, -tl[2] * 0.6); n.scale.set(tr * 0.8, tr * 0.25, tl[2] * 0.33); }
-        if (k === 2 && SCARY) claw(j, tr, tl[2], 0.032);
+        if (k === 2 && (SCARY || look.monster)) claw(j, tr, tl[2], 0.032);
         tp = j; tr *= 0.88;
     }
     outer.userData.rig = { fingers: fingers, thumb: thumb, grip: 0.22, target: 0.22 };
@@ -507,7 +507,7 @@ function addScaryFace(head, mouth, k) {
     for (const x of [-0.03, 0.004, 0.034]) { const d = meshAt(new THREE.CylinderGeometry(0.0022, 0.0009, 0.014 + Math.abs(x) * 0.3, 5), red, x, -0.1, zAt() - 0.003); head.add(d); }   // krew spływająca z pyska
 }
 export function createHead(look, withName) {
-    const head = new THREE.Group(), fur = furMat(look), face = faceMat(look), k = SKINS[look.skin] || {};
+    const head = new THREE.Group(), fur = furMat(look), face = faceMat(look), k = look.monster ? Object.assign({}, SKINS[look.skin] || {}, { glowEyes: true }) : (SKINS[look.skin] || {}), scary = SCARY || !!look.monster;   // monster: wygląd gracza-potwora w Become the Monster
     const maskId = (k.catMask && (!look.mask || look.mask === 'none')) ? 'furascat' : look.mask;   // skórki z catMask (Furas, Furasek) mają własną maskę kota (inna założona maska ma pierwszeństwo)
     const masked = maskId && maskId !== 'none';
     // Czaszka jak w Gorilla Tag: KWADRATOWA głowa (zaokrąglony sześcian) w futrze, bez uszu, grzebienia i nosa; jedna siatka futra
@@ -527,7 +527,7 @@ export function createHead(look, withName) {
         // Usta: ciemny owal, który otwiera się w rytm głosu (rozmowa przez mikrofon)
         const mouth = meshAt(new THREE.SphereGeometry(0.035, 14, 8), new THREE.MeshBasicMaterial({ color: 0x1a0606 }), 0, -0.085, FACE_Z - 0.003);
         mouth.scale.set(1, 0.12, 0.35); head.add(mouth); head.userData.face.mouth = mouth;
-        if (SCARY) addScaryFace(head, mouth, k);
+        if (scary) addScaryFace(head, mouth, k);
         const eyeMat = k.glowEyes ? new THREE.MeshBasicMaterial({ color: 0xff1a0a }) : SCARY ? new THREE.MeshStandardMaterial({ map: tex.eyeBloodshot, roughness: 0.15, emissive: 0xff2410, emissiveMap: tex.eyeBloodshot, emissiveIntensity: 1.6 }) : new THREE.MeshPhysicalMaterial({ map: eyeTexture(), color: 0xffffff, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2, reflectivity: 0.9 });
         const spark = new THREE.MeshBasicMaterial({ color: 0xfff4e8 });
         for (const s of [-1, 1]) {
@@ -537,7 +537,7 @@ export function createHead(look, withName) {
             else if (!k.glowEyes) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 6), spark); c.position.set(-0.0055, 0.0062, -0.0135); e.add(c); }   // odblask: oko wygląda na żywe
         }
     }
-    if (SCARY && FLAT && !masked && (!look.hat || look.hat === 'none')) {   // rząd kościanych kolców na czubku głowy (tylko bez czapki)
+    if (scary && FLAT && !masked && (!look.hat || look.hat === 'none')) {   // rząd kościanych kolców na czubku głowy (tylko bez czapki)
         const sp = []; for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.05, h = i === 2 ? 0.075 : (i % 2 ? 0.05 : 0.06); const g = new THREE.ConeGeometry(0.014, h, 5, 1); g.translate(x, 0.135 + h / 2, 0); sp.push(g); }
         head.add(ellMesh(sp.map(g => g.toNonIndexed()).map(g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); } return g; }), BONE()));
     }
@@ -641,7 +641,7 @@ export function createGorillaTorso(look) {
         for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; tg.add(meshAt(new THREE.SphereGeometry(0.025, 8, 6), white, Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.03)); }
         g.add(tg); g.userData.tail = tg;
     }
-    if (SCARY) {   // ślady pazurów na piersi
+    if (SCARY || look.monster) {   // ślady pazurów na piersi
         const red = new THREE.MeshStandardMaterial({ color: 0x701010, roughness: 0.6 });
         for (let i = 0; i < 3; i++) { const m = meshAt(new THREE.BoxGeometry(0.1, 0.006, 0.004), red, -0.05 + i * 0.014, 0.02 - i * 0.026, CHEST_Z - 0.003); m.rotation.z = 0.7; g.add(m); }
     }
@@ -745,7 +745,7 @@ export function buildHammer(tool) {
     g.userData.headOffset = new THREE.Vector3(0, 0, -0.44);
     return g;
 }
-export function lookKey(look) { return [look.name, look.hideTag ? 1 : 0, look.color, look.skin, look.badge, look.tool, look.hat, look.glasses, look.mask, look.sleeve, look.gloves, Array.isArray(look.roleTags) ? look.roleTags.join(',') : ''].join('|'); }
+export function lookKey(look) { return [look.name, look.hideTag ? 1 : 0, look.color, look.skin, look.badge, look.tool, look.hat, look.glasses, look.mask, look.sleeve, look.gloves, look.monster ? 'M' : '', Array.isArray(look.roleTags) ? look.roleTags.join(',') : ''].join('|'); }
 // Stały napis nad głową (ULTIMATE ADMIN, OWNER)
 export function roleLabel(text, color, glow) {
     const c = makeCanvas(512, 96), x = c.getContext('2d');
@@ -802,7 +802,7 @@ export function updateLegs(av, dt, floorY, hide) {
 export function disposeLegs(av) { const L = av && av.legs; if (!L) return; for (const g of L.geos) g.dispose(); L.mat.dispose(); L.group.parent && L.group.parent.remove(L.group); av.legs = null; }
 export const ULTIMATE_SCALE = 4;   // ultimate admin: skala awatara 4 (zmniejszona o połowę z 8)
 export function createAvatar(look) {
-    const group = new THREE.Group(), ult = look.skin === 'ultimate', sc = ult ? ULTIMATE_SCALE : 1;
+    const group = new THREE.Group(), ult = look.skin === 'ultimate', sc = ult ? ULTIMATE_SCALE : (look.monster ? 1.25 : 1);
     const torso = createGorillaTorso(look); torso.scale.setScalar(sc); group.add(torso);
     const head = createHead(look, true); head.scale.setScalar(sc); group.add(head);
     const handL = createRealHand(true, look), handR = createRealHand(false, look);

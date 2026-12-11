@@ -2706,6 +2706,12 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     const fs2 = await import('fs'), xsrc = fs2.readFileSync(path.join(ROOT, 'core/xmas.js'), 'utf8'), msrc = fs2.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
     check('święta: dekoracje to dwie scalone siatki (korpus i żarówki) bez świateł i bez kolizji, a żarówki nie migają', /mergeGeometries\(/.test(xsrc) && /'xmasBody'/.test(xsrc) && /'xmasGlow'/.test(xsrc) && !/new THREE\.\w*Light\(/.test(xsrc) && !/L\.obstacles\.push/.test(xsrc) && !/Math\.sin\(.*t\)/.test(xsrc));
     check('święta: main.js dekoruje każdy poziom po zbudowaniu i przekierowuje wejście do poziomu sezonowego poza sezonem do sali Levels', /addLevelXmas\(L\.levelId, cfgKind\(id\)\)/.test(msrc) && /levelAvailable\(id, ECO\.dailyDate\(\), location\.search\)/.test(msrc) && /id = 'levels'/.test(msrc));
+    // --- Become the Monster: jumpscare złapania i wygląd potwora-gracza ---
+    {
+        const ms = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8'), av = fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8');
+        check('catch scare: złapanie (bot i gracz-potwór idą przez S.dm) uruchamia pysk potwora, także w trybie spokojnym', /createJumpscare\(\{[^}]*calmOk: true/.test(ms) && /S\.catchScare\.trigger\(\{ big:/.test(ms) && /S\.catchScare\.update\(dt\)/.test(ms) && /S\.catchScare\.dispose\(\)/.test(ms));
+        check('monster look: gracz-potwór to pełny awatar (look.monster), sprzątany przy wyjściu', /setMonsterLook\(id, !!mon/.test(ms) && /setMonsterLook\(id, false\)/.test(ms) && /look\.monster \? 'M'/.test(av));
+    }
     // --- ciało gracza: wzrost, tułów nad podłogą, nogi (core/bodylogic.js) ---
     {
         const B = await import(url('core/bodylogic.js'));

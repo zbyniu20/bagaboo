@@ -23,7 +23,6 @@ import * as N from '../core/network.js';
 import * as SFX from '../core/audio.js';
 import { buzz } from '../core/haptics.js';
 import { buildDoor, cameraPanel, panelBg, drawInstructions, createJumpscare , introSeen } from '../core/levelkit.js';
-import { buildMonsterSkin } from '../core/monsterskins.js';
 import { createHead } from '../core/avatar.js';
 import { ARRIVAL_FROM_MONSTER } from './games.js';
 import { MAPS, generateMap, pickMap, cleanMapPick, lobbyMap, cleanVotes, cleanOptions, pickOptions, LOBBY } from '../core/monstermaps.js';
@@ -89,6 +88,7 @@ export function build() {
     S.hud = cameraPanel(1024, 200, 0.42, 0.082, 0.2, -0.75, 990);
     // Jumpscare'y w losowych chwilach: twarz pod nosem albo postać, która wyskakuje zza rogu i rzuca się na gracza
     S.scare = createJumpscare({ seed: 9911 });
+    S.catchScare = createJumpscare({ seed: 5151, calmOk: true, soft: true, scale: 2.1 });   // pysk potwora przy złapaniu (bot i gracz-potwór), obok animacji urwania
     S.nextScare = SCARE_MIN + Math.random() * (SCARE_MAX - SCARE_MIN);
     const ap = buildMannequin(T.mkRng(31337)); ap.group.visible = false; L.root.add(ap.group);
     ap.group.traverse(o => { if (o.isMesh && o.material && o.material.map) o.material = new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.9 }); });
@@ -432,7 +432,7 @@ function localDismember(code) {
     if (code === S.localDm) return;
     const prev = S.localDm || 0; S.localDm = code;
     if (!code) { S.tearT = 0; S.flashA = 0; clearLocalTear(); if (hands.L) hands.L.visible = true; if (hands.R) hands.R.visible = true; return; }
-    if (code & ~prev) { S.tearT = TEAR_TIME; S.tearNew = code & ~prev; startLocalTear(S.tearNew); toast(prev ? 'It grabs you again...' : 'The monster grabs you...', '#ff3a2a'); }   // także druga ręka po pierwszej dostaje animację
+    if (code & ~prev) { S.tearT = TEAR_TIME; S.tearNew = code & ~prev; startLocalTear(S.tearNew); if (S.catchScare) S.catchScare.trigger({ big: lostHead(S.tearNew) || (code & 3) === 3 }); toast(prev ? 'It grabs you again...' : 'The monster grabs you...', '#ff3a2a'); }   // także druga ręka po pierwszej dostaje animację
 }
 // Animacja widziana oczami ofiary (3D, bez napisów): z miejsca ręki (albo szyi) potwór wyciąga kopię części, która rozciąga się na żylastym pasie,
 // cieniejącym i tryskającym krwią; po TEAR_TIME pas pęka, a część odlatuje łukiem i leży na ziemi. Prawdziwa ręka (śledzona) znika dopiero po zerwaniu.
@@ -720,24 +720,13 @@ function drawHud() {
     x.fillStyle = '#ffd8d0'; x.fillText(S.phase === 'play' && S.mon !== 'bot' ? 'Caught ' + S.caught.size : (N.NET.mode === 'solo' ? 'Solo vs the mannequin' : 'Players here: ' + total), 330, 110);
     S.hud.update();
 }
-// Skórka potwora: gracz-potwór (u innych) wygląda jak wybrany potwór z jego zakładki BagaBoo Games
+// Wygląd potwora: gracz-potwór (u innych) ma pełny awatar w wyglądzie potwora (ciemna skóra, świecące oczy, pazury, większy), więc ma tę samą ruchomość ciała co zwykły gracz: głowa, ręce, tułów i nogi idą za śledzeniem
 function updateSkins(mon, mpos, t) {
-    for (const key in S.skins) S.skins[key].group.visible = false;
-    for (const id in N.playersState) N.setAvatarHidden(id, false);
-    if (!mon || mon === 'me' || mon === 'bot' || !mpos) return;
-    const st = N.playersState[mon], skin = st && st.profile ? st.profile.mskin : 'none';
-    if (!skin || skin === 'none') return;
-    const key = mon + ':' + skin;
-    if (!S.skins[key]) { const m = buildMonsterSkin(skin); if (!m) return; m.group.scale.setScalar(1.15); L.root.add(m.group); S.skins[key] = m; }
-    const m = S.skins[key]; m.group.visible = true; m.group.position.copy(mpos);
-    if (st.head && st.head.q) { const q = new THREE.Quaternion().fromArray(st.head.q), e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); m.group.rotation.set(0, e.y + Math.PI, 0); }   // modele patrzą w stronę +Z, a kamera gracza w -Z, więc obrót o 180°
-    m.animate(t);
-    N.setAvatarHidden(mon, true);
-    S.tag.visible = false;
+    for (const id in N.playersState) { N.setAvatarHidden(id, false); N.setMonsterLook(id, !!mon && mon !== 'me' && mon !== 'bot' && id === mon); }
 }
 // Losowe jumpscare'y w losowym czasie i miejscu (u każdego gracza osobno)
 function randomScares(dt, t, p) {
-    S.scare.update(dt);
+    S.scare.update(dt); if (S.catchScare) S.catchScare.update(dt);
     if (GAMES_CALM.on || S.phase === 'lobby') return;   // BagaBoo Games: bez jumpscare'ów i zjaw
     const a = S.appar;
     if (a.t >= 0) {
@@ -767,7 +756,7 @@ export function dispose() {
     clearMapSense();
     stopSpectate(false);
     N.setSpectatorCheck(null);
-    if (S) { S.scare.dispose(); for (const id in N.playersState) N.setAvatarHidden(id, false); N.clearDismember(); camera.remove(S.flash); clearLocalTear(); for (const h of S.tornHeads) h.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S.neckGeo.dispose(); S.neckMat.dispose(); S.blobGeo.dispose(); S.sinewGeo.dispose(); S.sinewMat.dispose(); camera.remove(S.fear); if (S.final || S.fogBase) setFinalLook(false); DREAD.fogMul = 1; for (const mk of S.marks) L.root.remove(mk); setDread(null); if (hands.L) hands.L.visible = true; if (hands.R) hands.R.visible = true; }
+    if (S) { S.scare.dispose(); if (S.catchScare) S.catchScare.dispose(); for (const id in N.playersState) { N.setAvatarHidden(id, false); N.setMonsterLook(id, false); } N.clearDismember(); camera.remove(S.flash); clearLocalTear(); for (const h of S.tornHeads) h.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S.neckGeo.dispose(); S.neckMat.dispose(); S.blobGeo.dispose(); S.sinewGeo.dispose(); S.sinewMat.dispose(); camera.remove(S.fear); if (S.final || S.fogBase) setFinalLook(false); DREAD.fogMul = 1; for (const mk of S.marks) L.root.remove(mk); setDread(null); if (hands.L) hands.L.visible = true; if (hands.R) hands.R.visible = true; }
     if (S) { setTint(false); S.hud.dispose(); S.intro.dispose(); S.board = null; }
     if (S && S.glb) { L.root.remove(S.glb.group); S.glb.dispose(); S.glb = null; }
     L.moveScale = 1;

@@ -349,11 +349,15 @@ function meshVoice() {
 }
 
 // --- Awatary innych graczy ---
+// Become the Monster: gracz-potwór dostaje pełny awatar w wyglądzie potwora (to samo śledzenie głowy, rąk, tułowia i nóg co zwykły awatar)
+const monsterLook = new Set();
+export function setMonsterLook(id, on) { if (on ? monsterLook.has(id) : !monsterLook.has(id)) return; if (on) monsterLook.add(id); else monsterLook.delete(id); }
 function updateRemote(id, st) {
     if (!st || !st.head || !st.profile) return;
-    const k = lookKey(st.profile);
+    const prof = monsterLook.has(id) ? Object.assign({}, st.profile, { monster: true, hat: 'none', mask: 'none', glasses: 'none', skin: 'default' }) : st.profile;
+    const k = lookKey(prof);
     if (remoteAvatars[id] && remoteAvatars[id].key !== k) removeRemote(id);   // gracz zmienił wygląd w sklepie
-    if (!remoteAvatars[id]) { const a = createAvatar(st.profile); scene.add(a.group); remoteAvatars[id] = a; }
+    if (!remoteAvatars[id]) { const a = createAvatar(prof); scene.add(a.group); remoteAvatars[id] = a; }
     const p = remoteAvatars[id];
     if (p.grimeLv !== L.levelId) { p.grimeLv = L.levelId; applyGrime(p, L.levelId); }   // mokre i brudne futro wg poziomu
     const sz = Math.max(0.25, Math.min(8, +st.sz || 1));   // rozmiar goryla z BagaBooModMenu (host zeruje go u graczy spoza listy menu)
