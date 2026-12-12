@@ -303,8 +303,8 @@ const modeSim = await run(`
         let went = null; const lctx = Object.assign({}, ctx, { goto: (id) => { went = id; } });
         const putHead = (x, z) => { PL.playerBody.position.set(x, 1.0, z); PL.playerBody.velocity.set(0, 0, 0); ENG.playerRig.position.set(x, 0, z); ENG.camera.position.set(0, 1.6, 0); ENG.playerRig.updateMatrixWorld(true); };
         const lstep = (n, fn) => { for (let i = 0; i < n; i++) { if (fn) fn(i); m.update(0.1, T += 0.1, lctx); } };
-        m = await load('lobby'); let d = m.debug();
-        if (!d) bad.push('lobby: no debug state');   // Brama Wspólna została usunięta: głosowanie na mapę jest w trybie Become the Monster (SMOKE_ONLY=monster)
+        m = await load('lobby');
+        // Brama Wspólna została usunięta: głosowanie na mapę jest w trybie Become the Monster (SMOKE_ONLY=monster)
         // (Nocna Zmiana została usunięta z lobby po uwagach graczy: laggowała)
         if (m.debug) bad.push('lobby: the debug hook of the removed Night Shift is still exported');
     }
