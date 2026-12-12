@@ -2837,6 +2837,26 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         const nw = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8'), pr = fs.readFileSync(path.join(ROOT, 'core/presence.js'), 'utf8');
         check('netconfig: host, gość i centrala obecności tworzą Peer z tymi samymi opcjami (bez gołego new Peer())', /new Peer\(GAME_PREFIX \+ code, netOpts\(\)\)/.test(nw) && /new Peer\(undefined, netOpts\(\)\)/.test(nw) && /new Peer\(HUB_ID, netOpts\(\)\)/.test(pr) && /new Peer\(undefined, netOpts\(\)\)/.test(pr));
     }
+    // --- raport sesji (core/diaglogic.js) ---
+    {
+        const DG = await import(url('core/diaglogic.js')), d = DG.newDiag(1000);
+        DG.enterLevel(d, 'maze', 1000); DG.enterLevel(d, 'maze', 2000); DG.enterLevel(d, 'hospital', 61000);
+        check('raport: poziomy wchodzą po kolei, ten sam pod rząd się nie dubluje, a poprzedni dostaje czas wyjścia', d.levels.length === 2 && d.levels[0].t1 === 61000 && d.levels[1].t1 === null);
+        for (let i = 0; i < 5; i++) DG.addEvent(d, 'error', 'boom', 'maze', 5000 + i);
+        for (let i = 0; i < 200; i++) DG.addEvent(d, i % 2 ? 'warn' : 'error', 'x' + i + '\n'.repeat(3) + 'y'.repeat(500), 'maze', 6000);
+        check('raport: identyczne błędy liczy licznikiem, lista i długość wiadomości mają limity, nowe linie znikają', d.events.length === DG.DIAG.MAX_EVENTS && d.events.every((e) => e.msg.length <= DG.DIAG.MSG && !/\n/.test(e.msg)) && !d.events.some((e) => e.msg === 'boom' && e.n < 5));
+        const mk = DG.addMark(d, { level: 'hospital', pos: [1.234, 0, -5.678, 9], fps: 71.96, xr: true }, 70000);
+        check('raport: znacznik zapamiętuje poziom, pozycję (3 liczby), FPS, VR i ostatni błąd; śmieci w polach nie psują', mk.pos.length === 3 && mk.pos[0] === 1.2 && mk.xr === true && mk.err.length > 0 && DG.addMark(d, { pos: [NaN, 'a'], fps: 'x' }, NaN).pos.every((x) => x === 0));
+        for (let i = 0; i < 100; i++) DG.addMark(d, { level: 'a', pos: [0, 0, 0], fps: 72 }, 80000 + i);
+        check('raport: znaczników jest najwyżej MAX_MARKS', d.marks.length === DG.DIAG.MAX_MARKS);
+        const back = DG.normalizeDiag(JSON.parse(JSON.stringify(d)));
+        check('raport: zapis i odczyt zachowują dane, a uszkodzony zapis daje pusty raport', back.levels.length === d.levels.length && back.marks.length === d.marks.length && DG.isEmpty(DG.normalizeDiag('x')) && DG.isEmpty(DG.normalizeDiag({ events: 5, levels: [null, 3], marks: 'z' })));
+        const d2 = DG.newDiag(1000); DG.enterLevel(d2, 'maze', 1000); DG.enterLevel(d2, 'hospital', 61000); DG.addEvent(d2, 'error', 'boom', 'maze', 5000); DG.addMark(d2, { level: 'hospital', pos: [1, 0, 2], fps: 72, xr: true }, 70000);
+        const txt = DG.formatReport(d2, { maze: { frames: 100, fps: 72, p95ms: 14, maxMs: 30, stutters: 0 } }, 120000);
+        check('raport: tekst ma poziomy z czasem, FPS, znaczniki FLAG i błędy', /^BAGABOO REPORT/.test(txt) && /maze 1:00/.test(txt) && /FLAG 1:09 hospital/.test(txt) && /maze: 72 FPS/.test(txt) && /Errors and warnings/.test(txt));
+        const hostile = DG.normalizeDiag({ env: { ua: '<script>' + 'z'.repeat(999) }, events: [{ type: 'evil', msg: 7, n: 1e9 }] });
+        check('raport: obce pola są przycinane, a nieznany typ zdarzenia staje się info', hostile.env.ua.length <= 140 && hostile.events[0].type === 'info');
+    }
     // --- sonda wydajności (core/perfprobe.js) ---
     {
         const PPr = await import(url('core/perfprobe.js')), pr = PPr.newProbe();
