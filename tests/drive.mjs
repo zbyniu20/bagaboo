@@ -61,7 +61,7 @@ const R = await ev(async () => {
     const before = JSON.stringify(S.fleet); await G.debugDriveAs('me', 'bank', 'pier', { x: carNow[1], z: carNow[2] }); out.railBlocked = JSON.stringify(S.fleet) === before;
     // 7) wejście z powrotem (auto porzucone w tym miejscu), potrącenie przechodnia z przodu: pada i leży w kałuży
     const cp = st().free.find(f => f[0] === 'bank'); const pose = { x: cp[1], z: cp[2] }; const car = S.vehs.cars.find(c => c.id === 'bank'), fp = car.free.pose, dd = DR.doorPoint(fp);
-    P.setPlayerPosition(dd.x + 0.4, 1.1, dd.z); await w(500); await G.debugGtaTouch(() => [[dd.x, 1.0, dd.z]]); await w(1500); await G.debugGtaTouch(() => []); out.again = st().driving;
+    P.setPlayerPosition(dd.x + 0.4, 1.1, dd.z); await w(5500); /* blokada 5 s po wysiadce z tego samego auta (core/vehiclelogic.js) */ await G.debugGtaTouch(() => [[dd.x, 1.0, dd.z]]); await w(1500); await G.debugGtaTouch(() => []); out.again = st().driving;
     G.debugCarTo(pp.x, pp.z, pp.yaw); const f = DR.forward(pp.yaw); G.debugAddPed(pp.x + f.x * 9, pp.z + f.z * 9); const ranBefore = st().ranOver; G.debugDriveInput(1, 0, 0); await until(() => st().ranOver > ranBefore, 45000); G.debugDriveInput(0, 0, 0);
     out.run = { ran: st().ranOver - ranBefore, corpses: G.debugCorpses().ids, car: st().drive, ped: [pp.x + f.x * 9, pp.z + f.z * 9], fixed: G.debugLife().fixed, pp: [pp.x, pp.z, pp.yaw] };
     // 8) porzucone auto wraca na parking po 45 s bez kierowcy, gdy gracz jest daleko
