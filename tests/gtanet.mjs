@@ -95,6 +95,7 @@ const gun = await ev(async () => {
     G.debugNet({ k: 'shot', o: [NaN, 1, 1], d: [0, 0, 1] }, 'g1'); G.debugNet({ k: 'shot', o: [1, 1, 1], d: [0, 0, 0] }, 'g1'); G.debugNet({ k: 'shot', o: [1, 1, 1], d: [0, 0, 1] }, 'ghost');
     // gość strzela w hosta (FFA): host traci HP
     await clock(S.bustUntil['g1'] + 0.2); { const g = N.playersState['g1']; g.head.p = [-38, 1.6, 10]; }
+    for (let i = 0; i < 600 && S.busted >= 0; i++) await w(100); S.sim.reset(); S.sim.heats = {}; S.gunS.me.deadUntil = 0; S.gunS.me.protectUntil = 0; S.gunS.me.hp = 100;   /* strzelanie do gościa dało gwiazdki: policja mogła już aresztować hosta, a aresztowany nie przyjmuje trafień */
     const hp0 = S.gunS.me.hp, gs = S.gunS['g1']; gs.deadUntil = 0; gs.protectUntil = 0; S.bustUntil['g1'] = 0;
     const v = [c.x + 0 - -38, c.y - 1.6, c.z - 10], l = Math.hypot(...v), d = v.map(q => q / l);
     G.debugNet({ k: 'shot', o: [-38, 1.6, 10.2], d: d.map(q => +q.toFixed(4)) }, 'g1'); out.hostHp = [hp0, S.gunS.me.hp];

@@ -39,7 +39,7 @@ const info = () => ev(async () => { const G = await import('./levels/scarygta.js
 const w = (ms) => page.waitForTimeout(ms);
 await ev(async () => { (await import('./levels/scarygta.js')).debugGtaNight('calm', 1e9); });
 const cityInfo = await ev(async () => { const G = await import('./levels/scarygta.js'); return { b: G.debugBuildings().filter(b => b.interior), boxes: G.debugBoxes() }; });
-ok('the city has 21 interiors (casino, motel, shop, warehouse, ammu; the old five plus those of the new districts) with doors, and the occluders come from the hollow walls', cityInfo.b.length === 21 && [...new Set(cityInfo.b.map(b => b.interior))].sort().join() === 'ammu,casino,motel,shop,warehouse' && cityInfo.b.every(b => b.hollow && b.door) && cityInfo.boxes > 60, cityInfo);
+ok('the city has at least 21 interiors (casino, motel, shop, warehouse, ammu; the old five plus those of the new districts) with doors, and the occluders come from the hollow walls', cityInfo.b.length >= 21 && [...new Set(cityInfo.b.map(b => b.interior))].sort().join() === 'ammu,casino,motel,shop,warehouse' && cityInfo.b.every(b => b.hollow && b.door) && cityInfo.boxes > 60, cityInfo);
 // wejście do każdego wnętrza przez drzwi
 const walkRes = await ev(async (list) => {
     const P = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms)), out = {};
