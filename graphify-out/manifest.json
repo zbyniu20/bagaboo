@@ -10272,9 +10272,9 @@
     "semantic_hash": ""
   },
   "core/glbmonster.js": {
-    "mtime": 1796559362.7262676,
-    "seen": 1797099504.5404499,
-    "ast_hash": "c07a5b7c1e05485779397cda693dbe38",
+    "mtime": 1797119315.9956055,
+    "seen": 1797119742.859867,
+    "ast_hash": "cd264608f442d04c1138b9daf9915fb4",
     "semantic_hash": ""
   },
   "tests/glb.mjs": {
@@ -10284,9 +10284,9 @@
     "semantic_hash": ""
   },
   "assets/monsters/README.md": {
-    "mtime": 1796559362.7099457,
-    "seen": 1797099504.5414233,
-    "ast_hash": "47e4bdfca9778bfa9dbaf44787c1eab6",
+    "mtime": 1797119491.9887407,
+    "seen": 1797119742.8607106,
+    "ast_hash": "833f02c16524b4e0c73c9ed6ef57a0b9",
     "semantic_hash": ""
   },
   "tests/glbshot.mjs": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797116984.5608025,
-    "seen": 1797117037.7554345,
-    "ast_hash": "c90c1f4963c2e66621e2e2373d1bbdf5",
+    "mtime": 1797119491.9978054,
+    "seen": 1797119742.8607159,
+    "ast_hash": "ddd34507f803df3958ea935ad8cc4cf0",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12369,6 +12369,12 @@
     "mtime": 1797116372.9047663,
     "seen": 1797117037.7551088,
     "ast_hash": "ab6d45fd67a06b6a0f518f467cf496f8",
+    "semantic_hash": ""
+  },
+  "tools/glb_rigid_to_skin.py": {
+    "mtime": 1797119491.812279,
+    "seen": 1797119742.8604891,
+    "ast_hash": "07d7c79b6bfcb07670a21cc59c8938dc",
     "semantic_hash": ""
   },
   "package-lock.json": {

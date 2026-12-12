@@ -56,7 +56,7 @@ export async function loadGlbMonster(name, opts) {
     play('idle');
     // Głowa (kość 'head') i poświata oczu: oczy modelu to osobny materiał z 'eye' w nazwie; środki jego wierzchołków (osobno lewy i prawy) dają miejsce świecących sprite'ów,
     // przyczepionych do kości głowy, więc w ciemności potwór ma ten sam żarzący się wzrok co dawny manekin.
-    const headBone = inner.getObjectByName('head') || null, baseQ = headBone ? headBone.quaternion.clone() : null, glows = [];
+    const headBone = inner.getObjectByName('head') || inner.getObjectByName('Head') || null, baseQ = headBone ? headBone.quaternion.clone() : null, glows = [];
     group.updateMatrixWorld(true);
     if (headBone && tex && tex.dot) {
         const hs = headBone.getWorldScale(new THREE.Vector3()).x || 1;
