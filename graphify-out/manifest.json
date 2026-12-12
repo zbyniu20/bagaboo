@@ -144,8 +144,8 @@
     "semantic_hash": "b470eeb0c98db5e45c6b7a74131fd80a"
   },
   "core/levelcards.js": {
-    "mtime": 1797101170.5248637,
-    "seen": 1797101208.415926,
+    "mtime": 1797102038.8545096,
+    "seen": 1797102326.4236908,
     "ast_hash": "de9331e15fb01bda4dcd200808493971",
     "semantic_hash": ""
   },
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797066393.0699673,
-    "seen": 1797099504.54142,
-    "ast_hash": "2cf97947088dbea78764091d0a5e1aa9",
+    "mtime": 1797102209.0796103,
+    "seen": 1797102326.4242787,
+    "ast_hash": "5460116a125b03209877e2562176ecd7",
     "semantic_hash": ""
   },
   "README.md": {
@@ -486,8 +486,8 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797100495.6764524,
-    "seen": 1797101208.4167032,
+    "mtime": 1797102038.8905096,
+    "seen": 1797102326.4242897,
     "ast_hash": "ccff35c262c4d9fa18149cf22f9f8e4d",
     "semantic_hash": ""
   },
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797100625.9537694,
-    "seen": 1797101208.416239,
-    "ast_hash": "7d39c3716833bea2b7f7bd751a4dc896",
+    "mtime": 1797102252.5316236,
+    "seen": 1797102326.4239888,
+    "ast_hash": "8c1fb77daf5855e82e5ff93bc7b6d36d",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10020,9 +10020,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/check.yml": {
-    "mtime": 1796559362.7086616,
-    "seen": 1797099504.5403168,
-    "ast_hash": "3bf0f962cf91586b1d058b5ffe545a24",
+    "mtime": 1797102209.0789416,
+    "seen": 1797102326.423447,
+    "ast_hash": "8ed8974146fbe957ce9d8f0f51911371",
     "semantic_hash": ""
   },
   "core/desktopperf.js": {
@@ -10038,8 +10038,8 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1797100495.676953,
-    "seen": 1797101208.4164083,
+    "mtime": 1797102038.8945098,
+    "seen": 1797102326.4240572,
     "ast_hash": "b2f0c9efda7cfa534879338516015428",
     "semantic_hash": ""
   },
@@ -10806,8 +10806,8 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1797100725.6362848,
-    "seen": 1797101208.416128,
+    "mtime": 1797102038.8905096,
+    "seen": 1797102326.423881,
     "ast_hash": "c73760c4af5f288b73a42dfac15e3001",
     "semantic_hash": ""
   },
@@ -10914,8 +10914,8 @@
     "semantic_hash": ""
   },
   "core/gtaprops.js": {
-    "mtime": 1797100665.5121703,
-    "seen": 1797101208.4158182,
+    "mtime": 1797102038.8545096,
+    "seen": 1797102326.4236302,
     "ast_hash": "23d51fa256e67f483e56bd385f77499c",
     "semantic_hash": ""
   },
@@ -12252,9 +12252,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/browser.yml": {
-    "mtime": 1797101187.0129151,
-    "seen": 1797101208.4156046,
-    "ast_hash": "588336bd23d26b7d72b80155ce1b70dc",
+    "mtime": 1797102209.0792673,
+    "seen": 1797102326.4234445,
+    "ast_hash": "6a5911596e8f8d45a124d7bce396bb0a",
     "semantic_hash": ""
   },
   "core/netconfig.js": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "tests/shape-baseline.json": {
-    "mtime": 1797066393.1019673,
-    "seen": 1797099504.5411022,
-    "ast_hash": "5b1e89a986a43c0060e63c223101d014",
+    "mtime": 1797102252.5745225,
+    "seen": 1797102326.4240396,
+    "ast_hash": "efafe623984c46dbc130b1f44c3ffc00",
     "semantic_hash": ""
   },
   "tests/shape.mjs": {
@@ -12306,14 +12306,14 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797101187.0119889,
-    "seen": 1797101208.4166994,
+    "mtime": 1797102038.8585098,
+    "seen": 1797102326.4242857,
     "ast_hash": "c4ab22b408a132990dee9cc8cb415a10",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
-    "mtime": 1797101187.0126097,
-    "seen": 1797101208.4167006,
+    "mtime": 1797102038.8585098,
+    "seen": 1797102326.4242873,
     "ast_hash": "19e72677c5a27bff2230aeec8fefe088",
     "semantic_hash": ""
   },
@@ -12360,20 +12360,20 @@
     "semantic_hash": ""
   },
   "core/gtaphone.js": {
-    "mtime": 1797100958.404719,
-    "seen": 1797101208.4158142,
+    "mtime": 1797102038.8545096,
+    "seen": 1797102326.4236267,
     "ast_hash": "c9b28b407a26f5015a28cd26f0814376",
     "semantic_hash": ""
   },
   "core/gtaphonelogic.js": {
-    "mtime": 1797100398.701746,
-    "seen": 1797101208.4158163,
+    "mtime": 1797102038.8545096,
+    "seen": 1797102326.4236288,
     "ast_hash": "86002c84977ef52fd48d447c310a7dbf",
     "semantic_hash": ""
   },
   "tests/phone.mjs": {
-    "mtime": 1797100838.979864,
-    "seen": 1797101208.4163651,
+    "mtime": 1797102038.8945098,
+    "seen": 1797102326.4240217,
     "ast_hash": "0064403eedd11ddf1240027e9bf5964b",
     "semantic_hash": ""
   },

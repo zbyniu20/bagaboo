@@ -1,9 +1,8 @@
 # Testy szybkie (czysty Node, bez przeglądarki): rejestr, spójność plików, logika, poziomy i tryby. Smoke testy w przeglądarce NIE są tu uruchamiane.
+# Uruchamiany TYLKO RĘCZNIE (Actions > check > Run workflow), przy dużych zmianach: zwykłe PR-y i pushe nie odpalają go (decyzja właściciela). Testy szybkie biegną też przed każdą publikacją (pages.yml).
 name: check
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 jobs:
   fast:
     runs-on: ubuntu-latest
@@ -17,7 +16,7 @@ jobs:
       - name: Testy szybkie
         run: cd tests && npm run fast
       - name: Kontrola zmian (brak testów, rejestracji, odświeżonego grafu)
-        if: github.event_name == 'pull_request'
+        if: github.ref != 'refs/heads/main'
         run: cd tests && node changed.mjs
   build:
     runs-on: ubuntu-latest
