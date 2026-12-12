@@ -37,7 +37,16 @@ ok('zapis w localStorage po pagehide', r.saved && r.marks === 1);
 ok('błąd strony i console.error w raporcie', /diag-test-boom/.test(r.msgs) && /diag-test-console/.test(r.msgs));
 ok('tekst raportu ma nagłówek, FLAG i błąd', /^BAGABOO REPORT/.test(r.report) && /FLAG/.test(r.report) && /diag-test-boom/.test(r.report));
 ok('przycisk raportu jest na stronie startowej', r.btn);
-await page.evaluate(() => document.getElementById('btnReport').click());
+ok('przycisk jest ukryty, dopóki nie otworzysz Options (panel ma display:none)', !(await page.isVisible('#btnReport')));
+await page.click('#tabOptions'); ok('po kliknięciu Options przycisk raportu jest WIDOCZNY', await page.isVisible('#btnReport'));
+await page.click('#btnReport');
 ok('klik pokazuje raport w polu tekstowym', await page.evaluate(() => /BAGABOO REPORT/.test(document.getElementById('reportBox').value)));
+// odświeżenie strony (nowa sesja) nie może skasować raportu z poprzedniej sesji
+await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.BAGABOO_DEBUG && window.BAGABOO_DEBUG.scene, null, { timeout: 60000 }); await page.waitForTimeout(2500);
+await page.click('#tabOptions'); await page.click('#btnReport');
+const after = await page.evaluate(() => document.getElementById('reportBox').value);
+ok('po odświeżeniu strony raport poprzedniej sesji nadal jest (FLAG i błąd)', /PREVIOUS SESSION/.test(after) && /FLAG/.test(after) && /diag-test-boom/.test(after));
+await page.evaluate(() => { localStorage.setItem('bagaboo_perf', JSON.stringify({ at: Date.now(), xr: true, quality: 'medium', levels: { lobby: { fps: 72, p95ms: 14, maxMs: 20, stutters: 0 } } })); });
+await page.click('#btnReport'); ok('wynik Perf Tour jest dołączony do raportu', /Perf tour \(VR/.test(await page.evaluate(() => document.getElementById('reportBox').value)));
 await browser.close(); server.close();
 console.log(bad ? bad + ' failed' : 'All diagreport checks passed'); process.exit(bad ? 1 : 0);

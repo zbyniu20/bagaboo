@@ -11,7 +11,17 @@ let xrEver = false, lastSave = 0, recent = [];   // recent: czasy ostatnich klat
 const save = () => { try { DL.closeSession(D, Date.now()); localStorage.setItem(DL.DIAG.KEY, JSON.stringify(Object.assign({}, D, { perf: PP.summarize(probe) }))); const cur = D.levels[D.levels.length - 1]; if (cur) cur.t1 = null; } catch (e) { /* storage pełny albo niedostępny: raport tylko w pamięci */ } };
 const note = (type, msg) => DL.addEvent(D, type, msg, L && L.levelId, Date.now());
 
+// Przy starcie gry zapisana poprzednia sesja idzie do osobnego klucza (odświeżenie strony nie kasuje raportu z gogli); pusta sesja nie wypiera poprzedniej
+function rollover() {
+    try {
+        const raw = localStorage.getItem(DL.DIAG.KEY); if (!raw) return;
+        if (DL.isMeaningful(DL.normalizeDiag(JSON.parse(raw)))) localStorage.setItem(DL.DIAG.PREV_KEY, raw);
+        localStorage.removeItem(DL.DIAG.KEY);
+    } catch (e) { /* storage niedostępny albo uszkodzony zapis */ }
+}
+const readKey = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 export function installDiag() {
+    rollover();
     D.env = { ua: String(navigator.userAgent).slice(0, 110), ver: String(window.BAGABOO_VERSION || '?'), quality: SETTINGS.quality, mem: navigator.deviceMemory || '?', screen: innerWidth + 'x' + innerHeight };
     window.addEventListener('error', (e) => note('error', (e.message || 'error') + (e.filename ? ' @' + String(e.filename).split('/').slice(-2).join('/') + ':' + e.lineno : '')));
     window.addEventListener('unhandledrejection', (e) => note('reject', e.reason && e.reason.message || String(e.reason)));
@@ -37,13 +47,18 @@ export function diagMark() {
     save(); return m;
 }
 export const diagCount = () => D.marks.length;
-// Tekst raportu: poprzednia zapisana sesja (strona startowa po powrocie z gogli) albo bieżąca, gdy nic nie zapisano
+// Tekst raportu: bieżąca sesja, jeśli coś wnosi; w przeciwnym razie poprzednia zapisana (strona startowa po odświeżeniu); do tego wynik Perf Tour
 export function lastReport() {
-    let raw = null; try { raw = JSON.parse(localStorage.getItem(DL.DIAG.KEY)); } catch (e) { /* uszkodzony zapis */ }
-    const d = DL.normalizeDiag(raw), cur = !DL.isEmpty(D) && (!raw || D.t0 >= d.t0);
-    if (cur) { d.env = D.env; return DL.formatReport(Object.assign(D, { env: Object.assign({}, D.env, { vr: xrEver ? 'yes' : 'no' }) }), PP.summarize(probe), Date.now()); }
-    if (DL.isEmpty(d)) return '';
-    return DL.formatReport(d, raw && raw.perf && typeof raw.perf === 'object' ? raw.perf : null, d.levels.length ? Math.max(...d.levels.map((e) => e.t1 || e.t0)) : d.t0);
+    const now = Date.now(), env = Object.assign({}, D.env, { vr: xrEver ? 'yes' : 'no' });
+    let txt = '';
+    if (DL.isMeaningful(D)) txt = DL.formatReport(Object.assign(D, { env }), PP.summarize(probe), now);
+    else {
+        const raw = readKey(DL.DIAG.PREV_KEY) || readKey(DL.DIAG.KEY), d = DL.normalizeDiag(raw);
+        if (!DL.isEmpty(d)) txt = 'PREVIOUS SESSION\n' + DL.formatReport(d, raw && raw.perf && typeof raw.perf === 'object' ? raw.perf : null, d.levels.length ? Math.max(...d.levels.map((e) => e.t1 || e.t0)) : d.t0);
+        else if (!DL.isEmpty(D)) txt = DL.formatReport(Object.assign(D, { env }), PP.summarize(probe), now);
+    }
+    const tour = DL.formatTour(readKey(PP.STORE_KEY), now);
+    return txt || tour ? [txt, tour].filter(Boolean).join('\n') : '';
 }
-export const clearReport = () => { try { localStorage.removeItem(DL.DIAG.KEY); } catch (e) { /* storage */ } D.events.length = 0; D.levels.length = 0; D.marks.length = 0; };
+export const clearReport = () => { try { localStorage.removeItem(DL.DIAG.KEY); localStorage.removeItem(DL.DIAG.PREV_KEY); } catch (e) { /* storage */ } D.events.length = 0; D.levels.length = 0; D.marks.length = 0; };
 export { warnSummary };

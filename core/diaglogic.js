@@ -3,7 +3,7 @@
 // oraz ZNACZNIKI "Flag bug" z menu pauzy (poziom, pozycja, aktualne FPS i ostatni błąd): gracz nie musi nic pisać, tylko nacisnąć przycisk, gdy coś jest nie tak.
 // NIC stąd nie idzie przez sieć: raport żyje w localStorage i trafia do dewelopera tylko wtedy, gdy gracz sam go wklei. Nie zawiera nicku, kont ani adresów.
 
-export const DIAG = { MAX_EVENTS: 60, MAX_LEVELS: 40, MAX_MARKS: 30, MSG: 220, KEY: 'bagaboo_diag' };
+export const DIAG = { MAX_EVENTS: 60, MAX_LEVELS: 40, MAX_MARKS: 30, MSG: 220, KEY: 'bagaboo_diag', PREV_KEY: 'bagaboo_diag_prev', MIN_LEVELS: 3, MIN_SECONDS: 90 };
 
 export function newDiag(now) { return { t0: now || 0, env: {}, events: [], levels: [], marks: [] }; }
 const clip = (s, n) => String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').slice(0, n);
@@ -62,3 +62,19 @@ export function formatReport(d, perf, now) {
     return L.join('\n');
 }
 export const isEmpty = (d) => !d.levels.length && !d.events.length && !d.marks.length;
+// Czy sesja wnosi coś do zgłoszenia (znacznik, błąd, kilka poziomów albo dłuższa gra). Pusta sesja (samo odświeżenie strony) nie może wyprzeć poprzedniej zapisanej
+export function isMeaningful(d) {
+    if (!d) return false;
+    if (d.marks.length || d.events.some((e) => e.type !== 'info')) return true;
+    const ends = d.levels.map((e) => e.t1 == null ? e.t0 : e.t1);
+    return d.levels.length >= DIAG.MIN_LEVELS || (ends.length > 0 && Math.max(...ends) - d.t0 >= DIAG.MIN_SECONDS * 1000);
+}
+// Wynik trasy ?perf=tour zapisany w localStorage (perfprobe.serialize): tekst do dołączenia do raportu; uszkodzony zapis daje pusty tekst
+export function formatTour(raw, now) {
+    if (!raw || typeof raw !== 'object' || !raw.levels || typeof raw.levels !== 'object') return '';
+    const L = [], ids = Object.keys(raw.levels).slice(0, 12);
+    for (const id of ids) { const p = raw.levels[id]; if (p && typeof p === 'object' && fin(p.fps, 0) > 0) L.push('  ' + clip(id, 30) + ': ' + fin(p.fps, 0) + ' FPS, p95 ' + fin(p.p95ms, 0) + ' ms, max ' + fin(p.maxMs, 0) + ' ms, ' + fin(p.stutters, 0) + ' stutters'); }
+    if (!L.length) return '';
+    const ago = fin(raw.at, 0) > 0 && fin(now, 0) > 0 ? ', ' + Math.max(0, Math.round((now - raw.at) / 60000)) + ' min ago' : '';
+    return 'Perf tour (' + (raw.xr ? 'VR' : 'no VR') + ', ' + clip(raw.quality, 12) + ago + '):\n' + L.join('\n');
+}

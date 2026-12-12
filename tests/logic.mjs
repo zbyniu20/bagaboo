@@ -2857,6 +2857,14 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         const hostile = DG.normalizeDiag({ env: { ua: '<script>' + 'z'.repeat(999) }, events: [{ type: 'evil', msg: 7, n: 1e9 }] });
         check('raport: obce pola są przycinane, a nieznany typ zdarzenia staje się info', hostile.env.ua.length <= 140 && hostile.events[0].type === 'info');
     }
+    {
+        const DG = await import(url('core/diaglogic.js')), e = DG.newDiag(0), t = DG.newDiag(0);
+        check('raport: sesja bez znaczników, błędów, kilku poziomów i długiej gry nie jest istotna (samo odświeżenie nie wypiera poprzedniej)', !DG.isMeaningful(e) && !DG.isMeaningful(null) && (DG.enterLevel(t, 'lobby', 1000), !DG.isMeaningful(t)));
+        const m1 = DG.newDiag(0); DG.addMark(m1, { level: 'maze' }, 5); const m2 = DG.newDiag(0); DG.addEvent(m2, 'error', 'x', 'maze', 5); const m3 = DG.newDiag(0); for (const id of ['a', 'b', 'c']) DG.enterLevel(m3, id, 1000); const m4 = DG.newDiag(0); DG.enterLevel(m4, 'a', 0); DG.closeSession(m4, 100000); const m5 = DG.newDiag(0); DG.addEvent(m5, 'info', 'x', 'a', 5);
+        check('raport: istotna jest sesja ze znacznikiem, błędem, 3 poziomami albo grą od 90 s; samo zdarzenie info nie', DG.isMeaningful(m1) && DG.isMeaningful(m2) && DG.isMeaningful(m3) && DG.isMeaningful(m4) && !DG.isMeaningful(m5));
+        const tour = DG.formatTour({ at: 60000, xr: true, quality: 'medium', levels: { lobby: { fps: 72, p95ms: 14, maxMs: 20, stutters: 0 }, hospital: { fps: 55.5, p95ms: 20, maxMs: 40, stutters: 3 }, junk: null } }, 180000);
+        check('raport: wynik Perf Tour ma FPS i zacięcia każdego poziomu oraz VR i czas, a śmieci i uszkodzony zapis dają pusty tekst', /Perf tour \(VR, medium, 2 min ago\)/.test(tour) && /lobby: 72 FPS/.test(tour) && /hospital: 55.5 FPS.*3 stutters/.test(tour) && !/junk/.test(tour) && DG.formatTour(null) === '' && DG.formatTour('x') === '' && DG.formatTour({ levels: 5 }) === '' && DG.formatTour({ levels: { a: { fps: 0 } } }) === '');
+    }
     // --- sonda wydajności (core/perfprobe.js) ---
     {
         const PPr = await import(url('core/perfprobe.js')), pr = PPr.newProbe();
