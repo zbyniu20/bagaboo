@@ -1,8 +1,8 @@
 {
   "core/ambience.js": {
-    "mtime": 1797066393.0699673,
-    "seen": 1797099504.5403285,
-    "ast_hash": "be1e671e3d663d2762306cf074c0d5f6",
+    "mtime": 1797103888.4114501,
+    "seen": 1797104624.8925521,
+    "ast_hash": "ad458b93464de73dc744f7e7cccfaec6",
     "semantic_hash": ""
   },
   "core/audio.js": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "core/player.js": {
-    "mtime": 1797100218.3064015,
-    "seen": 1797101208.415988,
-    "ast_hash": "3a5ed6edb90b46e20e818f6bb18a7a32",
+    "mtime": 1797104519.3789709,
+    "seen": 1797104624.892891,
+    "ast_hash": "9d50ebdfba60e3322df7d8e685483230",
     "semantic_hash": ""
   },
   "core/presence.js": {
@@ -474,8 +474,8 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797102957.5919316,
-    "seen": 1797103037.8608932,
+    "mtime": 1797103758.5658429,
+    "seen": 1797104624.8934636,
     "ast_hash": "d177d3c8b9a800961d8076961835051f",
     "semantic_hash": ""
   },
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797102957.5913615,
-    "seen": 1797103037.86059,
-    "ast_hash": "697e442cfebfcb6f40825ee73d9a82aa",
+    "mtime": 1797104615.9127944,
+    "seen": 1797104624.893135,
+    "ast_hash": "00df60056cc5e256da64eac551a6d6d6",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -12012,9 +12012,9 @@
     "semantic_hash": ""
   },
   "tests/recover.mjs": {
-    "mtime": 1797100218.3464015,
-    "seen": 1797101208.4163728,
-    "ast_hash": "0f7d9a09eae5590d91ee236c19a15417",
+    "mtime": 1797104519.3754768,
+    "seen": 1797104624.8931794,
+    "ast_hash": "2e84ab7c5737529612031fc160592af6",
     "semantic_hash": ""
   },
   "tests/snow.mjs": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797102962.2098837,
-    "seen": 1797103037.8609009,
-    "ast_hash": "6350d6a48fcfc3ea2ca5ce35bc0eee01",
+    "mtime": 1797104615.9323592,
+    "seen": 1797104624.8934722,
+    "ast_hash": "a070bf9830fc892be53dc6fb8b6624e6",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12312,9 +12312,9 @@
     "semantic_hash": ""
   },
   "core/diag.js": {
-    "mtime": 1797100218.3064015,
-    "seen": 1797101208.4157004,
-    "ast_hash": "083e02112dcc6be1b28313bd3385d31d",
+    "mtime": 1797103844.9818923,
+    "seen": 1797104624.8926344,
+    "ast_hash": "41bb97eb6ec09401480f34e65c16e625",
     "semantic_hash": ""
   },
   "core/diaglogic.js": {
@@ -12330,9 +12330,9 @@
     "semantic_hash": ""
   },
   "core/recoverlogic.js": {
-    "mtime": 1797100218.3064015,
-    "seen": 1797101208.416001,
-    "ast_hash": "95864e8e5ca37bf915200884921091b3",
+    "mtime": 1797104080.1917212,
+    "seen": 1797104624.8929055,
+    "ast_hash": "4350b65bcfc1efff442856f00e4cdceb",
     "semantic_hash": ""
   },
   "tests/lobbymusic.mjs": {

@@ -30,6 +30,8 @@ export function installDiag() {
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     addEventListener('pagehide', save);
 }
+// Zdarzenie z gry (np. cofnięcie gracza, skok pozycji): każde trafia do raportu osobno, bo warn() zapisuje w konsoli dopiero 1., 10. i 100. wystąpienie kontekstu
+export function diagNote(type, msg) { note(type, msg); }
 export function diagLevel(id) { DL.enterLevel(D, id, Date.now()); save(); }
 // Wołane co klatkę z pętli gry: próbki FPS i okresowy zapis
 export function diagFrame(rawDt) {
