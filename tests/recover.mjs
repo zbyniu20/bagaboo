@@ -37,7 +37,7 @@ ok('standing still on the floor: not moved back by the recovery', Math.hypot(A2.
 // Dwie wysokie bryły 0,3 m od siebie (węższe niż 0,7 m ciała) 4 m dalej; ciało wsunięte dokładnie między nie (bezpośrednio, bez teleportu, żeby nie kasować bezpiecznego miejsca)
 const B = await page.evaluate(async ([ax, az]) => { const E = await import('./core/engine.js'), P = await import('./core/player.js'); const bx = ax + 4, bz = az; E.addCollider(bx - 1.0, 0, bz - 1, bx - 0.15, 3, bz + 1); E.addCollider(bx + 0.15, 0, bz - 1, bx + 1.0, 3, bz + 1); P.playerBody.position.set(bx, 1.0, bz); P.playerBody.velocity.set(0, 0, 0); return { x: bx, z: bz }; }, [A.x, A.z]);
 await wait(150); const mid = await pos();
-await wait(1500); const after = await pos();
+await wait(2200); const after = await pos();   // zapisane miejsce jest 4 m dalej (> NEAR): powrót dopiero po FAR_AFTER (1,2 s)
 ok('squeezed between two walls the body is returned to the last safe spot', Math.hypot(after.x - A.x, after.z - A.z) < 0.9 && Math.hypot(after.x - B.x, after.z - B.z) > 2, { A, B, mid, after });
 await page.evaluate(async () => { const P = await import('./core/player.js'); P.setPlayerPosition(0, 1.0, 6); }); await wait(1200);
 const C = await pos();

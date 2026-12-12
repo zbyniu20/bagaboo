@@ -2837,6 +2837,21 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         const nw = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8'), pr = fs.readFileSync(path.join(ROOT, 'core/presence.js'), 'utf8');
         check('netconfig: host, gość i centrala obecności tworzą Peer z tymi samymi opcjami (bez gołego new Peer())', /new Peer\(GAME_PREFIX \+ code, netOpts\(\)\)/.test(nw) && /new Peer\(undefined, netOpts\(\)\)/.test(nw) && /new Peer\(HUB_ID, netOpts\(\)\)/.test(pr) && /new Peer\(undefined, netOpts\(\)\)/.test(pr));
     }
+    // --- odzyskiwanie po utknięciu (core/recoverlogic.js) ---
+    {
+        const RCm = await import(url('core/recoverlogic.js')), R = RCm.RECOVER, dt = 1 / 90, s = RCm.newSafe();
+        const run = (o, n) => { let r = null; for (let i = 0; i < n; i++) r = RCm.step(s, Object.assign({ gen: 1, x: 0, y: 1, z: 0, unresolved: false, grounded: true, skip: false, dt }, o)) || r; return r; };
+        run({ x: 5, y: 1, z: 5 }, 60);
+        check('odzyskiwanie: stojący gracz zapisuje bezpieczne miejsce i nie jest cofany', s.ok && s.x === 5 && run({ x: 5, y: 1, z: 5 }, 90) === null);
+        let hits = 0; for (let i = 0; i < 20; i++) { const r = RCm.step(s, { gen: 1, x: 6, y: 1, z: 5, unresolved: true, grounded: true, skip: false, dt }); if (r) { hits++; if (hits === 1) check('odzyskiwanie: blisko zapisanego miejsca gracz wraca od razu po ok. 0,4 s (snap, y o LIFT wyżej)', r.snap === true && r.x === 5 && Math.abs(r.y - (1 + R.LIFT)) < 1e-9 && i * dt > R.STUCK_AFTER - dt); } }
+        check('odzyskiwanie: bez zaklinowania (unresolved=false) stuck wraca do zera', (RCm.step(s, { gen: 1, x: 6, y: 1, z: 5, unresolved: false, grounded: false, skip: false, dt }), s.stuck === 0));
+        const f = RCm.newSafe(); for (let i = 0; i < 60; i++) RCm.step(f, { gen: 1, x: 40, y: 1, z: 0, unresolved: false, grounded: true, skip: false, dt });
+        let firstSnap = -1; for (let i = 0; i < 400 && firstSnap < 0; i++) { const r = RCm.step(f, { gen: 1, x: 0, y: 1, z: 0, unresolved: true, grounded: false, skip: false, dt }); if (r) firstSnap = i * dt; }   // daleko: zapisane miejsce 40 m stąd
+        check('odzyskiwanie: daleko od zapisanego miejsca gracz nie jest cofany po 0,4 s (krótkie dotknięcie), dopiero po FAR_AFTER ciągłego zaklinowania', firstSnap > R.FAR_AFTER - 2 * dt && firstSnap < R.FAR_AFTER + 2 * dt);
+        const g = RCm.newSafe(); for (let i = 0; i < 60; i++) RCm.step(g, { gen: 1, x: 3, y: 1, z: 0, unresolved: false, grounded: true, skip: false, dt });
+        check('odzyskiwanie: skip (lot, noclip, lina, chwyt) zeruje licznik i nie rusza gracza; nowy poziom (gen) unieważnia zapis; teleport (invalidate) też', RCm.step(g, { gen: 1, x: 0, y: 1, z: 0, unresolved: true, grounded: false, skip: true, dt }) === null && g.stuck === 0 && (RCm.step(g, { gen: 2, x: 0, y: 1, z: 0, unresolved: true, grounded: false, skip: false, dt }), g.ok === false) && (RCm.invalidate(s), s.ok === false));
+        check('odzyskiwanie: NaN, brak dt i brak opcji nic nie psują', RCm.step(s, null) === null && RCm.step(s, { gen: 1, x: NaN, y: 1, z: 0, dt }) === null && RCm.step(s, { gen: 1, x: 0, y: 1, z: 0, dt: 0 }) === null);
+    }
     // --- raport sesji (core/diaglogic.js) ---
     {
         const DG = await import(url('core/diaglogic.js')), d = DG.newDiag(1000);
