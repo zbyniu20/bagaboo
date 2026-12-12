@@ -1,7 +1,7 @@
 // ==========================================
 // SCARY GTA: DODATKI (3D i interakcje; reguły w czystym core/gtaextras.js, zapis w core/gtastore.js, testy: tests/gtaextras.mjs).
 // Kabiny Pay 'n' Spray, przebranie w kryjówkach, wspinaczki na czas (casino i wieża), 13 paczek-graffiti, manekiny w witrynach, sejf w banku z kodem z paragonu na stacji, dźwignia prądu
-// przy kasynie, wspinaczkowy dźwig oraz telefon z mapą (wyjmuje się i chowa przyciskiem: VR lewa gałka, komputer klawisz P). Statyczne elementy to JEDNA scalona siatka, paczki to jedna InstancedMesh.
+// przy kasynie, wspinaczkowy dźwig oraz telefon z aplikacjami (core/gtaphone.js; wyjmuje się i chowa przyciskiem: VR lewa gałka, komputer klawisz P). Statyczne elementy to JEDNA scalona siatka, paczki to jedna InstancedMesh.
 // Dłonie liczy hands (core/player.js); testy podstawiają własne punkty przez debugTouchProbe.
 // ==========================================
 import * as GG from './gtagangs.js';
@@ -20,6 +20,7 @@ import { getGta, setGta, earnBucks } from './gtastore.js';
 import * as CTm from './gtacontracts.js';
 import * as SH from './gtashops.js';
 import { createLazyPanels } from './gtalazy.js';
+import { createPhone } from './gtaphone.js';
 
 const _w = new THREE.Vector3(), _d = new THREE.Vector3();
 let probe = null;
@@ -31,7 +32,7 @@ export const touching = (x, y, z, r) => handPoints().some(p => Math.hypot(p[0] -
 
 // o: { buildings, api }; api: { stars, seenT, clearHeat, addHeat, setSight, setPower(on), bags() -> [{id,x,z,got}], cops() -> [{x,z}], heli() -> {x,z}|null }
 export function createGtaProps(o) {
-    const api = o.api, B = o.buildings, root = L.root, G = { geos: [], mats: [], terms: [], spray: X.newSpray(), dis: X.newDisguise(), power: X.newPower(), climbs: {}, lock: X.newLock(), typed: '', msg: '', phoneT: 0, mans: [], tagsGot: 0, lastClimb: '' };
+    const api = o.api, B = o.buildings, root = L.root, G = { geos: [], mats: [], terms: [], spray: X.newSpray(), dis: X.newDisguise(), power: X.newPower(), climbs: {}, lock: X.newLock(), typed: '', msg: '', mans: [], tagsGot: 0, lastClimb: '' };
     const geo = (g) => { G.geos.push(g); return g; }, mat = (m) => { G.mats.push(m); return m; };
     const spots = { climb: X.climbSpots(B), tags: X.tagSpots(B), win: X.windowSpots(), power: X.powerSpot() };
     // ----- statyczna siatka: kabiny, pola startu, dzwony, podstacja, dźwig -----
@@ -112,59 +113,10 @@ export function createGtaProps(o) {
             const scr = t.createMesh(0.9, 0.79); scr.position.set(sp.x, sp.y, sp.z); scr.rotation.y = sp.rot; t.dirty = true; return t;
         } });
     }
-    // ----- telefon (mapa) -----
-    G.phone = cameraPanel(X.PHONE.SIZE, X.PHONE.SIZE, 0.34, 0.34, -0.14, -0.55, 992); G.phone.mesh.visible = false;
-    // Telefon wyjmuje się i chowa przyciskiem: VR lewa gałka (pauza zostaje na Y, B i prawej gałce, patrz pause.js), komputer klawisz P
-    G.phoneOn = false; G.phoneT = 0;
-    G.togglePhone = () => { G.phoneOn = !G.phoneOn; G.phoneT = 0; SFX.beep(G.phoneOn ? 880 : 520, 0.06, 0.05); };
-    L.onPhoneBtn = G.togglePhone;
-    onDesktopKey('KeyP', () => { if (L.onPhoneBtn === G.togglePhone) G.togglePhone(); });
-    function drawPhone(c) {
-        const x = G.phone.ctx, S = X.PHONE.SIZE; panelBg(G.phone, 'rgba(8,10,18,0.9)', '#20e0ff');
-        if (api.gangs) for (const t of GG.blockTints()) { const a = X.mapXY(t.x0, t.z0), z = X.mapXY(t.x1, t.z1); x.fillStyle = GG.tintRgba(t.gang, 0.2); x.fillRect(a[0], a[1], z[0] - a[0], z[1] - a[1]); }   // terytoria gangów: kolorowa tinta kwartałów
-        for (const b of B) { const a = X.mapXY(b.x0, b.z0), z = X.mapXY(b.x1, b.z1); x.fillStyle = b.name ? '#4a5368' : '#262c3a'; x.fillRect(a[0], a[1], z[0] - a[0], z[1] - a[1]); }
-        if (api.gangs) { const gi = api.gangs(); if (gi) { x.textAlign = 'left'; x.font = 'bold 14px monospace'; x.fillStyle = gi.gang !== GG.NEUTRAL && GG.gangById(gi.gang) ? GG.gangById(gi.gang).color : '#8a93a6'; x.fillText(GG.phoneLine(gi.gang, gi.rep), 14, 94); } }
-        const dot = (px, pz, col, r, ch) => { const p = X.mapXY(px, pz); x.fillStyle = col; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill(); if (ch) { x.fillStyle = '#000'; x.font = 'bold 12px monospace'; x.textAlign = 'center'; x.fillText(ch, p[0], p[1] + 4); } };
-        for (const s of C.SAFEHOUSES) dot(s.x, s.z, '#4a9aff', 6, 'S');
-        for (const s of X.SPRAY.SPOTS) dot(s.x, s.z, '#40ff80', 6, 'P');
-        dot(spots.power.x, spots.power.z, '#ffe040', 5, '!');
-        for (const cr of C.CRANES) dot(cr.x, cr.z, '#ffb020', 6, 'C');
-        if (api.stations) for (const st of api.stations()) dot(st.x, st.z, '#ff8a30', 6, 'F');   // stacje benzynowe (tankowanie, core/gtafuel.js)
-        for (const b of api.bags()) if (!b.got) dot(b.x, b.z, '#ffd060', 7, '$');
-        if (api.vehicles) for (const v of api.vehicles()) dot(v.x, v.z, '#7ad0ff', 6, 'V');
-        const deal = api.deal && api.deal();   // cele najbliższego niezaliczonego zlecenia: dwa jasne pierścienie na mapie i skrót zlecenia
-        if (deal) {
-            const tg = CTm.contractTargets(deal.id, { climbs: spots.climb.map(q => ({ x: q.pad[0], z: q.pad[2] })).concat(C.CRANES.map(cr => ({ x: cr.x, z: cr.z }))), pickups: api.pickups ? api.pickups() : [], bags: api.bags() });
-            x.strokeStyle = '#00ffd0'; x.lineWidth = 2; for (const t of tg) { const p = X.mapXY(t.x, t.z); x.beginPath(); x.arc(p[0], p[1], 12, 0, 7); x.stroke(); x.beginPath(); x.arc(p[0], p[1], 17, 0, 7); x.stroke(); }
-            x.textAlign = 'left'; x.fillStyle = '#00ffd0'; x.font = '13px monospace'; x.fillText('DEAL: ' + deal.text.slice(0, 54), 14, 74);
-        }
-        const ms = api.mission && api.mission();   // aktywna misja fabularna: pomarańczowe pierścienie na celu i dwie linie opisu (tytuł i krok)
-        if (ms) {
-            x.strokeStyle = '#ff9a30'; x.lineWidth = 3; for (const t of ms.points) { const p = X.mapXY(t.x, t.z); x.beginPath(); x.arc(p[0], p[1], 10, 0, 7); x.stroke(); x.beginPath(); x.arc(p[0], p[1], 16, 0, 7); x.stroke(); }
-            x.textAlign = 'left'; x.fillStyle = '#ff9a30'; x.font = 'bold 13px monospace'; x.fillText('MISSION ' + (ms.n + 1) + '/' + ms.total + ': ' + ms.title.toUpperCase() + ' (' + ms.step + '/' + ms.steps + ')', 14, 44); x.font = '13px monospace'; x.fillText(ms.text.slice(0, 54), 14, 59);
-        }
-        const me = c;
-        const jb = api.job && api.job(); if (jb) { for (const q of (api.jobCars ? api.jobCars() : [])) dot(q.x, q.z, '#ffd040', 5, 'J'); const pj = X.mapXY(jb.t.x, jb.t.z); x.strokeStyle = jb.ph === 'pickup' ? '#ffd040' : '#40ff90'; x.lineWidth = 3; x.beginPath(); x.arc(pj[0], pj[1], 11, 0, 7); x.stroke(); x.beginPath(); x.arc(pj[0], pj[1], 16, 0, 7); x.stroke(); x.textAlign = 'left'; x.fillStyle = '#ffd27a'; x.font = '13px monospace'; x.fillText('JOB: ' + jb.text.slice(0, 52), 14, 94); }   // praca dorywcza (core/gtajobs.js)
-        const sc = api.search && api.search(); if (sc) { const p0 = X.mapXY(sc.x, sc.z), p1 = X.mapXY(sc.x + sc.r, sc.z); x.fillStyle = 'rgba(255,200,40,0.14)'; x.strokeStyle = '#ffd040'; x.lineWidth = 2; x.beginPath(); x.arc(p0[0], p0[1], Math.abs(p1[0] - p0[0]), 0, 7); x.fill(); x.stroke(); }   // okrąg poszukiwań (core/gtasearch.js)
-        for (const q of api.cops()) if (Math.hypot(q.x - me.x, q.z - me.z) < 45) dot(q.x, q.z, '#ff3a3a', 4);
-        const h = api.heli(); if (h) dot(h.x, h.z, '#ff3a3a', 8, 'H');
-        const pp = X.mapXY(me.x, me.z); x.save(); x.translate(pp[0], pp[1]); x.rotate(Math.PI - me.yaw); x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(0, -11); x.lineTo(7, 8); x.lineTo(-7, 8); x.closePath(); x.fill(); x.restore();
-        const dh = X.dailyHeist(dailyDate()), g = getGta();
-        x.textAlign = 'left'; x.fillStyle = '#ffd27a'; x.font = 'bold 18px monospace'; x.fillText('DAILY: ' + dh.target.toUpperCase() + ' under ' + formatTime(dh.par) + (g.daily.date === dailyDate() ? '  (best ' + formatTime(g.daily.best) + ')' : ''), 14, 24);
-        x.fillStyle = '#9ad0ff'; x.font = '15px monospace'; x.fillText('TAGS ' + G.tagsGot + '/' + spots.tags.length + '  CLIMB casino ' + (g.climbBest.casino ? formatTime(g.climbBest.casino) : '--') + ' radio ' + (g.climbBest.radio ? formatTime(g.climbBest.radio) : '--'), 14, S - 14);
-        const ei = api.eggs && api.eggs(); if (ei) {   // licznik jajek i podpowiedź do następnego (zawinięta na dwie linie nad linią TAGS)
-            x.fillStyle = '#ffb0b0'; x.font = '14px monospace'; x.fillText(ei.line, 14, S - 34);
-            if (ei.hint) { const cut = ei.hint.length <= 56 ? ei.hint.length : (ei.hint.lastIndexOf(' ', 56) > 0 ? ei.hint.lastIndexOf(' ', 56) : 56); x.fillStyle = '#d8a0a0'; x.fillText(ei.hint.slice(0, cut), 14, S - 66); if (ei.hint.length > cut) x.fillText(ei.hint.slice(cut + 1), 14, S - 50); }
-        }
-        const mm = api.msg && api.msg(); if (mm) {   // wiadomość "jesteś blisko": ramka nad podpowiedzią, do trzech linii po 54 znaki
-            const ls = []; let rest = String(mm); while (rest.length && ls.length < 3) { let cut = rest.length <= 54 ? rest.length : (rest.lastIndexOf(' ', 54) > 0 ? rest.lastIndexOf(' ', 54) : 54); ls.push(rest.slice(0, cut)); rest = rest.slice(cut).trim(); }
-            x.fillStyle = 'rgba(40,24,6,0.9)'; x.fillRect(8, S - 142 - (3 - ls.length) * 0, S - 16, 18 + ls.length * 17); x.strokeStyle = '#ffd27a'; x.lineWidth = 1; x.strokeRect(8, S - 142, S - 16, 18 + ls.length * 17);
-            x.fillStyle = '#ffd27a'; x.font = 'bold 13px monospace'; x.fillText('MESSAGE', 14, S - 128); x.font = '14px monospace'; ls.forEach((l, i) => x.fillText(l, 14, S - 111 + i * 17));
-        }
-        const run = Object.keys(G.climbs).find(k => G.climbs[k].st.ph === 'run'); if (run) { x.fillStyle = '#7fff90'; x.font = 'bold 22px monospace'; x.fillText('CLIMB ' + run + ': ' + formatTime(G.climbs[run].st.t), 14, 52); }
-        G.phone.update();
-    }
+    // ----- telefon z aplikacjami (core/gtaphone.js, logika w core/gtaphonelogic.js): wyjmuje się i chowa przyciskiem (VR lewa gałka, komputer P; pauza zostaje na Y, B i prawej gałce, patrz pause.js) -----
     for (const c of spots.climb) G.climbs[c.id] = { st: { ph: 'idle', t: 0, last: 0, shown: 0 }, spot: c };
+    G.phone = createPhone({ api: api, buildings: B, spots: spots, G: G });
+    G.togglePhone = () => G.phone.toggle(); L.onPhoneBtn = G.togglePhone;
     // ----- aktualizacja: c = { x, y, z, speed, yaw, pitchDown, now } -----
     G.update = (dt, c) => {
         G.head.x = c.x; G.head.z = c.z; G.lazy.update(dt, c.x, c.z);
@@ -205,9 +157,7 @@ export function createGtaProps(o) {
             const w = X.wmanStep({ x: m.m.position.x, z: m.m.position.z }, dt, { x: c.x, z: c.z }, { fx: _d.x, fz: _d.z });
             if (w.moved) { m.m.position.x = w.x; m.m.position.z = w.z; m.m.rotation.y = Math.atan2(c.x - w.x, c.z - w.z); G.moved = (G.moved || 0) + 1; }
         }
-        // telefon: widoczny po wyjęciu przyciskiem (G.phoneOn), niezależnie od kierunku patrzenia
-        const vis = G.phoneOn; G.phone.mesh.visible = vis; G.phoneT -= dt;
-        if (vis && G.phoneT <= 0) { G.phoneT = 0.25; drawPhone(c); }
+        G.phone.update(dt, c);   // telefon (core/gtaphone.js): pozycja gracza, skrzynka wiadomości, odświeżanie ekranu
     };
     G.dispose = () => {
         if (L.onPhoneBtn === G.togglePhone) L.onPhoneBtn = null;
@@ -215,6 +165,7 @@ export function createGtaProps(o) {
         G.phone.dispose(); G.stat.removeFromParent(); G.tagM.removeFromParent(); G.tagM.dispose(); for (const m of G.mans) m.m.removeFromParent();
         for (const g of G.geos) g.dispose(); for (const m of G.mats) m.dispose();
     };
-    G.debug = () => ({ sprayDone: G.spray.done, dis: G.dis.left, power: G.power.left, tags: G.tagsGot, climb: G.lastClimb, run: Object.keys(G.climbs).filter(k => G.climbs[k].st.ph === 'run'), vault: getGta().vault, vaults: getGta().vaults, lazy: G.lazy.active(), vaultLast: G.vaultLast || null, curBank: G.curBank, vaultOpened: G.vaultOpened || 0, moved: G.moved || 0, phone: G.phone.mesh.visible, typed: G.typed, mans: G.mans.map(m => [+m.m.position.x.toFixed(1), +m.m.position.z.toFixed(1)]), spots: { tags: spots.tags, climb: spots.climb, win: spots.win, power: spots.power } });
+    G.debug = () => ({ sprayDone: G.spray.done, dis: G.dis.left, power: G.power.left, tags: G.tagsGot, climb: G.lastClimb, run: Object.keys(G.climbs).filter(k => G.climbs[k].st.ph === 'run'), vault: getGta().vault, vaults: getGta().vaults, lazy: G.lazy.active(), vaultLast: G.vaultLast || null, curBank: G.curBank, vaultOpened: G.vaultOpened || 0, moved: G.moved || 0, typed: G.typed, mans: G.mans.map(m => [+m.m.position.x.toFixed(1), +m.m.position.z.toFixed(1)]), spots: { tags: spots.tags, climb: spots.climb, win: spots.win, power: spots.power } });
+    { const dbg = G.debug; G.debug = () => Object.assign(dbg(), { phone: G.phone.isOn(), phoneInfo: G.phone.debug() }); }   // stan telefonu dla testów
     return G;
 }

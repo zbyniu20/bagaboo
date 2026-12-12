@@ -253,6 +253,8 @@ export function build() {
         search: () => { const o = mySearch(); return o ? { x: o.x, z: o.z, r: SR.radiusNow(o) } : null; },
         eggs: () => secretsInfo(),
         msg: () => (S.msg && S.clock < S.msg.until ? S.msg.text : null),
+        contacts: () => ({ list: CN.CONTACTS.map(c => ({ id: c.id, name: c.name, job: JB.JOBS[c.job].name, kind: JB.JOBS[c.job].kinds[0] })), ringing: CN.isRinging(S.calls) ? { id: S.calls.open.id, name: CN.contactById(S.calls.open.id).name, left: S.calls.open.left } : null }),   // telefon: aplikacja Contacts
+        answer: (accept) => answerCall(accept),
         gangs: () => S && S.gangT ? { gang: S.gangT.gang, rep: gangRep() } : null   // telefon: tinta terytoriów i linia TURF
     } });
     S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const sp = S.heists && S.heists.spots()[id], c = sp ? HS.centerOf(sp.b) : null; S.sim.addHeat('me', HS.payoutOf(id).heat); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist', id: id }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
@@ -1632,6 +1634,8 @@ export const debugDriveAs = (who, car, route, head) => { if (S) hostDrive(who, c
 export const debugBoxes = () => S ? S.boxes.length : 0;
 export const debugBuildings = () => S ? S.buildings.map(b => ({ id: b.id, interior: b.interior || '', hollow: !!b.hollow, x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, door: b.hollow ? b.hollow.door : '' })) : [];
 export const debugGta = () => S ? Object.assign(S.gx.debug(), { night: S.nightPh, powerLeft: S.powerLeft, sight: S.sim.sightMul, extra: S.sim.extraCops, lamps: S.lampMesh ? S.lampMesh.visible : null, neonOn: S.neonMeshes.filter(n => n.m.visible).length, neonAll: S.neonMeshes.length, lightI: S.nlights.map(n => +n.l.intensity.toFixed(1)), dark: S.sim.darkZones.length, hear: S.sim.hearMul }) : null;
+export const debugPhonePress = (id) => S && S.gx ? S.gx.phone.press(id) : false;   // telefon: to samo co kliknięcie laserem w przycisk
+export const debugPhoneButtons = () => S && S.gx ? S.gx.phone.rects() : [];
 export const debugGtaTouch = (fn) => import('../core/gtaprops.js').then(m => m.debugTouchProbe(fn));
 export const debugGtaNight = (ph, left) => { if (S) { S.night = { ph: ph, left: left || 99 }; setNight(ph, false); } };   // left: czas fazy (testy dają 1e9, żeby noc nie wchodziła w drogę)
 export const debugBillboards = () => S && S.bb ? S.bb.debug() : null;
