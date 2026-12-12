@@ -1,7 +1,7 @@
 // ==========================================
 // DYNAMICZNA MUZYKA (Web Audio, bez plików)
 // Generatywna muzyka z motywem dla każdego typu poziomu (spokojny pokój, mroczny poziom, szpital, cmentarz, pralnia, lawa, salon gier,
-// pościg). Warstwy: pad (akordy), pulsujący bas, arpeggio i napięte smyczki. Tempo i gęstość rosną z poziomem zagrożenia
+// pościg). W lobby zamiast generatywnej muzyki gra zapętlony plik assets/music/lobby.mp3 (głośność = suwak Music, wyciszenie jak reszta muzyki). Warstwy: pad (akordy), pulsujący bas, arpeggio i napięte smyczki. Tempo i gęstość rosną z poziomem zagrożenia
 // (audio.js: bicie serca, ryk, jumpscare), a przy jumpscare'ie muzyka na chwilę cichnie. Głośność = suwak Music w pauzie.
 // ==========================================
 import { getAudioContext, hooks, threatLevel } from './audio.js';
@@ -30,7 +30,27 @@ const BASE = 0.32;   // głośność bazowa muzyki względem efektów
 
 // Tryby, w których cisza jest częścią zasad (Absolute Silence): chwilowe wyciszenie muzyki poziomu (ucina też brzmiące pady)
 export function setMusicMute(on) { muted = !!on; if (bus) bus.gain.gain.setTargetAtTime(muted ? 0.0001 : BASE * SETTINGS.music, bus.ctx.currentTime, 0.04); }
-export function setLevelMusic(levelId) { theme = THEMES[LEVEL_THEME[levelId] || 'calm']; step = 0; }
+export function setLevelMusic(levelId) { theme = THEMES[LEVEL_THEME[levelId] || 'calm']; step = 0; lobbyTrack = levelId === 'lobby'; if (!lobbyTrack) stopTrack(); else syncTrack(); }
+
+// Utwór lobby: jeden element audio w pętli, ładowany dopiero przy pierwszym wejściu do lobby. Odtwarzanie wymaga gestu gracza, więc brak zgody przeglądarki
+// jest ponawiany co 100 ms (tick), aż pierwszy dotyk/klik pozwoli zagrać.
+export const LOBBY_TRACK = { gain: 0.6, src: ['assets/music/lobby.mp3', 'music/lobby.mp3'] };   // gain: głośność względem suwaka (plik jest już zmasterowany)
+let lobbyTrack = false, trackEl = null, trackTry = 0;
+function bundledBuild() { return typeof __BAGABOO_BUNDLED__ !== 'undefined' && __BAGABOO_BUNDLED__; }
+function trackUrls() { return bundledBuild() ? [LOBBY_TRACK.src[1], LOBBY_TRACK.src[0]] : LOBBY_TRACK.src; }
+function ensureTrack() {
+    if (trackEl || typeof Audio === 'undefined') return trackEl;
+    trackEl = new Audio(); trackEl.loop = true; trackEl.preload = 'auto'; trackEl.src = trackUrls()[0];
+    trackEl.addEventListener('error', () => { const u = trackUrls(); if (trackTry < u.length - 1) { trackTry++; trackEl.src = u[trackTry]; } });
+    return trackEl;
+}
+function stopTrack() { if (trackEl && !trackEl.paused) trackEl.pause(); }
+function syncTrack() {
+    if (!lobbyTrack || muted || SETTINGS.music <= 0.01) { stopTrack(); return; }
+    const el = ensureTrack(); if (!el) return;
+    el.volume = Math.min(1, SETTINGS.music * LOBBY_TRACK.gain);
+    if (el.paused) { const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); }
+}
 
 function ensureBus(ctx) {
     if (bus && bus.ctx === ctx) return bus;
@@ -82,6 +102,8 @@ function scheduleStep(ctx, t, s, th, stepDur) {
     }
 }
 function tick() {
+    syncTrack();
+    if (lobbyTrack) return;   // w lobby gra plik, bez generatywnej muzyki
     const ctx = getAudioContext();
     if (!ctx || ctx.state !== 'running' || SETTINGS.music <= 0.01) return;
     ensureBus(ctx);

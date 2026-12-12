@@ -72,6 +72,7 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 6.3 | Żywe miasto: tłum zastygający w blackoucie | nie zasłania widoku | |
 | 6.4 | Krampus: dzwonki, hala 72 x 40 m | słychać z daleka, droga czytelna | |
 | 6.5 | Dźwięk przestrzenny (kroki, szepty, głos potwora z nickiem) | kierunek się zgadza | |
+| 6.6 | Muzyka lobby (zapętlony utwór) po Play i Enter VR; wyjście do innego poziomu i powrót | gra od razu bez klikania, zapętla się, milknie poza lobby, nie zagłusza głosów graczy | |
 
 ## 7. Dwóch prawdziwych klientów (sieć)
 
