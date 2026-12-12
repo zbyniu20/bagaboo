@@ -44,7 +44,7 @@ const R = await ev(async () => { try {
         for (let tr = 0; tr < 3; tr++) {   // do 3 prób: przypadkowy ruch uliczny (pieszy, auto) potrafi aresztować albo odepchnąć gracza tuż przed startem
             for (let i = 0; i < 300 && S.busted >= 0; i++) await w(100);
             P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(500);
-            G.debugDismount(); await w(300); G.debugStartFree(fc.id); await w(1500);
+            G.debugDismount(); await w(300); G.debugStartFree(fc.id); for (let i = 0; i < 60 && !(st().driving && st().drive && st().drive.car === fc.id); i++) await w(100); await w(400);   /* start bywa wolny przy małym FPS */
             o.driving = st().driving && st().drive && st().drive.car === fc.id; o.heat = S.sim.heatOf('me').v; if (o.driving) break;
             S.sim.reset(); S.sim.heats = {};
         }
