@@ -2,6 +2,7 @@
 import { chromium } from 'playwright';
 import fs from 'fs'; import path from 'path'; import http from 'http';
 import { fileURLToPath } from 'url';
+const NB = (await import('../core/bestiarylogic.js')).BEASTS.length;   // jedna gablota na bestię
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '..'), DEPS = path.join(HERE, 'node_modules');
 const V = JSON.parse(fs.readFileSync(path.join(DEPS, 'three/package.json'), 'utf8')).version, MIME = { '.js': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
@@ -38,9 +39,9 @@ ok('the lobby builds a ready chest and 7 hidden skulls and NO bestiary any more 
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('levels'); });
 await page.waitForTimeout(4000);
 const hall = await ev(async () => (await import('./core/bestiary.js')).debugBestiary());
-ok('the Levels hall builds 18 showcases', hall && hall.cases === 18 && hall.seen === 0, hall);
+ok('the Levels hall builds one showcase per beast', hall && hall.cases === NB && hall.seen === 0, hall);
 const hts = await ev(async () => (await import('./core/bestiary.js')).debugFigureHeights());
-ok('every figurine fits inside its glass case (about 0.85 m tall)', hts.length === 18 && hts.every(h => h > 0.3 && h < 1.05), hts);
+ok('every figurine fits inside its glass case (about 0.85 m tall)', hts.length === NB && hts.every(h => h > 0.3 && h < 1.05), hts);
 await shot('gallery', 5.5, 1.2, 5.6, Math.PI);
 await shot('gallery_close', 1.2, 1.5, 0.5, -Math.PI / 2);
 
@@ -94,7 +95,7 @@ ok('an easter egg pays once and is counted', egg.a === true && egg.b === false &
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('levels'); });
 await page.waitForTimeout(3000);
 const hall2 = await ev(async () => { const B = await import('./core/bestiary.js'); return B.debugBestiary(); });
-ok('the Levels hall remembers the monsters met', hall2 && hall2.cases === 18 && hall2.seen === 2, hall2);
+ok('the Levels hall remembers the monsters met', hall2 && hall2.cases === NB && hall2.seen === 2, hall2);
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); });
 await page.waitForTimeout(4000);
 const again = await ev(async () => { const B = await import('./core/bestiary.js'), C = await import('./core/nightchest.js'), S = await import('./core/secrets.js'), G = await import('./core/eggs.js'); return { b: B.debugBestiary(), c: C.debugNightChest(), s: S.debugSecrets(), e: G.debugEggs() }; });

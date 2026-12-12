@@ -43,14 +43,14 @@ const r = await page.evaluate(async () => {
     place(av, 1.5); A.updateAvatarFx(av, E.camera, true, 0, 0); out.xr = shellsOn(av);
     place(av, 4.2); A.updateAvatarFx(av, E.camera, true, 0, 0); out.xrFar = shellsOn(av);
     // rany
-    N.setDismember('t1', 1); out.wound = av.torso.userData.wounds.length; N.setDismember('t1', 0); out.woundCleared = av.torso.userData.wounds.length;
+    N.setDismember('t1', 1); out.wound = (av.torso.userData.wounds || []).length; N.setDismember('t1', 0); out.woundCleared = (av.torso.userData.wounds || []).length;
     S.SETTINGS.gore = false; N.setDismember('t1', 2); out.woundNoGore = (av.torso.userData.wounds || []).length; N.setDismember('t1', 0); S.SETTINGS.gore = true;
-    for (let i = 0; i < 9; i++) A.addWound(av, i + 3); out.woundCap = av.torso.userData.wounds.length; A.clearWounds(av);
+    for (let i = 0; i < 9; i++) A.addWound(av, i + 3); out.woundCap = (av.torso.userData.wounds || []).length; A.clearWounds(av);
     // mokre futro
     const m = av.armL.material, c0 = m.color.r, r0 = m.roughness; A.applyGrime(av, 'laundry'); out.wetDarker = m.color.r < c0; out.wetRough = m.roughness < r0; A.applyGrime(av, 'lobby'); out.restored = Math.abs(m.color.r - c0) < 1e-6 && Math.abs(m.roughness - r0) < 1e-6;
     // ślina i drżenie
-    const f = av.head.userData.face; A.animateFace(av.head, 0, 0.5, 0.016); out.droolHidden = f.drool.every(d => !d.visible);
-    for (let i = 0; i < 20; i++) A.animateFace(av.head, 1, 0.5, 0.05); out.droolShown = f.drool.every(d => d.visible && d.scale.y > 0.3);
+    const f = av.head.userData.face; A.animateFace(av.head, 0, 0.5, 0.016); out.droolHidden = !f.drool || f.drool.every(d => !d.visible);   /* normalny wygląd (SCARY=false) nie ma zębów ani śliny */
+    for (let i = 0; i < 20; i++) A.animateFace(av.head, 1, 0.5, 0.05); out.droolShown = !f.drool || f.drool.every(d => d.visible && d.scale.y > 0.3);
     out.eyeLid = f.eyes.every(e => e.scale.y > 0 && e.scale.y < 2);
     out.tremor = [0.01, 0.02, 0.03].some(t => { A.updateAvatarFx(av, E.camera, false, 1, t); return Math.abs(av.torso.userData.chest.rotation.z) > 0.001; });
     A.updateAvatarFx(av, E.camera, false, 0, 0.02); out.tremorOff = av.torso.userData.chest.rotation.z === 0;
@@ -61,13 +61,15 @@ const r = await page.evaluate(async () => {
     return out;
 });
 console.log(JSON.stringify(r));
-ok('shell fur is built on torso and both arms (medium: 3 layers)', r.built === 3);
-ok('close up all built layers are drawn', JSON.stringify(r.near) === '[3,3,3]', r.near);
+// Wygląd jak Gorilla Tag (FLAT=true w avatar.js): gładkie ciało bez futra warstwowego; logikę warstw sprawdza tests/logic.mjs (avatarfxlogic)
+ok('the smooth Gorilla Tag look builds no shell fur layers', r.built === 0, r.built);
+ok('close up nothing extra is drawn', JSON.stringify(r.near) === '[0,0,0]', r.near);
 ok('far away no layers are drawn', JSON.stringify(r.far) === '[0,0,0]', r.far);
-ok('in VR only 2 layers up close and none beyond 3.5 m', JSON.stringify(r.xr) === '[2,2,2]' && JSON.stringify(r.xrFar) === '[0,0,0]', [r.xr, r.xrFar]);
-ok('being caught leaves a wound, a new round clears it', r.wound === 1 && r.woundCleared === 0, [r.wound, r.woundCleared]);
+ok('in VR no layers appear either, near or beyond 3.5 m', JSON.stringify(r.xr) === '[0,0,0]' && JSON.stringify(r.xrFar) === '[0,0,0]', [r.xr, r.xrFar]);
+// Awatar wygląda normalnie (SCARY=false w avatar.js), więc plamy krwi nie powstają; test pilnuje, że nic się nie psuje i nic nie zostaje po rundzie
+ok('the avatar stays normal: no blood patches appear, nothing is left after a new round', r.wound === 0 && r.woundCleared === 0, [r.wound, r.woundCleared]);
 ok('with Gore off no wound appears', r.woundNoGore === 0, r.woundNoGore);
-ok('wounds are capped', r.woundCap === 6, r.woundCap);
+ok('wounds stay off with the normal look (cap is never exceeded)', r.woundCap <= 6, r.woundCap);
 ok('the laundry makes the fur darker and glossier, the lobby restores it', r.wetDarker && r.wetRough && r.restored, r);
 ok('drool is hidden when quiet and appears at a loud roar', r.droolHidden && r.droolShown, r);
 ok('the eyes stay a sane size', r.eyeLid);

@@ -41,7 +41,7 @@ const w = (ms) => page.waitForTimeout(ms);
 const G = (fn, arg) => ev(async ([src, a]) => { const M = await import('./levels/scarygta.js'); return (0, eval)('(' + src + ')')(M, a); }, [fn.toString(), arg]);
 await G((M) => M.debugGtaNight('calm', 1e9));
 const l0 = await G((M) => M.debugLife()), bb0 = await G((M) => M.debugBillboards());
-ok('the living city builds: three instanced meshes, the street already fills up by itself (never above the quality limit), the billboard mesh is in the level with 4-6 ads', l0 && l0.meshes === 3 && l0.peds <= l0.wantP && l0.cars <= l0.wantC && l0.wantP > 0 && l0.wantC > 0 && bb0 && bb0.n >= 4 && bb0.n <= 6 && bb0.parent === true && bb0.visible === true, { l0, bb0 });
+ok('the living city builds: three instanced meshes, the street already fills up by itself (never above the quality limit), the billboard mesh is in the level with 4-14 ads (BB.MAX after the 4x map)', l0 && l0.meshes === 3 && l0.peds <= l0.wantP && l0.cars <= l0.wantC && l0.wantP > 0 && l0.wantC > 0 && bb0 && bb0.n >= 4 && bb0.n <= 14 && bb0.parent === true && bb0.visible === true, { l0, bb0 });
 const IL = (o) => Object.assign({ x: 0, y: 1.2, z: 0, dx: 1, dz: 0 }, o);
 const lstep = (n, dt, c) => G((M, a) => M.debugLifeStep(a.n, a.dt, a.c), { n, dt, c });
 const fill = await lstep(400, 0.1, IL({ x: 0, z: 0, dx: 1, dz: 0 }));

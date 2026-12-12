@@ -118,11 +118,11 @@ await page.waitForTimeout(3500);
 const you = await ev(async () => {
     const B = await import('./core/bestiary.js'), L = await import('./core/bestiarylogic.js'), K = await import('./core/deep.js'), PL = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms));
     const before = B.debugYou(); for (const b of L.BEASTS) B.discoverBeast(b.id); await w(600);
-    const built = B.debugYou(), cases = B.debugBestiary().cases;
+    const built = B.debugYou(), cases = B.debugBestiary().cases, total = L.BEASTS.length;
     const yy = B.debugYou(); PL.setPlayerPosition(yy.x, 1.3, yy.z + 1.2); for (let i = 0; i < 40 && !K.getDeep().found.includes('you'); i++) await w(250);
-    return { before, built, cases, found: K.getDeep().found.includes('you') };
+    return { before, built, cases, total, found: K.getDeep().found.includes('you') };
 });
-ok('after meeting all 13 monsters the YOU case appears next to the row (the 13 beast cases stay 13) and standing in front of it awards the secret', you.before === null && you.built && you.cases === 13 && you.found === true, you);
+ok('after meeting all monsters the YOU case appears next to the row (one case per beast, no extra) and standing in front of it awards the secret', you.before === null && you.built && you.cases === you.total && you.found === true, you);
 await shot('you', 4.5, 1.6, 2.5, Math.PI);
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); });
 await page.waitForTimeout(4000);

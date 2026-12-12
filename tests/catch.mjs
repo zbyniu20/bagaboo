@@ -37,10 +37,12 @@ await fresh(); r = await hit('me', 2); ok('a right hand alone is survivable too'
 r = await hit('me', 2); ok('losing the same hand again takes the other one and kills', r.dm === 3 && r.caught === true, r);
 await fresh(); r = await hit('me', 3); ok('both hands at once kill', r.dm === 3 && r.caught === true, r);
 await fresh(); r = await hit('me', 4); ok('the head kills', r.dm === 4 && r.caught === true, r);
-await fresh(); r = await hit('me', 1); await page.waitForTimeout(1500);
+await fresh(); r = await hit('me', 1);
+for (let i = 0; i < 60 && !(await page.evaluate(async () => { const P = await import('./core/player.js'); return P.hands.L.visible === false; })); i++) await page.waitForTimeout(250);   /* animacja liczy klatki, w headless jest ich mało */
 const hands = await page.evaluate(async () => { const P = await import('./core/player.js'); return [P.hands.L.visible, P.hands.R.visible]; });
 ok('after one torn hand only that hand is hidden and the player keeps the other', hands[0] === false && hands[1] === true, hands);
-await page.evaluate(async () => (await import('./levels/monster.js')).debugCatch('me', 2)); await page.waitForTimeout(1500);
+await page.evaluate(async () => (await import('./levels/monster.js')).debugCatch('me', 2));
+for (let i = 0; i < 60 && !(await page.evaluate(async () => { const P = await import('./core/player.js'); return P.hands.R.visible === false; })); i++) await page.waitForTimeout(250);   /* animacja liczy klatki, w headless jest ich mało */
 const hands2 = await page.evaluate(async () => { const P = await import('./core/player.js'); return [P.hands.L.visible, P.hands.R.visible]; });
 ok('the second tear is animated too and then both hands are gone', hands2[0] === false && hands2[1] === false, hands2);
 ok('no page errors', errs.length === 0, errs);

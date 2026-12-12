@@ -112,13 +112,13 @@ await G((M) => M.debugMysteryStep(1, 0.1, { x: 0, y: 1.2, z: 0, dx: 0, dz: 1 }))
 await w(21000);
 await typeIn('B', '4096'); const bB = await mstep(2, 0.1, IM({}));
 ok('booth B: 4096 after the lock connects and the briefcase appears on the pier', bB.clues.includes('boothB') && bB.case === true && /pier/i.test(bB.msg.B), bB);
-const cb = ms.caseBox;
+const cb = ms.caseBox, wCase0 = await wallet();   // portfel tuż przed zamknięciem sprawy (wcześniejsze kroki mogą wypłacić inne nagrody, np. spotkania)
 await ev(async (p) => { const G2 = await import('./levels/scarygta.js'); await G2.debugGtaTouch(() => [[p.x, 0.3, p.z]]); }, cb);
 const sol = await mstep(3, 0.1, IM({}));
 await ev(async () => { const G2 = await import('./levels/scarygta.js'); await G2.debugGtaTouch(() => []); });
 const ach = await ev(async () => { const E = await import('./core/economy.js'); return { a: !!(E.SAVE.achievements && E.SAVE.achievements.gta_detective), owned: E.SAVE.owned.includes('hat:detectivehat'), w: E.SAVE.wallet }; });
 const w2 = await wallet();
-ok('the briefcase closes the case: six clues, the achievement and the detective hat, and no Bagabucks for the mystery itself', sol.clues.length === 6 && sol.info.line === 'CASE 6/6' && !sol.case && ach.a && ach.owned && w2 === wMy0, { sol: sol.clues, ach, pay: w2 - wMy0 });
+ok('the briefcase closes the case: six clues, the achievement and the detective hat, and no Bagabucks for the mystery itself', sol.clues.length === 6 && sol.info.line === 'CASE 6/6' && !sol.case && ach.a && ach.owned && w2 === wCase0, { sol: sol.clues, ach, pay: w2 - wCase0 });
 // ================= LOSOWE SPOTKANIA =================
 const es = await G((M) => M.debugEncSpots());
 ok('encounters build (checked right after the level loaded): nothing seen, all three props hidden', e0.seen.length === 0 && !e0.hitch && !e0.limo && !e0.lights && e0.info.total === 3, e0);

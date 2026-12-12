@@ -41,7 +41,7 @@ const R = await ev(async () => { try {
     out.buttons = T.terminals ? T.terminals.filter(t => t.buttons && t.buttons.some(b => /^buy/.test(b.id || ''))).length : -1;
     // runda 1: faza play (bot) liczy się RAZ, mimo wielu klatek; po powrocie do lobby i nowej rundzie drugi raz
     // przedłużanie: +5 rund do limitu 10, potem odmowa 'full'; pakiet atomowy (radar na 7 odrzuca cały Scout pack bez wydania Bagabucksów)
-    E.SAVE.wallet = 5000; E.SAVE.mshop = SS.normalizeShop(null); ST.buyItem('early'); const e2 = ST.buyItem('early'), e3 = ST.buyItem('early'); out.ext = { e2: e2.ok, e3: e3.reason, early: ST.getShop().items.early, wallet: E.SAVE.wallet };
+    E.SAVE.wallet = 5000; E.SAVE.mshop = SS.normalizeShop({ items: { radar: 5 } }); /* drzewo: Early warning wymaga radaru */ ST.buyItem('early'); const e2 = ST.buyItem('early'), e3 = ST.buyItem('early'); out.ext = { e2: e2.ok, e3: e3.reason, early: ST.getShop().items.early, wallet: E.SAVE.wallet };
     E.SAVE.mshop = SS.normalizeShop({ items: { radar: 7 } }); const w0 = E.SAVE.wallet; const pk = ST.buyPack('scout'); out.pack = { ok: pk.ok, reason: pk.reason, wallet: E.SAVE.wallet === w0, items: ST.getShop().items };
     E.SAVE.mshop = SS.normalizeShop(null); const pk2 = ST.buyPack('gear'); out.pack2 = { ok: pk2.ok, wallet: E.SAVE.wallet, night: ST.getShop().items.night, boots: ST.getShop().items.boots };
     E.SAVE.mshop = SS.normalizeShop(null); E.SAVE.wallet = 5000; ST.buyItem('radar'); ST.buyItem('boots');
@@ -52,7 +52,7 @@ const R = await ev(async () => { try {
     out.moveScale = M.debugShop().moveScale;
     // Map sense: na stacji (ma kryjówki) pokazuje znaczniki 5 s i zużywa rundę; na mapie bez kryjówek nic nie pokazuje i NIE zużywa
     M.debugEndRound(); await w(400); const stationIdx = (await import('./core/monstermaps.js')).MAPS.findIndex(m => m.id === 'station'), otherIdx = (await import('./core/monstermaps.js')).MAPS.findIndex(m => m.id !== 'station');
-    E.SAVE.wallet = 5000; E.SAVE.mshop = SS.normalizeShop(null); ST.buyItem('map'); M.debugMap(stationIdx, 1); await w(300);
+    E.SAVE.wallet = 5000; E.SAVE.mshop = SS.normalizeShop({ items: { radar: 9, early: 9 } }); /* drzewo: Map sense wymaga Early warning */ ST.buyItem('map'); M.debugMap(stationIdx, 1); await w(300);
     M.debugPlay(100, 40); await until(() => ST.getShop().items.map === 4); await w(400); out.ms1 = { rounds: ST.getShop().items.map, d: M.debugShop() };
     await until(() => !M.debugShop().mapSense, 90000); out.ms1gone = M.debugShop().mapSense;
     M.debugEndRound(); await w(400); M.debugMap(otherIdx, 1); await w(300); M.debugPlay(100, 40); await w(2500); out.ms2 = { rounds: ST.getShop().items.map, d: M.debugShop() };

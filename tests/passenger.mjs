@@ -53,6 +53,7 @@ const R = await ev(async () => { try {
     // wysiadam sam (X): ciało na ziemi, miejsce zwolnione
     pose.v = 0; await w(1500); G.debugDriveExit(true); await w(700); G.debugDriveExit(false); out.exitSelf = { passing: st().passing, pass: pass('hauler'), y: P.playerBody.position.y };
     // wsiadam ponownie, a kierowca wysiada: jazda się kończy
+    await w(5200);   /* blokada 5 s po wysiadce z tego samego auta (core/vehiclelogic.js) */
     await G.debugGtaTouch(() => [[DR.seatPos(pose, q, 0).x, 1.1, DR.seatPos(pose, q, 0).z]]); await w(1500); await G.debugGtaTouch(() => []); const again = st().passing;
     G.debugNet({ k: 'ev', kind: 'dismount' }, 'g1'); await w(800); out.driverLeft = { again: !!again, passing: st().passing, pass: pass('hauler'), driver: free('hauler') && free('hauler')[3] }; clearInterval(hb); delete N.playersState['g1'];
     // ---- B) gość g2 jako pasażer w MOIM aucie (pickup bank) ----
@@ -75,7 +76,7 @@ const R = await ev(async () => { try {
     cur = [['hauler', 'hostid', hp2.x, hp2.z, hp2.yaw, 0, [me, null]]]; await w(1200); out.gMine = { passing: st().passing, pass: pass('hauler') };
     cur = [['hauler', 'hostid', hp2.x, hp2.z, hp2.yaw, 0, [null, null]]]; await w(900); out.gGone = { passing: st().passing, dismountSent: G.debugOutbox().some(q => q.k === 'ev' && q.kind === 'dismount') };
     cur = [['hauler', 'hostid', hp2.x, hp2.z, hp2.yaw, 0, [me, null]]]; await w(900); const reb = st().passing; G.debugDriveExit(true); await w(700); G.debugDriveExit(false); out.gSelf = { re: !!reb, passing: st().passing, sent: G.debugOutbox().filter(q => q.k === 'ev' && q.kind === 'dismount').length };
-    cur = [['hauler', 'hostid', hp2.x, hp2.z, hp2.yaw, 0, [me, null]]]; await w(700); out.gNoRebegin = st().passing; clearInterval(hb2); N.NET.mode = 'host'; G.debugDriveInput(null);
+    cur = [['hauler', 'hostid', hp2.x, hp2.z, hp2.yaw, 0, [me, null]]]; await w(300); out.gNoRebegin = st().passing; clearInterval(hb2); N.NET.mode = 'host'; G.debugDriveInput(null);
     return out;
 } catch (e) { return { err: String(e.stack).slice(0, 700) }; } });
 if (R.err) { console.log(R.err); process.exit(1); }
