@@ -129,6 +129,14 @@ check('avatar: bloodshot eyeballs use tex.eyeBloodshot turned toward -Z', /tex\.
 check('avatar: blink lid factor goes through the clamped lidFactor', /lidFactor\(f\.blink/.test(avSrc) && /Math\.max\(0\.08, Math\.min\(1,/.test(read('core/avatarfxlogic.js')));
 check('avatar: slim Gorilla Tag arm profile (>= 5 points, thin)', (/const ARM_GEO = new THREE\.LatheGeometry\(\[(.*?)\]\.map/.exec(avSrc)?.[1].match(/\[/g) || []).length >= 5);
 
+// ---------- muzyka lobby: plik utworu istnieje, jest mp3, a music.js zapętla go tylko w lobby ----------
+{
+    const mus = read('core/music.js'), f = path.join(ROOT, 'assets/music/lobby.mp3'), head = fs.existsSync(f) ? fs.readFileSync(f).subarray(0, 3) : Buffer.alloc(0);
+    check('music: assets/music/lobby.mp3 is an mp3 file (ID3 tag or frame sync)', head.toString('latin1') === 'ID3' || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0));
+    check('music: the lobby track loops, plays only in the lobby and replaces generative music there', /trackEl\.loop = true/.test(mus) && /levelId === 'lobby'/.test(mus) && /if \(lobbyTrack\) return/.test(mus));
+    check('music: LOBBY_TRACK paths point at the published file', /music\/lobby\.mp3/.test(mus));
+}
+
 // ---------- składnia wszystkich plików JS (moduły z three.js nie ładują się w czystym Node, więc literówka mogła przejść niezauważona do przeglądarki) ----------
 {
     const { execFile } = await import('node:child_process'), files = [];
