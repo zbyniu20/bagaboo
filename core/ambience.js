@@ -97,7 +97,8 @@ let dread = null;
 let lastDuck = 1; const SIL = newSilence(), VST = newVoiceState();   // cisza (core/silencelogic.js): stan okien ciszy
 const _dp = new THREE.Vector3(), _fw = new THREE.Vector3(), dst = { scaredT: 0, blackT: 0, hideFn: null, stepT: [], last: [], tell: [], breathT: 3, growlT: 6, whisperT: 8, stutter: 0, mul: 1, lampDirty: false, fogDirty: false };
 // opts: { hide(on): chowa/pokazuje potwory (znikają na czas jumpscare'a), apparitions: false wyłącza zjawy (Memory, Cisza, Room 000 mają własne) }
-export function setDread(fn, opts) { dst.tell = []; dread = fn ? { id: L.levelId, fn: fn, hide: opts && opts.hide, app: !(opts && opts.apparitions === false), calm: !!(opts && opts.calm) } : null; }   // calm: true = działa też w BagaBoo Games (kroki, oddech, latarka, mgła; bez jumpscare'ów i zjaw)
+export function setDread(fn, opts) { dst.tell = []; dst.hideFn = null; dst.scaredT = 0;   // nowy poziom: potwory starego już nie ma, więc nie ma czego odkrywać po jumpscare'ie (raport z Quest, "reading 'bots'")
+    dread = fn ? { id: L.levelId, fn: fn, hide: opts && opts.hide, app: !(opts && opts.apparitions === false), calm: !!(opts && opts.calm) } : null; }   // calm: true = działa też w BagaBoo Games (kroki, oddech, latarka, mgła; bez jumpscare'ów i zjaw)
 // Wołane przez createJumpscare().trigger(): potwory znikają na ok. 2,8 s, latarka gaśnie na pół sekundy, a ambient milknie (cisza po ataku)
 export function dreadScared() {
     if (!dread || dread.id !== L.levelId || GAMES_CALM.on) return;
@@ -153,7 +154,13 @@ export function dreadUpdate(dt) {
         if (lp && d < 24) { const sp = Math.hypot(m.x - lp.x, m.z - lp.z) / Math.max(dt, 0.001); if (sp > 0.6 && sp < 14) { dst.stepT[i] = (dst.stepT[i] || 0) - dt; if (dst.stepT[i] <= 0) { dst.stepT[i] = Math.max(0.28, 0.75 - sp * 0.07); step(Math.max(0.15, Math.min(1, 1.3 - d / 20)), { x: m.x, y: m.y || 0, z: m.z }); } } }
     }
     const a = near < 16 ? 1 - near / 16 : 0;
-    if (dst.scaredT > 0) { dst.scaredT -= dt; if (dst.scaredT <= 0 && dst.hideFn) { try { dst.hideFn(false); } catch (e) { warn('ambience', e); } dst.hideFn = null; } }
+    if (dst.scaredT > 0) {
+        dst.scaredT -= dt;
+        if (dst.scaredT <= 0 && dst.hideFn) {
+            const fn = dst.hideFn; dst.hideFn = null;
+            if (dread && dread.id === L.levelId) { try { fn(false); } catch (e) { warn('ambience', e); } }   // po wyjściu z poziomu jego potwory już nie istnieją (stan S = null: raport z Quest, "reading 'bots'")
+        }
+    }
     // celowa cisza: tłumi tylko ambient, drone i warstwę napięcia (szyna ambient), nigdy sygnałów zagrożenia
     { const en = !!list && silenceAllowed(L.levelId, GAMES_CALM.on) && dst.scaredT <= 0, sv = silenceStep(SIL, dt, a, near < 9, en, Math.random);
       DREAD.silent = en && sv.gain < 0.5; const g = sv.gain > 0.997 ? 1 : sv.gain; if (Math.abs(g - lastDuck) > 0.003) { setAmbientDuck(g); lastDuck = g; }

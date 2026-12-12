@@ -3,6 +3,7 @@
 // ==========================================
 import * as RC from './recoverlogic.js';
 import { warn } from './warn.js';
+import { diagNote } from './diag.js';
 import { THREE, CANNON, scene, camera, playerRig, renderer, world, L, GROUP, physicsMat, containBall } from './engine.js';
 import { SETTINGS } from './settings.js';
 import { createRealHand, poseHand } from './avatar.js';
@@ -65,7 +66,7 @@ export function buildHands(look) {
 // W VR kamera jest śledzona fizycznie, więc to przesuwa całą platformę w dół; gracz siedzi, jeśli i fizycznie się ugnie, a jeśli stoi, to jego głowa i tak jest na tej wysokości względem fotela.
 export function seatBodyY(eyeY) { return eyeY - camera.position.y * MOD.size + radius + gorillaStanceOffset * MOD.size - BL.HEIGHT.lift; }
 export function setPlayerPosition(x, y, z) {
-    playerBody.position.set(x, y, z); playerBody.velocity.set(0, 0, 0); RC.invalidate(SAFE);   // teleport (portal, odrodzenie): stare bezpieczne miejsce jest nieaktualne
+    playerBody.position.set(x, y, z); playerBody.velocity.set(0, 0, 0); RC.invalidate(SAFE); RC.expectJump(JUMP);   // teleport (portal, odrodzenie): stare bezpieczne miejsce jest nieaktualne, a skok nie jest zgłaszany
     prevLocal[0].set(0, 0, 0); prevLocal[1].set(0, 0, 0);
 }
 
@@ -102,13 +103,16 @@ function updateSlide(p, v) {
 }
 // Odzyskiwanie po utknięciu (logika w core/recoverlogic.js): zapamiętujemy ostatnie bezpieczne miejsce (na ziemi, bez nakładania się na bryłę); gdy wypychanie nie daje rady przez ok. 0,4 s,
 // wracamy tam (blisko) albo wysuwamy się ku niemu płynnie (daleko), bez skoku przez pół poziomu
-const SAFE = RC.newSafe();
+const SAFE = RC.newSafe(), JUMP = RC.newJump();
+const at = (p) => '(' + p.x.toFixed(1) + ', ' + p.y.toFixed(1) + ', ' + p.z.toFixed(1) + ') in ' + (L.levelId || '?');
+// Nieoczekiwany skok pozycji (nie setPlayerPosition ani cofnięcie): do raportu sesji z miejscem, żeby było widać, co jeszcze przenosi gracza
+function jumpCheck(p) { const d = RC.jumpStep(JUMP, { gen: L.gen, x: p.x, y: p.y, z: p.z }); if (d > 0) diagNote('warn', '[bagaboo] jump ' + d.toFixed(1) + ' m to ' + at(p)); }
 function recoverStep(p, v, unresolved) {
     const r = RC.step(SAFE, { gen: L.gen, x: p.x, y: p.y, z: p.z, unresolved, grounded, skip: MOD.noclip || MOD.fly || SPEC.on || !!ropeConstraint || !!grabbed, dt: 1 / 90 });
     if (!r) return;
     const d = Math.hypot(r.x - p.x, r.y - p.y, r.z - p.z);
     p.set(r.x, r.y, r.z);
-    if (r.snap) { v.set(0, 0, 0); buzz('both', 0.4, 60); warn('recover-' + (d > RC.RECOVER.NEAR ? 'far' : 'near'), 'moved back ' + d.toFixed(1) + ' m in ' + (L.levelId || '?')); }   // trafia do raportu sesji (core/diag.js)
+    if (r.snap) { v.set(0, 0, 0); buzz('both', 0.4, 60); RC.expectJump(JUMP); const k = d > RC.RECOVER.NEAR ? 'far' : 'near'; warn('recover-' + k, 'moved back ' + d.toFixed(1) + ' m in ' + (L.levelId || '?')); diagNote('warn', '[bagaboo] recover-' + k + ' ' + d.toFixed(1) + ' m, now ' + at(p)); }   // każde cofnięcie trafia do raportu sesji (core/diag.js)
 }
 let grounded = false, handPushing = false, stepped = false, simTime = 0, lastPushTime = -10, lastTrampTime = -10;
 let grabbed = null, grabbingIndex = -1, ropeConstraint = null, ropeHand = -1;
@@ -219,7 +223,7 @@ world.addEventListener('postStep', () => {
     }
     grounded = false;
     for (const o of L.obstacles) if (sphereVsBox(p.x, p.y, p.z, radius + 0.03, o.box3) && hit.ny > 0.5) { grounded = true; break; }
-    recoverStep(p, v, unresolved);
+    recoverStep(p, v, unresolved); jumpCheck(p);
     updateSlide(p, v);
     if (sliding) { const sp0 = Math.hypot(v.x, v.z), sp1 = slideSpeed(sp0, 1 / 90); if (sp0 > 1e-6) { const k = sp1 / sp0; v.x *= k; v.z *= k; } v.y = slideVy(v.y); }   // ślizg: tarcie o podłogę (core/divelogic.js) i brak wybicia w górę
     else if (grounded && !ropeConstraint && !external.move && !handPushing) {   // dłoń na powierzchni steruje ruchem sama, bez tarcia
