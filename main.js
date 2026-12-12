@@ -4,6 +4,8 @@
 // ==========================================
 import { warnSummary } from './core/warn.js';
 import * as PP from './core/perfprobe.js';
+import { installDiag, diagLevel, diagFrame, lastReport, clearReport } from './core/diag.js';
+installDiag();
 // Sonda wydajności (core/perfprobe.js): ?perf=1 zbiera w tle, ?perf=tour sama przechodzi przez poziomy i zapisuje wynik (localStorage `bagaboo_perf`, konsola, toast)
 const PERF = { mode: PP.modeFromQuery(location.search), probe: PP.newProbe(), t: 0, idx: -1, done: false };
 function perfTick(rawDt) {
@@ -92,6 +94,7 @@ const loadModule = (p) => (GLOB && GLOB[p]) ? GLOB[p]() : import(p);
 export async function loadLevel(id, spawn) {
     if (!levelAvailable(id, ECO.dailyDate(), location.search)) { toast('That level is gone with the holidays. See you next December!', '#9ae8ff'); id = 'levels'; spawn = undefined; }   // poziom sezonowy (Krampus' Workshop) znika 24 grudnia
     const cfg = LEVELS[id];
+    diagLevel(id);
     releaseAll();
     if (level && level.dispose) level.dispose();
     for (const e of extras) if (e.dispose) e.dispose();
@@ -426,6 +429,9 @@ AUTH.refresh().then((a) => { if (a) confirmedNick = a.nick; syncAccountUi(); });
 }
 // Jakość grafiki: zapis ustawienia i ponowne uruchomienie (tekstury i cienie tworzą się przy starcie)
 $('quality').onchange = () => { SETTINGS.quality = $('quality').value; saveSettings(); location.reload(); };
+$('btnReport').onclick = () => { const box = $('reportBox'); box.value = lastReport() || 'No session recorded yet.'; box.style.display = 'block'; $('btnReportCopy').style.display = 'inline-block'; $('btnReportClear').style.display = 'inline-block'; };
+$('btnReportCopy').onclick = () => { const box = $('reportBox'); box.select(); const done = () => toast('Report copied. Paste it to the developer.', '#9ae8ff'); if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(done, () => { document.execCommand('copy'); done(); }); else { document.execCommand('copy'); done(); } };
+$('btnReportClear').onclick = () => { clearReport(); $('reportBox').value = ''; $('reportBox').style.display = 'none'; };
 $('btnNew').onclick = () => {
     if (!confirm('Delete your save? Bones, bought items and records will be lost.')) return;
     ECO.resetSave(); location.reload();
@@ -500,7 +506,7 @@ renderer.setAnimationLoop(() => {
     redrawTerminals();
     updateToast(dt); updateHints(dt); updateInvite(dt);
     renderer.render(scene, camera);
-    perfTick(rawDt);
+    perfTick(rawDt); diagFrame(rawDt);
 });
 
 // --- Start ---

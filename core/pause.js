@@ -12,10 +12,12 @@ import { isStaffName } from './config.js';
 import { petStatus, cycleColorPet, cycleName, cycleSpeciesPet, toggleNameStylePet } from './petstore.js';
 import { PET, colorChoices } from './petlogic.js';
 import { account } from './auth.js';
+import { diagMark, diagCount } from './diag.js';
 import { TUT, tutorialButton } from './tutoriallogic.js';
 import { intensityOf, applyIntensity, nextIntensity, LABELS } from './intensitylogic.js';
 
 export const PAUSE = { on: false, onLobby: null, onLogout: null, inLobby: true };
+let flagged = false;   // po pierwszym znaczniku przycisk pokazuje licznik
 let logoutArmed = 0;   // czas pierwszego dotknięcia przycisku wylogowania (drugie w ciągu 4 s potwierdza)
 const prev = new Map();
 let page = 'main';   // 'main' albo 'pet' (wybór stworka)
@@ -100,6 +102,7 @@ export const pauseMenu = new Terminal((t) => {
         t.btn('hBan', 740, 556, 220, 48, isOwned(item('ban')) ? 'Ban' : 'Ban (staff room)', () => equipItem(item('ban')), { size: isOwned(item('ban')) ? 24 : 18, tone: 'bad', active: tool === 'ban', disabled: !isOwned(item('ban')) });
     } else t.text('Vignette darkens the edges when you move fast. Snap turn rotates in 30° steps.', 60, 580, 19, AMBER_DIM, 'left');
     t.text('Press Y, B or the stick to resume.  Graphics: ' + SETTINGS.quality + '.', 60, 622, 19, OK_COL, 'left');
+    t.btn('flag', 590, 606, 92, 36, flagged ? 'Flagged ' + diagCount() : 'Flag bug', () => { diagMark(); flagged = true; pauseMenu.dirty = true; }, { size: 17 });   // znacznik błędu do raportu sesji
     const acc = account();   // wylogowanie z poziomu gry: grasz dalej jako gość (w pokoju online gra przeładuje się i opuścisz pokój)
     if (acc) {
         const armed = performance.now() - logoutArmed < 4000;
