@@ -34,7 +34,7 @@ export function setLevelMusic(levelId) { theme = THEMES[LEVEL_THEME[levelId] || 
 
 // Utwór lobby: jeden element audio w pętli, ładowany dopiero przy pierwszym wejściu do lobby. Odtwarzanie wymaga gestu gracza, więc brak zgody przeglądarki
 // jest ponawiany co 100 ms (tick), aż pierwszy dotyk/klik pozwoli zagrać.
-export const LOBBY_TRACK = { gain: 0.6, src: ['assets/music/lobby.mp3', 'music/lobby.mp3'] };   // gain: głośność względem suwaka (plik jest już zmasterowany)
+export const LOBBY_TRACK = { gain: 0.3, src: ['assets/music/lobby.mp3', 'music/lobby.mp3'] };   // gain: głośność względem suwaka (plik jest już zmasterowany)
 let lobbyTrack = false, trackEl = null, trackTry = 0;
 function bundledBuild() { return typeof __BAGABOO_BUNDLED__ !== 'undefined' && __BAGABOO_BUNDLED__; }
 function trackUrls() { return bundledBuild() ? [LOBBY_TRACK.src[1], LOBBY_TRACK.src[0]] : LOBBY_TRACK.src; }

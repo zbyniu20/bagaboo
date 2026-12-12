@@ -225,7 +225,7 @@ export function build() {
     addComputers(term, STATIONS, { label: 'TERMINAL' });
     const glow = new THREE.PointLight(0xff3020, 18, 11, 1.8); glow.position.set(0, 2.4, -D + 2.2); L.root.add(glow); S.glow = glow;
     buildWallScreens();
-    for (const f of ['24px VT323', '24px "IM Fell English SC"', 'italic 24px "IM Fell English"']) { try { document.fonts.load(f).then(() => { if (term) term.dirty = true; if (S) S.wallDirty = true; }); } catch (e) { /* bez czcionek: Courier */ } }
+    for (const f of ['24px VT323', '24px "IM Fell English SC"', 'italic 24px "IM Fell English"']) { try { document.fonts.load(f).then(() => { if (term) term.dirty = true; if (S) S.wallDirty = true; }, () => {}); } catch (e) { /* bez czcionek: Courier */ } }
     buildWarnings();
     buildDoor({ x: 0, z: D - 0.03, rotY: Math.PI, label: 'LOBBY', color: '#ffd27a', wood: 0x4a3a30, portal: { target: 'lobby', spawn: ARRIVAL_LEVELS, onEnter: () => toast('Back to the lobby') } });
     buildBestiary(BEST_AT[0], BEST_AT[1]);

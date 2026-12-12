@@ -2441,7 +2441,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     check('napad z planem: host liczy plan w rundzie trybu heist, plan znika razem z rundą, zdarzenia idą do ekipy kanałem feed', /else if \(S\.gm\.mode === 'heist'\) \{ heistStep\(dt, players\)/.test(SRC) && /if \(S\.gm\.phase !== 'run' && S\.plan\) S\.plan = null/.test(SRC) && /function heistEvent[\s\S]{0,900}send\(\{ k: 'feed'/.test(SRC) && /escaped'\) S\.gm = GM\.modeEvent\(S\.gm, \{ type: 'plan', won: true \}\)/.test(SRC));
     check('napad z planem: pozycje graczy bierze host z własnego widoku (lista players), a kierowca liczy się tylko w aucie z kierowcą wskazanym przez hosta', /const crew = players\.filter\(q => S\.gm\.roles\[q\.id\]\)[\s\S]{0,260}c\.free && c\.free\.driver === id/.test(SRC));
     check('napad z planem: goście przyjmują plan tylko przez cleanPlan (migawka hz), a nowych wiadomości od gości nie ma', /hz: heistSnapNet\(\)/.test(SRC) && /S\.plan = heistFromNet\(msg\.hz\)/.test(SRC) && /const p = HP\.cleanPlan\(m\)/.test(SRC) && !/k: 'heist'/.test(SRC.replace(/k: 'ev', kind: 'heist'/g, '')));
-    check('napad z planem: strzelba dla strzelca idzie przez GU.grantShotgun na hoście, alarm to ciepło dla całej ekipy, a fałszywe dokumenty to mnożnik crewMul w citysim', /GU\.grantShotgun\(st, S\.clock\)/.test(SRC.slice(SRC.indexOf('function heistEvent'))) && /S\.sim\.addHeat\(q\.id, HP\.PLAN\.ALARM_HEAT\)/.test(SRC) && /crewMul: \{\}/.test(SIM) && /G\.crewMul\[p\.id\] \|\| 1/.test(SIM));
+    check('napad z planem: strzelba dla strzelca idzie przez GU.grantShotgun na hoście, alarm to ciepło dla całej ekipy, a fałszywe dokumenty to mnożnik crewMul w citysim', /GU\.grantShotgun\(st, S\.clock\)/.test(SRC.slice(SRC.indexOf('function heistEvent'))) && /S\.sim\.addHeat\(q\.id, HP\.PLAN\.ALARM_HEAT, 'heist'\)/.test(SRC) && /crewMul: \{\}/.test(SIM) && /G\.crewMul\[p\.id\] \|\| 1/.test(SIM));
     check('napad z planem: panel trybów mieści wszystkie przyciski i przycisk START (wysokość 480), a GO wynika z liczby trybów', /GO = 78 \+ GM\.MODES\.length \* STEP/.test(SRC) && /\}, 640, 480\);/.test(SRC) && 78 + 6 * 50 + 50 <= 480);
     check('napad z planem: znaczniki to dwie siatki instancjonowane bez migotania i z dispose, a pliki są w FILES', /new THREE\.InstancedMesh\(ringGeo/.test(FX) && /new THREE\.InstancedMesh\(beamGeo/.test(FX) && !/Math\.sin|Math\.random/.test(FX) && /dispose\(\)/.test(FX) && /core\/gtaheistplan\.js/.test(IDX) && /core\/gtaheistplanfx\.js/.test(IDX) && /planFx\.dispose\(\)/.test(SRC));
     check('napad z planem: runda nic nie płaci (żadnego earnBucks ani addBones w ścieżce planu)', !/function (heistStep|heistEvent|startPlan)[\s\S]{0,1500}(earnBucks|addBones)/.test(SRC.slice(SRC.indexOf('function startPlan'), SRC.indexOf('function modeIds'))));
@@ -2952,5 +2952,29 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     check('wydajność: przycinanie pomija instancje i skórki', /isInstancedMesh \|\| o\.isSkinnedMesh/.test(lpSrc));
     check('wydajność: loadLevel przycina casterów przed pulą świateł i zdjęciem otoczenia', /pruneShadowCasters\(L\.root, GFX\.shadowMinR\)[\s\S]*registerLevelLights\(L\.root\)[\s\S]*captureEnvironment/.test(mainSrc));
     check('wydajność: goToLevel rozgrzewa shadery po załadowaniu, przed zapisem', /await loadLevel\(id, spawn\); await warmUp\(\); saveNow\(\)/.test(mainSrc) && /compileAsync/.test(mainSrc));
+}
+// poszukiwanie: sufity wg wykroczenia (jedna kradzież nie daje 5 gwiazdek)
+{
+    const WL = await import(url('core/wantedlogic.js'));
+    const run = (kinds) => kinds.reduce((h, [a, k]) => WL.addHeat(h, a, 'normal', k), WL.newHeat());
+    let h = run([[30, 'minor']]); for (let i = 0; i < 200; i++) h = WL.addHeat(h, WL.eventHeat('heli', 0.5), 'normal', 'passive');   // alarm + helikopter patrzący 100 s
+    check('wanted: a minor crime (alarm, car theft) plus a helicopter watching never goes above 2 stars', WL.starsOf(h.v) === 2 && h.v <= WL.CRIME_CAP.minor);
+    h = run([[35, 'heist'], [30, 'heist'], [30, 'heist']]);
+    check('wanted: robberies stop at 3 stars', WL.starsOf(h.v) === 3);
+    h = run([[35, 'kill'], [35, 'kill'], [35, 'kill']]);
+    check('wanted: killing alone tops out at 4 stars; the next kill at 4 stars is a rampage and reaches 5', WL.starsOf(h.v) === 4 && WL.starsOf(WL.addHeat(h, 35, 'normal', 'kill').v) === 5);
+    check('wanted: no kind = no ceiling (debug), and the ceiling vanishes when the heat drops to zero', WL.starsOf(WL.addHeat(WL.newHeat(), 100, 'normal').v) === 5 && WL.heatStep({ v: 0.1, seenT: 99, cap: 77 }, 1, { seen: false, hidden: true }).cap === 0);
+    check('wanted: a bust lowers the ceiling with the stars', WL.afterBust({ v: 90, seenT: 0, cap: 94 }).cap <= 77);
+    check('wanted: scarygta passes a crime kind to every addHeat (no unlabeled heat)', !/S\.sim\.addHeat\([^;]*\)\)?;/.test(fs.readFileSync(new URL('../levels/scarygta.js', import.meta.url), 'utf8').replace(/export function debugHeat[^\n]*/, '').replace(/S\.sim\.addHeat\([^;]*, '(minor|shot|kill|heist|passive)'\)/g, '')));
+}
+// poprawki z grudnia: sklep Become the Monster jako plansza drzewka, ściany Silence i cmentarza, ciche lobby, brak niezłapanych odrzuceń
+{
+    const rd = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+    const mon = rd('levels/monster.js'), cem = rd('levels/cemetery.js'), sil = rd('levels/silence.js'), mus = rd('core/music.js');
+    check('sklep potwora: plansza drzewka ma węzły z ID buy*, pakiety pack* i tabliczkę punktów (shopNode, SHOP_POS)', /SHOP_POS = \{ radar:/.test(mon) && /shopNode\(t, 'buy' \+ it\.id/.test(mon) && /id: 'pack' \+ b\.id/.test(mon) && /UNLOCK GADGETS/.test(mon));
+    check('cmentarz: brama i ściany zagrody są wyższe niż granica wysokości (nie da się ich przeskoczyć)', /PEN_H = 10/.test(cem) && /maxY: 9/.test(cem) && /PEN_H \/ 2, GATE_Z/.test(cem));
+    check('silence: złapanie nie powtarza się co klatkę (brak pętli jumpscare) i ściany są patrolowane', /S\.caughtT >= 0\)\) continue/.test(sil) && /if \(S\.caughtT >= 0\) return;\s*jumpscare\(\)/.test(sil) && /WALL_TIME/.test(sil));
+    check('lobby: muzyka z pliku gra ciszej (gain <= 0,35)', (() => { const m = /LOBBY_TRACK = \{ gain: ([\d.]+)/.exec(mus); return !!m && +m[1] <= 0.35; })());
+    check('diag: odrzucenie obietnicy bez powodu dostaje kontekst', /undefined \(no reason/.test(rd('core/diag.js')) && /r\.catch\(\(\) => \{\}\)/.test(rd('core/audio.js')));
 }
 done('logic');

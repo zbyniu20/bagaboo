@@ -24,7 +24,7 @@ export function installDiag() {
     rollover();
     D.env = { ua: String(navigator.userAgent).slice(0, 110), ver: String(window.BAGABOO_VERSION || '?'), quality: SETTINGS.quality, mem: navigator.deviceMemory || '?', screen: innerWidth + 'x' + innerHeight };
     window.addEventListener('error', (e) => note('error', (e.message || 'error') + (e.filename ? ' @' + String(e.filename).split('/').slice(-2).join('/') + ':' + e.lineno : '')));
-    window.addEventListener('unhandledrejection', (e) => note('reject', e.reason && e.reason.message || String(e.reason)));
+    window.addEventListener('unhandledrejection', (e) => note('reject', e.reason && e.reason.message || (e.reason === undefined ? 'undefined (no reason, page ' + document.visibilityState + ')' : String(e.reason))));
     const orig = console.error; console.error = function () { try { note('error', Array.prototype.map.call(arguments, (a) => (a && a.message) || String(a)).join(' ')); } catch (e) { /* log nie może przerwać gry */ } return orig.apply(console, arguments); };
     const w = console.warn; console.warn = function () { try { const s = Array.prototype.map.call(arguments, (a) => (a && a.message) || String(a)).join(' '); if (/^\[bagaboo\]/.test(s)) note('warn', s); } catch (e) { /* j.w. */ } return w.apply(console, arguments); };
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });

@@ -29,7 +29,7 @@ export function noiseBuf(sec) { return ctx ? noiseBuffer(sec) : null; }
 
 export function getAudioContext() { return ctx; }
 export function initAudio() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state === 'suspended') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();

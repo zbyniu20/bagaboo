@@ -37,7 +37,8 @@ const HAND_QUIET = 0.7, HAND_LOUD = 3.0;     // prędkość dłoni (m/s): poniż
 const MIC_QUIET = 0.04, MIC_LOUD = 0.24;     // głośność mikrofonu: szept / krzyk
 const MONSTER_SCALE = 1.15;
 const NEST = [-11, -11];
-const WAYPOINTS = [[-8, -6], [0, -10], [9, -8], [11, 0], [6, 9], [-2, 8], [-11, 2], [-4, 0], [3, 1], [12, 12], [-11, 12], [0, 12.5], [13, -4], [-13, -2], [12, -12]];   // dochodzą rogi pokoju: dawniej można było stać w kącie i nigdy nie zostać znalezionym
+const WAYPOINTS = [[-8, -6], [0, -10], [9, -8], [11, 0], [6, 9], [-2, 8], [-11, 2], [-4, 0], [3, 1], [12, 12], [-11, 12], [0, 12.5], [13, -4], [-13, -2], [12, -12], [-12, -12], [0, -13.6], [13.6, 6], [-13.6, 8], [13.6, -9], [-6, 13.6], [7, -13.6]];   // dochodzą rogi pokoju: dawniej można było stać w kącie i nigdy nie zostać znalezionym
+const WALL_BAND = 1.3, WALL_TIME = 10;         // kto 10 s skrada się wzdłuż ściany (pas 1,3 m od muru), tego potwór też idzie sprawdzić (dawniej obchodzenie pokoju przy ścianie było bezpieczne)
 const STILL_R = 1.6, STILL_TIME = 20;          // kto 20 s stoi w promieniu 1,6 m, ten "pachnie": potwór idzie sprawdzić to miejsce (nie dotyczy tych, którzy są wysoko, poza zasięgiem)
 const OBSTACLES = [   // skrzynie i regały: [x, z, szer, wys, głęb]
     [-9, 4, 1.4, 1.4, 1.4], [-9, 4, 1.2, 1.2, 1.2, 1.4], [9, -3, 1.4, 1.4, 1.4], [4, 8, 3, 2.2, 0.8], [-4, -4, 1.2, 1.2, 1.2],
@@ -417,6 +418,13 @@ function think(dt, parts) {
         a.t += dt;
         if (a.t > STILL_TIME && (m.mode === 'patrol' || m.mode === 'listen')) { a.t = 0; setMode('investigate'); m.goal = [pt.x, pt.z]; m.fast = false; if (pt.id === 'me') toast('It smells you... Move!', '#ff6a4a'); }
     }
+    S.wallT = S.wallT || {};
+    for (const pt of parts) {
+        const nearWall = Math.max(Math.abs(pt.x), Math.abs(pt.z)) > 14.6 - WALL_BAND;
+        if (S.nest.has(pt.id) || pt.y >= CATCH_Y || !nearWall) { S.wallT[pt.id] = 0; continue; }
+        S.wallT[pt.id] = (S.wallT[pt.id] || 0) + dt;
+        if (S.wallT[pt.id] > WALL_TIME && (m.mode === 'patrol' || m.mode === 'listen')) { S.wallT[pt.id] = 0; setMode('investigate'); m.goal = [pt.x, pt.z]; m.fast = false; if (pt.id === 'me') toast('It smells you at the wall... Move!', '#ff6a4a'); }
+    }
     let tx = null, tz = null, speed = 0;
     const dist = (x, z) => Math.hypot(x - m.x, z - m.z);
     if (m.mode === 'patrol') {
@@ -456,7 +464,7 @@ function think(dt, parts) {
     avoidObstacles(m);
     // Złapanie każdego, kto jest za blisko i za nisko
     if (m.mode !== 'sleep') for (const p of parts) {
-        if (S.nest.has(p.id)) continue;
+        if (S.nest.has(p.id) || (p.id === 'me' && S.caughtT >= 0)) continue;   // już złapany: bez ponownego łapania co klatkę (zapętlało jumpscare i blokowało restart rundy)
         if (Math.hypot(p.x - m.x, p.z - m.z) < CATCH_R && p.y < CATCH_Y) { catchPlayer(p.id, parts); break; }
     }
 }
@@ -482,6 +490,7 @@ function catchPlayer(id, parts) {
     }
 }
 function localCaught(toNest) {
+    if (S.caughtT >= 0) return;
     jumpscare(); S.wasCaught = true;
     S.caughtT = 0; S.caughtToNest = toNest;
     releaseRope();
