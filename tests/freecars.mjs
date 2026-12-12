@@ -41,9 +41,14 @@ const R = await ev(async () => { try {
         if (fc.police) continue;   // patrolowe pickupy tylko dla policji: osobny scenariusz niżej
         const q = DR.specOf(fc.kind), pp = VL.parkedPose(fc.id), door = DR.doorPoint(pp, q), o = {};
         const mesh = st().cars.find(c => c[0] === fc.id); o.mesh = !!mesh && Math.abs(mesh[1] - fc.park.x) < 0.2 && Math.abs(mesh[2] - fc.park.z) < 0.2;
-        P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(500);
-        G.debugDismount(); await w(300); G.debugStartFree(fc.id); await w(1500);
-        o.driving = st().driving && st().drive && st().drive.car === fc.id; o.heat = S.sim.heatOf('me').v; S.sim.reset(); S.sim.heats = {};
+        for (let tr = 0; tr < 3; tr++) {   // do 3 prób: przypadkowy ruch uliczny (pieszy, auto) potrafi aresztować albo odepchnąć gracza tuż przed startem
+            for (let i = 0; i < 300 && S.busted >= 0; i++) await w(100);
+            P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(500);
+            G.debugDismount(); await w(300); G.debugStartFree(fc.id); await w(1500);
+            o.driving = st().driving && st().drive && st().drive.car === fc.id; o.heat = S.sim.heatOf('me').v; if (o.driving) break;
+            S.sim.reset(); S.sim.heats = {};
+        }
+        S.sim.reset(); S.sim.heats = {};
         if (o.driving) {
             const pb = P.playerBody.position, b = DR.bodyPos(st().drive, q); o.body = { dist: Math.hypot(pb.x - b.x, pb.z - b.z), y: pb.y, deck: q.DECK };
             G.debugDriveInput(1, 0, 0); let vmax = 0; await until(() => { const d = st().drive; if (!d) return true; vmax = Math.max(vmax, d.v); return d.v >= q.VMAX - 0.15 || st().bumps > 0; }, 25000);

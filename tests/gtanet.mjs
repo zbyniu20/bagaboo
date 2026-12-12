@@ -78,7 +78,7 @@ ok('a guest follows the host snapshot (one cop in chase, its bag, 4 stars), igno
 const gun = await ev(async () => {
     const N = await import('./core/network.js'), G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), E = await import('./core/engine.js'), D = await import('./core/desktop.js');
     const S = G.testState(), w = (ms) => new Promise(r => setTimeout(r, ms)), clock = async (t) => { for (let i = 0; i < 600 && S.clock < t; i++) await w(100); };
-    N.NET.mode = 'host'; for (let i = 0; i < 600 && S.busted >= 0; i++) await w(100); S.sim.reset(); P.setPlayerPosition(-38, 1.2, 0); D.setDesktopFacing(0); await w(800);
+    N.NET.mode = 'host'; for (let i = 0; i < 600 && S.busted >= 0; i++) await w(100); S.sim.reset(); S.gunS.me.deadUntil = 0; S.gunS.me.protectUntil = 0; /* areszt tuż po wczytaniu poziomu zostawia czas martwoty hosta */ P.setPlayerPosition(-38, 1.2, 0); D.setDesktopFacing(0); await w(800);
     delete N.playersState['g1']; S.gunS = { me: S.gunS.me }; S.bustUntil = {}; S.mode = 'ffa'; S.sim.heats = {};
     N.playersState['g1'] = { lvl: 'scarygta', head: { p: [-38, 1.6, 10] }, h1: { p: [0, 0, 0] }, h2: { p: [0, 0, 0] }, profile: { name: 'Bob' } };
     await w(600);
@@ -98,7 +98,7 @@ const gun = await ev(async () => {
     for (let i = 0; i < 600 && S.busted >= 0; i++) await w(100); S.sim.reset(); S.sim.heats = {}; S.gunS.me.deadUntil = 0; S.gunS.me.protectUntil = 0; S.gunS.me.hp = 100;   /* strzelanie do gościa dało gwiazdki: policja mogła już aresztować hosta, a aresztowany nie przyjmuje trafień */
     const hp0 = S.gunS.me.hp, gs = S.gunS['g1']; gs.deadUntil = 0; gs.protectUntil = 0; S.bustUntil['g1'] = 0;
     const v = [c.x + 0 - -38, c.y - 1.6, c.z - 10], l = Math.hypot(...v), d = v.map(q => q / l);
-    G.debugNet({ k: 'shot', o: [-38, 1.6, 10.2], d: d.map(q => +q.toFixed(4)) }, 'g1'); out.hostHp = [hp0, S.gunS.me.hp];
+    G.debugNet({ k: 'shot', o: [-38, 1.6, 10.2], d: d.map(q => +q.toFixed(4)) }, 'g1'); for (let i = 0; i < 50 && S.gunS.me.hp >= hp0; i++) await w(100); /* host przetwarza strzał w którejś z następnych klatek */ out.hostHp = [hp0, S.gunS.me.hp];
     // CO-OP: bez ognia przyjacielskiego
     S.mode = 'coop'; await clock(S.clock + 0.4); const hp1 = S.gunS['g1'].hp; G.debugShoot('me', o, aim(1.6)); out.coop = S.gunS['g1'].hp === hp1;
     // opcje admina w grze online są neutralizowane
