@@ -1,5 +1,5 @@
 # Wdrożenie zbudowanej paczki (Vite, katalog dist/) na GitHub Pages: automatycznie po każdym pushu na main (czyli po zmergowanym PR) i ręcznie (Actions > pages > Run workflow).
-# Wymaga Settings > Pages > Source = "GitHub Actions". Przed publikacją działają testy szybkie; jeśli któryś zawiedzie, nic się nie publikuje i strona zostaje w poprzedniej wersji.
+# Wymaga Settings > Pages > Source = "GitHub Actions". Testów tu NIE ma (decyzja właściciela: testy szybkie i przeglądarkowe biegną lokalnie podczas pisania kodu, smoke tylko na wyraźne polecenie); jeśli budowanie zawiedzie, nic się nie publikuje i strona zostaje w poprzedniej wersji.
 # Jak wrócić do publikowania gałęzi bez budowania: Settings > Pages > Source > "Deploy from a branch" (main, katalog główny).
 name: pages
 on:
@@ -24,8 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Testy szybkie przed publikacją
-        run: cd tests && npm run fast
       - name: Budowanie paczki
         run: npm ci && npm run build
       - uses: actions/configure-pages@v5

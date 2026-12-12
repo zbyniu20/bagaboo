@@ -1,7 +1,7 @@
 # Graph Report - bagaboo  (2026-12-12)
 
 ## Corpus Check
-- 824 files · ~1,849,811 words
+- 824 files · ~1,849,823 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: .glb 13, (none) 5)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `33c9404a`
+- Built from commit: `ef92b307`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -332,16 +332,16 @@
 10. `L` - 104 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Zasady pracy w tym repozytorium` --references--> `debugSpeed()`  [INFERRED]
-  CLAUDE.md → levels/metro.js
-- `Opisy systemów gry` --references--> `search()`  [INFERRED]
-  docs/systemy.md → core/stationmap.js
 - `Zasady pracy w tym repozytorium` --references--> `tierOf()`  [INFERRED]
   CLAUDE.md → core/minelogic.js
-- `1. Warsztat 2.0: publikacja map i społeczność (ZAPAMIĘTANE, robimy jako pierwszy)` --references--> `decodeMap()`  [INFERRED]
-  docs/POMYSLY.md → core/workshoplogic.js
 - `Opisy systemów gry` --references--> `pushOut()`  [INFERRED]
   docs/systemy.md → core/player.js
+- `1. Warsztat 2.0: publikacja map i społeczność (ZAPAMIĘTANE, robimy jako pierwszy)` --references--> `decodeMap()`  [INFERRED]
+  docs/POMYSLY.md → core/workshoplogic.js
+- `Opisy systemów gry` --references--> `hideBoot()`  [INFERRED]
+  docs/systemy.md → main.js
+- `Opisy systemów gry` --references--> `search()`  [INFERRED]
+  docs/systemy.md → core/stationmap.js
 
 ## Import Cycles
 - None detected.
@@ -1518,7 +1518,7 @@ Cohesion: 0.16
 Nodes (20): hooks, threatLevel(), bundledBuild(), ensureBus(), ensureTrack(), LEVEL_THEME, LOBBY_TRACK, mtof() (+12 more)
 
 ## Knowledge Gaps
-- **77 isolated node(s):** `./core/glblogic.js`, `./core/glbmonster.js`, `./core/emotes.js`, `./core/gorillamachine.js`, `./core/haptics.js` (+72 more)
+- **77 isolated node(s):** `./core/gtamissions.js`, `./core/glblogic.js`, `./core/glbmonster.js`, `./core/acoustics.js`, `./core/emotes.js` (+72 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3408 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1526,15 +1526,15 @@ Nodes (20): hooks, threatLevel(), bundledBuild(), ensureBus(), ensureTrack(), LE
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Opisy systemów gry` connect `Opisy systemów gry` to `network.js`, `economy.js`, `makeCanvas`, `silence.js`, `toast`, `gtaextras.js`, `onNet`, `glbmonster.js`, `dodgeball.js`, `Monster`, `biolab.js`, `lobby.js`, `gtastore.js`, `staffkey.js`, `homelogic.js`, `room000map.js`, `Terminal`, `vehiclelogic.js`, `krampus.js`, `metro.js`, `annexplay.js`, `laundry.js`, `gtagangs.js`, `hotel.js`, `createPhone`, `gtacrowd.js`, `nightchest.js`, `drivelogic.js`, `hints.js`, `gtabounty.js`, `bodylogic.js`, `citylayout.js`, `hauntlogic.js`, `levels.js`, `gtaspikes.js`, `copcarlogic.js`, `pause.js`, `settings.js`, `createHead`, `drawHud`, `lobby-door.js`, `mount`, `core/kit.js`, `staff.js`, `annexgallery.js`, `annexlayout.js`, `gtamonsters.js`, `cemetery.js`, `levelReward`, `getBucks`, `pet.js`, `monsterskins.js`, `spectate.js`, `staff.js`, `Monster`, `room000.js`, `graffitiround.js`, `gtahome.js`, `mine.js`, `gtashops.js`, `props.py`, `lobbygames.js`, `gtabounty.js`, `gtadaylogic.js`, `lightpool.js`, `ref_path`, `statelogic.js`, `petlogic.js`, `gtaeggs.js`, `terminal.js`, `xmaslogic.js`, `build`, `L`, `gtaheistplan.js`, `gtagate.mjs`, `bestiary.js`, `monster.js`, `gtastunts.js`, `startJoin`, `onGraffitiMsg`, `avatar.js`, `petmodel.js`, `humanoid_clips`, `gtanet.js`, `gtamystery.js`, `props.js`, `auth.js`, `diag.js`, `decallogic.js`, `sleep`, `textures.js`, `desktop.js`, `player.js`, `petstore.js`, `tutorial.js`, `dust.js`, `gtadj.js`, `workshopstore.js`, `draw`, `main.js`, `engine.js`, `invitelogic.js`, `stationmap.js`, `gtacrowdfx.js`, `shape.mjs`, `punchlogic.js`, `graffiti.js`, `recoverlogic.js`, `lightbake.js`, `gtatraffic.js`, `musiclogic.js`, `xrperf.js`, `music.js`?**
-  _High betweenness centrality (0.241) - this node is a cross-community bridge._
+  _High betweenness centrality (0.253) - this node is a cross-community bridge._
 - **Are the 1037 inferred relationships involving `Opisy systemów gry` (e.g. with `hiddenNow()` and `blendRoom()`) actually correct?**
   _`Opisy systemów gry` has 1037 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `./core/glblogic.js`, `./core/glbmonster.js`, `./core/emotes.js` to the rest of the system?**
+- **What connects `./core/gtamissions.js`, `./core/glblogic.js`, `./core/glbmonster.js` to the rest of the system?**
   _77 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `network.js` be split into smaller, more focused modules?**
   _Cohesion score 0.041176470588235294 - nodes in this community are weakly interconnected._
 - **Why does `Zasady pracy w tym repozytorium` connect `Opisy systemów gry` to `network.js`, `economy.js`, `makeCanvas`, `silence.js`, `toast`, `gtaextras.js`, `onNet`, `glbmonster.js`, `dodgeball.js`, `Monster`, `biolab.js`, `lobby.js`, `gtastore.js`, `staffkey.js`, `homelogic.js`, `room000map.js`, `Terminal`, `vehiclelogic.js`, `metro.js`, `annexplay.js`, `laundry.js`, `gtagangs.js`, `hotel.js`, `createPhone`, `gtacrowd.js`, `nightchest.js`, `drivelogic.js`, `citylayout.js`, `hauntlogic.js`, `levels.js`, `copcarlogic.js`, `pause.js`, `createHead`, `drawHud`, `lobby-door.js`, `mount`, `core/kit.js`, `staff.js`, `annexgallery.js`, `annexlayout.js`, `gtamonsters.js`, `cemetery.js`, `levelReward`, `getBucks`, `pet.js`, `monsterskins.js`, `spectate.js`, `staff.js`, `Monster`, `room000.js`, `graffitiround.js`, `gtahome.js`, `mine.js`, `gtashops.js`, `props.py`, `lobbygames.js`, `lightpool.js`, `statelogic.js`, `petlogic.js`, `gtaeggs.js`, `terminal.js`, `xmaslogic.js`, `build`, `L`, `gtaheistplan.js`, `gtagate.mjs`, `bestiary.js`, `monster.js`, `gtastunts.js`, `startJoin`, `onGraffitiMsg`, `avatar.js`, `petmodel.js`, `humanoid_clips`, `gtanet.js`, `gtamystery.js`, `props.js`, `auth.js`, `decallogic.js`, `sleep`, `textures.js`, `desktop.js`, `player.js`, `petstore.js`, `tutorial.js`, `dust.js`, `gtadj.js`, `workshopstore.js`, `draw`, `engine.js`, `invitelogic.js`, `stationmap.js`, `gtacrowdfx.js`, `punchlogic.js`, `graffiti.js`, `lightbake.js`, `musiclogic.js`, `xrperf.js`?**
-  _High betweenness centrality (0.160) - this node is a cross-community bridge._
+  _High betweenness centrality (0.158) - this node is a cross-community bridge._
 - **Are the 854 inferred relationships involving `Zasady pracy w tym repozytorium` (e.g. with `hiddenNow()` and `blendRoom()`) actually correct?**
   _`Zasady pracy w tym repozytorium` has 854 INFERRED edges - model-reasoned connections that need verification._
 - **Should `economy.js` be split into smaller, more focused modules?**
