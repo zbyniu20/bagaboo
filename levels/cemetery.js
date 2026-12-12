@@ -28,6 +28,7 @@ const ROWS_Z = [-8, -16, -24, -32, -40, -48, -56];                    // rzędy 
 const CRYPTS = [[-10, -16, 1], [10, -16, 1], [-10, -32, -1], [10, -32, 1], [-10, -48, 1], [10, -48, -1]];   // [x, z, strona otwarta: +1 = w stronę +z]
 const RELICS = [[-13, -12], [14, -20], [-12, -36], [13, -44], [-14, -52]];
 const GATE_Z = -57.2, EXIT_Z = Z1 + 0.03;
+const PEN_H = 10;   // ściany zagrody i brama wyższe niż granica wysokości (maxY 9): nie da się ich przeskoczyć (omijanie 5 relikwii)
 const SEE_DIST = 16, HEAR_DIST = 9, LOSE_TIME = 8, SMELL_TIME = 4, CATCH_DIST = 1.0;   // SMELL_TIME: tyle sekund po utracie wzroku wciąż czuje, mniej więcej gdzie jesteś
 const WALK = 2.6 * PACE, INVESTIGATE = 3.4 * PACE, CHASE = 5.0 * PACE, RELIC_BOOST = 0.07;   // każda relikwia przyspiesza Grabarzy o 7%
 const DIGGER_STARTS = [[-14, -26], [14, -50], [-21, -52]], WAKE_SPOTS = [[-21, -4], [21, -4], [-21, -52], [21, -52], [0, -28]], WAKE_RELICS = 3;   // dodatkowy Grabarz budzi się po 3 relikwiach (poza Easy)
@@ -79,7 +80,7 @@ function buildYard() {
     addCrispBlock(0, 1.6, Z0 + 0.3, X * 2 + 1, 3.2, 0.6, stone, 0x101414, tex.wall);
     addCrispBlock(0, 1.6, Z1 - 0.3, X * 2 + 1, 3.2, 0.6, stone, 0x101414, tex.wall);
     // Zagroda przy wyjściu: dwie ściany boczne, brama zamyka ją od strony cmentarza
-    for (const s of [-1, 1]) addCrispBlock(s * 3.7, 1.6, (GATE_Z + Z1) / 2, 0.4, 3.2, GATE_Z - Z1, stone, 0x101414, tex.wall);
+    for (const s of [-1, 1]) addCrispBlock(s * 3.7, PEN_H / 2, (GATE_Z + Z1) / 2, 0.4, PEN_H, GATE_Z - Z1, stone, 0x101414, tex.wall);
     // Księżyc: chłodne światło z góry i kilka latarni przy alejkach
     const moon = new THREE.PointLight(0x8aa0d0, 120, 60, 1.2); moon.position.set(0, 22, -30); L.root.add(moon);
     for (const [x, z] of [[-21, -4], [21, -20], [-21, -36], [21, -52], [0, -60]]) {
@@ -136,7 +137,7 @@ function buildRelics() {
     });
 }
 function buildGate() {
-    S.gate = addCrispBlock(0, 1.6, GATE_Z, 7.4, 3.2, 0.3, 0x2a2a30, 0xff3030);
+    S.gate = addCrispBlock(0, PEN_H / 2, GATE_Z, 7.4, PEN_H, 0.3, 0x2a2a30, 0xff3030);
     S.gateOb = L.obstacles[L.obstacles.length - 1];
     S.gateLamp = new THREE.PointLight(0xff3030, 16, 10, 1.6); S.gateLamp.position.set(0, 2.6, GATE_Z + 1.5); L.root.add(S.gateLamp);
     buildDoor({ x: 0, z: EXIT_Z, rotY: 0, label: 'EXIT', color: '#70ff90', glow: 0x60ff90, wood: 0x2a3a2a, light: true, portal: { target: 'levels', spawn: ARRIVAL_FROM_CEMETERY, onEnter: finish } });

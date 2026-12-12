@@ -73,7 +73,7 @@ export function createCitySim(o) {
     // ----- API -----
     G.addEvent = (kind, x, z) => G.events.push({ kind: kind, x: x, z: z, t: 0 });
     G.heatOf = (id) => G.heats[id] || (G.heats[id] = WL.newHeat());
-    G.addHeat = (id, amount) => { G.heats[id] = WL.addHeat(G.heatOf(id), amount, G.diff); };
+    G.addHeat = (id, amount, kind) => { G.heats[id] = WL.addHeat(G.heatOf(id), amount, G.diff, kind); };   // kind: rodzaj wykroczenia (sufit gwiazdek, core/wantedlogic.js)
     G.starsOf = (id) => WL.starsOf(G.heatOf(id).v);
     G.activeCops = () => G.cops.filter(c => c.active);
     G.copPositions = () => G.activeCops().map(c => ({ x: c.bot.x, y: c.bot.y + 1, z: c.bot.z }));
@@ -183,7 +183,7 @@ function update(G, dt, players, rand) {
     }
     for (const id in G.extSeen) seenNow[id] = true; G.extSeen = {};   // widziany przez helikopter też odnawia ciepło
     // poziom poszukiwania: widzenie (policja) odnawia heat, kryjówka go obniża
-    if (!G.puppet) for (const p of live) { const h = G.heatOf(p.id); G.heats[p.id] = WL.heatStep(h, dt, { seen: !!seenNow[p.id], hidden: !!G.hiddenNow[p.id] }); if (p.carrying) G.heats[p.id] = { v: WL.clampHeat(G.heats[p.id].v + WL.eventHeat('carry', dt) * 0), seenT: G.heats[p.id].seenT }; }
+    if (!G.puppet) for (const p of live) { const h = G.heatOf(p.id); G.heats[p.id] = WL.heatStep(h, dt, { seen: !!seenNow[p.id], hidden: !!G.hiddenNow[p.id] }); if (p.carrying) G.heats[p.id] = { v: WL.clampHeat(G.heats[p.id].v + WL.eventHeat('carry', dt) * 0), seenT: G.heats[p.id].seenT, cap: G.heats[p.id].cap }; }
     out.seen = seenNow;
     // aligatory: patrol po wodzie, polowanie na wchodzących do wody
     for (const a of G.gators) {

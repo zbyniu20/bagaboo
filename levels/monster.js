@@ -200,26 +200,57 @@ const mapBoard = new Terminal((t) => {
 
 // Światło otoczenia mapy: preset razy mnożnik mapy (lobby jasne) razy Night eyes ze sklepu na mapach rund (lokalnie, tylko wygląd)
 const ambientMul = (md) => (md.hemiMul || 1) * (md.id === 'lobby' ? 1 : MSL.nightMul(getShop()));
-// Sklep w lobby: przedmioty ułatwiające uciekinierowi grę; kupno dodaje 5 rund (najwyżej 10), pakiety to kilka przedmiotów taniej (core/mshoplogic.js); wszystko lokalne
+// Układ drzewka (współrzędne płótna 1024x640): lewa kolumna to korzenie, dalej dzieci; linie łączą rodzica z dzieckiem
+const SHOP_POS = { radar: [150, 250], early: [400, 250], map: [650, 250], boots: [150, 430], night: [400, 430] };
+const SHOP_SHORT = { radar: 'arrow to the monster', early: 'sniff warning +3 s', map: 'hiding spots, 5 s', boots: 'run 6% faster', night: 'brighter map' };   // krótki opis pod węzłem
+const SHOP_GREEN = '#3cff3c', SHOP_RED = '#e8261a';
+function shopRivets(c, x, y, w, h) { c.fillStyle = '#9aa4ae'; for (const [rx, ry] of [[x + 14, y + 14], [x + w - 14, y + 14], [x + 14, y + h - 14], [x + w - 14, y + h - 14]]) { c.beginPath(); c.arc(rx, ry, 6, 0, 6.3); c.fill(); } }
+// Wezeł drzewka jako przycisk: zielony kwadrat = masz (z licznikiem rund), czerwony okrąg z ceną = można kupić, ciemny = zablokowany (najpierw rodzic)
+function shopNode(t, id, cx, cy, kind, label, sub, price, action) {
+    const c = t.ctx, hov = t.hover.has(id), r = 46 + (hov ? 4 : 0);
+    c.save(); c.lineWidth = 5; c.strokeStyle = hov ? '#ffffff' : '#10161c';
+    if (kind === 'own') { c.fillStyle = SHOP_GREEN; t.rrect(cx - r, cy - r, r * 2, r * 2, 14); c.fill(); c.stroke(); c.fillStyle = '#145014'; c.fillRect(cx - r + 14, cy - 5, r * 2 - 28, 10); c.fillRect(cx - 5, cy - r + 14, 10, r * 2 - 28); }
+    else if (kind === 'buy') { c.fillStyle = SHOP_RED; c.beginPath(); c.arc(cx, cy, r, 0, 6.3); c.fill(); c.stroke(); c.fillStyle = '#ffd0c8'; c.font = 'bold 30px "Courier New", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(price), cx, cy - 6); c.font = 'bold 15px "Courier New", monospace'; c.fillText(CURRENCY, cx, cy + 20); }
+    else { c.fillStyle = '#4a1612'; t.rrect(cx - r, cy - r, r * 2, r * 2, 14); c.fill(); c.stroke(); c.fillStyle = '#b8a8a4'; c.font = 'bold 22px "Courier New", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LOCKED', cx, cy - 6); c.font = 'bold 17px "Courier New", monospace'; c.fillText(String(price), cx, cy + 18); }
+    c.restore();
+    t.rrect(cx - 112, cy + r + 8, 224, 56, 6); c.fillStyle = 'rgba(10,16,22,0.88)'; c.fill();
+    t.text(label, cx, cy + r + 26, 22, kind === 'lock' ? '#8a9096' : '#ffffff', 'center', true); t.text(sub, cx, cy + r + 52, 17, kind === 'own' ? '#9aff9a' : '#9fb4c8', 'center');
+    if (action) t.buttons.push({ id: id, x: cx - 112, y: cy - r, w: 224, h: r * 2 + 64, action: action });
+}
+// Sklep w lobby (plansza jak w grach z drzewkiem ulepszeń): przedmioty ułatwiające uciekinierowi grę; kupno dodaje 5 rund (najwyżej 10), pakiety to kilka przedmiotów taniej (core/mshoplogic.js); wszystko lokalne
 const shopBoard = new Terminal((t) => {
-    t.background();
+    const c = t.ctx; c.fillStyle = '#16202a'; c.fillRect(0, 0, t.W, t.H);
     if (!S) return;
-    const shop = getShop(), M = MSL.MSHOP, fail = (b) => toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : b.reason === 'full' ? 'Already at the ' + M.MAX + ' round limit' : b.reason === 'locked' ? 'Unlock ' + (MSL.itemOf(b.req) ? MSL.itemOf(b.req).name : 'the previous add-on') + ' first' : 'Cannot buy', '#ff6a6a');
-    t.header('Runner shop: add-on tree', SAVE.wallet + ' ' + CURRENCY + '. Buy a parent to unlock its child. +' + M.ROUNDS + ' rounds per buy, max ' + M.MAX + '.', AMBER_DIM);
-    M.ITEMS.forEach((it, i) => {
-        const y = 118 + i * 76, left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id), depth = it.req ? (MSL.itemOf(it.req).req ? 2 : 1) : 0, x0 = 40 + depth * 34, locked = r.reason === 'locked';
-        if (depth) t.text('\u2514', x0 - 24, y + 22, 26, AMBER_DIM, 'left');   // gałąź drzewa: dodatek wisi pod poprzednikiem
-        t.text(it.name + (locked ? ' (locked)' : ''), x0, y + 20, 30, left > 0 ? OK_COL : locked ? AMBER_DIM : AMBER, 'left');
-        t.text(locked ? 'Needs ' + MSL.itemOf(it.req).name : it.branch + ': ' + it.text, x0, y + 54, 21, AMBER_DIM, 'left');
-        t.text(left > 0 ? left + ' / ' + M.MAX + (left === 1 ? ' round' : ' rounds') : '', 640, y + 34, 24, OK_COL, 'center');
-        t.btn('buy' + it.id, 770, y + 2, 230, 66, locked ? 'LOCKED' : r.reason === 'full' ? 'MAX' : (left > 0 ? '+' + M.ROUNDS + ' for ' : 'Buy ') + it.price, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' +' + M.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else fail(b); }, { size: 26, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
-    });
+    const shop = getShop(), M = MSL.MSHOP, fail = (b) => toast(b.reason === 'poor' ? 'Not enough ' + CURRENCY : b.reason === 'full' ? 'Already at the ' + M.MAX + ' round limit' : b.reason === 'locked' ? 'Unlock ' + (MSL.itemOf(b.req) ? MSL.itemOf(b.req).name : 'the previous item') + ' first' : 'Cannot buy', '#e0533f');
+    // niebieska tablica z nitami
+    t.rrect(10, 150, t.W - 20, t.H - 160, 18); c.fillStyle = '#1f5a9a'; c.fill(); c.lineWidth = 10; c.strokeStyle = '#7a828a'; c.stroke(); shopRivets(c, 10, 150, t.W - 20, t.H - 160);
+    // tabliczka z tytułem i liczbą punktów
+    t.rrect(150, 8, 640, 118, 10); c.fillStyle = '#1b6ab0'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#8a9096'; c.stroke(); shopRivets(c, 150, 8, 640, 118);
+    t.text('UNLOCK GADGETS', 470, 42, 46, '#ffffff', 'center', true); t.text('FOR THE RUNNER', 470, 88, 34, '#d8ecff', 'center', true);
+    t.text('+' + M.ROUNDS + ' rounds per buy, max ' + M.MAX + '. Only you feel the effects.', 470, 115, 15, '#cfe4ff', 'center');
+    t.rrect(808, 20, 150, 112, 14); c.fillStyle = '#10161c'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#8a9096'; c.stroke();
+    t.text(String(SAVE.wallet), 883, 66, String(SAVE.wallet).length > 5 ? 34 : 44, '#ffffff', 'center', true); t.text(CURRENCY.toUpperCase(), 883, 108, 20, '#cfd6dc', 'center', true);
+    // legenda
+    t.text('LEGEND', 790, 188, 20, '#ffffff', 'left', true);
+    c.fillStyle = SHOP_GREEN; c.fillRect(790, 208, 22, 22); t.text('Owned', 822, 220, 17, '#e8f2ff', 'left');
+    c.fillStyle = SHOP_RED; c.beginPath(); c.arc(801, 254, 12, 0, 6.3); c.fill(); t.text('Buy (price)', 822, 254, 17, '#e8f2ff', 'left');
+    c.fillStyle = '#4a1612'; c.fillRect(790, 276, 22, 22); t.text('Locked', 822, 288, 17, '#e8f2ff', 'left');
+    t.text('Buy the parent', 790, 326, 15, '#cfe4ff', 'left'); t.text('to unlock its child.', 790, 346, 15, '#cfe4ff', 'left');
+    t.text('Scout', 40, 178, 20, '#cfe4ff', 'left', true); t.text('Gear', 40, 368, 20, '#cfe4ff', 'left', true);
+    // linie drzewa: zielone, gdy rodzic jest kupiony
+    c.lineWidth = 8; c.lineCap = 'round';
+    for (const it of M.ITEMS) if (it.req) { const a = SHOP_POS[it.req], b = SHOP_POS[it.id]; c.strokeStyle = MSL.isOwned(shop, it.req) ? '#2bd62b' : '#0f3a66'; c.beginPath(); c.moveTo(a[0] + 50, a[1]); c.lineTo(b[0] - 50, b[1]); c.stroke(); }
+    for (const it of M.ITEMS) {
+        const [cx, cy] = SHOP_POS[it.id], left = MSL.roundsLeft(shop, it.id), r = MSL.canBuy(shop, SAVE.wallet, it.id), locked = r.reason === 'locked', own = MSL.isOwned(shop, it.id);
+        const sub = locked ? 'needs ' + MSL.itemOf(it.req).name : (left > 0 ? left + '/' + M.MAX + (left === 1 ? ' round' : ' rounds') + (r.reason === 'full' ? ' (MAX)' : ' - tap +' + M.ROUNDS) : (own ? 'expired - tap +' + M.ROUNDS : SHOP_SHORT[it.id] || ''));
+        shopNode(t, 'buy' + it.id, cx, cy, locked ? 'lock' : (own ? 'own' : 'buy'), it.name, sub, it.price, () => { const b = buyItem(it.id); if (b.ok) { toast(it.name + ' +' + M.ROUNDS + ' rounds', '#9aff60'); shopBoard.dirty = true; } else fail(b); });
+    }
     M.BUNDLES.forEach((b, i) => {
-        const r = MSL.canBuyBundle(shop, SAVE.wallet, b.id), save = MSL.bundleFull(b) - b.price;
-        t.btn('pack' + b.id, 30 + i * 494, 508, 470, 70, b.name + ' ' + b.price + ' (save ' + save + ')', () => { const q = buyPack(b.id); if (q.ok) { toast(b.name + ': +' + M.ROUNDS + ' rounds each', '#9aff60'); shopBoard.dirty = true; } else fail(q); }, { size: 24, tone: r.ok ? 'ok' : undefined, disabled: !r.ok });
+        const r = MSL.canBuyBundle(shop, SAVE.wallet, b.id), save = MSL.bundleFull(b) - b.price, x = 40 + i * 330, y = 548, hov = t.hover.has('pack' + b.id);
+        t.rrect(x, y, 310, 62, 10); c.fillStyle = r.ok ? (hov ? '#5aff5a' : '#1e9a1e') : '#2a3a4a'; c.fill(); c.lineWidth = hov ? 5 : 3; c.strokeStyle = hov ? '#ffffff' : '#10161c'; c.stroke();
+        t.text(b.name, x + 155, y + 22, 24, r.ok ? '#ffffff' : '#7f93a6', 'center', true); t.text(b.price + ' ' + CURRENCY + ' (save ' + save + ')', x + 155, y + 46, 17, r.ok ? '#e8ffe8' : '#7f93a6', 'center');
+        t.buttons.push({ id: 'pack' + b.id, x: x, y: y, w: 310, h: 62, action: () => { const q = buyPack(b.id); if (q.ok) { toast(b.name + ': +' + M.ROUNDS + ' rounds each', '#9aff60'); shopBoard.dirty = true; } else fail(q); } });
     });
-    t.text('Scout: radar > early > map. Gear: boots > night eyes. Only you feel the effects.', 40, 612, 21, AMBER_DIM, 'left');
-    t.scanlines();
 });
 
 // Map sense (Runner shop): przez MAP_SECS s od startu rundy uciekinier widzi znaczniki kryjówek (md.hides, tylko stacja); jedna siatka punktów bez głębi i mgły, lokalnie

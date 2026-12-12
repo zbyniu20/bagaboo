@@ -46,7 +46,7 @@ window.addEventListener('keyup', (e) => {
 });
 canvas.addEventListener('mousedown', (e) => {
     if (!DESKTOP.enabled || renderer.xr.isPresenting) return;
-    if (!locked()) { canvas.requestPointerLock(); return; }
+    if (!locked()) { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) { /* przeglądarka odmówiła blokady myszy */ } return; }
     if (e.button === 0) { mouseL = true; if (!clickPointer(0) && L.onTrigger) L.onTrigger(1); }
 });
 window.addEventListener('mouseup', (e) => { if (e.button === 0) mouseL = false; });

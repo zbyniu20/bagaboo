@@ -243,7 +243,7 @@ export function build() {
     S.gx = createGtaProps({ buildings: S.buildings, api: {
         stars: () => S.sim.starsOf('me'), seenT: () => S.sim.heatOf('me').seenT,
         clearHeat: () => { if (isAuth()) S.sim.heats.me = { v: 0, seenT: 99 }; else send({ k: 'ev', kind: 'spray' }); },
-        addHeat: (v) => { if (isAuth()) S.sim.addHeat('me', v); else send({ k: 'ev', kind: 'alarm' }); },
+        addHeat: (v) => { if (isAuth()) S.sim.addHeat('me', v, 'heist'); else send({ k: 'ev', kind: 'alarm' }); },
         setSight: (m) => { if (isAuth()) S.sim.sightMul.me = OF.sightOf(m, S.out.left); else { if (m < 1 && !S.disSent) send({ k: 'ev', kind: 'dis' }); S.disSent = m < 1; } },
         setPower: (on) => { if (on !== S.powerOn) { S.powerOn = on; applyLights(); if (isAuth()) powerZone(on ? 45 : 0); else if (on) send({ k: 'ev', kind: 'power' }); } },
         vehicles: () => S.vehs ? S.vehs.cars.map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], pickups: () => S.vehs ? S.vehs.cars.filter(c => VL.VEHICLES.some(v => v.id === c.id) && !c.free).map(c => ({ x: c.m.position.x, z: c.m.position.z })) : [], mission: () => S.mis ? missionPhone() : null, deal: () => { const n = CTm.contractInfo(getGta(), dailyDate()).list.find(q => !q.done); return n ? { id: n.id, text: n.text } : null; }, bags: () => S.bags, cops: () => S.sim.activeCops().map(c => ({ x: c.bot.x, z: c.bot.z })), heli: () => S.heli.mode !== 'away' ? { x: S.heli.x, z: S.heli.z } : null,
@@ -257,7 +257,8 @@ export function build() {
         answer: (accept) => answerCall(accept),
         gangs: () => S && S.gangT ? { gang: S.gangT.gang, rep: gangRep() } : null   // telefon: tinta terytoriów i linia TURF
     } });
-    S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const sp = S.heists && S.heists.spots()[id], c = sp ? HS.centerOf(sp.b) : null; S.sim.addHeat('me', HS.payoutOf(id).heat); if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist', id: id }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
+    S.heists = createGtaHeists({ buildings: S.buildings, api: { head: () => headOf('me'), alarm: (id) => { if (isAuth()) { const sp = S.heists && S.heists.spots()[id], c = sp ? HS.centerOf(sp.b) : null; S.sim.addHeat('me', HS.payoutOf(id).heat, 'heist');
+            if (c) S.sim.addEvent('alarm', c.x, c.z); } else send({ k: 'ev', kind: 'heist', id: id }); }, canPay: () => !mutatorActive() && S.gm.phase !== 'run' } });
     S.shotSpots = WP.shotgunSpots(S.buildings); S.shotSpot = S.shotSpots[0] || null; S.gunAsk = -9; S.sgCrate = null;
     if (S.shotSpots.length) {   // skrzynie ze strzelbą w KAŻDYM magazynie z wnętrzem: jedna scalona bryła (+1 wywołanie rysowania), bez kolizji
         const gs = S.shotSpots.map(sp => new THREE.BoxGeometry(0.9, 0.45, 0.5).rotateY(0.5).translate(sp.x, 0.23, sp.z)), geo = mergeGeometries(gs), mat = new THREE.MeshStandardMaterial({ color: 0x4a3018, emissive: 0x401008, roughness: 0.8 }), m = new THREE.Mesh(geo, mat);
@@ -487,7 +488,7 @@ export function update(dt, t, ctx) {
     updateRails(S.sim, dt, S.forceRail); S.forceRail = undefined;
     // hałas gracza: krzyk do mikrofonu (co najwyżej co 3 s), bieg przy policji
     S.micCd -= dt; const ml = SFX.micLevel ? SFX.micLevel() : 0;
-    if (ml > 0.25 && S.micCd <= 0 && !S.hidden) { S.micCd = 3; if (isAuth()) { S.sim.addEvent('shout', p.x, p.z); S.sim.addHeat('me', WL.eventHeat('shout')); } else send({ k: 'ev', kind: 'shout' }); }
+    if (ml > 0.25 && S.micCd <= 0 && !S.hidden) { S.micCd = 3; if (isAuth()) { S.sim.addEvent('shout', p.x, p.z); S.sim.addHeat('me', WL.eventHeat('shout'), 'minor'); } else send({ k: 'ev', kind: 'shout' }); }
     outfitTick(dt, p, speed);
     netStep(dt, p, speed);
     punchTick(dt); grenTick(dt); if (!renderer.xr.isPresenting && driveKeys().grenade && !S.gKey) throwGrenade(); S.gKey = !!driveKeys().grenade; S.vehs.update(dt, S.fleet); S.rbfx.sync(S.blocks.nodes); S.spk.fx.sync(S.spk.st.nodes); S.cmark.update();
@@ -598,7 +599,7 @@ function hostShot(id, sh, checked, wId) {
     if (!checked) { const c = GU.shotCheck(st, sh, S.clock, head); if (!c.ok) return; wn = c.weapon; }   // broń decyduje HOST (st.weapon): wiadomość strzału nie niesie broni, więc zgłoszonej przez klienta nie ma jak podrobić
     const wp = GU.WEAPONS[wn] || GU.WEAPONS.pistol;
     if ((S.bustUntil[id] || 0) > S.clock || (id === 'me' && S.busted >= 0)) return;
-    S.sim.addEvent('shot', head.x, head.z); S.sim.addHeat(id, WL.eventHeat('shot'));   // hałas i ciepło RAZ na spust, nie na pocisk
+    S.sim.addEvent('shot', head.x, head.z); S.sim.addHeat(id, WL.eventHeat('shot'), 'shot');   // hałas i ciepło RAZ na spust, nie na pocisk
     const targets = [];
     {
         const fr = GU.friendlyFire(S.mode);
@@ -633,7 +634,7 @@ function hostShot(id, sh, checked, wId) {
         if (res.kind === 'boss') { const br = monShot(res.id.slice(2), a.dmg, id); l = !!br; k = !!(br && br.killed); }
         else if (res.kind === 'cop') {
             const c = S.sim.cops[+res.id.slice(1)]; c.hp = (c.hp === undefined ? GU.GUN.COP_HP : c.hp) - a.dmg; l = true;
-            if (c.hp <= 0) { k = true; bd = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +yawShot.toFixed(2)]; S.corp.spawn(res.id, c.bot.x, c.bot.z, { kind: 'cop', yaw: yawShot }); bountyCop(id); S.sim.despawn(c); S.sim.addHeat(id, WL.eventHeat('kill')); }
+            if (c.hp <= 0) { k = true; bd = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +yawShot.toFixed(2)]; S.corp.spawn(res.id, c.bot.x, c.bot.z, { kind: 'cop', yaw: yawShot }); bountyCop(id); S.sim.despawn(c); S.sim.addHeat(id, WL.eventHeat('kill'), 'kill'); }
         } else if (res.kind === 'gang') {
             l = true; k = gangShot(id, res, a.dmg, yawShot);
         } else {
@@ -642,7 +643,7 @@ function hostShot(id, sh, checked, wId) {
                 l = true;
                 if (res.id === 'me') { S.hurtT = 0.45; buzz('both', 0.7, 120); S.killer = { x: head.x, z: head.z }; }
                 if (r.dead) {
-                    k = true; S.sim.addHeat(id, WL.eventHeat('kill')); bountyKill(id, res.id);
+                    k = true; S.sim.addHeat(id, WL.eventHeat('kill'), 'kill'); bountyKill(id, res.id);
                     const line = GU.feedLine(nameOf(id), nameOf(res.id), zone === 'head'); pushFeed(line); send({ k: 'feed', t: line });
                     const hv = headOf(res.id), px = hv ? hv.x : 0, pz = hv ? hv.z : 0, py = hv ? GN.bodyY(hv.y) : 0;
                     if (res.id === 'me') bust({ reason: 'shot', x: px, z: pz, y: py, yaw: yawShot }); else hostBust({ id: res.id, reason: 'shot', x: px, z: pz, yaw: yawShot });
@@ -890,7 +891,7 @@ function monHit(h, m) {
 function monShot(mid, dmg, shooter) {
     const i = S.mon.list.findIndex(m => m.id === mid); if (i < 0) return null;
     const r = MN.bossDamage(S.mon.list[i], dmg); S.mon.list[i] = r.b;
-    if (r.killed) S.sim.addHeat(shooter, WL.eventHeat('alarm'));
+    if (r.killed) S.sim.addHeat(shooter, WL.eventHeat('alarm'), 'kill');
     return r;
 }
 // Nagroda za bossa: lokalna u każdego, kto był w pobliżu (150 m), raz na dobę na bossa, nigdy z mutatorem ani w rundzie trybu
@@ -956,14 +957,14 @@ function applyRunHit(h) {
     if (h.kind === 'cop') {
         const c = S.sim.cops[+h.victim.slice(1)]; if (!c || !c.active) return;
         c.hp = (c.hp === undefined ? GU.GUN.COP_HP : c.hp) - h.dmg; let body = null;
-        const kill = c.hp <= 0; if (kill) { body = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +h.yaw.toFixed(2)]; S.corp.spawn(h.victim, c.bot.x, c.bot.z, { kind: 'cop', yaw: h.yaw }); S.sim.despawn(c); S.sim.addHeat(h.by, WL.eventHeat('kill')); bountyCop(h.by); }
+        const kill = c.hp <= 0; if (kill) { body = [+c.bot.x.toFixed(2), +c.bot.z.toFixed(2), +h.yaw.toFixed(2)]; S.corp.spawn(h.victim, c.bot.x, c.bot.z, { kind: 'cop', yaw: h.yaw }); S.sim.despawn(c); S.sim.addHeat(h.by, WL.eventHeat('kill'), 'kill'); bountyCop(h.by); }
         if (h.by === 'me') S.hitMark = { t: DL.DMG.HIT_SHOW, text: DL.hitText('run', h.dmg, kill) };
         send({ k: 'hit', v: null, by: toNet(h.by), p: h.dmg, kill: kill, cb: body }); return;
     }
     const vs = S.gunS[h.victim] || (S.gunS[h.victim] = GU.newShooter()), r = GU.hurt(vs, h.dmg, S.clock); if (r.ignored) return;
     if (h.victim === 'me') { S.hurtT = 0.45; buzz('both', 0.7, 120); const hd = headOf(h.by); if (hd) S.killer = { x: hd.x, z: hd.z }; }
     if (r.dead) {
-        S.sim.addHeat(h.by, WL.eventHeat('kill')); bountyKill(h.by, h.victim);
+        S.sim.addHeat(h.by, WL.eventHeat('kill'), 'kill'); bountyKill(h.by, h.victim);
         const line = GU.feedLine(nameOf(h.by), nameOf(h.victim), false, 'run'); pushFeed(line); send({ k: 'feed', t: line });
         const hv = headOf(h.victim), px = hv ? hv.x : 0, pz = hv ? hv.z : 0, py = hv ? GN.bodyY(hv.y) : 0;
         if (h.victim === 'me') bust({ reason: 'shot', x: px, z: pz, y: py, yaw: h.yaw }); else hostBust({ id: h.victim, reason: 'shot', x: px, z: pz, yaw: h.yaw });
@@ -980,7 +981,7 @@ function pedShot(o, e) {
 function pushFeed(line) { S.feed.push({ t: S.clock, s: String(line).replace(/[^\w \-!]/g, '').slice(0, 40) }); if (S.feed.length > 3) S.feed.shift(); }
 function giveBag(b, who) {
     if (b.got) return;
-    b.got = true; b.holder = who; b.g.visible = false; S.sim.addHeat(who, WL.eventHeat('alarm')); S.sim.addEvent('alarm', b.x, b.z);   // alarm przy zabraniu torby
+    b.got = true; b.holder = who; b.g.visible = false; S.sim.addHeat(who, WL.eventHeat('alarm'), 'heist'); S.sim.addEvent('alarm', b.x, b.z);   // alarm przy zabraniu torby
     S.got = S.bags.filter(q => q.holder === 'me').length;
     if (who === 'me') bagToast(b);
 }
@@ -1049,7 +1050,7 @@ function heistEvent(ev, crew) {
     if (ev === 'prep:hacker') say('HACKER cut the alarm.'); else if (ev === 'prep:grifter') say('GRIFTER got the fake IDs.'); else if (ev === 'prep:driver') say('DRIVER parked the getaway car.');
     else if (ev === 'prep:gunner') { const id = S.plan.owner.gunner, st = S.gunS[id] || (S.gunS[id] = GU.newShooter()); GU.grantShotgun(st, S.clock); say('GUNNER picked up the weapons.'); if (id === 'me') toast('SHOTGUN! 8 shells. Hold the trigger hand like a pistol.', '#ffb060'); }
     else if (ev === 'stage:hit') say('Prep done. Everybody to the bank vault!');
-    else if (ev === 'alarm') { for (const q of crew) S.sim.addHeat(q.id, HP.PLAN.ALARM_HEAT); say('ALARM! The cops are coming.'); }
+    else if (ev === 'alarm') { for (const q of crew) S.sim.addHeat(q.id, HP.PLAN.ALARM_HEAT, 'heist'); say('ALARM! The cops are coming.'); }
     else if (ev === 'stage:escape') say('The vault is open. Get out!');
     else if (ev === 'escaped') S.gm = GM.modeEvent(S.gm, { type: 'plan', won: true });
 }
@@ -1211,7 +1212,7 @@ function hostFree(who, carId, head) {
     const fresh = (!car.free || car.free.remote) && !(S.home && S.home.ownsBy(homeFor(who), carId));   // własne auto z garażu to nie kradzież (bez alarmu)   // start z miejsca parkowania (albo cudze porzucone auto) to kradzież: alarm
     if (who === 'me') { if (!S.vehs.beginFree(carId)) return false; }
     else { S.vehs.setRemote(carId, who, { x: pose.x, z: pose.z, yaw: pose.yaw, v: 0 }); S.fdLast[carId] = { t: S.clock, pose: { x: pose.x, z: pose.z, yaw: pose.yaw, v: 0 } }; S.fdBad[who] = 0; }   // gość jedzie: host zna go jako kierowcę, a pozę dostaje od niego (hostPose)
-    if (fresh) { S.sim.addHeat(who, WL.eventHeat('alarm')); S.sim.addEvent('alarm', door.x, door.z); }
+    if (fresh) { S.sim.addHeat(who, WL.eventHeat('alarm'), 'minor'); S.sim.addEvent('alarm', door.x, door.z); }
     return true;
 }
 // Gość kierowca wysyła pozę auta (8 Hz); host przyjmuje ją tylko od kierowcy tego auta i tylko, gdy jest wiarygodna (ruch i obrót w granicach, nie w bryle, w mieście, głowa blisko auta)
@@ -1251,7 +1252,7 @@ function hostDrive(who, carId, routeId, head) {
     if (who !== 'me' && (S.bustUntil[who] || 0) > S.clock) return;
     const rb = BL.rideBlock(carId, routeId, S.blocks.nodes); if (rb.kind === 'blocked') return;   // barykada tuż przy starcie: auto nie rusza (gość dostaje napis od siebie)
     const r = VL.startDrive(S.fleet, carId, routeId, who, S.clock, Math.hypot(head.x - sp.x, head.z - sp.z), rb.stop); if (!r.ok) return;
-    S.fleet = r.fleet; S.sim.addHeat(who, WL.eventHeat('alarm')); S.sim.addEvent('alarm', sp.x, sp.z);   // kradzież auta to alarm; jazda nic nie płaci
+    S.fleet = r.fleet; S.sim.addHeat(who, WL.eventHeat('alarm'), 'minor'); S.sim.addEvent('alarm', sp.x, sp.z);   // kradzież auta to alarm; jazda nic nie płaci
 }
 function bagToast(b) { toast('Bag ' + S.got + '/' + S.bags.length + ': ' + b.id + (S.got === 1 ? '. You are slower while carrying loot. Head for the pier!' : ''), '#ffd27a'); SFX.bell && SFX.bell(); }
 // ---------- SIEĆ (etap 3a): host liczy policję, ciepło i torby dla wszystkich; goście dostają migawki (8 Hz) i odtwarzają je bez własnej AI ----------
@@ -1288,10 +1289,10 @@ function netStep(dt, p, speed) {
         for (const id of Object.keys(S.gunS)) { if (id !== 'me' && !ids.has(id)) { delete S.gunS[id]; continue; } const st = S.gunS[id]; if (id !== 'me' && st.deadUntil > 0 && S.clock >= st.deadUntil) GU.revive(st, S.clock); }
         // gracz, który wyszedł z poziomu albo się rozłączył, traci torby (wracają na swoje miejsca)
         for (const b of S.bags) if (b.holder && !ids.has(b.holder)) { b.holder = null; b.got = false; b.g.visible = true; b.x = b.ox; b.y = b.oy; b.z = b.oz; b.g.position.set(b.x, b.y, b.z); }
-        if (speed > 4.3 && WL.policeCares(S.sim.starsOf('me'), S.got) && !ridingAny(S.sim) && S.sim.activeCops().some(c => Math.hypot(c.bot.x - p.x, c.bot.z - p.z) < 12) && !S.sim.hiddenNow.me) S.sim.addHeat('me', WL.eventHeat('run', dt));
-        for (const g of players.slice(1)) if (g.speed > 4.3 && WL.policeCares(S.sim.starsOf(g.id), g.carrying) && !S.sim.hiddenNow[g.id] && S.sim.activeCops().some(c => Math.hypot(c.bot.x - g.x, c.bot.z - g.z) < 12)) S.sim.addHeat(g.id, WL.eventHeat('run', dt));
+        if (speed > 4.3 && WL.policeCares(S.sim.starsOf('me'), S.got) && !ridingAny(S.sim) && S.sim.activeCops().some(c => Math.hypot(c.bot.x - p.x, c.bot.z - p.z) < 12) && !S.sim.hiddenNow.me) S.sim.addHeat('me', WL.eventHeat('run', dt), 'passive');
+        for (const g of players.slice(1)) if (g.speed > 4.3 && WL.policeCares(S.sim.starsOf(g.id), g.carrying) && !S.sim.hiddenNow[g.id] && S.sim.activeCops().some(c => Math.hypot(c.bot.x - g.x, c.bot.z - g.z) < 12)) S.sim.addHeat(g.id, WL.eventHeat('run', dt), 'passive');
         let seenAny = false, lead = null, maxStars = 0;
-        for (const pl of players) { if (pl.busted) continue; const hid = !!S.sim.hiddenNow[pl.id], blocked = AI2.lineBlocked([S.heli.x, S.heli.y, S.heli.z], [pl.x, pl.y + 0.5, pl.z], S.boxes); if (HL.heliSees(S.heli, pl, { hidden: hid, blocked })) { S.sim.extSeen[pl.id] = true; S.sim.addHeat(pl.id, WL.eventHeat('heli', dt)); seenAny = true; } }
+        for (const pl of players) { if (pl.busted) continue; const hid = !!S.sim.hiddenNow[pl.id], blocked = AI2.lineBlocked([S.heli.x, S.heli.y, S.heli.z], [pl.x, pl.y + 0.5, pl.z], S.boxes); if (HL.heliSees(S.heli, pl, { hidden: hid, blocked })) { S.sim.extSeen[pl.id] = true; S.sim.addHeat(pl.id, WL.eventHeat('heli', dt), 'passive'); seenAny = true; } }
         runOverTick(players);
         gangStep(dt, players);
         const out = S.sim.update(dt, players);
@@ -1401,7 +1402,7 @@ function onNet(msg, from) {
         if (g && msg.k === 'drv') { hostPose(g, msg); return; }
         const rq = GN.cleanRequest(msg, BAG_IDS()); if (!g || !rq) return;
         if (rq.k === 'take') { const b = S.bags.find(q => q.id === rq.b); if (b && !b.got && roleOf(g.id) !== 'cop' && (S.bustUntil[g.id] || 0) <= S.clock && GN.validTake(b, g.head, b.holder)) { giveBag(b, g.id); send({ k: 'st', cops: S.sim.copSnap(), bags: S.bags.map(q => [q.id, q.x, q.y, q.z, q.holder ? toNet(q.holder) : null]), heats: {} }); } }
-        else if (rq.k === 'ev' && rq.kind === 'shout') { if ((S.shoutAt[g.id] || 0) <= S.clock) { S.shoutAt[g.id] = S.clock + GN.GN.SHOUT_GAP; S.sim.addEvent('shout', g.head.x, g.head.z); S.sim.addHeat(g.id, WL.eventHeat('shout')); } }
+        else if (rq.k === 'ev' && rq.kind === 'shout') { if ((S.shoutAt[g.id] || 0) <= S.clock) { S.shoutAt[g.id] = S.clock + GN.GN.SHOUT_GAP; S.sim.addEvent('shout', g.head.x, g.head.z); S.sim.addHeat(g.id, WL.eventHeat('shout'), 'minor'); } }
         else if (rq.k === 'ev' && rq.kind === 'home') S.homeOf[g.id] = HM.homeFromNet(rq.h);   // kryjówka gościa (po cleanHomeMsg): ukrycie przed policją i garaż
         else if (rq.k === 'ev' && rq.kind === 'rep') S.repOf[g.id] = rq.r;   // wrogość gangów gościa (po cleanRepMsg): tylko liczba patroli wokół niego
         else if (rq.k === 'ev' && rq.kind === 'ride') S.rideUntil[g.id] = S.clock + 1;
@@ -1520,7 +1521,7 @@ function hostGrenade(id, thr) {
     const st = S.gunS[id] || (S.gunS[id] = GU.newShooter()), head = headOf(id); if (!head) return;
     if ((S.bustUntil[id] || 0) > S.clock || (id === 'me' && S.busted >= 0)) return;
     if (!AM.throwCheck(st, thr, head, S.clock).ok) return;
-    S.sim.addEvent('shot', head.x, head.z); S.sim.addHeat(id, WL.eventHeat('shot'));
+    S.sim.addEvent('shot', head.x, head.z); S.sim.addHeat(id, WL.eventHeat('shot'), 'shot');
     throwSpawn(id, thr); send({ k: 'gr', s: toNet(id), o: thr.o, v: thr.v });
 }
 // Rzut lokalnego gracza: lewy spust (VR) albo klawisz G; kierunek z ruchu lewej dłoni
@@ -1548,11 +1549,11 @@ function hostBlast(by, e) {
         const d = Math.hypot(c.head.x - e[0], c.head.y - 0.6 - e[1], c.head.z - e[2]), dmg = AM.blastDamage(d); if (dmg <= 0 || c.ign || blocked(c.head.x, c.head.y - 0.5, c.head.z)) continue;
         const vs = S.gunS[c.id] || (S.gunS[c.id] = GU.newShooter()), r = GU.hurt(vs, dmg, S.clock); if (r.ignored) continue;
         if (c.id === 'me') { S.hurtT = 0.45; buzz('both', 0.9, 160); S.killer = { x: e[0], z: e[2] }; }
-        if (r.dead) { const line = GU.feedLine(nameOf(by), nameOf(c.id), false).replace(' shot ', ' blew up '); pushFeed(line); send({ k: 'feed', t: line }); S.sim.addHeat(by, WL.eventHeat('kill')); bountyKill(by, c.id); const yaw = Math.atan2(c.head.x - e[0], c.head.z - e[2]); if (c.id === 'me') bust({ reason: 'shot', x: c.head.x, z: c.head.z, y: GN.bodyY(c.head.y), yaw: yaw }); else hostBust({ id: c.id, reason: 'shot', x: c.head.x, z: c.head.z, yaw: yaw }); }
+        if (r.dead) { const line = GU.feedLine(nameOf(by), nameOf(c.id), false).replace(' shot ', ' blew up '); pushFeed(line); send({ k: 'feed', t: line }); S.sim.addHeat(by, WL.eventHeat('kill'), 'kill'); bountyKill(by, c.id); const yaw = Math.atan2(c.head.x - e[0], c.head.z - e[2]); if (c.id === 'me') bust({ reason: 'shot', x: c.head.x, z: c.head.z, y: GN.bodyY(c.head.y), yaw: yaw }); else hostBust({ id: c.id, reason: 'shot', x: c.head.x, z: c.head.z, yaw: yaw }); }
     }
     S.sim.cops.forEach((c, k) => {
         if (!c.active) return; const d = Math.hypot(c.bot.x - e[0], 0.9 - e[1], c.bot.z - e[2]), dmg = AM.blastDamage(d); if (dmg <= 0 || blocked(c.bot.x, 0.9, c.bot.z)) return;
-        c.hp = (c.hp === undefined ? GU.GUN.COP_HP : c.hp) - dmg; if (c.hp <= 0) { S.corp.spawn('c' + k, c.bot.x, c.bot.z, { kind: 'cop', yaw: Math.atan2(c.bot.x - e[0], c.bot.z - e[2]) }); S.sim.despawn(c); S.sim.addHeat(by, WL.eventHeat('kill')); }
+        c.hp = (c.hp === undefined ? GU.GUN.COP_HP : c.hp) - dmg; if (c.hp <= 0) { S.corp.spawn('c' + k, c.bot.x, c.bot.z, { kind: 'cop', yaw: Math.atan2(c.bot.x - e[0], c.bot.z - e[2]) }); S.sim.despawn(c); S.sim.addHeat(by, WL.eventHeat('kill'), 'kill'); }
     });
 }
 function grenTick(dt) {
@@ -1579,8 +1580,8 @@ function hostExtra(g, kind, rq) {
     if (kind === 'deliver') { modeDeliver(g.id, S.bags.filter(b => b.holder === g.id).length); return; }
     const near = (pts, r) => pts.some(q => Math.hypot(g.head.x - q.x, g.head.z - q.z) < r), id = g.id, bank = S.buildings.filter(b => b.name === 'bank' && b.hollow), ps = X.powerSpot();
     if (kind === 'spray' && near(X.SPRAY.SPOTS, X.SPRAY.R + 3) && (S.sprayAt[id] || 0) <= S.clock) { S.sprayAt[id] = S.clock + 60; S.sim.heats[id] = { v: 0, seenT: 99 }; }
-    else if (kind === 'alarm' && bank.some(bk => near([{ x: (bk.x0 + bk.x1) / 2, z: (bk.z0 + bk.z1) / 2 }], 20)) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT); }
-    else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const all = S.heists ? HS.heistList(S.heists.spots()) : [], pick = rq.id ? all.filter(q => q.id === rq.id) : all, hb = pick.find(q => near([HS.centerOf(q.b)], HS.HEIST.ALARM_R)); if (hb) { const hc = HS.centerOf(hb.b); S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.payoutOf(hb.id).heat); S.sim.addEvent('alarm', hc.x, hc.z); } }   // napad: id z żądania sprawdzone przez cleanRequest, odległość 20 m z widoku hosta
+    else if (kind === 'alarm' && bank.some(bk => near([{ x: (bk.x0 + bk.x1) / 2, z: (bk.z0 + bk.z1) / 2 }], 20)) && (S.alarmAt[id] || 0) <= S.clock) { S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, X.GVAULT.HEAT, 'heist'); }
+    else if (kind === 'heist' && (S.alarmAt[id] || 0) <= S.clock) { const all = S.heists ? HS.heistList(S.heists.spots()) : [], pick = rq.id ? all.filter(q => q.id === rq.id) : all, hb = pick.find(q => near([HS.centerOf(q.b)], HS.HEIST.ALARM_R)); if (hb) { const hc = HS.centerOf(hb.b); S.alarmAt[id] = S.clock + 5; S.sim.addHeat(id, HS.payoutOf(hb.id).heat, 'heist'); S.sim.addEvent('alarm', hc.x, hc.z); } }   // napad: id z żądania sprawdzone przez cleanRequest, odległość 20 m z widoku hosta
     else if (kind === 'outfit' && OF.hostAccepts({ shop: OF.nearShop(S.shops, g.head.x, g.head.z, 3), cdUntil: S.outCd[id] || 0, now: S.clock, stars: S.sim.starsOf(id), seenT: S.sim.heatOf(id).seenT })) { S.outCd[id] = S.clock + OF.OUTFIT.CD - 3; S.outUntil[id] = S.clock + OF.OUTFIT.FOR; if (S.sim.starsOf(id) > 0) S.sim.heats[id] = OF.dropStar(S.sim.heatOf(id)); }
     else if (kind === 'dis' && near(C.SAFEHOUSES, X.DISGUISE.R + 3)) { S.disUntil[id] = S.clock + X.DISGUISE.FOR; }
     else if (kind === 'power' && near([ps], 4) && S.powerLeft <= 0 && S.powerCd <= S.clock) { S.powerCd = S.clock + X.POWER.COOLDOWN + X.POWER.DARK_FOR; powerZone(X.POWER.DARK_FOR); S.powerOn = true; applyLights(); }
