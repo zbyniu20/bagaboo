@@ -120,13 +120,13 @@ const data = await run(`
         const VH = await import('./core/voicehub.js'), hub = VH.createVoiceHub(ac);
         const tone = (f) => { const o = ac.createOscillator(); o.frequency.value = f; const d = ac.createMediaStreamDestination(); o.connect(d); o.start(); return d.stream; };
         hub.addSource('host', tone(1760)); const mixA = hub.mixFor('A'); hub.addSource('A', tone(440)); hub.addSource('B', tone(880)); const mixB = hub.mixFor('B');
-        const level = async (stream, f) => { const an = ac.createAnalyser(); an.fftSize = 4096; ac.createMediaStreamSource(stream).connect(an); await new Promise(r => setTimeout(r, 500)); const d = new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(d); const k = Math.round(f / (ac.sampleRate / 2) * d.length); return Math.max(d[k - 1], d[k], d[k + 1]); };
+        const level = async (stream, f, wait) => { const an = ac.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = 0; ac.createMediaStreamSource(stream).connect(an); await new Promise(r => setTimeout(r, wait || 500));/* po wyciszeniu czekamy dłużej: bufor strumienia w renderze programowym jeszcze niesie stary sygnał */ const d = new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(d); const k = Math.round(f / (ac.sampleRate / 2) * d.length); return Math.max(d[k - 1], d[k], d[k + 1]); };
         if (ac.state === 'running') {
             const a440 = await level(mixA, 440), a880 = await level(mixA, 880), a1760 = await level(mixA, 1760), b880 = await level(mixB, 880), b440 = await level(mixB, 440);
             if (!(a880 > -70 && a1760 > -70)) bad.push('listener A does not hear B and host (' + a880.toFixed(0) + ', ' + a1760.toFixed(0) + ' dB)');
             if (!(a440 < -90)) bad.push('listener A hears his own voice (' + a440.toFixed(0) + ' dB)');
             if (!(b440 > -70 && b880 < -90)) bad.push('listener B mix wrong (' + b440.toFixed(0) + ', ' + b880.toFixed(0) + ' dB)');
-            hub.setMuted('A', 'B', true); const a880m = await level(mixA, 880); if (!(a880m < -90)) bad.push('muted source still audible (' + a880m.toFixed(0) + ' dB)');
+            hub.setMuted('A', 'B', true); const a880m = await level(mixA, 880, 2000); if (!(a880m < -90)) bad.push('muted source still audible (' + a880m.toFixed(0) + ' dB)');
         } else console.log('voice hub mixing not measured: AudioContext is ' + ac.state);
     }
     // Gorilla Machine: every category lists items, trying shows them on the model only, buying then wearing works; shop sells only unowned items and has no try/wear
@@ -303,8 +303,8 @@ const modeSim = await run(`
         let went = null; const lctx = Object.assign({}, ctx, { goto: (id) => { went = id; } });
         const putHead = (x, z) => { PL.playerBody.position.set(x, 1.0, z); PL.playerBody.velocity.set(0, 0, 0); ENG.playerRig.position.set(x, 0, z); ENG.camera.position.set(0, 1.6, 0); ENG.playerRig.updateMatrixWorld(true); };
         const lstep = (n, fn) => { for (let i = 0; i < n; i++) { if (fn) fn(i); m.update(0.1, T += 0.1, lctx); } };
-        m = await load('lobby'); let d = m.debug();
-        if (!d) bad.push('lobby: no debug state');   // Brama Wspólna została usunięta: głosowanie na mapę jest w trybie Become the Monster (SMOKE_ONLY=monster)
+        m = await load('lobby');
+        // Brama Wspólna została usunięta: głosowanie na mapę jest w trybie Become the Monster (SMOKE_ONLY=monster)
         // (Nocna Zmiana została usunięta z lobby po uwagach graczy: laggowała)
         if (m.debug) bad.push('lobby: the debug hook of the removed Night Shift is still exported');
     }
