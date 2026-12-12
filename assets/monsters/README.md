@@ -10,3 +10,6 @@ Wymagania (patrz `core/glblogic.js`):
 - inna wysokość lub obrót: `MONSTERS` w `core/glblogic.js` (`height`, `yaw`).
 
 Pakiet z Vite kopiuje ten katalog do `dist/monsters/`.
+
+## Manekin (`mannequin.glb`)
+Drewniany, przegubowy manekin z uśmiechem i pazurami na przedramionach (model dostarczony przez autora gry). Oryginał miał 19 sztywnych siatek (19 wywołań rysowania); `tools/glb_rigid_to_skin.py` zamienia go w jedną siatkę ze szkieletem (3 materiały, 3 wywołania, animacje bez zmian) i dopisuje klip `Run` (Stalk_Walk 1,8x szybciej): `python3 tools/glb_rigid_to_skin.py wejście.glb assets/monsters/mannequin.glb --run 1.8 --extras`. Klipy: `Idle_Creepy`, `Stalk_Walk`, `Run`, `Claw_Attack` oraz dopisane `Scream` i `Listen`.
