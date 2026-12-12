@@ -246,10 +246,10 @@ button:disabled { filter: grayscale(0.8) brightness(0.6); cursor: not-allowed; t
       <div class="panel" id="options">
         <label class="eyebrow" for="quality">Graphics</label>
         <select id="quality"><option value="low">Low (fastest)</option><option value="medium">Medium</option><option value="high">High</option></select>
+        <div id="report" style="margin-top:12px"><button class="link" type="button" id="btnReport">Last session report (for bug reports)</button>
+          <textarea id="reportBox" readonly rows="8" style="display:none;width:100%;margin-top:6px;font:12px monospace"></textarea>
+          <button class="link" type="button" id="btnReportCopy" style="display:none">Copy</button><button class="link" type="button" id="btnReportClear" style="display:none">Clear</button></div>
       </div>
-      <div class="panel" id="report"><button class="link" type="button" id="btnReport">Last session report (for bug reports)</button>
-        <textarea id="reportBox" readonly rows="8" style="display:none;width:100%;font:12px monospace"></textarea>
-        <button class="link" type="button" id="btnReportCopy" style="display:none">Copy</button><button class="link" type="button" id="btnReportClear" style="display:none">Clear</button></div>
       <div id="saveInfo"></div>
       <button id="btnNew">Delete save and start over</button>
       </div>

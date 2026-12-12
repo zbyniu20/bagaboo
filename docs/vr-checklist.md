@@ -4,7 +4,7 @@ Większość systemów była sprawdzana tylko w przeglądarce na komputerze (tes
 
 Przed testem: FPS mierzy sonda w grze. Na Quest otwórz grę z `?perf=tour` (sama przejdzie przez lobby, szpital, labirynt, Scary GTA i metro, po 20 s w każdym, i zapisze wynik w `localStorage` pod `bagaboo_perf`, a raport wypisze w konsoli: `chrome://inspect` albo `adb logcat`). Z `?perf=1` sonda zbiera w tle, a wynik daje `BAGABOO_DEBUG.perf()`. Na komputerze `cd tests && node perfreport.mjs` robi to samo, ale w kontenerze bez GPU liczą się tylko wywołania rysowania, nie FPS. Komfort oceniaj sam. Zasada komfortu: jeśli po 5 minutach czujesz mdłości, punkt jest „UWAGA”, niezależnie od liczb.
 
-Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Last session report (for bug reports)", potem "Copy" i wklej tekst. W goglach, gdy coś jest nie tak, wciśnij w menu pauzy "Flag bug", a raport zapamięta poziom, miejsce i FPS.
+Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Options", potem "Last session report (for bug reports)", potem "Copy" i wklej tekst. W goglach, gdy coś jest nie tak, wciśnij w menu pauzy "Flag bug", a raport zapamięta poziom, miejsce i FPS.
 
 ## 1. Wydajność (najpierw: od tego zależy reszta)
 
