@@ -1,11 +1,9 @@
 # Testy w przeglądarce (Chromium, programowy GL): smoke kilku kluczowych poziomów i test dwóch prawdziwych klientów przez PeerJS.
 # Osobno od check.yml (testy szybkie i typy), żeby wolniejszy i bardziej kapryśny test nie blokował szybkich kontroli.
 # Smoke wszystkich poziomów zostaje lokalny (`cd tests && node smoke.mjs`): tutaj tylko poziomy, które łapią błędy ładowania najczęściej.
+# Uruchamiany TYLKO RĘCZNIE (Actions > browser > Run workflow), przy dużych zmianach: zwykłe PR-y i pushe nie odpalają go (decyzja właściciela).
 name: browser
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 jobs:
   smoke:
