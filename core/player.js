@@ -1,6 +1,8 @@
 // ==========================================
 // GRACZ: ruch rękami, kolizje, anty-ślizg, chwytanie piłek i lin, dłonie
 // ==========================================
+import * as RC from './recoverlogic.js';
+import { warn } from './warn.js';
 import { THREE, CANNON, scene, camera, playerRig, renderer, world, L, GROUP, physicsMat, containBall } from './engine.js';
 import { SETTINGS } from './settings.js';
 import { createRealHand, poseHand } from './avatar.js';
@@ -63,7 +65,7 @@ export function buildHands(look) {
 // W VR kamera jest śledzona fizycznie, więc to przesuwa całą platformę w dół; gracz siedzi, jeśli i fizycznie się ugnie, a jeśli stoi, to jego głowa i tak jest na tej wysokości względem fotela.
 export function seatBodyY(eyeY) { return eyeY - camera.position.y * MOD.size + radius + gorillaStanceOffset * MOD.size - BL.HEIGHT.lift; }
 export function setPlayerPosition(x, y, z) {
-    playerBody.position.set(x, y, z); playerBody.velocity.set(0, 0, 0); SAFE.ok = false; SAFE.stuck = 0;   // teleport (portal, odrodzenie): stare bezpieczne miejsce jest nieaktualne
+    playerBody.position.set(x, y, z); playerBody.velocity.set(0, 0, 0); RC.invalidate(SAFE);   // teleport (portal, odrodzenie): stare bezpieczne miejsce jest nieaktualne
     prevLocal[0].set(0, 0, 0); prevLocal[1].set(0, 0, 0);
 }
 
@@ -98,20 +100,15 @@ function updateSlide(p, v) {
     }
     playerRig.userData.sliding = sliding;   // inni gracze widzą, że leżysz na brzuchu
 }
-// Odzyskiwanie po utknięciu: zapamiętujemy ostatnie bezpieczne miejsce (na ziemi, bez nakładania się na bryłę), a gdy wypychanie nie daje rady przez ok. 0,4 s, wracamy tam
-const SAFE = { x: 0, y: 0, z: 0, ok: false, gen: -1, t: 0, stuck: 0 };
+// Odzyskiwanie po utknięciu (logika w core/recoverlogic.js): zapamiętujemy ostatnie bezpieczne miejsce (na ziemi, bez nakładania się na bryłę); gdy wypychanie nie daje rady przez ok. 0,4 s,
+// wracamy tam (blisko) albo wysuwamy się ku niemu płynnie (daleko), bez skoku przez pół poziomu
+const SAFE = RC.newSafe();
 function recoverStep(p, v, unresolved) {
-    const dt = 1 / 90;
-    if (SAFE.gen !== L.gen) { SAFE.gen = L.gen; SAFE.ok = false; SAFE.stuck = 0; SAFE.t = 0; }
-    if (MOD.noclip || MOD.fly || SPEC.on || ropeConstraint) { SAFE.stuck = 0; return; }
-    if (unresolved) {
-        SAFE.stuck += dt;
-        if (SAFE.stuck > 0.4 && SAFE.ok) { p.set(SAFE.x, SAFE.y + 0.05, SAFE.z); v.set(0, 0, 0); SAFE.stuck = 0; buzz('both', 0.4, 60); }
-    } else {
-        SAFE.stuck = 0;
-        SAFE.t += dt;
-        if (grounded && SAFE.t > 0.5) { SAFE.t = 0; SAFE.x = p.x; SAFE.y = p.y; SAFE.z = p.z; SAFE.ok = true; }
-    }
+    const r = RC.step(SAFE, { gen: L.gen, x: p.x, y: p.y, z: p.z, unresolved, grounded, skip: MOD.noclip || MOD.fly || SPEC.on || !!ropeConstraint || !!grabbed, dt: 1 / 90 });
+    if (!r) return;
+    const d = Math.hypot(r.x - p.x, r.y - p.y, r.z - p.z);
+    p.set(r.x, r.y, r.z);
+    if (r.snap) { v.set(0, 0, 0); buzz('both', 0.4, 60); warn('recover-' + (d > RC.RECOVER.NEAR ? 'far' : 'near'), 'moved back ' + d.toFixed(1) + ' m in ' + (L.levelId || '?')); }   // trafia do raportu sesji (core/diag.js)
 }
 let grounded = false, handPushing = false, stepped = false, simTime = 0, lastPushTime = -10, lastTrampTime = -10;
 let grabbed = null, grabbingIndex = -1, ropeConstraint = null, ropeHand = -1;

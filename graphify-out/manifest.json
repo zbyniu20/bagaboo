@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "core/player.js": {
-    "mtime": 1797085338.7012248,
-    "seen": 1797085471.6155107,
-    "ast_hash": "3fd6623588ff694b42adc32cf6a916df",
+    "mtime": 1797086391.6875348,
+    "seen": 1797086562.047654,
+    "ast_hash": "3a5ed6edb90b46e20e818f6bb18a7a32",
     "semantic_hash": ""
   },
   "core/presence.js": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797085369.076256,
-    "seen": 1797085471.6160626,
-    "ast_hash": "093d974d9ad2c1652673f465554f77b0",
+    "mtime": 1797086060.7243445,
+    "seen": 1797086336.902292,
+    "ast_hash": "d8233c1578b2618161562c37445f510f",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797085382.7277126,
-    "seen": 1797085471.61575,
-    "ast_hash": "6401628f77d2953f7a37165976343b29",
+    "mtime": 1797086185.7612553,
+    "seen": 1797086336.9019623,
+    "ast_hash": "3657da460e9d2b047c973af42d51253e",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10038,9 +10038,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1797085338.769225,
-    "seen": 1797085471.615824,
-    "ast_hash": "f52de5cfd8fc73958fdcef6194a1273a",
+    "mtime": 1797086060.7249148,
+    "seen": 1797086336.9020634,
+    "ast_hash": "863ceac68fee97947381e3ada6e0decc",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -12018,9 +12018,9 @@
     "semantic_hash": ""
   },
   "tests/recover.mjs": {
-    "mtime": 1797085338.769225,
-    "seen": 1797085471.6157908,
-    "ast_hash": "0bf1d25fcf5429d3c8af3adc7e37988d",
+    "mtime": 1797086185.763023,
+    "seen": 1797086336.9020085,
+    "ast_hash": "0f7d9a09eae5590d91ee236c19a15417",
     "semantic_hash": ""
   },
   "tests/snow.mjs": {
@@ -12306,9 +12306,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797085464.0454783,
-    "seen": 1797085471.6160576,
-    "ast_hash": "3ffe7af0924382f029d32aea29fc82cf",
+    "mtime": 1797086313.6972597,
+    "seen": 1797086336.902288,
+    "ast_hash": "55a48b293fc78b3848dd4865119805af",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12339,6 +12339,12 @@
     "mtime": 1797085382.7284415,
     "seen": 1797085471.6156905,
     "ast_hash": "e0693588b5b11190aebbcca219319ae1",
+    "semantic_hash": ""
+  },
+  "core/recoverlogic.js": {
+    "mtime": 1797086185.7536755,
+    "seen": 1797086336.9016619,
+    "ast_hash": "95864e8e5ca37bf915200884921091b3",
     "semantic_hash": ""
   },
   "package-lock.json": {
