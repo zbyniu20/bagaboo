@@ -73,6 +73,8 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 6.4 | Krampus: dzwonki, hala 72 x 40 m | słychać z daleka, droga czytelna | |
 | 6.5 | Dźwięk przestrzenny (kroki, szepty, głos potwora z nickiem) | kierunek się zgadza | |
 | 6.6 | Muzyka lobby (zapętlony utwór) po Play i Enter VR; wyjście do innego poziomu i powrót | gra od razu bez klikania, zapętla się, milknie poza lobby, nie zagłusza głosów graczy | |
+| 6.7 | Scary GTA: lewa gałka wyjmuje telefon nad lewą dłonią; ekran główny, otwarcie każdej z 5 aplikacji prawym laserem, HOME, UP / DOWN | tekst czytelny z 0,5 m, klik w telefon nie strzela z broni, lewa gałka chowa telefon | |
+| 6.8 | Telefon: Contacts z dzwoniącą osobą (ACCEPT / DECLINE), Messages z plakietką nieprzeczytanych | przyciski działają jak panel w świecie; na koncie ekipy telefon nie zasłania się z menu modów | |
 
 ## 7. Dwóch prawdziwych klientów (sieć)
 

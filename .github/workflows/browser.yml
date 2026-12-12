@@ -26,6 +26,8 @@ jobs:
         run: cd tests && node diagreport.mjs
       - name: Muzyka lobby (lobbymusic)
         run: cd tests && node lobbymusic.mjs
+      - name: Telefon w Scary GTA (phone)
+        run: cd tests && node phone.mjs
   twoclients:
     # Dwa prawdziwe klienty (host i gość) przez lokalny serwer sygnalizacyjny. Tylko informacyjnie, dopóki nie ma pewności, że WebRTC na runnerach zestawia się stabilnie.
     # UWAGA: `continue-on-error` nie zdejmuje czerwonego znaku z samego zadania w liście checków; bramka scalania ma patrzeć na `fast`, `build`, `types` i `smoke`, nie na `twoclients`.
