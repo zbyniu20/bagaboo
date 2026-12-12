@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797102827.8407693,
-    "seen": 1797102901.314214,
-    "ast_hash": "14bd4a33651aab31d38c58e77616536a",
+    "mtime": 1797102957.5919316,
+    "seen": 1797103037.8608932,
+    "ast_hash": "d177d3c8b9a800961d8076961835051f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797102827.8400633,
-    "seen": 1797102901.3139694,
-    "ast_hash": "fd466fefc377141ba6ebfc58da89f802",
+    "mtime": 1797102957.5913615,
+    "seen": 1797103037.86059,
+    "ast_hash": "697e442cfebfcb6f40825ee73d9a82aa",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10019,12 +10019,6 @@
     "ast_hash": "ce8e40362f366bd3e477368aede81234",
     "semantic_hash": ""
   },
-  ".github/workflows/check.yml": {
-    "mtime": 1797102819.946556,
-    "seen": 1797102901.3134942,
-    "ast_hash": "8ed8974146fbe957ce9d8f0f51911371",
-    "semantic_hash": ""
-  },
   "core/desktopperf.js": {
     "mtime": 1796559362.7262676,
     "seen": 1797099504.5404115,
@@ -10044,8 +10038,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
-    "mtime": 1797102827.8350606,
-    "seen": 1797102901.313496,
+    "mtime": 1797102947.1465638,
+    "seen": 1797103037.8600516,
     "ast_hash": "2ccb67910c9718cd9a9712a0d808e6a1",
     "semantic_hash": ""
   },
@@ -12251,12 +12245,6 @@
     "ast_hash": "9396da2d5190d5dd23727e8cc6eeaede",
     "semantic_hash": ""
   },
-  ".github/workflows/browser.yml": {
-    "mtime": 1797102819.946556,
-    "seen": 1797102901.3134923,
-    "ast_hash": "6a5911596e8f8d45a124d7bce396bb0a",
-    "semantic_hash": ""
-  },
   "core/netconfig.js": {
     "mtime": 1797066393.0699673,
     "seen": 1797099504.5407174,
@@ -12306,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797102038.8585098,
-    "seen": 1797102326.4242857,
-    "ast_hash": "c4ab22b408a132990dee9cc8cb415a10",
+    "mtime": 1797102962.2098837,
+    "seen": 1797103037.8609009,
+    "ast_hash": "6350d6a48fcfc3ea2ca5ce35bc0eee01",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
