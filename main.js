@@ -2,7 +2,7 @@
 // START GRY: menu, ładowanie poziomów (z ekranem ładowania), drużyna za hostem, pauza, winieta,
 // tryb testowy na komputerze, okienko błędów, zapis przy wyjściu, pętla gry
 // ==========================================
-import { warnSummary } from './core/warn.js';
+import { warnSummary, warn } from './core/warn.js';
 import * as PP from './core/perfprobe.js';
 import { installDiag, diagLevel, diagFrame, lastReport, clearReport } from './core/diag.js';
 installDiag();
@@ -28,7 +28,7 @@ function perfTick(rawDt) {
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { updateDebug } from './core/debug.js';
 import { THREE, scene, camera, renderer, L, clearLevel, applyLighting, lighting } from './core/engine.js';
-import { LIGHT_PRESETS, LIGHT_MODE } from './core/config.js';
+import { LIGHT_PRESETS, LIGHT_MODE, GFX } from './core/config.js';
 import * as ECO from './core/economy.js';
 import { gateOpen } from './core/gtastore.js';   // brama do Scary GTA (core/gtagate.js)
 import * as NETM from './core/network.js';
@@ -70,7 +70,7 @@ import { startPresence } from './core/presence.js';
 import { updateHammer } from './core/hammer.js';
 import { updateVrMenu, vrMenuTerminal } from './core/vrmenu.js';
 import { onLevelBuilt, updateVisuals } from './core/visuals.js';
-import { registerLevelLights, updateLightPool } from './core/lightpool.js';
+import { registerLevelLights, updateLightPool, pruneShadowCasters } from './core/lightpool.js';
 import { captureEnvironment } from './core/envcapture.js';
 import { LEVEL_DEFS, LEVEL_BY_ID, levelPath } from './core/registry.js';
 import * as INVL from './core/invitelogic.js';
@@ -91,6 +91,15 @@ const cfgKind = (id) => (LEVEL_DEFS.find(d => d.id === id) || {}).kind;
 // w zwykłej przeglądarce (strona z repozytorium) GLOB jest null i działa dotychczasowy import(ścieżka).
 const GLOB = typeof __BAGABOO_BUNDLED__ !== 'undefined' ? import.meta.glob('./levels/*.js') : null;
 const loadModule = (p) => (GLOB && GLOB[p]) ? GLOB[p]() : import(p);
+let pendingAssets = null;
+// Rozgrzewka: shadery (też cieni) kompilują się teraz, pod ekranem ładowania, a nie w pierwszych klatkach gry (stąd zacięcia 0,5-1 s po wejściu)
+async function warmUp() {
+    try {
+        if (pendingAssets) await Promise.race([pendingAssets, new Promise(r => setTimeout(r, 4000))]);
+        if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
+        renderer.render(scene, camera);
+    } catch (e) { warn('warmup', e); }
+}
 export async function loadLevel(id, spawn) {
     if (!levelAvailable(id, ECO.dailyDate(), location.search)) { toast('That level is gone with the holidays. See you next December!', '#9ae8ff'); id = 'levels'; spawn = undefined; }   // poziom sezonowy (Krampus' Workshop) znika 24 grudnia
     const cfg = LEVELS[id];
@@ -116,8 +125,9 @@ export async function loadLevel(id, spawn) {
     const calmLevel = id === 'games' || cfgKind(id) === 'game';   // GAMES_CALM.on jest ustawiane dopiero niżej, więc dekoracje dostają tryb jawnie (inaczej widziałyby wartość z poprzedniego poziomu)
     addLevelDecals(L.levelId, cfgKind(id), calmLevel);        // plamy na ścianach i podłodze wg rodziny kolorystycznej (core/decals.js): jedna siatka
     addLevelXmas(L.levelId, cfgKind(id));   // wieńce, girlandy, choinki i prezenty (core/xmas.js): dwie scalone siatki, tylko w sezonie
-    addLevelKit(L.levelId, cfgKind(id), calmLevel).catch(() => {});   // listwy, rury, korytka i kratki przy ścianach wg rodziny kolorystycznej (core/kit.js): instancje, bez kolizji
-    addLevelProps(L.levelId, calmLevel).catch(() => {});             // rekwizyty z assets/props/props.glb (core/props.js): instancje, bez kolizji; brak pliku = bez zmian
+    const kitP = addLevelKit(L.levelId, cfgKind(id), calmLevel).catch(() => {});   // listwy, rury, korytka i kratki przy ścianach wg rodziny kolorystycznej (core/kit.js): instancje, bez kolizji
+    const propsP = addLevelProps(L.levelId, calmLevel).catch(() => {});             // rekwizyty z assets/props/props.glb (core/props.js): instancje, bez kolizji; brak pliku = bez zmian
+    pendingAssets = Promise.all([kitP, propsP]);          // goToLevel czeka na nie pod czarnym ekranem, żeby rekwizyty nie wskakiwały w trakcie gry
     onLevelBuilt(cfg.light, LIGHT_PRESETS[cfg.light]);   // warstwa wizualna (odbicia, szczegół, poświaty, cząsteczki)
     if (run.mutator) { lighting.hemi.intensity *= mutFactor('hemi'); DREAD.fogMul *= mutFactor('fog'); }   // mutator Pitch black: ciemniej i gęstsza mgła (po applyLighting)
     if (run.mutator) toast('Mutator: ' + run.mutator.name + '. ' + run.mutator.info + ' No rewards, no records.', run.mutator.color);
@@ -126,6 +136,7 @@ export async function loadLevel(id, spawn) {
     autoStartTutorial(L.levelId);                          // nowy gracz dostaje samouczek sam przy pierwszym wejściu do lobby (core/tutorial.js)
     buildShafts(calmLevel);                                         // snopy światła pod stałymi lampami (core/shafts.js): jedna siatka
     bakeLevel();                                           // wypalone światło pośrednie ze wszystkich świateł poziomu (core/lightbake.js), PRZED pulą świateł
+    pruneShadowCasters(L.root, GFX.shadowMinR);            // drobne bryły nie rzucają cienia (mniej rysowania w przebiegu cieni)
     registerLevelLights(L.root);                           // pula świateł: do renderu trafia tylko K najważniejszych
     // Prawdziwe odbicia: jednorazowe zdjęcie poziomu z miejsca startu (światła wybrane dla tego miejsca, latarka wyłączona na czas zdjęcia)
     { const sp = L.spawn || [0, 1, 0], lampOn = lighting.headLamp.visible; updateLightPool(1, new THREE.Vector3(sp[0], sp[1], sp[2])); lighting.headLamp.visible = false;
@@ -186,7 +197,7 @@ async function goToLevel(id, spawn, opts) {
     if (NETM.NET.mode === 'host' && !opts.noFollow && id !== 'staff') NETM.sendFollow(id, { seed: L.levelSeed, data: levelPayload(id) });   // goście idą za hostem (oprócz pokoju szefa)
     showLoading(LEVEL_NAMES[id] || id);
     await nextFrames(3);   // najpierw pokaż czarny ekran, dopiero potem ciężka praca
-    try { await loadLevel(id, spawn); saveNow(); }
+    try { await loadLevel(id, spawn); await warmUp(); saveNow(); }
     catch (e) { console.error(e); toast('Could not load the level'); }
     fade.target = 0;
     switching = false;

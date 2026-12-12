@@ -1,7 +1,7 @@
 {
   "core/ambience.js": {
-    "mtime": 1797103888.4114501,
-    "seen": 1797104624.8925521,
+    "mtime": 1797104976.3699152,
+    "seen": 1797106477.211093,
     "ast_hash": "ad458b93464de73dc744f7e7cccfaec6",
     "semantic_hash": ""
   },
@@ -36,9 +36,9 @@
     "semantic_hash": "d5d631eabcc794a6df15b9a02d235980"
   },
   "core/config.js": {
-    "mtime": 1796604470.7067394,
-    "seen": 1797099504.5403905,
-    "ast_hash": "5a22675bb7a353685ae399c36df4bbe1",
+    "mtime": 1797105628.1458545,
+    "seen": 1797106477.2111666,
+    "ast_hash": "81dda00eb2fac08c73de8012b90d7549",
     "semantic_hash": ""
   },
   "core/cosmetics.js": {
@@ -156,10 +156,10 @@
     "semantic_hash": ""
   },
   "core/lightpool.js": {
-    "mtime": 1796559362.7302675,
-    "seen": 1797099504.5406811,
-    "ast_hash": "bd6bd05239cf9ba799e469de8a857281",
-    "semantic_hash": "bd6bd05239cf9ba799e469de8a857281"
+    "mtime": 1797105628.1461918,
+    "seen": 1797106477.2114432,
+    "ast_hash": "7033bc1c9e9ed5b26197a010dfb72a02",
+    "semantic_hash": ""
   },
   "core/liquids.js": {
     "mtime": 1796559362.7302675,
@@ -216,8 +216,8 @@
     "semantic_hash": ""
   },
   "core/player.js": {
-    "mtime": 1797104519.3789709,
-    "seen": 1797104624.892891,
+    "mtime": 1797104976.3699152,
+    "seen": 1797106477.2115045,
     "ast_hash": "9d50ebdfba60e3322df7d8e685483230",
     "semantic_hash": ""
   },
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1797085321.1252244,
-    "seen": 1797099504.5408983,
-    "ast_hash": "a399dc08103c6e111ac384a608d3735d",
+    "mtime": 1797105873.5503402,
+    "seen": 1797106477.2116435,
+    "ast_hash": "50048970f63f4d0f42900470aaa96af2",
     "semantic_hash": ""
   },
   "tests/package.json": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797104615.9127944,
-    "seen": 1797104624.893135,
-    "ast_hash": "00df60056cc5e256da64eac551a6d6d6",
+    "mtime": 1797106079.704109,
+    "seen": 1797106477.2117393,
+    "ast_hash": "5e76fe65e9bc82561c3452b8814ab126",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -12012,8 +12012,8 @@
     "semantic_hash": ""
   },
   "tests/recover.mjs": {
-    "mtime": 1797104519.3754768,
-    "seen": 1797104624.8931794,
+    "mtime": 1797104976.4059153,
+    "seen": 1797106477.2117817,
     "ast_hash": "2e84ab7c5737529612031fc160592af6",
     "semantic_hash": ""
   },
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797104615.9323592,
-    "seen": 1797104624.8934722,
-    "ast_hash": "a070bf9830fc892be53dc6fb8b6624e6",
+    "mtime": 1797106103.9899824,
+    "seen": 1797106477.212041,
+    "ast_hash": "a9d9673168daabbe34ee86765bd22405",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12312,8 +12312,8 @@
     "semantic_hash": ""
   },
   "core/diag.js": {
-    "mtime": 1797103844.9818923,
-    "seen": 1797104624.8926344,
+    "mtime": 1797104976.3699152,
+    "seen": 1797106477.2111993,
     "ast_hash": "41bb97eb6ec09401480f34e65c16e625",
     "semantic_hash": ""
   },
@@ -12330,8 +12330,8 @@
     "semantic_hash": ""
   },
   "core/recoverlogic.js": {
-    "mtime": 1797104080.1917212,
-    "seen": 1797104624.8929055,
+    "mtime": 1797104976.3699152,
+    "seen": 1797106477.2115188,
     "ast_hash": "4350b65bcfc1efff442856f00e4cdceb",
     "semantic_hash": ""
   },
@@ -12363,6 +12363,12 @@
     "mtime": 1797102038.8945098,
     "seen": 1797102326.4240217,
     "ast_hash": "0064403eedd11ddf1240027e9bf5964b",
+    "semantic_hash": ""
+  },
+  "tests/loadprof.mjs": {
+    "mtime": 1797105436.55539,
+    "seen": 1797106477.211734,
+    "ast_hash": "ab6d45fd67a06b6a0f518f467cf496f8",
     "semantic_hash": ""
   },
   "package-lock.json": {

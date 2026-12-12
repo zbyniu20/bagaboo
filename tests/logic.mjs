@@ -2945,4 +2945,12 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('ładowanie: błąd startu usuwa nakładkę, żeby komunikat był widoczny', /if \(b\) b\.remove\(\)/.test(ih) && /if \(boot\) boot\.remove\(\)/.test(ve));
     }
 }
+// wydajność ładowania: próg cieni z GFX, przycinanie casterów i rozgrzewka shaderów pod ekranem ładowania
+{
+    const cfgSrc = fs.readFileSync(new URL('../core/config.js', import.meta.url), 'utf8'), mainSrc = fs.readFileSync(new URL('../main.js', import.meta.url), 'utf8'), lpSrc = fs.readFileSync(new URL('../core/lightpool.js', import.meta.url), 'utf8');
+    check('wydajność: każda jakość ma shadowMinR, wyższa jakość = mniejszy próg', /low:[^\n]*shadowMinR: 0\.35/.test(cfgSrc) && /medium:[^\n]*shadowMinR: 0\.25/.test(cfgSrc) && /high:[^\n]*shadowMinR: 0\.12/.test(cfgSrc));
+    check('wydajność: przycinanie pomija instancje i skórki', /isInstancedMesh \|\| o\.isSkinnedMesh/.test(lpSrc));
+    check('wydajność: loadLevel przycina casterów przed pulą świateł i zdjęciem otoczenia', /pruneShadowCasters\(L\.root, GFX\.shadowMinR\)[\s\S]*registerLevelLights\(L\.root\)[\s\S]*captureEnvironment/.test(mainSrc));
+    check('wydajność: goToLevel rozgrzewa shadery po załadowaniu, przed zapisem', /await loadLevel\(id, spawn\); await warmUp\(\); saveNow\(\)/.test(mainSrc) && /compileAsync/.test(mainSrc));
+}
 done('logic');

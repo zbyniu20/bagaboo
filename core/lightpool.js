@@ -27,6 +27,19 @@ export function registerLevelLights(root) {
     for (const slot of pool) { slot.src = null; slot.cur = 0; slot.light.intensity = 0; slot.light.visible = pooled; }
     if (pooled) for (const s of sources) { s.l.visible = false; s.l.userData.pooledSrc = true; }   // oryginały nie liczą się w renderze, kopiuje je pula
 }
+// Drobiazgi (świeczki, kubki, śruby) nie rzucają cienia: przebieg cieni dubluje rysowanie, a ich cień jest niewidoczny. Pomija instancje i skórki (ruchome postacie).
+const _ws = new THREE.Vector3();
+export function pruneShadowCasters(root, minR) {
+    let n = 0; if (!root || !(minR > 0)) return 0;
+    root.updateMatrixWorld(true);
+    root.traverse(o => {
+        if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.castShadow || !o.geometry) return;
+        const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+        o.getWorldScale(_ws);
+        if (g.boundingSphere && g.boundingSphere.radius * Math.max(_ws.x, _ws.y, _ws.z) < minR) { o.castShadow = false; n++; }
+    });
+    return n;
+}
 export const lightPoolInfo = () => ({ sources: sources.length, pooled: pooled, K: K });
 
 export function updateLightPool(dt, focus) {
