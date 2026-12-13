@@ -2745,6 +2745,15 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     // --- ciało gracza: wzrost, tułów nad podłogą, nogi (core/bodylogic.js) ---
     {
         const B = await import(url('core/bodylogic.js'));
+        {   // model awatara z pliku (core/avatarmodel.js, assets/avatar/avatar.glb)
+            const gb = fs.readFileSync(path.join(ROOT, 'assets/avatar/avatar.glb')), gj = JSON.parse(gb.toString('utf8', 20, 20 + gb.readUInt32LE(12))), AM = fs.readFileSync(path.join(ROOT, 'core/avatarmodel.js'), 'utf8'), AV = fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8');
+            const nm = gj.nodes.map(n => n.name), want = AM.match(/NODES = \[([^\]]*)\]/)[1].match(/'([^']+)'/g).map(x => x.slice(1, -1)), wantM = AM.match(/MATS = \[([^\]]*)\]/)[1].match(/'([^']+)'/g).map(x => x.slice(1, -1));
+            const box = (name) => { const n = gj.nodes.find(q => q.name === name), prims = gj.meshes[n.mesh].primitives, mn = [9, 9, 9], mx = [-9, -9, -9]; for (const pr of prims) { const a = gj.accessors[pr.attributes.POSITION]; for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], a.min[i]); mx[i] = Math.max(mx[i], a.max[i]); } } return { mn: mn, mx: mx }; };
+            check('awatar: plik modelu ma wszystkie węzły i materiały, których używa avatar.js (NODES, MATS), a każdy zawias palca ma trzy człony w obu dłoniach', want.every(n => nm.includes(n)) && wantM.every(m => gj.materials.some(q => q.name === m)) && ['Finger0', 'Finger1', 'Thumb'].every(f => [0, 1, 2].every(i => nm.filter(n => n === f + '_J' + i || n.startsWith(f + '_J' + i + '_')).length === 2)));
+            const ar = box('Arm'), hd = box('Head_Root');
+            check('awatar: ramię to rura jednostkowej długości od y = 0 do 1 (gra rozciąga ją do dłoni), a głowa ma 0,27 x 0,27 x 0,26 (czapki, okulary i maski są dopasowane do tych wymiarów)', Math.abs(ar.mn[1]) < 1e-4 && Math.abs(ar.mx[1] - 1) < 1e-4 && Math.abs(ar.mx[0] - 0.058) < 0.003 && Math.abs(hd.mx[0] - hd.mn[0] - 0.27) < 0.011 && Math.abs(hd.mx[1] - hd.mn[1] - 0.27) < 0.011 && Math.abs(hd.mx[2] - hd.mn[2] - 0.26) < 0.011 && Math.abs(hd.mx[1] - 0.135) < 0.006);
+            check('awatar: avatar.js używa modelu tylko dla zwykłych graczy (nie dla potwora i trybu strasznego), z dawnym wyglądem jako zapasem, a własne dłonie odbudowują się po wczytaniu pliku', /useGlb = \(look\) => AVM\.modelReady\(\) && !look\.monster && !SCARY/.test(AV) && (AV.match(/useGlb\(look\)/g) || []).length >= 5 && /AVMODEL\.whenLoaded\(\(\) => buildHands/.test(fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8')) && /\.find\(\(nm\)|const find = \(nm\)/.test(AV));
+        }
         {   // pochylenie tułowia za głową jak w Gorilla Tag
             const T = B.TILT, up = B.tiltTarget(Math.PI / 2, 0), dn = B.tiltTarget(-Math.PI / 2, 0);
             check('body: spojrzenie w dół na dłonie (do ok. 29 stopni) i prosta głowa nie ruszają tułowia', B.tiltTarget(0, 0).x === 0 && B.tiltTarget(-0.4, 0).x === 0 && B.tiltTarget(0.2, 0).x === 0 && B.tiltTarget(0, 0.1).z === 0);

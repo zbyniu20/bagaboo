@@ -30,6 +30,7 @@ import { updateDebug } from './core/debug.js';
 import { THREE, scene, camera, renderer, L, clearLevel, applyLighting, lighting } from './core/engine.js';
 import { LIGHT_PRESETS, LIGHT_MODE, GFX } from './core/config.js';
 import * as ECO from './core/economy.js';
+import * as AVMODEL from './core/avatarmodel.js';
 import { gateOpen } from './core/gtastore.js';   // brama do Scary GTA (core/gtagate.js)
 import * as NETM from './core/network.js';
 import { createJumpscare } from './core/levelkit.js';
@@ -289,6 +290,7 @@ function startGame(restorePosition) {
     document.body.classList.add('connected');
     buildHands(ECO.getLook());
     ECO.onLookChange((look) => buildHands(look));
+    AVMODEL.whenLoaded(() => buildHands(ECO.getLook()));   // model awatara dowiózł się po starcie gry: własne dłonie z pliku zamiast proceduralnych
     const pos = ECO.SAVE.pos;
     if (restorePosition && pos && pos.level === levelId) setPlayerPosition(pos.x, pos.y + 0.2, pos.z);
     else setPlayerPosition(L.spawn[0], L.spawn[1], L.spawn[2]);
