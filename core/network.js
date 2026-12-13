@@ -253,6 +253,7 @@ export function myVoice() {
 function stateVoice(id) { const st = playersState[id]; const l = st && +st.vl, p = st && +st.vp; return { level: l > 0 ? Math.min(1, l) : 0, pitch: p >= 0 && p <= 1 ? p : 0.5 }; }
 // Co klatkę: usta i mimika innych graczy w rytm ich głosu
 const _cw = new THREE.Vector3(), _hw = new THREE.Vector3();
+const _tiltOff = new THREE.Vector3(), _tiltEu = new THREE.Euler();
 export function animateFaces(dt) {
     camera.getWorldPosition(_cw);
     for (const id in remoteAvatars) {
@@ -389,9 +390,13 @@ function updateRemote(id, st) {
     if (st.sl) {   // ślizg na brzuchu: tułów leży poziomo za głową
         const lean = 1.35, bx = Math.sin(e.y), bz = Math.cos(e.y);
         p.torso.position.copy(p.head.position).add(new THREE.Vector3(bx * drop * Math.sin(lean), -drop * Math.cos(lean), bz * drop * Math.sin(lean)));
-        p.torso.rotation.set(-lean, e.y, 0);
-    } else { p.torso.position.copy(p.head.position).add(new THREE.Vector3(0, -drop, 0)); p.torso.rotation.set(0, e.y, 0); p.torso.position.y = BL.torsoY(p.head.position.y, hy, (p.base || 1) * sz, drop); }   // tułów nigdy pod podłogą, bez względu na wzrost
-    updateLegs(p, 1 / 30, hy ? p.head.position.y - hy : NaN, !!st.sl);
+        p.torso.rotation.set(-lean, e.y, 0); if (p.tilt) { p.tilt.x = -lean; p.tilt.z = 0; }   // po ślizgu tułów prostuje się płynnie
+    } else {   // jak w Gorilla Tag: tułów wisi na szyi i odchyla się z głową (zadarta głowa = leży na plecach), obrót wokół szyi
+        const t = p.tilt || (p.tilt = BL.newTilt()); BL.tiltStep(t, e.x, e.z, 1 / 30);
+        _tiltOff.set(0, -drop, 0).applyEuler(_tiltEu.set(t.x, e.y, t.z, 'YXZ')); p.torso.position.copy(p.head.position).add(_tiltOff); p.torso.rotation.set(t.x, e.y, t.z);
+        p.torso.position.y = Math.max(p.torso.position.y, BL.torsoMinY(p.head.position.y, hy, (p.base || 1) * sz));   // tułów nigdy pod podłogą, bez względu na wzrost
+    }
+    updateLegs(p, 1 / 30, hy ? p.head.position.y - hy : NaN, !!st.sl || (p.tilt ? Math.abs(p.tilt.x) > BL.TILT.LEGS_OFF : false));
     if (p.head.userData.tags) for (const tg of p.head.userData.tags) tg.visible = !TAGS.hidden && !GAMES_CALM.on;   // Hide and Seek i cały BagaBoo Games: bez nazw nad głowami
     p.group.visible = (st.lvl || 'lobby') === L.levelId && !st.sp && !deadAvatars.has(id) && !(NET.mode === 'host' && isHiddenFrom(id, st, myPeerId));   // widać tylko graczy na tym samym poziomie, bez niewidzialnych adminów (goście dostają stan już przefiltrowany przez hosta)
 }
