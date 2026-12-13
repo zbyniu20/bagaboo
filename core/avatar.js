@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LP } from './config.js';
 import * as BL from './bodylogic.js';
 import { SETTINGS } from './settings.js';
+import * as AVM from './avatarmodel.js';
 import { shellCount, shellsVisible, shellOffset, shellCut, shellShade, grimeFor, mixFur, furRoughness, addWound as addWoundList, droolLevel, lidFactor, tremor } from './avatarfxlogic.js';
 import { makeCanvas, toTex, mkRng, normalFor } from './textures.js';
 import { roleTagsFor } from './config.js';
@@ -157,6 +158,26 @@ function sleeveMaterialRaw(look) {
     if (look.sleeve === 'gold') return new THREE.MeshStandardMaterial(Object.assign(base, { color: 0xd4a640, metalness: 1, roughness: 0.25, envMapIntensity: Math.max(0.8, ENV) }));
     return new THREE.MeshStandardMaterial(Object.assign(base, { map: furTexture(), color: furColor(look).multiplyScalar(0.7), roughness: 0.95, bumpMap: furTexture(), bumpScale: 2 }));
 }
+// Materiały dla części z assets/avatar/avatar.glb (kopie na awatara): tekstura i normalna z pliku, kolor z wyglądu gracza (skórki, rękawiczki, rękawy jak dawniej)
+const useGlb = (look) => AVM.modelReady() && !look.monster && !SCARY;   // gracz-potwór (Become the Monster) zostaje przy proceduralnym wyglądzie z pazurami i kłami
+function glbFur(look, shade) {
+    const k = SKINS[look.skin], m = AVM.material('Fur').clone();
+    m.color.copy(furColor(look)).multiplyScalar(shade || 1); m.envMapIntensity = k && k.metal ? Math.max(0.8, ENV) : ENV;
+    if (k && k.metal) { m.metalness = 0.65; m.metalnessMap = null; m.roughness = 0.35; m.roughnessMap = null; }
+    return m;
+}
+function glbSkin(look) {
+    const k = SKINS[look.skin], m = AVM.material('SkinPatch').clone();
+    m.color.set(k && k.face ? k.face : 0x7a4e36); m.envMapIntensity = Math.max(0.6, ENV);
+    if (k && k.metal && k.face) { m.metalness = 0.9; m.metalnessMap = null; m.roughness = 0.3; m.roughnessMap = null; }
+    return sssify(m, 0.1);
+}
+function glbMats(look, hand) {
+    const k = SKINS[look.skin], gl = hand && look.gloves && look.gloves !== 'none' ? skinMaterial(look) : null, dark = AVM.material('Dark').clone();
+    let eye = null; if (k && k.glowEyes) eye = new THREE.MeshBasicMaterial({ color: 0xff1a0a }); else { eye = AVM.material('Eye').clone(); eye.envMapIntensity = 2.2; }
+    return { Fur: gl || glbFur(look), SkinPatch: gl || glbSkin(look), Eye: eye, Dark: dark, Cuff: sleeveMaterial(look) };
+}
+function retint(obj, M) { obj.traverse(o => { if (o.isMesh) { o.material = M[o.material.name] || o.material; o.castShadow = true; o.receiveShadow = true; } }); return obj; }
 function fingerSeg(r, len) {
     const g = new THREE.CapsuleGeometry(r, Math.max(0.002, len - r), 8, 24);
     g.rotateX(Math.PI / 2); g.translate(0, 0, -len / 2);
@@ -168,7 +189,19 @@ function claw(joint, r, len, l) {   // zakrzywiony czarny pazur na czubku palca 
     const g = new THREE.ConeGeometry(r * 0.7, l, 6, 1); g.translate(0, l / 2, 0); g.rotateX(-Math.PI / 2 - 0.35);
     const m = new THREE.Mesh(g, CLAW_MAT); m.position.set(0, -r * 0.1, -len + r * 0.4); joint.add(m);
 }
+function createGlbHand(isLeft, look) {   // dłoń z pliku: ta sama rama co dawna (środek dłoni w zerze, palce w -Z), te same zawiasy co w poseHand
+    const side = isLeft ? -1 : 1, outer = new THREE.Group(), model = new THREE.Group();
+    model.position.set(0, -0.015, 0.075); model.rotation.set(-0.3, 0, -0.9 * side); outer.add(model);
+    const h = retint(AVM.part(isLeft ? 'Hand_L_Root' : 'Hand_R_Root'), glbMats(look, true)); model.add(h);
+    const find = (nm) => { let r = null; h.traverse(o => { if (!r && (o.name === nm || (o.name.startsWith(nm + '_') && /^\d+$/.test(o.name.slice(nm.length + 1))))) r = o; }); return r; };   // loader dopisuje _1 do nazw, które powtarzają się w drugiej dłoni
+    const J = (n) => [0, 1, 2].map(i => find(n + '_J' + i));
+    outer.userData.rig = { fingers: [J('Finger0'), J('Finger1')], thumb: J('Thumb'), grip: 0.22, target: 0.22 };
+    poseHand(outer.userData.rig, 1);
+    rimify(outer, 0xffc890, 0.45, 0);
+    return outer;
+}
 export function createRealHand(isLeft, look) {
+    if (useGlb(look)) return createGlbHand(isLeft, look);
     const side = isLeft ? -1 : 1, outer = new THREE.Group(), model = new THREE.Group();
     model.position.set(0, -0.015, 0.075); model.rotation.set(-0.3, 0, -0.9 * side); outer.add(model);
     const skin = skinMaterial(look), nailMat = nailMaterial(look);
@@ -510,6 +543,13 @@ export function createHead(look, withName) {
     const head = new THREE.Group(), fur = furMat(look), face = faceMat(look), k = look.monster ? Object.assign({}, SKINS[look.skin] || {}, { glowEyes: true }) : (SKINS[look.skin] || {}), scary = SCARY || !!look.monster;   // monster: wygląd gracza-potwora w Become the Monster
     const maskId = (k.catMask && (!look.mask || look.mask === 'none')) ? 'furascat' : look.mask;   // skórki z catMask (Furas, Furasek) mają własną maskę kota (inna założona maska ma pierwszeństwo)
     const masked = maskId && maskId !== 'none';
+    legacy: {   // dawna, proceduralna głowa (do wczytania modelu i dla potwora-gracza); gałąź z pliku kończy się break legacy
+    if (useGlb(look)) {   // głowa z pliku: czaszka, twarz i wnętrze ust to siatki głowy, oczy, brew i usta to osobne węzły (animateFace)
+        const M = glbMats(look), hr = retint(AVM.part('Head_Root'), M), fc = { brow: null, browY: 0.058, mouth: null, eyes: [], level: 0, blinkT: 2 + Math.random() * 3, blink: 0 };
+        fc.brow = hr.getObjectByName('Brow'); fc.browY = fc.brow.position.y;
+        for (const n of ['Eye_L', 'Eye_R', 'Mouth']) { const o = hr.getObjectByName(n); if (masked) hr.remove(o); else if (n === 'Mouth') { fc.mouth = o; o.scale.set(1, 0.12, 1); } else fc.eyes.push(o); }
+        head.add(hr); head.userData.face = fc; break legacy;
+    }
     // Czaszka jak w Gorilla Tag: KWADRATOWA głowa (zaokrąglony sześcian) w futrze, bez uszu, grzebienia i nosa; jedna siatka futra
     const skull = bakeShade(new RoundedBoxGeometry(0.27, 0.27, 0.26, 4, 0.045), (x, y, z) => 0.85 + 0.2 * smooth(-0.13, 0.13, y) - 0.1 * smooth(0.08, 0.135, Math.abs(x)));
     fur.vertexColors = true;
@@ -540,6 +580,7 @@ export function createHead(look, withName) {
     if (scary && FLAT && !masked && (!look.hat || look.hat === 'none')) {   // rząd kościanych kolców na czubku głowy (tylko bez czapki)
         const sp = []; for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.05, h = i === 2 ? 0.075 : (i % 2 ? 0.05 : 0.06); const g = new THREE.ConeGeometry(0.014, h, 5, 1); g.translate(x, 0.135 + h / 2, 0); sp.push(g); }
         head.add(ellMesh(sp.map(g => g.toNonIndexed()).map(g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); } return g; }), BONE()));
+    }
     }
     const mk = buildMask(maskId); if (maskId === 'hockey') mk.scale.set(1.12, 1.06, 1); else if (maskId !== 'robot') mk.scale.set(1.3, 1.22, 1);   // owalne maski są szersze, żeby przykryć rogi kwadratowej głowy
     head.add(mk); head.add(buildHat(look.hat)); head.add(buildGlasses(look.glasses));
@@ -603,6 +644,13 @@ export function buildBadge(id) {
 // Tułów: zwykła sylwetka (nie gruba, nie chuda), cały w futrze, z łysym plackiem na brzuchu (środek = 0.35 m pod głową)
 export function createGorillaTorso(look) {
     const g = new THREE.Group(), fur = furMat(look), face = faceMat(look), k = SKINS[look.skin] || {};
+    body: {   // gałąź z pliku (klatka z brzuchem i barkami + wygolone pole jako dziecko klatki, więc oddychają razem) kończy się break body; dalej dodatki skórek są wspólne
+    if (useGlb(look)) {
+        const M = glbMats(look), c = retint(AVM.part('Chest', true), M); let fm = null; const patch = [];
+        c.traverse(o => { if (o.isMesh) { if (o.material === M.Fur) fm = o; else patch.push(o); } });
+        fm.removeFromParent(); fm.position.copy(c.position); for (const o of patch) { o.removeFromParent(); fm.add(o); }
+        g.userData.chest = fm; g.add(fm); break body;
+    }
     // Tułów jak w Gorilla Tag: prostokątna klatka piersiowa i brzuch z zaokrąglonych prostopadłościanów i kwadratowe barki, bez grzywy i kolców (oddycha, patrz onBeforeRender w createAvatar)
     const rb = (w, h, d, r, x, y, z) => new RoundedBoxGeometry(w, h, d, 3, r).translate(x, y, z);
     const bodyGeos = [rb(0.45, 0.5, 0.28, 0.05, 0, -0.03, 0), rb(0.38, 0.2, 0.27, 0.05, 0, -0.24, 0), rb(0.19, 0.19, 0.19, 0.04, -0.215, 0.14, 0), rb(0.19, 0.19, 0.19, 0.04, 0.215, 0.14, 0)];
@@ -614,6 +662,7 @@ export function createGorillaTorso(look) {
     addFurShells(g.userData.chest, look);
     // Wygolone pole na piersi i brzuchu (prostokąt wpuszczony w futro) z delikatnym reliefem mięśni
     g.add(ellMesh([rbGeo(0.3, 0.27, 0.012, 0.01, 0, -0.18, CHEST_Z + 0.006)], face));   // kwadratowa plama na brzuchu (jak w Gorilla Tag)
+    }
     if (k.back) g.add(meshAt(ellGeo(0.17, 0.17, 0.02, 0, -0.02, 0.138), new THREE.MeshStandardMaterial({ map: furTexture(), color: k.back, roughness: 0.9 }), 0, 0, 0));
     const badge = buildBadge(look.badge);
     if (badge) { badge.position.set(0.11, 0.09, CHEST_Z - 0.004); g.add(badge); }
@@ -650,7 +699,7 @@ export function createGorillaTorso(look) {
 // Ramię goryla: cylinder od barku do nadgarstka, ustawiany co klatkę
 // Profil ramienia (promień wg wysokości 0 = bark .. 1 = nadgarstek): masywna ręka, zwężenie w łokciu, mocne przedramię
 const ARM_GEO = new THREE.LatheGeometry([[0.052, 0], [0.058, 0.06], [0.056, 0.3], [0.05, 0.6], [0.046, 0.9], [0.042, 1]].map(p => new THREE.Vector2(p[0], p[1])), 20);
-export function createGorillaArm(look) { const m = new THREE.Mesh(ARM_GEO, furMat(look)); m.castShadow = true; addFurShells(m, look); return m; }
+export function createGorillaArm(look) { if (useGlb(look)) { const a = new THREE.Mesh(AVM.geometry('Arm'), glbFur(look)); a.castShadow = true; return a; } const m = new THREE.Mesh(ARM_GEO, furMat(look)); m.castShadow = true; addFurShells(m, look); return m; }
 const _Y = new THREE.Vector3(0, 1, 0), _sh = new THREE.Vector3(), _hp = new THREE.Vector3(), _dir = new THREE.Vector3();
 export function placeArm(arm, torso, side, hand) {
     _sh.set(side * 0.23, 0.15, 0.0); torso.localToWorld(_sh);
@@ -776,8 +825,8 @@ const _legY = new THREE.Vector3(0, 1, 0), _legV = new THREE.Vector3();
 function buildLegs(look, sc) {
     // Nogi to DWIE siatki instancjonowane (4 walce: uda i golenie, 2 stopy), a nie 6 osobnych: -4 wywołania rysowania na każdego zdalnego gracza.
     // Pozycje liczą pośrednie Object3D (`limb` i reszta bez zmian), a po kroku ich macierze trafiają do instancji.
-    const group = new THREE.Group(), mat = furMat(look), r = 0.058 * sc;
-    const cyl = new THREE.CylinderGeometry(r, r * 0.86, 1, 14), foot = new RoundedBoxGeometry(0.1 * sc, 0.06 * sc, 0.19 * sc, 3, 0.02 * sc);
+    const glb = useGlb(look), group = new THREE.Group(), mat = glb ? glbFur(look) : furMat(look), r = 0.058 * sc;
+    const cyl = glb ? AVM.geometry('Thigh').clone().rotateX(Math.PI).translate(0, 0.5, 0) : new THREE.CylinderGeometry(r, r * 0.86, 1, 14), foot = glb ? AVM.geometry('Foot').clone() : new RoundedBoxGeometry(0.1 * sc, 0.06 * sc, 0.19 * sc, 3, 0.02 * sc);   // z pliku: rura 0..1 przekręcona i wyśrodkowana jak walec, skala w updateLegs
     const cylI = new THREE.InstancedMesh(cyl, mat, 4), footI = new THREE.InstancedMesh(foot, mat, 2);
     for (const im of [cylI, footI]) { im.castShadow = true; im.frustumCulled = false; group.add(im); }   // granice instancji liczone z geometrii bazowej w początku układu, więc bez przycinania widokiem
     const legs = [0, 1].map(() => ({ thigh: new THREE.Object3D(), shin: new THREE.Object3D(), foot: new THREE.Object3D() }));

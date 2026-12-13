@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "core/avatar.js": {
-    "mtime": 1797066393.0699673,
-    "seen": 1797099504.5403597,
-    "ast_hash": "72eebbdb5969133f03bea5c6a8197832",
+    "mtime": 1797169096.4205823,
+    "seen": 1797169124.4101129,
+    "ast_hash": "25f20fe00bb876d6dd0977d7f9ca84d2",
     "semantic_hash": ""
   },
   "core/botkit.js": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1797116372.9047663,
-    "seen": 1797117037.7550073,
-    "ast_hash": "50048970f63f4d0f42900470aaa96af2",
+    "mtime": 1797169096.4205823,
+    "seen": 1797169124.4105992,
+    "ast_hash": "36c757cd833d5d8462f57a68b4ea8227",
     "semantic_hash": ""
   },
   "tests/package.json": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797124797.0636797,
-    "seen": 1797125447.2198584,
-    "ast_hash": "529751c4a4b9e8f42e45c0fe7d77567d",
+    "mtime": 1797169096.4205823,
+    "seen": 1797169124.4110026,
+    "ast_hash": "e9fdd54cf2c38d808410041174e7ca6f",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797155908.2935488,
-    "seen": 1797156072.1207983,
-    "ast_hash": "a92d6652f5f00229b588e5f84564b618",
+    "mtime": 1797169096.4221103,
+    "seen": 1797169124.4107008,
+    "ast_hash": "1d2d4a9cfeaa712b77bc5a2da6bd1f89",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797156062.664476,
-    "seen": 1797156072.121293,
-    "ast_hash": "ea66a7428ec3c0281d090671a6223e89",
+    "mtime": 1797169112.2181113,
+    "seen": 1797169124.4109993,
+    "ast_hash": "6aec49c60d10ac1c9fa0839a64b99ed8",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12801,6 +12801,12 @@
     "mtime": 1797149601.598394,
     "seen": 1797150667.0154116,
     "ast_hash": "833036c6f646521a7ec4e10fdb4c659d",
+    "semantic_hash": ""
+  },
+  "core/avatarmodel.js": {
+    "mtime": 1797169003.665279,
+    "seen": 1797169124.4101179,
+    "ast_hash": "dde968e532bb59069d2b5432ad91aa82",
     "semantic_hash": ""
   },
   "package-lock.json": {
