@@ -2745,6 +2745,19 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     // --- ciało gracza: wzrost, tułów nad podłogą, nogi (core/bodylogic.js) ---
     {
         const B = await import(url('core/bodylogic.js'));
+        {   // pochylenie tułowia za głową jak w Gorilla Tag
+            const T = B.TILT, up = B.tiltTarget(Math.PI / 2, 0), dn = B.tiltTarget(-Math.PI / 2, 0);
+            check('body: spojrzenie w dół na dłonie (do ok. 29 stopni) i prosta głowa nie ruszają tułowia', B.tiltTarget(0, 0).x === 0 && B.tiltTarget(-0.4, 0).x === 0 && B.tiltTarget(0.2, 0).x === 0 && B.tiltTarget(0, 0.1).z === 0);
+            check('body: głowa zadarta do góry kładzie tułów na plecach (dodatni kąt, do limitu), skrajne spojrzenie w dół pochyla go do przodu słabiej', up.x > 1.2 && up.x <= T.UP_MAX && dn.x < -0.5 && -dn.x <= T.DN_MAX && -dn.x < up.x && B.tiltTarget(1, 0).x > B.tiltTarget(0.6, 0).x);
+            check('body: przechył głowy przechyla tułów w tę samą stronę, z limitem', B.tiltTarget(0, 0.8).z > 0 && B.tiltTarget(0, -0.8).z < 0 && Math.abs(B.tiltTarget(0, 3).z) <= T.ROLL_MAX);
+            const t = B.newTilt(); let mono = true, prev = 0; for (let i = 0; i < 60; i++) { B.tiltStep(t, Math.PI / 2, 0, 1 / 30); if (t.x < prev - 1e-9) mono = false; prev = t.x; }
+            check('body: tułów dogania cel płynnie (bez skoku i przestrzału) i wraca, gdy gracz patrzy prosto', mono && Math.abs(t.x - up.x) < 0.02 && B.tiltStep({ x: 0, z: 0 }, Math.PI / 2, 0, 1 / 30).x < up.x * 0.5 && (() => { for (let i = 0; i < 60; i++) B.tiltStep(t, 0, 0, 1 / 30); return Math.abs(t.x) < 0.02; })());
+            const bad = B.newTilt(); B.tiltStep(bad, NaN, undefined, NaN); B.tiltStep(bad, Infinity, -Infinity, 1);
+            check('body: złe dane (NaN, nieskończoność, brak dt) nie psują pochylenia', Number.isFinite(bad.x) && Number.isFinite(bad.z) && Math.abs(bad.x) <= T.UP_MAX && Math.abs(bad.z) <= T.ROLL_MAX);
+            check('body: odchylony tułów nie schodzi pod podłogę (torsoMinY), a bez wysokości głowy nie ma dolnej granicy', Math.abs(B.torsoMinY(1.5, 1.5, 1) - (B.BODY.BELLY + B.BODY.GAP)) < 1e-9 && B.torsoMinY(1.5, 0, 1) === -Infinity && B.torsoMinY(1.5, 1.5, 4) > B.torsoMinY(1.5, 1.5, 1));
+            const nw = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
+            check('body: zdalny awatar używa pochylenia (BL.tiltStep wokół szyi, nogi chowane przy leżeniu, ślizg ustawia stan) bez nowych pól w sieci', /BL\.tiltStep\(t, e\.x, e\.z/.test(nw) && /applyEuler\(_tiltEu\.set\(t\.x, e\.y, t\.z, 'YXZ'\)\)/.test(nw) && /BL\.TILT\.LEGS_OFF/.test(nw) && /p\.tilt\.x = -lean/.test(nw) && /BL\.torsoMinY\(/.test(nw));
+        }
         check('body: wysoki gracz nie jest podnoszony, niski tak (do limitu)', B.liftFor(1.7) === 0 && Math.abs(B.liftFor(1.3) - 0.2) < 1e-9 && B.liftFor(0.8) === B.BODY.MAX_LIFT && B.liftFor(NaN) === 0 && B.liftFor(0) === 0);
         let sunk = 0, far = 0, bad = 0;
         for (let hy = 0.3; hy <= 2.2; hy += 0.05) for (const sc of [1, 4]) {
