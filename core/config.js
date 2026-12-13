@@ -142,6 +142,17 @@ LIGHT_PRESETS.krampus = {   // Krampus' Workshop: zamarznięty warsztat, ciepłe
     sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.15,
     flashlight: { color: 0xfff0d8, intensity: 85, distance: 24, angle: 0.5, penumbra: 0.7, decay: 2 }
 };
+LIGHT_PRESETS.dreamcore = {   // Dream Core, łąka: słoneczny dzień, niebieskie niebo i jasna mgiełka na horyzoncie (niebo i chmury rysuje poziom)
+    background: 0x6ab8ff, fogColor: 0xa8d4ff, fogDensity: 0.0035, exposure: 1.15,
+    hemiSky: 0xcfe6ff, hemiGround: 0x5a8a3a, hemiIntensity: 2.2,
+    sunColor: 0xfff2d4, sunIntensity: 3.4, sunPos: [38, 70, 24], envIntensity: 0.45, flashlight: null
+};
+LIGHT_PRESETS.dreamdark = {   // Dream Core, podziemie (przełączane w trakcie poziomu): czerń i słaba latarka na głowie
+    background: 0x000000, fogColor: 0x020202, fogDensity: 0.03, exposure: 1.4,
+    hemiSky: 0x4a5a6a, hemiGround: 0x050505, hemiIntensity: 0.35,
+    sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.05,
+    flashlight: { color: 0xfff0d8, intensity: 90, distance: 26, angle: 0.5, penumbra: 0.7, decay: 2 }
+};
 LIGHT_PRESETS.room000 = {   // Room 000: opuszczone więzienie, prawie zupełna ciemność, zimna mgła i bardzo słaba latarka
     background: 0x010101, fogColor: 0x030304, fogDensity: 0.07, exposure: 1.15,
     hemiSky: 0x504860, hemiGround: 0x141218, hemiIntensity: 0.45,
