@@ -43,6 +43,17 @@ s = await st(); ok('po powrocie do lobby gra znowu', !!s && !s.paused);
 await page.evaluate(() => { const a = window.__aud.find((x) => /lobby\.mp3/.test(x.src)); a.currentTime = a.duration - 0.3; });
 await page.waitForTimeout(1500);
 s = await st(); ok('po końcu pliku zaczyna od początku (pętla)', !!s && !s.paused && s.t < 5);
+// Dream Core: własny utwór w pętli, tak samo głośny jak w lobby; lobby w tym czasie milknie
+const dst = () => page.evaluate(() => { const a = window.__aud.find((x) => /dreamcore\.mp3/.test(x.src)), l = window.__aud.find((x) => /lobby\.mp3/.test(x.src)); return a ? { loop: a.loop, paused: a.paused, vol: a.volume, err: !!a.error, dur: a.duration, lobbyPaused: l.paused } : null; });
+const lobbyVol = (await st()).vol;
+await page.evaluate(async () => { const M = await import('./main.js'); await M.loadLevel('dreamcore'); });
+await page.waitForTimeout(2500);
+let d = await dst();
+ok('Dream Core: utwór w pętli, wczytany i gra', !!d && d.loop && !d.err && d.dur > 10 && !d.paused);
+ok('Dream Core: głośność jak w lobby, a lobby milknie', !!d && Math.abs(d.vol - lobbyVol) < 1e-6 && d.lobbyPaused);
+await page.evaluate(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); });
+await page.waitForTimeout(1200);
+d = await dst(); ok('po wyjściu z Dream Core jego utwór milknie', !!d && d.paused);
 ok('brak błędów strony', errs.length === 0);
 if (errs.length) console.log(errs.join('\n'));
 await browser.close(); server.close(); process.exit(bad ? 1 : 0);

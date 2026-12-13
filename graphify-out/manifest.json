@@ -198,9 +198,9 @@
     "semantic_hash": "f8eafe6ee367227645c8c7ebed068daf"
   },
   "core/music.js": {
-    "mtime": 1797116375.332434,
-    "seen": 1797117037.7548351,
-    "ast_hash": "f0e9e3efdc25e4b7241ff700949baa67",
+    "mtime": 1797189523.3594437,
+    "seen": 1797189668.0808246,
+    "ast_hash": "392342e742f25907ce51796474e14917",
     "semantic_hash": ""
   },
   "core/network.js": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "tests/static.mjs": {
-    "mtime": 1797100218.3464015,
-    "seen": 1797101208.4164016,
-    "ast_hash": "7b209e18d16f94b19ce1e08a08ddf259",
+    "mtime": 1797189530.2802107,
+    "seen": 1797189668.0811522,
+    "ast_hash": "d8ceb6663956dd74fc3f9acf17cbf949",
     "semantic_hash": ""
   },
   "tests/changed.mjs": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797188996.079776,
-    "seen": 1797189010.5796983,
-    "ast_hash": "5517786a992a14912f6c57091ad6fa82",
+    "mtime": 1797189662.7980068,
+    "seen": 1797189668.081348,
+    "ast_hash": "d9e71f2d83a164f31ddea7854090154e",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12336,9 +12336,9 @@
     "semantic_hash": ""
   },
   "tests/lobbymusic.mjs": {
-    "mtime": 1797100218.3424015,
-    "seen": 1797101208.416237,
-    "ast_hash": "ab022c7533d600f13428a4e2b7be67cb",
+    "mtime": 1797189562.1399739,
+    "seen": 1797189668.081055,
+    "ast_hash": "9f717e393550889b20c7d38a97c1dee4",
     "semantic_hash": ""
   },
   "assets/music/lobby.mp3": {
@@ -12867,6 +12867,12 @@
     "mtime": 1797188919.7716248,
     "seen": 1797189010.579394,
     "ast_hash": "79d2a9f19ad240cc308f0078d5079176",
+    "semantic_hash": ""
+  },
+  "assets/music/dreamcore.mp3": {
+    "mtime": 1797189523.3116133,
+    "seen": 1797189668.082562,
+    "ast_hash": "0ac3c4e65f890a129b8a1f741f71b2f9",
     "semantic_hash": ""
   },
   "package-lock.json": {
