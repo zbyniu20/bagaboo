@@ -30,25 +30,29 @@ const BASE = 0.32;   // głośność bazowa muzyki względem efektów
 
 // Tryby, w których cisza jest częścią zasad (Absolute Silence): chwilowe wyciszenie muzyki poziomu (ucina też brzmiące pady)
 export function setMusicMute(on) { muted = !!on; if (bus) bus.gain.gain.setTargetAtTime(muted ? 0.0001 : BASE * SETTINGS.music, bus.ctx.currentTime, 0.04); }
-export function setLevelMusic(levelId) { theme = THEMES[LEVEL_THEME[levelId] || 'calm']; step = 0; lobbyTrack = levelId === 'lobby'; if (!lobbyTrack) stopTrack(); else syncTrack(); }
+export function setLevelMusic(levelId) { theme = THEMES[LEVEL_THEME[levelId] || 'calm']; step = 0; stopTrack(); curTrack = TRACKS[levelId] ? levelId : null; lobbyTrack = !!curTrack; if (lobbyTrack) syncTrack(); }
 
-// Utwór lobby: jeden element audio w pętli, ładowany dopiero przy pierwszym wejściu do lobby. Odtwarzanie wymaga gestu gracza, więc brak zgody przeglądarki
-// jest ponawiany co 100 ms (tick), aż pierwszy dotyk/klik pozwoli zagrać.
+// Utwory z plików (lobby i Dream Core): po jednym elemencie audio w pętli na utwór, ładowanym dopiero przy pierwszym wejściu do poziomu. Odtwarzanie wymaga gestu gracza,
+// więc brak zgody przeglądarki jest ponawiany co 100 ms (tick), aż pierwszy dotyk/klik pozwoli zagrać. Utwór zastępuje generatywną muzykę poziomu.
 export const LOBBY_TRACK = { gain: 0.3, src: ['assets/music/lobby.mp3', 'music/lobby.mp3'] };   // gain: głośność względem suwaka (plik jest już zmasterowany)
-let lobbyTrack = false, trackEl = null, trackTry = 0;
+export const DREAM_TRACK = { gain: LOBBY_TRACK.gain, src: ['assets/music/dreamcore.mp3', 'music/dreamcore.mp3'] };   // Dream Core gra tak samo głośno jak lobby
+const TRACKS = { lobby: LOBBY_TRACK, dreamcore: DREAM_TRACK };
+let lobbyTrack = false, curTrack = null;   // lobbyTrack: gra utwór z pliku (w lobby albo w Dream Core)
+const trackEls = {}, trackTries = {};
 function bundledBuild() { return typeof __BAGABOO_BUNDLED__ !== 'undefined' && __BAGABOO_BUNDLED__; }
-function trackUrls() { return bundledBuild() ? [LOBBY_TRACK.src[1], LOBBY_TRACK.src[0]] : LOBBY_TRACK.src; }
+function trackUrls(id) { const s = TRACKS[id].src; return bundledBuild() ? [s[1], s[0]] : s; }
 function ensureTrack() {
-    if (trackEl || typeof Audio === 'undefined') return trackEl;
-    trackEl = new Audio(); trackEl.loop = true; trackEl.preload = 'auto'; trackEl.src = trackUrls()[0];
-    trackEl.addEventListener('error', () => { const u = trackUrls(); if (trackTry < u.length - 1) { trackTry++; trackEl.src = u[trackTry]; } });
+    if (!curTrack) return null;
+    const id = curTrack; if (trackEls[id] || typeof Audio === 'undefined') return trackEls[id] || null;
+    const trackEl = trackEls[id] = new Audio(); trackEl.loop = true; trackEl.preload = 'auto'; trackEl.src = trackUrls(id)[0]; trackTries[id] = 0;
+    trackEl.addEventListener('error', () => { const u = trackUrls(id); if (trackTries[id] < u.length - 1) { trackTries[id]++; trackEl.src = u[trackTries[id]]; } });
     return trackEl;
 }
-function stopTrack() { if (trackEl && !trackEl.paused) trackEl.pause(); }
+function stopTrack() { for (const id in trackEls) if (!trackEls[id].paused) trackEls[id].pause(); }
 function syncTrack() {
     if (!lobbyTrack || muted || SETTINGS.music <= 0.01) { stopTrack(); return; }
     const el = ensureTrack(); if (!el) return;
-    el.volume = Math.min(1, SETTINGS.music * LOBBY_TRACK.gain);
+    el.volume = Math.min(1, SETTINGS.music * TRACKS[curTrack].gain);
     if (el.paused) { const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); }
 }
 

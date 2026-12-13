@@ -3016,4 +3016,13 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     check('lobby: muzyka z pliku gra ciszej (gain <= 0,35)', (() => { const m = /LOBBY_TRACK = \{ gain: ([\d.]+)/.exec(mus); return !!m && +m[1] <= 0.35; })());
     check('diag: odrzucenie obietnicy bez powodu dostaje kontekst', /undefined \(no reason/.test(rd('core/diag.js')) && /r\.catch\(\(\) => \{\}\)/.test(rd('core/audio.js')));
 }
+// kosmetyki z plików GLB: tabela (core/cosmeticglb.js) zgadza się z katalogiem sklepu i z plikami w assets/cosmetics
+{
+    const G = await import('../core/cosmeticglb.js'), eco = fs.readFileSync(new URL('../core/economy.js', import.meta.url), 'utf8');
+    const dir = fs.readdirSync(new URL('../assets/cosmetics/', import.meta.url)).filter(f => f.endsWith('.glb'));
+    const listed = Object.entries(G.GLB_ITEMS).flatMap(([slot, ids]) => ids.map(id => [slot, id]));
+    check('kosmetyki GLB: każdy wpis tabeli ma plik w assets/cosmetics i odwrotnie (poza skinx_ i petwear_, które zostają w kodzie)', listed.every(([s, i]) => dir.includes(G.glbFile(s, i))) && dir.filter(f => !/^(skinx|petwear)_/.test(f)).every(f => listed.some(([s, i]) => G.glbFile(s, i) === f)));
+    check('kosmetyki GLB: każdy wpis tabeli to przedmiot ze sklepu (CATALOG), maska kota Furas albo dodatek skórki (skinx)', listed.every(([s, i]) => new RegExp("slot: '" + s + "', id: '" + i + "'").test(eco) || (s === 'mask' && i === 'furascat') || s === 'skinx'));
+    check('kosmetyki GLB: Dream Core (dreamhouse, starface) zostaje w kodzie, a adresy plików zależą od paczki Vite', !G.hasGlb('hat', 'dreamhouse') && !G.hasGlb('mask', 'starface') && G.glbUrls('hat', 'cap', true)[0] === 'cosmetics/hat_cap.glb' && G.glbUrls('hat', 'cap', false)[0] === 'assets/cosmetics/hat_cap.glb' && !G.glbUrls('hat', 'none', false).length);
+}
 done('logic');

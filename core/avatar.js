@@ -14,6 +14,8 @@ import { makeCanvas, toTex, mkRng, normalFor } from './textures.js';
 import { roleTagsFor } from './config.js';
 import { goobyTexture } from './gooby.js';
 import { rimify } from './visuals.js';
+import { withGlb } from './cosmeticmodel.js';
+import { hasGlb } from './cosmeticglb.js';
 import { extraHat, extraGlasses, extraMask, extraSleeveMat, extraGloveMat, EXTRA_SKINS, EXTRA_BADGES, scaryify, grim } from './cosmetics.js';
 
 const ENV = LP.envIntensity;
@@ -260,7 +262,7 @@ export function poseHand(rig, dt) {
 // --- Czapki i okulary (układ: głowa patrzy w -Z, środek głowy w 0,0,0) ---
 const mat = (o) => new THREE.MeshStandardMaterial(Object.assign({ envMapIntensity: ENV, roughness: 0.6 }, o));
 const meshAt = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; return o; };
-export function buildHat(id) { return SCARY ? scaryify(buildHatRaw(id), 'hat', id) : buildHatRaw(id); }
+export function buildHat(id) { return withGlb('hat', id, buildHatRaw, SCARY ? (g) => scaryify(g, 'hat', id) : null); }
 function buildHatRaw(id) {
     { const e = extraHat(id); if (e.children.length) return e; }
     const g = new THREE.Group();
@@ -325,7 +327,7 @@ function buildHatRaw(id) {
     }
     return g;
 }
-export function buildGlasses(id) { return SCARY ? scaryify(buildGlassesRaw(id), 'glasses', id) : buildGlassesRaw(id); }
+export function buildGlasses(id) { return withGlb('glasses', id, buildGlassesRaw, SCARY ? (g) => scaryify(g, 'glasses', id) : null); }
 function buildGlassesRaw(id) {
     { const e = extraGlasses(id); if (e.children.length) return e; }
     const g = new THREE.Group();
@@ -354,7 +356,7 @@ function buildGlassesRaw(id) {
     return g;
 }
 // Maski zakładane na twarz (nowy dział sklepu)
-export function buildMask(id) { return SCARY ? scaryify(buildMaskRaw(id), 'mask', id) : buildMaskRaw(id); }
+export function buildMask(id) { return withGlb('mask', id, buildMaskRaw, SCARY ? (g) => scaryify(g, 'mask', id) : null); }
 function buildMaskRaw(id) {
     { const e = extraMask(id); if (e.children.length) return e; }
     const g = new THREE.Group();
@@ -582,7 +584,7 @@ export function createHead(look, withName) {
         head.add(ellMesh(sp.map(g => g.toNonIndexed()).map(g => { if (!g.attributes.color) { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); } return g; }), BONE()));
     }
     }
-    const mk = buildMask(maskId); if (maskId === 'hockey') mk.scale.set(1.12, 1.06, 1); else if (maskId !== 'robot') mk.scale.set(1.3, 1.22, 1);   // owalne maski są szersze, żeby przykryć rogi kwadratowej głowy
+    const mk = buildMask(maskId); if (hasGlb('mask', maskId)) { /* maski z pliku są już dopasowane do płytki twarzy */ } else if (maskId === 'hockey') mk.scale.set(1.12, 1.06, 1); else if (maskId !== 'robot') mk.scale.set(1.3, 1.22, 1);   // owalne maski są szersze, żeby przykryć rogi kwadratowej głowy
     head.add(mk); head.add(buildHat(look.hat)); head.add(buildGlasses(look.glasses));
     if (k.bunnyEars || k.carrot) {   // Therian: uszy królika (znikają pod czapką) i marchewka w pysku, którą postać gryzie
         const ears = k.bunnyEars && (!look.hat || look.hat === 'none') ? buildBunnyEars(look) : null; if (ears) head.add(ears);
@@ -625,7 +627,8 @@ function star(x, cx, cy, ro, ri, col) {
     x.closePath(); x.fill();
 }
 const badgeTex = {};
-export function buildBadge(id) {
+export function buildBadge(id) { return withGlb('badge', id, buildBadgeRaw); }
+function buildBadgeRaw(id) {
     const b = BADGES[id]; if (!b) return null;
     if (!badgeTex[id]) {
         const c = makeCanvas(128, 128), x = c.getContext('2d');
@@ -666,11 +669,13 @@ export function createGorillaTorso(look) {
     if (k.back) g.add(meshAt(ellGeo(0.17, 0.17, 0.02, 0, -0.02, 0.138), new THREE.MeshStandardMaterial({ map: furTexture(), color: k.back, roughness: 0.9 }), 0, 0, 0));
     const badge = buildBadge(look.badge);
     if (badge) { badge.position.set(0.11, 0.09, CHEST_Z - 0.004); g.add(badge); }
-    if (k.cape) {
+    if (k.cape) g.add(withGlb('skinx', 'cape', () => {
+        const g = new THREE.Group();
         const cape = meshAt(new THREE.BoxGeometry(0.5, 0.62, 0.02), new THREE.MeshStandardMaterial({ color: 0x9a0a10, roughness: 0.7, side: THREE.DoubleSide }), 0, -0.14, 0.17);
         cape.rotation.x = 0.12; g.add(cape);
         for (const s of [-1, 1]) g.add(meshAt(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd4a640, metalness: 1, roughness: 0.25 }), s * 0.18, 0.15, -0.1));
-    }
+        return g;
+    }));
     if (k.tail) {   // skórka Furas: puchaty, zadarty ogon (merda w createAvatar); łańcuch elips z kępkami sierści i jasną kitką
         const tg = new THREE.Group(), geos = [];
         tg.position.set(0, -0.23, 0.12);
@@ -680,14 +685,19 @@ export function createGorillaTorso(look) {
             for (let j = 0; j < 5; j++) { const a = j * 1.2566 + i * 0.7; geos.push(tuftGeo(Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7, z, Math.cos(a), Math.sin(a), 0.35, 0.034, 0.016)); }
         }
         geos.forEach((gm, i) => bakeShade(gm, (x, y, z) => 0.85 + 0.25 * smooth(0, 0.3, y)));
-        tg.add(ellMesh(geos, fur));
-        const tip = meshAt(new THREE.SphereGeometry(0.058, 14, 10), new THREE.MeshStandardMaterial({ map: furTexture(), color: 0xfff6ec, roughness: 0.95 }), 0, 0.0075 * 49 + 0.012, 0.04 + 7 * 0.046); tip.scale.set(1, 1.15, 1.05); tg.add(tip);
+        const own = new THREE.Group(); own.add(ellMesh(geos, fur));
+        const tip = meshAt(new THREE.SphereGeometry(0.058, 14, 10), new THREE.MeshStandardMaterial({ map: furTexture(), color: 0xfff6ec, roughness: 0.95 }), 0, 0.0075 * 49 + 0.012, 0.04 + 7 * 0.046); tip.scale.set(1, 1.15, 1.05); own.add(tip);
+        tg.add(withGlb('skinx', 'tail_furas', () => own));
         g.add(tg); g.userData.tail = tg;
     }
     if (k.bunnyTail) {   // Therian: mały, okrągły, puszysty ogonek królika (merda jak ogon Furasa)
         const tg = new THREE.Group(), white = new THREE.MeshStandardMaterial({ map: furTexture(), color: 0xfff6f0, roughness: 0.98 });
-        tg.position.set(0, -0.2, 0.16); tg.add(meshAt(new THREE.SphereGeometry(0.06, 14, 10), white, 0, 0, 0.02));
-        for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; tg.add(meshAt(new THREE.SphereGeometry(0.025, 8, 6), white, Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.03)); }
+        tg.position.set(0, -0.2, 0.16);
+        tg.add(withGlb('skinx', 'bunnytail', () => {
+            const o = new THREE.Group(); o.add(meshAt(new THREE.SphereGeometry(0.06, 14, 10), white, 0, 0, 0.02));
+            for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; o.add(meshAt(new THREE.SphereGeometry(0.025, 8, 6), white, Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.03)); }
+            return o;
+        }));
         g.add(tg); g.userData.tail = tg;
     }
     if (SCARY || look.monster) {   // ślady pazurów na piersi
@@ -744,7 +754,8 @@ function hammerTextures(key) {   // key: 'ban' | 'kick' | 'gooby' (Nothing Hamme
     wrap.repeat.set(1, 3);
     return (hammerCache[key] = { label: label, wrap: wrap, disc: disc, glow: new THREE.Color(glow) });
 }
-export function buildHammer(tool) {
+export function buildHammer(tool) { return withGlb('tool', tool, buildHammerRaw); }
+function buildHammerRaw(tool) {
     if (tool !== 'kick' && tool !== 'ban' && tool !== 'gooby') return null;
     const ban = tool === 'ban', gooby = tool === 'gooby', tx = hammerTextures(tool), g = new THREE.Group();
     const glowCol = tx.glow.getHex();

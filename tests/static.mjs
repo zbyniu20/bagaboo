@@ -133,7 +133,9 @@ check('avatar: slim Gorilla Tag arm profile (>= 5 points, thin)', (/const ARM_GE
 {
     const mus = read('core/music.js'), f = path.join(ROOT, 'assets/music/lobby.mp3'), head = fs.existsSync(f) ? fs.readFileSync(f).subarray(0, 3) : Buffer.alloc(0);
     check('music: assets/music/lobby.mp3 is an mp3 file (ID3 tag or frame sync)', head.toString('latin1') === 'ID3' || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0));
-    check('music: the lobby track loops, plays only in the lobby and replaces generative music there', /trackEl\.loop = true/.test(mus) && /levelId === 'lobby'/.test(mus) && /if \(lobbyTrack\) return/.test(mus));
+    check('music: the file tracks loop, play only in the lobby and Dream Core and replace generative music there', /trackEl\.loop = true/.test(mus) && /TRACKS = \{ lobby: LOBBY_TRACK, dreamcore: DREAM_TRACK \}/.test(mus) && /TRACKS\[levelId\]/.test(mus) && /if \(lobbyTrack\) return/.test(mus));
+    const dm = path.join(ROOT, 'assets/music/dreamcore.mp3'), dh = fs.existsSync(dm) ? fs.readFileSync(dm).subarray(0, 3) : Buffer.alloc(0);
+    check('music: assets/music/dreamcore.mp3 is an mp3 file and Dream Core plays as loud as the lobby', (dh.toString('latin1') === 'ID3' || (dh[0] === 0xff && (dh[1] & 0xe0) === 0xe0)) && /DREAM_TRACK = \{ gain: LOBBY_TRACK\.gain/.test(mus) && /music\/dreamcore\.mp3/.test(mus));
     check('music: LOBBY_TRACK paths point at the published file', /music\/lobby\.mp3/.test(mus));
 }
 
