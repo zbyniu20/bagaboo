@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "levels/monster.js": {
-    "mtime": 1797116782.149957,
-    "seen": 1797117037.754994,
-    "ast_hash": "daa2e56d0e9643e49f3eea1fceb37c01",
+    "mtime": 1797125270.7937043,
+    "seen": 1797125447.2192678,
+    "ast_hash": "e9fefb226435e5962d560c5d193fded8",
     "semantic_hash": ""
   },
   "levels/nursery.js": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797102038.8905096,
-    "seen": 1797102326.4242897,
-    "ast_hash": "ccff35c262c4d9fa18149cf22f9f8e4d",
+    "mtime": 1797124797.0636797,
+    "seen": 1797125447.2198584,
+    "ast_hash": "529751c4a4b9e8f42e45c0fe7d77567d",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -9978,15 +9978,15 @@
     "semantic_hash": ""
   },
   "core/monstermaps.js": {
-    "mtime": 1796559362.7302675,
-    "seen": 1797099504.5407033,
-    "ast_hash": "946396c35dbfcb3bc28619faca3e8fd3",
+    "mtime": 1797125072.2975214,
+    "seen": 1797125447.219019,
+    "ast_hash": "97e0a86d7eb0e0e4e7daeca9829953d3",
     "semantic_hash": ""
   },
   "tests/modes/monster.mjs": {
-    "mtime": 1796559362.7907534,
-    "seen": 1797099504.5410604,
-    "ast_hash": "553637d447dc759a0f489fee87dc09dd",
+    "mtime": 1797125196.7561848,
+    "seen": 1797125447.2194479,
+    "ast_hash": "859125118f1c3706a67f43f22624bab2",
     "semantic_hash": ""
   },
   "core/room000map.js": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797119866.9871023,
-    "seen": 1797119986.9401693,
-    "ast_hash": "5f9f56753807a2f15585fd5c0778c30e",
+    "mtime": 1797125403.952197,
+    "seen": 1797125447.2198536,
+    "ast_hash": "d50e0f327dfa31ca76116376f97d37d3",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12381,6 +12381,414 @@
     "mtime": 1797121942.9636548,
     "seen": 1797121974.91175,
     "ast_hash": "0feac82c31d4724ebfbd1d69f9c4c312",
+    "semantic_hash": ""
+  },
+  "core/mtex.js": {
+    "mtime": 1797125185.4083827,
+    "seen": 1797125447.2190285,
+    "ast_hash": "8ae29efca99f66f42c469b918fa3f7f0",
+    "semantic_hash": ""
+  },
+  "tests/mapshot.mjs": {
+    "mtime": 1797124812.5549185,
+    "seen": 1797125447.219427,
+    "ast_hash": "32353c9254761cea2da9cf573bbad886",
+    "semantic_hash": ""
+  },
+  "tools/mtex_build.py": {
+    "mtime": 1797125072.298,
+    "seen": 1797125447.2195654,
+    "ast_hash": "18d15b174210a78ab2ba096016cba2c7",
+    "semantic_hash": ""
+  },
+  "tools/mtex_hedge.py": {
+    "mtime": 1797124699.340736,
+    "seen": 1797125447.2195675,
+    "ast_hash": "b643082ea7a0c2a7a04ff2b114320c9e",
+    "semantic_hash": ""
+  },
+  "assets/mtex/README.md": {
+    "mtime": 1797125403.958934,
+    "seen": 1797125447.2198467,
+    "ast_hash": "8c8f5eabc6e1f5408384e1d811e4491e",
+    "semantic_hash": ""
+  },
+  "assets/mtex/ceiling_concrete.jpg": {
+    "mtime": 1797125074.156262,
+    "seen": 1797125447.2220013,
+    "ast_hash": "96f79099e928a6f3dae1513c517d3404",
+    "semantic_hash": ""
+  },
+  "assets/mtex/ceiling_concrete_n.jpg": {
+    "mtime": 1797125074.1601775,
+    "seen": 1797125447.2220035,
+    "ast_hash": "7bc886d65289666d4debdbe3341589cc",
+    "semantic_hash": ""
+  },
+  "assets/mtex/ceiling_concrete_r.jpg": {
+    "mtime": 1797125074.1641774,
+    "seen": 1797125447.2220056,
+    "ast_hash": "43ed38a8a5225c374c1cb1fbe39420a3",
+    "semantic_hash": ""
+  },
+  "assets/mtex/ceiling_tiles.jpg": {
+    "mtime": 1797125074.0521774,
+    "seen": 1797125447.222008,
+    "ast_hash": "e37176da7f80cbb72523cd6d939c6ea5",
+    "semantic_hash": ""
+  },
+  "assets/mtex/ceiling_tiles_n.jpg": {
+    "mtime": 1797125074.0601776,
+    "seen": 1797125447.2220104,
+    "ast_hash": "8cdbf703a44da22b1fafd074698c8c94",
+    "semantic_hash": ""
+  },
+  "assets/mtex/ceiling_tiles_r.jpg": {
+    "mtime": 1797125074.0625293,
+    "seen": 1797125447.222012,
+    "ast_hash": "1aba701dc577e4c88afeae75a04a0b43",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_carnival.jpg": {
+    "mtime": 1797125072.7761774,
+    "seen": 1797125447.2220137,
+    "ast_hash": "76a9bb373f7dd68bc3b939c9ad3523af",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_carnival_n.jpg": {
+    "mtime": 1797125072.7881775,
+    "seen": 1797125447.2220154,
+    "ast_hash": "f1412b126154214c48546a79a05b810e",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_carnival_r.jpg": {
+    "mtime": 1797125072.790074,
+    "seen": 1797125447.2220173,
+    "ast_hash": "a226ab297ab3e8c675b80fa28a3fb885",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_hedge.jpg": {
+    "mtime": 1797125072.9681773,
+    "seen": 1797125447.2220185,
+    "ast_hash": "62cd836369c6fc11bca39ae854ce859d",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_hedge_n.jpg": {
+    "mtime": 1797125072.9801774,
+    "seen": 1797125447.2221136,
+    "ast_hash": "bd96020b63d5a08f2f93dafa03fbc797",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_hedge_r.jpg": {
+    "mtime": 1797125072.9827068,
+    "seen": 1797125447.2221155,
+    "ast_hash": "4a119feff73e213ef07f30aa7a811bd8",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_lobby.jpg": {
+    "mtime": 1797125072.4521773,
+    "seen": 1797125447.222117,
+    "ast_hash": "10f8d02d8def9cbeab5ee65145d7e946",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_lobby_n.jpg": {
+    "mtime": 1797125072.4561775,
+    "seen": 1797125447.2221186,
+    "ast_hash": "28a636983390e0e23d62f6de1d6e9208",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_lobby_r.jpg": {
+    "mtime": 1797125072.4600346,
+    "seen": 1797125447.2221205,
+    "ast_hash": "1dc3935dad85114e9b3da8274c639865",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_rooftop.jpg": {
+    "mtime": 1797125072.6681774,
+    "seen": 1797125447.222122,
+    "ast_hash": "414967264a22953df3ec81df2d31afe3",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_rooftop_n.jpg": {
+    "mtime": 1797125072.6721773,
+    "seen": 1797125447.2221236,
+    "ast_hash": "4b202dd256dde3fac886da2763a05902",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_rooftop_r.jpg": {
+    "mtime": 1797125072.6767573,
+    "seen": 1797125447.2221248,
+    "ast_hash": "263821ebab8c4d56b062683be5cb0b79",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_station.jpg": {
+    "mtime": 1797125072.5241773,
+    "seen": 1797125447.222126,
+    "ast_hash": "e1e49a36bb5c3e8e53fce3d5d4c4c623",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_station_n.jpg": {
+    "mtime": 1797125072.5281775,
+    "seen": 1797125447.2221277,
+    "ast_hash": "e002e60facc682e352d48df8d55f0d23",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_station_r.jpg": {
+    "mtime": 1797125072.531632,
+    "seen": 1797125447.2221289,
+    "ast_hash": "568bb79f946ed27ac18028dce8ed155c",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_supermarket.jpg": {
+    "mtime": 1797125072.5841775,
+    "seen": 1797125447.2221305,
+    "ast_hash": "c0300f47b1ff954558cda9f57d8235f5",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_supermarket_n.jpg": {
+    "mtime": 1797125072.5881774,
+    "seen": 1797125447.222132,
+    "ast_hash": "d517c339890e59fcfd14edb4be2f1dd2",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_supermarket_r.jpg": {
+    "mtime": 1797125072.5922904,
+    "seen": 1797125447.2221334,
+    "ast_hash": "bdf0c95ceca537bcf19270955d3f63da",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_temple.jpg": {
+    "mtime": 1797125072.8521774,
+    "seen": 1797125447.2221348,
+    "ast_hash": "90bd89a53727f023d4f98a71d3681a23",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_temple_n.jpg": {
+    "mtime": 1797125072.8561773,
+    "seen": 1797125447.2221363,
+    "ast_hash": "4b61c7e9d866844ca669ffced1ecb49d",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_temple_r.jpg": {
+    "mtime": 1797125072.8601775,
+    "seen": 1797125447.222138,
+    "ast_hash": "e1d54311f8edd7b8928963774ad669c1",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_yard.jpg": {
+    "mtime": 1797125073.0681775,
+    "seen": 1797125447.2221394,
+    "ast_hash": "0ab1bb17336bd23d625fbc9dc43bf761",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_yard_n.jpg": {
+    "mtime": 1797125073.0761774,
+    "seen": 1797125447.2221408,
+    "ast_hash": "7dbda0f872e979a1040ab6dc68e6dde5",
+    "semantic_hash": ""
+  },
+  "assets/mtex/floor_yard_r.jpg": {
+    "mtime": 1797125073.0793877,
+    "seen": 1797125447.2221422,
+    "ast_hash": "be86b8eddab03ea50cd473e3159f546e",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_brick.jpg": {
+    "mtime": 1797125073.2681775,
+    "seen": 1797125447.2221434,
+    "ast_hash": "5a45d926da938ac3ba90e92c0e328d26",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_brick_n.jpg": {
+    "mtime": 1797125073.2761774,
+    "seen": 1797125447.2221453,
+    "ast_hash": "07b873cfc0299cd44556b7f64c46a459",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_brick_r.jpg": {
+    "mtime": 1797125073.2784538,
+    "seen": 1797125447.2221465,
+    "ast_hash": "0a2de11e51d98ed948060e734a5f18d4",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_concrete.jpg": {
+    "mtime": 1797125073.1641774,
+    "seen": 1797125447.2221482,
+    "ast_hash": "a4e540170a87c49f0ae147e7f3c0c5d5",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_concrete_n.jpg": {
+    "mtime": 1797125073.1721776,
+    "seen": 1797125447.2221494,
+    "ast_hash": "f59797563728a791799c094d56ff49d2",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_concrete_r.jpg": {
+    "mtime": 1797125073.1757264,
+    "seen": 1797125447.2221506,
+    "ast_hash": "d7aa9d5e7dc6cbd917dfa3e8b9c74025",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_concrete_step.jpg": {
+    "mtime": 1797125073.9241774,
+    "seen": 1797125447.222152,
+    "ast_hash": "46a0407c3bd28bf67bb3b8de78e0d96c",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_concrete_step_n.jpg": {
+    "mtime": 1797125073.9291494,
+    "seen": 1797125447.2221532,
+    "ast_hash": "c0db11ddf98463ae16b7f9c362cd7344",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_concrete_step_r.jpg": {
+    "mtime": 1797125073.929777,
+    "seen": 1797125447.2221544,
+    "ast_hash": "42d42dcb8afe4b06da67ae8e266571bf",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_hedge.jpg": {
+    "mtime": 1797125073.4161775,
+    "seen": 1797125447.2221563,
+    "ast_hash": "1d1bee5dcb5580fc6950518d03f7aeaf",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_hedge_n.jpg": {
+    "mtime": 1797125073.4241774,
+    "seen": 1797125447.2221575,
+    "ast_hash": "e52fe98259b4f1e0f9f40b7e3b198b38",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_hedge_r.jpg": {
+    "mtime": 1797125073.4287112,
+    "seen": 1797125447.2221587,
+    "ast_hash": "9d85bd774b8613caa157221419edce62",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_metal_corrugated.jpg": {
+    "mtime": 1797125073.7915459,
+    "seen": 1797125447.22216,
+    "ast_hash": "823d49c1ed492615deda89400e944c9d",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_metal_corrugated_n.jpg": {
+    "mtime": 1797125073.7921774,
+    "seen": 1797125447.2221618,
+    "ast_hash": "bb80d13011c2c6cec09ddccfcabd4af2",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_metal_corrugated_r.jpg": {
+    "mtime": 1797125073.7950451,
+    "seen": 1797125447.2221632,
+    "ast_hash": "c8d13864846ef3f99b5397f9d522d872",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_painted_wood.jpg": {
+    "mtime": 1797125073.6328943,
+    "seen": 1797125447.2221644,
+    "ast_hash": "0a23dfe65d5bdc25a017261504c711a4",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_painted_wood_n.jpg": {
+    "mtime": 1797125073.6361775,
+    "seen": 1797125447.2221658,
+    "ast_hash": "8d39527ed1b08a19d5ff642715dcd900",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_painted_wood_r.jpg": {
+    "mtime": 1797125073.6401775,
+    "seen": 1797125447.2221675,
+    "ast_hash": "180d3cf74334b0b369c8783de502152b",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_plaster.jpg": {
+    "mtime": 1797125073.5201774,
+    "seen": 1797125447.222169,
+    "ast_hash": "554f1001f24a2c354437e4aea949c2ed",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_plaster_n.jpg": {
+    "mtime": 1797125073.5281775,
+    "seen": 1797125447.22217,
+    "ast_hash": "10b4fd5c64346fe29a0dd379b68540b7",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_plaster_r.jpg": {
+    "mtime": 1797125073.532357,
+    "seen": 1797125447.2221713,
+    "ast_hash": "54e2a1e2b161eaf10a75617eea5dbd54",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_shelf.jpg": {
+    "mtime": 1797125073.8481774,
+    "seen": 1797125447.2221732,
+    "ast_hash": "6eff7fd27598009dcf4a47fb74b0c0cf",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_shelf_n.jpg": {
+    "mtime": 1797125073.8531742,
+    "seen": 1797125447.222175,
+    "ast_hash": "a004b92bb0c9db905ba0b0a4dc530066",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_shelf_r.jpg": {
+    "mtime": 1797125073.8536968,
+    "seen": 1797125447.2221766,
+    "ast_hash": "4a8d7a9449066fca7622736d0ed84f89",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_stone.jpg": {
+    "mtime": 1797125073.3281775,
+    "seen": 1797125447.222178,
+    "ast_hash": "8c046e73c8eb4ca7a9d6c1d7806c4987",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_stone_n.jpg": {
+    "mtime": 1797125073.3321774,
+    "seen": 1797125447.2221797,
+    "ast_hash": "5fe3bca2e316b1026f17c10829958887",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_stone_r.jpg": {
+    "mtime": 1797125073.3343992,
+    "seen": 1797125447.222181,
+    "ast_hash": "62ed8cf92eb43c3936a834597432fbc3",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_tent_canvas.jpg": {
+    "mtime": 1797125073.9885774,
+    "seen": 1797125447.222182,
+    "ast_hash": "a5e8c03a0667c7a7a35c261fb6fb6943",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_tent_canvas_n.jpg": {
+    "mtime": 1797125073.9920888,
+    "seen": 1797125447.2221835,
+    "ast_hash": "34115a18df53151b527cf3d639a2c2dd",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_tent_canvas_r.jpg": {
+    "mtime": 1797125073.9924586,
+    "seen": 1797125447.2221844,
+    "ast_hash": "e0152fdea167683723d19d8d9991c62a",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_wood.jpg": {
+    "mtime": 1797125073.7291965,
+    "seen": 1797125447.2221854,
+    "ast_hash": "464fa5ab374ccd0f784dea78a39a74e8",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_wood_n.jpg": {
+    "mtime": 1797125073.7331386,
+    "seen": 1797125447.222187,
+    "ast_hash": "007858391a905c0639528eab0c176277",
+    "semantic_hash": ""
+  },
+  "assets/mtex/wall_wood_r.jpg": {
+    "mtime": 1797125073.7337866,
+    "seen": 1797125447.222188,
+    "ast_hash": "c237d1bbedff92a726719a47cc6bbebd",
     "semantic_hash": ""
   },
   "package-lock.json": {

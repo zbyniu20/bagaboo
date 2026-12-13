@@ -253,6 +253,28 @@ function carnival(seed) {
     const st = starts(boxes, A, R, 1.0), lights = [[0, 6, 0], [-17, 9, -12], [17, 9, -12], [-14, 5, 14], [14, 5, 14], [0, 5, -20]];
     return { boxes, lights, entry: [0, 1.0, A - 2], monster: st.monster, survivors: st.survivors, botJump: 4.2, floor: 0x3a3430, wall: 0x2a2026, ceil: 0x0c0a10 };
 }
+// Materiały PBR (assets/mtex/<id>.jpg + _n + _r, loader core/mtex.js): która powierzchnia mapy dostaje który zestaw.
+// Klucze: floor, ceil (tylko hale z widocznym sufitem), edge (obwodowe mury areny), potem rodzaje k z listy boxes/inst (wall, brick, stone, wood, metal, step, shelf, hedge).
+// Brak wpisu = zostaje tekstura proceduralna; rodzaj bez wpisu bierze zestaw `wall` mapy.
+export const SURF_SETS = {
+    lobby: { floor: 'floor_lobby', ceil: 'ceiling_concrete', edge: 'wall_concrete', wall: 'wall_concrete', stone: 'wall_stone', wood: 'wall_wood', step: 'wall_concrete_step' },
+    station: { floor: 'floor_station', ceil: 'ceiling_concrete', edge: 'wall_concrete', wall: 'wall_concrete', metal: 'wall_metal_corrugated', wood: 'wall_wood', step: 'wall_concrete_step' },
+    hedge: { floor: 'floor_hedge', edge: 'wall_hedge', wall: 'wall_hedge', hedge: 'wall_hedge' },
+    yard: { floor: 'floor_yard', edge: 'wall_concrete', wall: 'wall_concrete', metal: 'wall_metal_corrugated', wood: 'wall_wood', step: 'wall_concrete_step' },
+    aisles: { floor: 'floor_supermarket', ceil: 'ceiling_tiles', edge: 'wall_plaster', wall: 'wall_plaster', shelf: 'wall_shelf', metal: 'wall_shelf', wood: 'wall_wood', step: 'wall_concrete_step' },
+    rooftops: { floor: 'floor_rooftop', edge: 'wall_concrete', wall: 'wall_concrete', brick: 'wall_brick', step: 'wall_concrete_step', wood: 'wall_wood' },
+    temple: { floor: 'floor_temple', edge: 'wall_stone', wall: 'wall_stone', stone: 'wall_stone', wood: 'wall_wood', step: 'wall_stone' },
+    carnival: { floor: 'floor_carnival', edge: 'wall_painted_wood', wall: 'wall_tent_canvas', wood: 'wall_painted_wood', metal: 'wall_metal_corrugated', step: 'wall_painted_wood' }
+};
+// Zestaw dla powierzchni (floor, ceil, edge albo rodzaj k) na mapie; null = zostaje tekstura proceduralna
+export function surfSet(mapId, surf) {
+    const t = SURF_SETS[mapId]; if (!t) return null;
+    if (surf === 'floor' || surf === 'ceil' || surf === 'edge') return t[surf] || null;
+    return t[surf] || t.wall || null;
+}
+// Wszystkie zestawy użyte na mapie (do wczytania)
+export function setsForMap(mapId) { const t = SURF_SETS[mapId]; return t ? [...new Set(Object.values(t))] : []; }
+
 const GEN = { station: (seed) => stationLayout(rng(seed)), hedge, yard, aisles, rooftops, temple, carnival };
 // Układ mapy dla (id, ziarno)
 export function generateMap(id, seed) {

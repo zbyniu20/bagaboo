@@ -7,6 +7,7 @@
 // LOBBY: po wejściu (i po każdej rundzie) wszyscy trafiają do sali z trzema polami, po jednym na każdą z 3 LOSOWYCH map (z sześciu, bez ostatnio granej). Gracz głosuje, stając na polu; host (albo gracz solo) liczy głosy z pozycji głów (lobbylogic.js: padOf, countVotes, gateStep),
 // a wygrana mapa (remis losuje) ładuje się dla wszystkich. Przycisk START NOW na tablicy (tylko host) kończy głosowanie od razu. Przez sieć idą liczniki głosów (cleanVotes), numer mapy i ziarno (cleanMapPick).
 // ==========================================
+import { applySurfaces, prefetchMap } from '../core/mtex.js';
 import { THREE, L, tex, camera, addCrispBlock, addInstancedBlocks, world, lighting, scene } from '../core/engine.js';
 import { setDread, DREAD } from '../core/ambience.js';
 import { HUNT, pulseAt, finalHunt, monsterBoost, botBoost, fearLevel } from '../core/huntlogic.js';
@@ -47,6 +48,7 @@ const _p = new THREE.Vector3(), _h = new THREE.Vector3();
 
 export function build() {
     S = { clock: 0, phase: 'lobby', t: 0, gate: { ph: 'open', t: 0 }, opts: pickOptions(-1, Math.random), lastMap: -1, votes: [0, 0, 0], win: -1, mon: null, caught: new Set(), surv: [], lastHostMsg: -10, netT: 0, introT: 10, hudT: 0, rewarded: false, tinted: false, bot: null, map: -1, seed: 0, md: null, mapGroup: null, mapObs: [], mapBodies: [], mapPortals: [], dm: Object.create(null), dmApplied: new Set(), localDm: 0, tearT: 0, flashA: 0, final: false, pulseWarn: -1, pulseN: -1, pulseActive: false, marks: [], fear: null, fogBase: null, hemiBase: 0 };
+    prefetchOpts();
     // Wszyscy zaczynają w lobby; mapa ładuje się po głosowaniu (gość: po wiadomości od hosta)
     applyLobby(false);
     S.board = mapBoard.createMesh(6, 3.75); L.root.add(S.board); placeBoard();
@@ -100,16 +102,17 @@ export function build() {
 }
 
 // ---------- MAPY: wymiana areny w trakcie gry ----------
+const prefetchOpts = () => { for (const i of S.opts) prefetchMap(MAPS[i].id); };   // mapy z głosowania wczytują zestawy PBR zawczasu (po starcie rundy nie widać podmiany)
 const TEX = { wall: () => tex.wall, hedge: () => tex.plaster, brick: () => tex.wall, stone: () => tex.wall, shelf: () => tex.plaster, metal: () => tex.floor, step: () => tex.floor, wood: () => tex.wood };
 function buildGenerated(md) {
-    const A = md.A, H = md.H;
-    addCrispBlock(0, -0.5, 0, A * 2 + 2, 1, A * 2 + 2, md.floor, 0x101018, tex.floor, { rough: tex.floorRough });
-    addCrispBlock(0, H + 0.5, 0, A * 2 + 2, 1, A * 2 + 2, md.ceil, 0x101018);
-    for (const [x, z, w, d] of [[0, -A - 0.5, A * 2 + 2, 1], [0, A + 0.5, A * 2 + 2, 1], [-A - 0.5, 0, 1, A * 2], [A + 0.5, 0, 1, A * 2]]) addCrispBlock(x, H / 2, z, w, H, d, md.wall, 0x2a2a20, tex.wall);
-    for (const b of md.boxes) addCrispBlock(b.x, b.y, b.z, b.w, b.h, b.d, b.c, 0x101018, (TEX[b.k] || TEX.wall)());
+    const A = md.A, H = md.H, surf = (m, k) => { m.userData.surf = k; return m; };   // rodzaj powierzchni: po wczytaniu zestawu PBR materiał jest podmieniany (core/mtex.js, SURF_SETS)
+    surf(addCrispBlock(0, -0.5, 0, A * 2 + 2, 1, A * 2 + 2, md.floor, 0x101018, tex.floor, { rough: tex.floorRough }), 'floor');
+    surf(addCrispBlock(0, H + 0.5, 0, A * 2 + 2, 1, A * 2 + 2, md.ceil, 0x101018), 'ceil');
+    for (const [x, z, w, d] of [[0, -A - 0.5, A * 2 + 2, 1], [0, A + 0.5, A * 2 + 2, 1], [-A - 0.5, 0, 1, A * 2], [A + 0.5, 0, 1, A * 2]]) surf(addCrispBlock(x, H / 2, z, w, H, d, md.wall, 0x2a2a20, tex.wall), 'edge');
+    for (const b of md.boxes) surf(addCrispBlock(b.x, b.y, b.z, b.w, b.h, b.d, b.c, 0x101018, (TEX[b.k] || TEX.wall)()), b.k || 'wall');
     if (md.inst) {   // dużo małych brył (stacja: wagony, tory, schody, szyby): jedna siatka instancjonowana na rodzaj powierzchni zamiast osobnej siatki na bryłę
         const by = {}; for (const b of md.inst) (by[b.k] || (by[b.k] = [])).push({ x: b.x, y: b.y, z: b.z, w: b.w, h: b.h, d: b.d, color: b.c });
-        for (const k of Object.keys(by)) addInstancedBlocks(by[k], (TEX[k] || TEX.wall)(), { uvMeters: 4 });
+        for (const k of Object.keys(by)) { const im = addInstancedBlocks(by[k], (TEX[k] || TEX.wall)(), { uvMeters: 4 }); if (im) surf(im, k); }
     }
     for (const l of md.lights) { const pl = new THREE.PointLight(md.lightColor || 0xe8f0ff, md.lightPower || 20, 26, 1.6); pl.position.set(l[0], l[1], l[2]); L.root.add(pl); }
 }
@@ -138,7 +141,7 @@ function applyLayout(md, idx, seed, teleport) {
         if (md.pads) buildPads(md);
         buildDoor({ x: 0, z: md.A - 0.03, rotY: Math.PI, label: 'GAMES', color: '#d080ff', wood: 0x3a3048, portal: { target: 'games', spawn: ARRIVAL_FROM_MONSTER, onEnter: () => toast('Back to BagaBoo Games') } });
     } finally { L.root = root0; }
-    root0.add(g);
+    root0.add(g); applySurfaces(g, md.id);
     S.mapGroup = g; S.mapObs = L.obstacles.slice(n.o); S.mapBodies = L.bodies.slice(n.b); S.mapPortals = L.portals.slice(n.p);
     S.md = md; S.map = idx; S.seed = seed; if (!md.pads) S.padLabels = null;
     if (S.hemi0 === undefined) S.hemi0 = lighting.hemi.intensity;   // światło otoczenia z presetu; lobby ma je mocniejsze (md.hemiMul), mapy rund wracają do wartości z presetu
@@ -288,7 +291,7 @@ function onNet(msg) {
     const pk = cleanMapPick(msg.mp, msg.sd);   // mapa od hosta: tylko liczby z zakresów
     if (msg.ph === 'lobby') {
         if (S.map !== -1) applyLobby(true);
-        const op = cleanOptions(msg.op); if (op) S.opts = op;   // 3 losowe mapy od hosta (tylko liczby z zakresu)
+        const op = cleanOptions(msg.op); if (op && op.join() !== S.opts.join()) { S.opts = op; prefetchOpts(); }   // 3 losowe mapy od hosta (tylko liczby z zakresu)
         const vt = cleanVotes(msg.vt); if (vt) S.votes = vt;
         S.gate = { ph: msg.gp === 'counting' || msg.gp === 'launching' ? msg.gp : 'open', t: Number.isFinite(msg.t) ? Math.max(0, Math.min(60, msg.t)) : 0 };
         S.win = Number.isInteger(msg.wn) && msg.wn >= 0 && msg.wn < LOBBY.OPTIONS ? msg.wn : -1;
@@ -370,7 +373,7 @@ function think(dt, p) {
             S.surv = parts.filter(id => !S.caught.has(id)); S.phase = 'results'; S.t = RESULTS; roundOver();
         }
     } else if (S.phase === 'results' && S.t <= 0) {
-        S.phase = 'lobby'; S.gate = { ph: 'open', t: 0 }; S.opts = pickOptions(S.lastMap, Math.random); S.votes = [0, 0, 0]; S.win = -1; S.t = 0; S.mon = null; S.bot = null; S.dm = Object.create(null); S.fallen = Object.create(null);   // po rundzie wszyscy wracają do lobby na nowe głosowanie
+        S.phase = 'lobby'; S.gate = { ph: 'open', t: 0 }; S.opts = pickOptions(S.lastMap, Math.random); prefetchOpts(); S.votes = [0, 0, 0]; S.win = -1; S.t = 0; S.mon = null; S.bot = null; S.dm = Object.create(null); S.fallen = Object.create(null);   // po rundzie wszyscy wracają do lobby na nowe głosowanie
         applyLobby(true);
         S.netT = 0; mapBoard.dirty = true;
     }
