@@ -42,6 +42,17 @@ for (const id of ids) {
             return { n, pbr, calls: E.renderer.info.render.calls };
         }, [id, yaw]);
         await page.waitForTimeout(Number(process.env.WAIT || 3500));
+        if (process.env.DEC) {   // DEC=wall:2 albo floor:0 (k-ty dekal tego rodzaju): gracz staje 2,2 m przed nim i patrzy na niego
+            const [kind, k] = process.env.DEC.split(':'), w = await page.evaluate(async ([kind, k]) => {
+                const E = await import('./core/engine.js'), PL = await import('./core/player.js'), D = await import('./core/desktop.js'); let m = null; E.scene.traverse(o => { if (o.name === 'mapDecals') m = o; });
+                if (!m) return null; const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, c = [];
+                for (let q = 0; q < p.count / 4; q++) { const cx = (p.getX(q * 4) + p.getX(q * 4 + 2)) / 2, cy = (p.getY(q * 4) + p.getY(q * 4 + 2)) / 2, cz = (p.getZ(q * 4) + p.getZ(q * 4 + 2)) / 2, ny = Math.abs(n.getY(q * 4)); if ((kind === 'floor') === (ny > 0.9)) c.push({ x: cx, y: cy, z: cz, nx: n.getX(q * 4), nz: n.getZ(q * 4) }); }
+                const f = c[Number(k) % Math.max(1, c.length)]; if (!f) return { count: 0 };
+                let nx = f.nx, nz = f.nz; if (kind === 'floor') { nx = 0; nz = 1; } else if (nx * (E.L.spawn[0] - f.x) + nz * (E.L.spawn[2] - f.z) < 0) { nx = -nx; nz = -nz; }   // normalna (dwustronny dekal) do strony, z której wchodzi gracz
+                PL.setPlayerPosition(f.x + nx * Number(window.__ddist || 3.5), (E.L.floorY || 0) + 1.2, f.z + nz * Number(window.__ddist || 3.5)); D.setDesktopFacing(Math.atan2(nx, nz)); return { count: c.length, at: [f.x, f.y, f.z] };
+            }, [kind, k]);
+            console.log('dekal', process.env.DEC, JSON.stringify(w)); await page.waitForTimeout(1200);
+        }
         const after = await page.evaluate(async () => { const E = await import('./core/engine.js'); let n = 0, pbr = 0; E.L.root.traverse(o => { if (o.userData && o.userData.surf) { n++; if (o.material && o.material.roughnessMap) pbr++; } }); return { n, pbr, tex: E.renderer.info.memory.textures, calls: E.renderer.info.render.calls }; });
         console.log(id, 'yaw', yaw, JSON.stringify(after));
         await page.screenshot({ path: path.join(OUT, id + '-' + yaw + '-' + TAG + '.png') });
