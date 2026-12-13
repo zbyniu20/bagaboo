@@ -190,7 +190,7 @@ function buildPad(p) {
 // ---------- BUDOWA ----------
 export function build() {
     L.spawn = info.spawn.slice(); L.floorY = -90;
-    L.bounds = surfaceBounds(); L.moveScale = MOVE.SCALE; L.maxUp = MOVE.MAX_UP; L.maxSpeedXZ = MOVE.MAX_SPEED_XZ;
+    L.bounds = surfaceBounds(); L.moveScale = MOVE.SCALE;   // ruch jak w lobby: bez limitów prędkości i dodatkowej grawitacji (domyślne L.maxUp i L.maxSpeedXZ z clearLevel)
     S = { seed: (Math.random() * 2147483647) | 0, cellar: null, phase: 'surface', clock: 0, runT: 0, introT: TIMES.INTRO, hudT: 0, leaving: false, won: false, exitOpen: false, caughtT: -1, chaseT: 0,
         mats: [], geos: [], tex: [], fade: null, anger: 0, seen: 0 };
     S.cellar = DL.pickCellar(S.seed);
@@ -316,7 +316,6 @@ const INTRO = [
 export function update(dt, t, ctx) {
     if (!S || S.leaving) return;
     S.clock += dt; const p = ctx.body.position;
-    ctx.body.velocity.y -= MOVE.EXTRA_GRAVITY * dt;   // te same stałe skoku co w Floor is Lava, na nich liczone są odstępy platform
     S.scare.update(dt); updateFade(dt);
     if (S.introSkip === undefined) { S.introSkip = introSeen('dreamcore'); if (S.introSkip) S.introT = Math.min(S.introT, 3); }
     if (S.introT > 0) {

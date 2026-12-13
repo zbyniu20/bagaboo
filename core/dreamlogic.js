@@ -6,7 +6,7 @@
 // Układ podziemia leży daleko w bok (UG.X) od łąki, żeby bryły się nie nakładały; "spadek" to teleport kilka metrów nad czarną platformę (jak w Last Tile: bez prawdziwego szybu).
 // ==========================================
 export const PACE = 1.15;   // = PACE z core/config.js (jak w Krampusie i Lava)
-export const MOVE = { SCALE: PACE, MAX_UP: 4.2, MAX_SPEED_XZ: 3.8, EXTRA_GRAVITY: 3.0 };   // te same stałe ruchu co w Floor is Lava: skoki między platformami liczone dla nich
+export const MOVE = { SCALE: PACE, MAX_UP: 4.2, MAX_SPEED_XZ: 3.8, EXTRA_GRAVITY: 3.0 };   // SCALE = ruch jak w lobby (poziom nie nakłada limitów); MAX_SPEED_XZ to tylko referencyjna prędkość biegu gracza, względem której liczone są potwory i testy
 export const TIMES = { CHASE: 20, TRACK_STEP: 0.7, FALL_H: 14, INTRO: 8, LAND_GRACE: 2.5 };
 
 // ---------- ŁĄKA ----------

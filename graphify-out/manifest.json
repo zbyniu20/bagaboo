@@ -6,8 +6,8 @@
     "semantic_hash": ""
   },
   "core/audio.js": {
-    "mtime": 1797116867.9638336,
-    "seen": 1797117037.7545447,
+    "mtime": 1797197347.750643,
+    "seen": 1797197378.310991,
     "ast_hash": "2d939ce387f27e7bfaa5398fd78faf5c",
     "semantic_hash": ""
   },
@@ -18,8 +18,8 @@
     "semantic_hash": ""
   },
   "core/avatar.js": {
-    "mtime": 1797188672.9496777,
-    "seen": 1797189010.5789506,
+    "mtime": 1797197347.750643,
+    "seen": 1797197378.3109941,
     "ast_hash": "48149bc13755ae17ea389e6191ddf342",
     "semantic_hash": ""
   },
@@ -36,14 +36,14 @@
     "semantic_hash": "d5d631eabcc794a6df15b9a02d235980"
   },
   "core/config.js": {
-    "mtime": 1797185971.67762,
-    "seen": 1797187153.7599192,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110187,
     "ast_hash": "c803e19612aa2a2b7e267ebd3406ef42",
     "semantic_hash": ""
   },
   "core/cosmetics.js": {
-    "mtime": 1797186920.0759091,
-    "seen": 1797187153.759924,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110273,
     "ast_hash": "99e570fa9fe649377fd9e5f29c3841ef",
     "semantic_hash": ""
   },
@@ -54,8 +54,8 @@
     "semantic_hash": "1a0c199812e4f9b4514bacad8ecf811d"
   },
   "core/desktop.js": {
-    "mtime": 1797116867.964352,
-    "seen": 1797117037.7545993,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110392,
     "ast_hash": "390ef26a4f446b85f360b16164c391fd",
     "semantic_hash": ""
   },
@@ -66,8 +66,8 @@
     "semantic_hash": "a5afb8e9bb215279e0fa2227cad1e3ed"
   },
   "core/economy.js": {
-    "mtime": 1797186920.07515,
-    "seen": 1797187153.7599533,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110547,
     "ast_hash": "31b13859c928e832ea55d0e201704b00",
     "semantic_hash": ""
   },
@@ -144,8 +144,8 @@
     "semantic_hash": "b470eeb0c98db5e45c6b7a74131fd80a"
   },
   "core/levelcards.js": {
-    "mtime": 1797186284.9376872,
-    "seen": 1797187153.760098,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.3112082,
     "ast_hash": "6698ea9c3c823aeb20427291e9123ca5",
     "semantic_hash": ""
   },
@@ -198,14 +198,14 @@
     "semantic_hash": "f8eafe6ee367227645c8c7ebed068daf"
   },
   "core/music.js": {
-    "mtime": 1797189523.3594437,
-    "seen": 1797189668.0808246,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.3112338,
     "ast_hash": "392342e742f25907ce51796474e14917",
     "semantic_hash": ""
   },
   "core/network.js": {
-    "mtime": 1797155866.0546153,
-    "seen": 1797156072.120461,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.3112397,
     "ast_hash": "8b417c5f650df0a937620dcca51cd703",
     "semantic_hash": ""
   },
@@ -234,8 +234,8 @@
     "semantic_hash": ""
   },
   "core/registry.js": {
-    "mtime": 1797185971.6772707,
-    "seen": 1797187153.7601664,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.3112626,
     "ast_hash": "ec20710c414af82c53a6a5e1d0729b47",
     "semantic_hash": ""
   },
@@ -318,8 +318,8 @@
     "semantic_hash": ""
   },
   "levels/cemetery.js": {
-    "mtime": 1797116426.447728,
-    "seen": 1797117037.7549636,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3113174,
     "ast_hash": "5800094565ce5a4ff858267467efe35b",
     "semantic_hash": ""
   },
@@ -378,8 +378,8 @@
     "semantic_hash": ""
   },
   "levels/levels.js": {
-    "mtime": 1797185971.6794322,
-    "seen": 1797187153.760251,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3113308,
     "ast_hash": "6407ec21445d9480eae8ca04f097df22",
     "semantic_hash": ""
   },
@@ -408,8 +408,8 @@
     "semantic_hash": ""
   },
   "levels/monster.js": {
-    "mtime": 1797149656.5211246,
-    "seen": 1797150667.0125144,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3113382,
     "ast_hash": "108fcb334dd45e5c6c55eeb01564e58a",
     "semantic_hash": ""
   },
@@ -432,8 +432,8 @@
     "semantic_hash": ""
   },
   "levels/silence.js": {
-    "mtime": 1797116458.9037316,
-    "seen": 1797117037.7550013,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3113444,
     "ast_hash": "379ff57c94a09632cfb68f9ca0a92bb2",
     "semantic_hash": ""
   },
@@ -456,8 +456,8 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1797169096.4205823,
-    "seen": 1797169124.4105992,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3113492,
     "ast_hash": "36c757cd833d5d8462f57a68b4ea8227",
     "semantic_hash": ""
   },
@@ -474,8 +474,8 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797121486.4369535,
-    "seen": 1797121974.9117432,
+    "mtime": 1797197345.430643,
+    "seen": 1797197378.311642,
     "ast_hash": "49766c2acf4ea2bcfe61a29adf4c25d5",
     "semantic_hash": ""
   },
@@ -486,8 +486,8 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797188069.2277637,
-    "seen": 1797189010.5797012,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3116531,
     "ast_hash": "29b25cd4e33b15a51d267c10c0aa785f",
     "semantic_hash": ""
   },
@@ -510,8 +510,8 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797188682.4350438,
-    "seen": 1797189010.5794518,
+    "mtime": 1797197347.842643,
+    "seen": 1797197378.3114188,
     "ast_hash": "6da3dd6b761ec8b47c354124c26a2184",
     "semantic_hash": ""
   },
@@ -522,8 +522,8 @@
     "semantic_hash": ""
   },
   "tests/static.mjs": {
-    "mtime": 1797189530.2802107,
-    "seen": 1797189668.0811522,
+    "mtime": 1797197347.8466432,
+    "seen": 1797197378.3114684,
     "ast_hash": "d8ceb6663956dd74fc3f9acf17cbf949",
     "semantic_hash": ""
   },
@@ -9978,14 +9978,14 @@
     "semantic_hash": ""
   },
   "core/monstermaps.js": {
-    "mtime": 1797150346.4823043,
-    "seen": 1797150667.012264,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.311227,
     "ast_hash": "2501f0265f8a3a6d39c46815b9d62b99",
     "semantic_hash": ""
   },
   "tests/modes/monster.mjs": {
-    "mtime": 1797150609.0331945,
-    "seen": 1797150667.0127108,
+    "mtime": 1797197347.8466432,
+    "seen": 1797197378.3114314,
     "ast_hash": "4fc94a88b0c5de8a8ff9026e630b7ac7",
     "semantic_hash": ""
   },
@@ -10032,8 +10032,8 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1797188069.2284517,
-    "seen": 1797189010.5795124,
+    "mtime": 1797197347.8466432,
+    "seen": 1797197378.3114724,
     "ast_hash": "5c2c96d4bcc6fd613b8d5d06c0886035",
     "semantic_hash": ""
   },
@@ -10242,8 +10242,8 @@
     "semantic_hash": ""
   },
   "core/artlogic.js": {
-    "mtime": 1797185971.679619,
-    "seen": 1797187153.759888,
+    "mtime": 1797197347.750643,
+    "seen": 1797197378.3109891,
     "ast_hash": "de9e28de2d52974b14620d544d9c48ce",
     "semantic_hash": ""
   },
@@ -10272,8 +10272,8 @@
     "semantic_hash": ""
   },
   "core/glbmonster.js": {
-    "mtime": 1797119750.488756,
-    "seen": 1797119986.9390986,
+    "mtime": 1797197347.7586432,
+    "seen": 1797197378.3110697,
     "ast_hash": "cd264608f442d04c1138b9daf9915fb4",
     "semantic_hash": ""
   },
@@ -10284,8 +10284,8 @@
     "semantic_hash": ""
   },
   "assets/monsters/README.md": {
-    "mtime": 1797119750.484756,
-    "seen": 1797119986.9401615,
+    "mtime": 1797197346.078643,
+    "seen": 1797197378.3116443,
     "ast_hash": "833f02c16524b4e0c73c9ed6ef57a0b9",
     "semantic_hash": ""
   },
@@ -10452,14 +10452,14 @@
     "semantic_hash": ""
   },
   "core/decallogic.js": {
-    "mtime": 1797150609.02615,
-    "seen": 1797150667.0118592,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110332,
     "ast_hash": "b137027d5dee06a27517cb7ef1c57e67",
     "semantic_hash": ""
   },
   "core/decals.js": {
-    "mtime": 1797150609.0264022,
-    "seen": 1797150667.0118625,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110356,
     "ast_hash": "be09e44dea314d398ad5aa2a4f8cf51f",
     "semantic_hash": ""
   },
@@ -10800,8 +10800,8 @@
     "semantic_hash": ""
   },
   "levels/scarygta.js": {
-    "mtime": 1797116988.3359277,
-    "seen": 1797117037.7549999,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3113437,
     "ast_hash": "3c5d7d13ac41c7a5ec9c14a8b4b025cb",
     "semantic_hash": ""
   },
@@ -10824,14 +10824,14 @@
     "semantic_hash": ""
   },
   "core/citysim.js": {
-    "mtime": 1797116527.853191,
-    "seen": 1797117037.7545707,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.311012,
     "ast_hash": "64c9139c5e6313addb9c1d0acdc226d1",
     "semantic_hash": ""
   },
   "core/wantedlogic.js": {
-    "mtime": 1797116527.8528385,
-    "seen": 1797117037.7549427,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.311304,
     "ast_hash": "bb58170d0be91f6d911d62cf45ac1950",
     "semantic_hash": ""
   },
@@ -12228,8 +12228,8 @@
     "semantic_hash": ""
   },
   "core/bodylogic.js": {
-    "mtime": 1797155866.0533328,
-    "seen": 1797156072.1200914,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110044,
     "ast_hash": "e0c408e14583279eddf6ad08828b4802",
     "semantic_hash": ""
   },
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797189662.7980068,
-    "seen": 1797189668.081348,
-    "ast_hash": "d9e71f2d83a164f31ddea7854090154e",
+    "mtime": 1797197370.746644,
+    "seen": 1797197378.3116503,
+    "ast_hash": "07818f4ead1e4b614f3693ec52f7bcdb",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12312,8 +12312,8 @@
     "semantic_hash": ""
   },
   "core/diag.js": {
-    "mtime": 1797116875.3179774,
-    "seen": 1797117037.7546048,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110433,
     "ast_hash": "42f6734a5a1e9aa4771c7b29b2d08d16",
     "semantic_hash": ""
   },
@@ -12336,8 +12336,8 @@
     "semantic_hash": ""
   },
   "tests/lobbymusic.mjs": {
-    "mtime": 1797189562.1399739,
-    "seen": 1797189668.081055,
+    "mtime": 1797197347.842643,
+    "seen": 1797197378.3114178,
     "ast_hash": "9f717e393550889b20c7d38a97c1dee4",
     "semantic_hash": ""
   },
@@ -12348,20 +12348,20 @@
     "semantic_hash": ""
   },
   "core/gtaphone.js": {
-    "mtime": 1797154936.8516977,
-    "seen": 1797155042.5957682,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.3111575,
     "ast_hash": "4066f03e2a3dbdbe22fd2cbe055823f7",
     "semantic_hash": ""
   },
   "core/gtaphonelogic.js": {
-    "mtime": 1797154712.559453,
-    "seen": 1797155042.5957708,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.3111594,
     "ast_hash": "652cc098a69e8e447f6ed2fb65e07ff1",
     "semantic_hash": ""
   },
   "tests/phone.mjs": {
-    "mtime": 1797154939.7953296,
-    "seen": 1797155042.596144,
+    "mtime": 1797197347.8466432,
+    "seen": 1797197378.3114457,
     "ast_hash": "6094a724bb225918cc31fb79949b7200",
     "semantic_hash": ""
   },
@@ -12372,506 +12372,506 @@
     "semantic_hash": ""
   },
   "tools/glb_rigid_to_skin.py": {
-    "mtime": 1797119750.516756,
-    "seen": 1797119986.939862,
+    "mtime": 1797197347.8466432,
+    "seen": 1797197378.3114882,
     "ast_hash": "07d7c79b6bfcb07670a21cc59c8938dc",
     "semantic_hash": ""
   },
   "docs/prompt-tekstury-become-the-monster.md": {
-    "mtime": 1797121942.9636548,
-    "seen": 1797121974.91175,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.3116493,
     "ast_hash": "0feac82c31d4724ebfbd1d69f9c4c312",
     "semantic_hash": ""
   },
   "core/mtex.js": {
-    "mtime": 1797149649.4208477,
-    "seen": 1797150667.0122743,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.311232,
     "ast_hash": "57e6e52c705684dbf0e61f78f797fec5",
     "semantic_hash": ""
   },
   "tests/mapshot.mjs": {
-    "mtime": 1797150005.7753785,
-    "seen": 1797150667.0126877,
+    "mtime": 1797197347.842643,
+    "seen": 1797197378.31142,
     "ast_hash": "0e044e3794d345c171375075b2077ac7",
     "semantic_hash": ""
   },
   "tools/mtex_build.py": {
-    "mtime": 1797125072.298,
-    "seen": 1797125447.2195654,
+    "mtime": 1797197347.8466432,
+    "seen": 1797197378.3114903,
     "ast_hash": "18d15b174210a78ab2ba096016cba2c7",
     "semantic_hash": ""
   },
   "tools/mtex_hedge.py": {
-    "mtime": 1797124699.340736,
-    "seen": 1797125447.2195675,
+    "mtime": 1797197347.8466432,
+    "seen": 1797197378.3114934,
     "ast_hash": "b643082ea7a0c2a7a04ff2b114320c9e",
     "semantic_hash": ""
   },
   "assets/mtex/README.md": {
-    "mtime": 1797150656.9682553,
-    "seen": 1797150667.0131063,
+    "mtime": 1797197346.246643,
+    "seen": 1797197378.3116457,
     "ast_hash": "1534e396ff85f80545b6e170fcdf2973",
     "semantic_hash": ""
   },
   "assets/mtex/ceiling_concrete.jpg": {
-    "mtime": 1797125074.156262,
-    "seen": 1797125447.2220013,
+    "mtime": 1797197346.290643,
+    "seen": 1797197378.3128693,
     "ast_hash": "96f79099e928a6f3dae1513c517d3404",
     "semantic_hash": ""
   },
   "assets/mtex/ceiling_concrete_n.jpg": {
-    "mtime": 1797125074.1601775,
-    "seen": 1797125447.2220035,
+    "mtime": 1797197346.846643,
+    "seen": 1797197378.312871,
     "ast_hash": "7bc886d65289666d4debdbe3341589cc",
     "semantic_hash": ""
   },
   "assets/mtex/ceiling_concrete_r.jpg": {
-    "mtime": 1797125074.1641774,
-    "seen": 1797125447.2220056,
+    "mtime": 1797197346.846643,
+    "seen": 1797197378.3128724,
     "ast_hash": "43ed38a8a5225c374c1cb1fbe39420a3",
     "semantic_hash": ""
   },
   "assets/mtex/ceiling_tiles.jpg": {
-    "mtime": 1797125074.0521774,
-    "seen": 1797125447.222008,
+    "mtime": 1797197346.846643,
+    "seen": 1797197378.3128734,
     "ast_hash": "e37176da7f80cbb72523cd6d939c6ea5",
     "semantic_hash": ""
   },
   "assets/mtex/ceiling_tiles_n.jpg": {
-    "mtime": 1797125074.0601776,
-    "seen": 1797125447.2220104,
+    "mtime": 1797197346.918643,
+    "seen": 1797197378.3128746,
     "ast_hash": "8cdbf703a44da22b1fafd074698c8c94",
     "semantic_hash": ""
   },
   "assets/mtex/ceiling_tiles_r.jpg": {
-    "mtime": 1797125074.0625293,
-    "seen": 1797125447.222012,
+    "mtime": 1797197346.918643,
+    "seen": 1797197378.3128757,
     "ast_hash": "1aba701dc577e4c88afeae75a04a0b43",
     "semantic_hash": ""
   },
   "assets/mtex/floor_carnival.jpg": {
-    "mtime": 1797125072.7761774,
-    "seen": 1797125447.2220137,
+    "mtime": 1797197347.058643,
+    "seen": 1797197378.312878,
     "ast_hash": "76a9bb373f7dd68bc3b939c9ad3523af",
     "semantic_hash": ""
   },
   "assets/mtex/floor_carnival_n.jpg": {
-    "mtime": 1797125072.7881775,
-    "seen": 1797125447.2220154,
+    "mtime": 1797197347.1866431,
+    "seen": 1797197378.3128788,
     "ast_hash": "f1412b126154214c48546a79a05b810e",
     "semantic_hash": ""
   },
   "assets/mtex/floor_carnival_r.jpg": {
-    "mtime": 1797125072.790074,
-    "seen": 1797125447.2220173,
+    "mtime": 1797197347.1866431,
+    "seen": 1797197378.3128796,
     "ast_hash": "a226ab297ab3e8c675b80fa28a3fb885",
     "semantic_hash": ""
   },
   "assets/mtex/floor_hedge.jpg": {
-    "mtime": 1797125072.9681773,
-    "seen": 1797125447.2220185,
+    "mtime": 1797197347.2226431,
+    "seen": 1797197378.3128803,
     "ast_hash": "62cd836369c6fc11bca39ae854ce859d",
     "semantic_hash": ""
   },
   "assets/mtex/floor_hedge_n.jpg": {
-    "mtime": 1797125072.9801774,
-    "seen": 1797125447.2221136,
+    "mtime": 1797197347.302643,
+    "seen": 1797197378.3128812,
     "ast_hash": "bd96020b63d5a08f2f93dafa03fbc797",
     "semantic_hash": ""
   },
   "assets/mtex/floor_hedge_r.jpg": {
-    "mtime": 1797125072.9827068,
-    "seen": 1797125447.2221155,
+    "mtime": 1797197347.302643,
+    "seen": 1797197378.312882,
     "ast_hash": "4a119feff73e213ef07f30aa7a811bd8",
     "semantic_hash": ""
   },
   "assets/mtex/floor_lobby.jpg": {
-    "mtime": 1797125072.4521773,
-    "seen": 1797125447.222117,
+    "mtime": 1797197347.302643,
+    "seen": 1797197378.3128834,
     "ast_hash": "10f8d02d8def9cbeab5ee65145d7e946",
     "semantic_hash": ""
   },
   "assets/mtex/floor_lobby_n.jpg": {
-    "mtime": 1797125072.4561775,
-    "seen": 1797125447.2221186,
+    "mtime": 1797197347.302643,
+    "seen": 1797197378.3128846,
     "ast_hash": "28a636983390e0e23d62f6de1d6e9208",
     "semantic_hash": ""
   },
   "assets/mtex/floor_lobby_r.jpg": {
-    "mtime": 1797125072.4600346,
-    "seen": 1797125447.2221205,
+    "mtime": 1797197347.302643,
+    "seen": 1797197378.3128855,
     "ast_hash": "1dc3935dad85114e9b3da8274c639865",
     "semantic_hash": ""
   },
   "assets/mtex/floor_rooftop.jpg": {
-    "mtime": 1797125072.6681774,
-    "seen": 1797125447.222122,
+    "mtime": 1797197347.302643,
+    "seen": 1797197378.3128862,
     "ast_hash": "414967264a22953df3ec81df2d31afe3",
     "semantic_hash": ""
   },
   "assets/mtex/floor_rooftop_n.jpg": {
-    "mtime": 1797125072.6721773,
-    "seen": 1797125447.2221236,
+    "mtime": 1797197347.302643,
+    "seen": 1797197378.3128872,
     "ast_hash": "4b202dd256dde3fac886da2763a05902",
     "semantic_hash": ""
   },
   "assets/mtex/floor_rooftop_r.jpg": {
-    "mtime": 1797125072.6767573,
-    "seen": 1797125447.2221248,
+    "mtime": 1797197347.3346431,
+    "seen": 1797197378.3128881,
     "ast_hash": "263821ebab8c4d56b062683be5cb0b79",
     "semantic_hash": ""
   },
   "assets/mtex/floor_station.jpg": {
-    "mtime": 1797125072.5241773,
-    "seen": 1797125447.222126,
+    "mtime": 1797197347.3346431,
+    "seen": 1797197378.312889,
     "ast_hash": "e1e49a36bb5c3e8e53fce3d5d4c4c623",
     "semantic_hash": ""
   },
   "assets/mtex/floor_station_n.jpg": {
-    "mtime": 1797125072.5281775,
-    "seen": 1797125447.2221277,
+    "mtime": 1797197347.3346431,
+    "seen": 1797197378.31289,
     "ast_hash": "e002e60facc682e352d48df8d55f0d23",
     "semantic_hash": ""
   },
   "assets/mtex/floor_station_r.jpg": {
-    "mtime": 1797125072.531632,
-    "seen": 1797125447.2221289,
+    "mtime": 1797197347.3346431,
+    "seen": 1797197378.3128912,
     "ast_hash": "568bb79f946ed27ac18028dce8ed155c",
     "semantic_hash": ""
   },
   "assets/mtex/floor_supermarket.jpg": {
-    "mtime": 1797125072.5841775,
-    "seen": 1797125447.2221305,
+    "mtime": 1797197347.3346431,
+    "seen": 1797197378.312892,
     "ast_hash": "c0300f47b1ff954558cda9f57d8235f5",
     "semantic_hash": ""
   },
   "assets/mtex/floor_supermarket_n.jpg": {
-    "mtime": 1797125072.5881774,
-    "seen": 1797125447.222132,
+    "mtime": 1797197347.3346431,
+    "seen": 1797197378.312893,
     "ast_hash": "d517c339890e59fcfd14edb4be2f1dd2",
     "semantic_hash": ""
   },
   "assets/mtex/floor_supermarket_r.jpg": {
-    "mtime": 1797125072.5922904,
-    "seen": 1797125447.2221334,
+    "mtime": 1797197347.338643,
+    "seen": 1797197378.312894,
     "ast_hash": "bdf0c95ceca537bcf19270955d3f63da",
     "semantic_hash": ""
   },
   "assets/mtex/floor_temple.jpg": {
-    "mtime": 1797125072.8521774,
-    "seen": 1797125447.2221348,
+    "mtime": 1797197347.338643,
+    "seen": 1797197378.3128948,
     "ast_hash": "90bd89a53727f023d4f98a71d3681a23",
     "semantic_hash": ""
   },
   "assets/mtex/floor_temple_n.jpg": {
-    "mtime": 1797125072.8561773,
-    "seen": 1797125447.2221363,
+    "mtime": 1797197347.338643,
+    "seen": 1797197378.3128958,
     "ast_hash": "4b61c7e9d866844ca669ffced1ecb49d",
     "semantic_hash": ""
   },
   "assets/mtex/floor_temple_r.jpg": {
-    "mtime": 1797125072.8601775,
-    "seen": 1797125447.222138,
+    "mtime": 1797197347.338643,
+    "seen": 1797197378.3128972,
     "ast_hash": "e1d54311f8edd7b8928963774ad669c1",
     "semantic_hash": ""
   },
   "assets/mtex/floor_yard.jpg": {
-    "mtime": 1797125073.0681775,
-    "seen": 1797125447.2221394,
+    "mtime": 1797197347.338643,
+    "seen": 1797197378.3128984,
     "ast_hash": "0ab1bb17336bd23d625fbc9dc43bf761",
     "semantic_hash": ""
   },
   "assets/mtex/floor_yard_n.jpg": {
-    "mtime": 1797125073.0761774,
-    "seen": 1797125447.2221408,
+    "mtime": 1797197347.338643,
+    "seen": 1797197378.3128994,
     "ast_hash": "7dbda0f872e979a1040ab6dc68e6dde5",
     "semantic_hash": ""
   },
   "assets/mtex/floor_yard_r.jpg": {
-    "mtime": 1797125073.0793877,
-    "seen": 1797125447.2221422,
+    "mtime": 1797197347.338643,
+    "seen": 1797197378.3129,
     "ast_hash": "be86b8eddab03ea50cd473e3159f546e",
     "semantic_hash": ""
   },
   "assets/mtex/wall_brick.jpg": {
-    "mtime": 1797125073.2681775,
-    "seen": 1797125447.2221434,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.3129008,
     "ast_hash": "5a45d926da938ac3ba90e92c0e328d26",
     "semantic_hash": ""
   },
   "assets/mtex/wall_brick_n.jpg": {
-    "mtime": 1797125073.2761774,
-    "seen": 1797125447.2221453,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.312902,
     "ast_hash": "07b873cfc0299cd44556b7f64c46a459",
     "semantic_hash": ""
   },
   "assets/mtex/wall_brick_r.jpg": {
-    "mtime": 1797125073.2784538,
-    "seen": 1797125447.2221465,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.3129027,
     "ast_hash": "0a2de11e51d98ed948060e734a5f18d4",
     "semantic_hash": ""
   },
   "assets/mtex/wall_concrete.jpg": {
-    "mtime": 1797125073.1641774,
-    "seen": 1797125447.2221482,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.3129036,
     "ast_hash": "a4e540170a87c49f0ae147e7f3c0c5d5",
     "semantic_hash": ""
   },
   "assets/mtex/wall_concrete_n.jpg": {
-    "mtime": 1797125073.1721776,
-    "seen": 1797125447.2221494,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.3129044,
     "ast_hash": "f59797563728a791799c094d56ff49d2",
     "semantic_hash": ""
   },
   "assets/mtex/wall_concrete_r.jpg": {
-    "mtime": 1797125073.1757264,
-    "seen": 1797125447.2221506,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.3129053,
     "ast_hash": "d7aa9d5e7dc6cbd917dfa3e8b9c74025",
     "semantic_hash": ""
   },
   "assets/mtex/wall_concrete_step.jpg": {
-    "mtime": 1797125073.9241774,
-    "seen": 1797125447.222152,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.312906,
     "ast_hash": "46a0407c3bd28bf67bb3b8de78e0d96c",
     "semantic_hash": ""
   },
   "assets/mtex/wall_concrete_step_n.jpg": {
-    "mtime": 1797125073.9291494,
-    "seen": 1797125447.2221532,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.3129067,
     "ast_hash": "c0db11ddf98463ae16b7f9c362cd7344",
     "semantic_hash": ""
   },
   "assets/mtex/wall_concrete_step_r.jpg": {
-    "mtime": 1797125073.929777,
-    "seen": 1797125447.2221544,
+    "mtime": 1797197347.342643,
+    "seen": 1797197378.3129077,
     "ast_hash": "42d42dcb8afe4b06da67ae8e266571bf",
     "semantic_hash": ""
   },
   "assets/mtex/wall_hedge.jpg": {
-    "mtime": 1797125073.4161775,
-    "seen": 1797125447.2221563,
+    "mtime": 1797197347.346643,
+    "seen": 1797197378.312909,
     "ast_hash": "1d1bee5dcb5580fc6950518d03f7aeaf",
     "semantic_hash": ""
   },
   "assets/mtex/wall_hedge_n.jpg": {
-    "mtime": 1797125073.4241774,
-    "seen": 1797125447.2221575,
+    "mtime": 1797197347.346643,
+    "seen": 1797197378.3129096,
     "ast_hash": "e52fe98259b4f1e0f9f40b7e3b198b38",
     "semantic_hash": ""
   },
   "assets/mtex/wall_hedge_r.jpg": {
-    "mtime": 1797125073.4287112,
-    "seen": 1797125447.2221587,
+    "mtime": 1797197347.346643,
+    "seen": 1797197378.3129103,
     "ast_hash": "9d85bd774b8613caa157221419edce62",
     "semantic_hash": ""
   },
   "assets/mtex/wall_metal_corrugated.jpg": {
-    "mtime": 1797125073.7915459,
-    "seen": 1797125447.22216,
+    "mtime": 1797197347.346643,
+    "seen": 1797197378.3129113,
     "ast_hash": "823d49c1ed492615deda89400e944c9d",
     "semantic_hash": ""
   },
   "assets/mtex/wall_metal_corrugated_n.jpg": {
-    "mtime": 1797125073.7921774,
-    "seen": 1797125447.2221618,
+    "mtime": 1797197347.5546432,
+    "seen": 1797197378.3129125,
     "ast_hash": "bb80d13011c2c6cec09ddccfcabd4af2",
     "semantic_hash": ""
   },
   "assets/mtex/wall_metal_corrugated_r.jpg": {
-    "mtime": 1797125073.7950451,
-    "seen": 1797125447.2221632,
+    "mtime": 1797197347.5546432,
+    "seen": 1797197378.3129134,
     "ast_hash": "c8d13864846ef3f99b5397f9d522d872",
     "semantic_hash": ""
   },
   "assets/mtex/wall_painted_wood.jpg": {
-    "mtime": 1797125073.6328943,
-    "seen": 1797125447.2221644,
+    "mtime": 1797197347.5546432,
+    "seen": 1797197378.3129141,
     "ast_hash": "0a23dfe65d5bdc25a017261504c711a4",
     "semantic_hash": ""
   },
   "assets/mtex/wall_painted_wood_n.jpg": {
-    "mtime": 1797125073.6361775,
-    "seen": 1797125447.2221658,
+    "mtime": 1797197347.614643,
+    "seen": 1797197378.312915,
     "ast_hash": "8d39527ed1b08a19d5ff642715dcd900",
     "semantic_hash": ""
   },
   "assets/mtex/wall_painted_wood_r.jpg": {
-    "mtime": 1797125073.6401775,
-    "seen": 1797125447.2221675,
+    "mtime": 1797197347.614643,
+    "seen": 1797197378.3129163,
     "ast_hash": "180d3cf74334b0b369c8783de502152b",
     "semantic_hash": ""
   },
   "assets/mtex/wall_plaster.jpg": {
-    "mtime": 1797125073.5201774,
-    "seen": 1797125447.222169,
+    "mtime": 1797197347.614643,
+    "seen": 1797197378.312917,
     "ast_hash": "554f1001f24a2c354437e4aea949c2ed",
     "semantic_hash": ""
   },
   "assets/mtex/wall_plaster_n.jpg": {
-    "mtime": 1797125073.5281775,
-    "seen": 1797125447.22217,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.3129177,
     "ast_hash": "10b4fd5c64346fe29a0dd379b68540b7",
     "semantic_hash": ""
   },
   "assets/mtex/wall_plaster_r.jpg": {
-    "mtime": 1797125073.532357,
-    "seen": 1797125447.2221713,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.312919,
     "ast_hash": "54e2a1e2b161eaf10a75617eea5dbd54",
     "semantic_hash": ""
   },
   "assets/mtex/wall_shelf.jpg": {
-    "mtime": 1797125073.8481774,
-    "seen": 1797125447.2221732,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.3129203,
     "ast_hash": "6eff7fd27598009dcf4a47fb74b0c0cf",
     "semantic_hash": ""
   },
   "assets/mtex/wall_shelf_n.jpg": {
-    "mtime": 1797125073.8531742,
-    "seen": 1797125447.222175,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.3129213,
     "ast_hash": "a004b92bb0c9db905ba0b0a4dc530066",
     "semantic_hash": ""
   },
   "assets/mtex/wall_shelf_r.jpg": {
-    "mtime": 1797125073.8536968,
-    "seen": 1797125447.2221766,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.3129225,
     "ast_hash": "4a8d7a9449066fca7622736d0ed84f89",
     "semantic_hash": ""
   },
   "assets/mtex/wall_stone.jpg": {
-    "mtime": 1797125073.3281775,
-    "seen": 1797125447.222178,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.3129234,
     "ast_hash": "8c046e73c8eb4ca7a9d6c1d7806c4987",
     "semantic_hash": ""
   },
   "assets/mtex/wall_stone_n.jpg": {
-    "mtime": 1797125073.3321774,
-    "seen": 1797125447.2221797,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.3129244,
     "ast_hash": "5fe3bca2e316b1026f17c10829958887",
     "semantic_hash": ""
   },
   "assets/mtex/wall_stone_r.jpg": {
-    "mtime": 1797125073.3343992,
-    "seen": 1797125447.222181,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.312925,
     "ast_hash": "62ed8cf92eb43c3936a834597432fbc3",
     "semantic_hash": ""
   },
   "assets/mtex/wall_tent_canvas.jpg": {
-    "mtime": 1797125073.9885774,
-    "seen": 1797125447.222182,
+    "mtime": 1797197347.618643,
+    "seen": 1797197378.3129263,
     "ast_hash": "a5e8c03a0667c7a7a35c261fb6fb6943",
     "semantic_hash": ""
   },
   "assets/mtex/wall_tent_canvas_n.jpg": {
-    "mtime": 1797125073.9920888,
-    "seen": 1797125447.2221835,
+    "mtime": 1797197347.622643,
+    "seen": 1797197378.312927,
     "ast_hash": "34115a18df53151b527cf3d639a2c2dd",
     "semantic_hash": ""
   },
   "assets/mtex/wall_tent_canvas_r.jpg": {
-    "mtime": 1797125073.9924586,
-    "seen": 1797125447.2221844,
+    "mtime": 1797197347.622643,
+    "seen": 1797197378.3129277,
     "ast_hash": "e0152fdea167683723d19d8d9991c62a",
     "semantic_hash": ""
   },
   "assets/mtex/wall_wood.jpg": {
-    "mtime": 1797125073.7291965,
-    "seen": 1797125447.2221854,
+    "mtime": 1797197347.622643,
+    "seen": 1797197378.3129287,
     "ast_hash": "464fa5ab374ccd0f784dea78a39a74e8",
     "semantic_hash": ""
   },
   "assets/mtex/wall_wood_n.jpg": {
-    "mtime": 1797125073.7331386,
-    "seen": 1797125447.222187,
+    "mtime": 1797197347.622643,
+    "seen": 1797197378.3129296,
     "ast_hash": "007858391a905c0639528eab0c176277",
     "semantic_hash": ""
   },
   "assets/mtex/wall_wood_r.jpg": {
-    "mtime": 1797125073.7337866,
-    "seen": 1797125447.222188,
+    "mtime": 1797197347.622643,
+    "seen": 1797197378.3129306,
     "ast_hash": "c237d1bbedff92a726719a47cc6bbebd",
     "semantic_hash": ""
   },
   "tools/mtex_decals.py": {
-    "mtime": 1797149600.4423938,
-    "seen": 1797150667.0128436,
+    "mtime": 1797197347.8466432,
+    "seen": 1797197378.3114917,
     "ast_hash": "bbd110d2efe147093cb062cb3a00b151",
     "semantic_hash": ""
   },
   "assets/mtex/decals.png": {
-    "mtime": 1797149601.598394,
-    "seen": 1797150667.0154116,
+    "mtime": 1797197347.058643,
+    "seen": 1797197378.3128767,
     "ast_hash": "833036c6f646521a7ec4e10fdb4c659d",
     "semantic_hash": ""
   },
   "core/avatarmodel.js": {
-    "mtime": 1797169003.665279,
-    "seen": 1797169124.4101179,
+    "mtime": 1797197347.750643,
+    "seen": 1797197378.3109977,
     "ast_hash": "dde968e532bb59069d2b5432ad91aa82",
     "semantic_hash": ""
   },
   "core/dreamlogic.js": {
-    "mtime": 1797186165.2479188,
-    "seen": 1797187153.7599466,
-    "ast_hash": "5da712c97a666fe251eebce20b64e0a9",
+    "mtime": 1797197366.453876,
+    "seen": 1797197378.311049,
+    "ast_hash": "8a9d1a6775481e938af40f72e06f8bc3",
     "semantic_hash": ""
   },
   "core/eyephoto.js": {
-    "mtime": 1797186284.9368691,
-    "seen": 1797187153.7599628,
+    "mtime": 1797197347.7586432,
+    "seen": 1797197378.3110638,
     "ast_hash": "29fd68c29aec6b69e92628bdfeb595ec",
     "semantic_hash": ""
   },
   "core/limbsmodel.js": {
-    "mtime": 1797185957.0302196,
-    "seen": 1797187153.7601042,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.3112135,
     "ast_hash": "43cb4d8ff28f5647e6e6dd053de74745",
     "semantic_hash": ""
   },
   "core/starmanmodel.js": {
-    "mtime": 1797186082.228607,
-    "seen": 1797187153.7601922,
+    "mtime": 1797197347.798643,
+    "seen": 1797197378.311284,
     "ast_hash": "12fddafcb8fa088e769aee14037f9e08",
     "semantic_hash": ""
   },
   "levels/dreamcore.js": {
-    "mtime": 1797186884.8307889,
-    "seen": 1797187153.7602372,
-    "ast_hash": "09944f9262190eb91d695559bbcfc725",
+    "mtime": 1797197359.1922815,
+    "seen": 1797197378.3113203,
+    "ast_hash": "74b97f310cd27160bb1d79bd0334e0fb",
     "semantic_hash": ""
   },
   "tests/dreamcore.mjs": {
-    "mtime": 1797186868.2916245,
-    "seen": 1797187153.760302,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3113766,
     "ast_hash": "590bb56c4dcecb84394d710dcb0f1758",
     "semantic_hash": ""
   },
   "tests/modes/dreamcore.mjs": {
-    "mtime": 1797187048.5343742,
-    "seen": 1797187153.7603617,
-    "ast_hash": "5ec305698620571dfdd51487132ae975",
+    "mtime": 1797197366.453731,
+    "seen": 1797197378.3114264,
+    "ast_hash": "ce5bf0fa73f9c794d049abbb08b7fa6e",
     "semantic_hash": ""
   },
   "core/cosmeticglb.js": {
-    "mtime": 1797188672.9485662,
-    "seen": 1797189010.5789838,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110247,
     "ast_hash": "56081e54ffb6cbf8daf2bc8eef42237b",
     "semantic_hash": ""
   },
   "core/cosmeticmodel.js": {
-    "mtime": 1797188672.948814,
-    "seen": 1797189010.578985,
+    "mtime": 1797197347.7546432,
+    "seen": 1797197378.3110259,
     "ast_hash": "b386b535a81e2dd65b247339f33b4c8f",
     "semantic_hash": ""
   },
   "tests/cosmetics.mjs": {
-    "mtime": 1797188919.7716248,
-    "seen": 1797189010.579394,
+    "mtime": 1797197347.838643,
+    "seen": 1797197378.3113713,
     "ast_hash": "79d2a9f19ad240cc308f0078d5079176",
     "semantic_hash": ""
   },
   "assets/music/dreamcore.mp3": {
-    "mtime": 1797189523.3116133,
-    "seen": 1797189668.082562,
+    "mtime": 1797197347.6306431,
+    "seen": 1797197378.312933,
     "ast_hash": "0ac3c4e65f890a129b8a1f741f71b2f9",
     "semantic_hash": ""
   },
