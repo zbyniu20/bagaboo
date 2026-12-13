@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "core/avatar.js": {
-    "mtime": 1797169096.4205823,
-    "seen": 1797169124.4101129,
-    "ast_hash": "25f20fe00bb876d6dd0977d7f9ca84d2",
+    "mtime": 1797188672.9496777,
+    "seen": 1797189010.5789506,
+    "ast_hash": "48149bc13755ae17ea389e6191ddf342",
     "semantic_hash": ""
   },
   "core/botkit.js": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797186082.2292695,
-    "seen": 1797187153.7606034,
-    "ast_hash": "6bf2f6a66cf115fc51a0bfbec54a8cd9",
+    "mtime": 1797188069.2277637,
+    "seen": 1797189010.5797012,
+    "ast_hash": "29b25cd4e33b15a51d267c10c0aa785f",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797186963.2782557,
-    "seen": 1797187153.7603536,
-    "ast_hash": "198a5293e8f66b4f45e927437274a9a5",
+    "mtime": 1797188682.4350438,
+    "seen": 1797189010.5794518,
+    "ast_hash": "6da3dd6b761ec8b47c354124c26a2184",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10032,9 +10032,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1797185971.6789465,
-    "seen": 1797187153.7604167,
-    "ast_hash": "619743f0f3a87abc519f91abd66d6f79",
+    "mtime": 1797188069.2284517,
+    "seen": 1797189010.5795124,
+    "ast_hash": "5c2c96d4bcc6fd613b8d5d06c0886035",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797187157.0478673,
-    "seen": 1797187311.3107972,
-    "ast_hash": "b67b2f45ce1901eb47256e183dcbf747",
+    "mtime": 1797188996.079776,
+    "seen": 1797189010.5796983,
+    "ast_hash": "5517786a992a14912f6c57091ad6fa82",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12849,6 +12849,24 @@
     "mtime": 1797187048.5343742,
     "seen": 1797187153.7603617,
     "ast_hash": "5ec305698620571dfdd51487132ae975",
+    "semantic_hash": ""
+  },
+  "core/cosmeticglb.js": {
+    "mtime": 1797188672.9485662,
+    "seen": 1797189010.5789838,
+    "ast_hash": "56081e54ffb6cbf8daf2bc8eef42237b",
+    "semantic_hash": ""
+  },
+  "core/cosmeticmodel.js": {
+    "mtime": 1797188672.948814,
+    "seen": 1797189010.578985,
+    "ast_hash": "b386b535a81e2dd65b247339f33b4c8f",
+    "semantic_hash": ""
+  },
+  "tests/cosmetics.mjs": {
+    "mtime": 1797188919.7716248,
+    "seen": 1797189010.579394,
+    "ast_hash": "79d2a9f19ad240cc308f0078d5079176",
     "semantic_hash": ""
   },
   "package-lock.json": {
