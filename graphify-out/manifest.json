@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797103758.5658429,
-    "seen": 1797104624.8934636,
-    "ast_hash": "d177d3c8b9a800961d8076961835051f",
+    "mtime": 1797121486.4369535,
+    "seen": 1797121974.9117432,
+    "ast_hash": "49766c2acf4ea2bcfe61a29adf4c25d5",
     "semantic_hash": ""
   },
   "README.md": {
@@ -12375,6 +12375,12 @@
     "mtime": 1797119750.516756,
     "seen": 1797119986.939862,
     "ast_hash": "07d7c79b6bfcb07670a21cc59c8938dc",
+    "semantic_hash": ""
+  },
+  "docs/prompt-tekstury-become-the-monster.md": {
+    "mtime": 1797121942.9636548,
+    "seen": 1797121974.91175,
+    "ast_hash": "0feac82c31d4724ebfbd1d69f9c4c312",
     "semantic_hash": ""
   },
   "package-lock.json": {
