@@ -41,12 +41,12 @@ function pickKind(R, kinds) { let tot = 0; for (const k of kinds) tot += k[1]; l
 
 // o: { seed, count, area, floorY, boxes, spawn, reserved, portals, kinds }. Zwraca [{ name, on, x, y, z, nx, nz, tx, tz, w, h, rot, alpha, cell }]
 export function placeDecals(o) {
-    const R = mulberry(o.seed), fy = o.floorY || 0, A = o.area, kinds = (o.kinds || []).filter(k => DECALS[k[0]] && k[1] > 0);
+    const TAB = o.table || DECALS, R = mulberry(o.seed), fy = o.floorY || 0, A = o.area, kinds = (o.kinds || []).filter(k => TAB[k[0]] && k[1] > 0);   // o.table: własna tabela dekali (np. mapy Become the Monster)
     if (!kinds.length || !(o.count > 0) || !A) return [];
     const SP = makeSpots(o), faces = wallFaces(o), totalLen = faces.reduce((a, f) => a + f.len, 0), out = [];
     const pickFace = () => { let r = R() * totalLen; for (const f of faces) { r -= f.len; if (r <= 0) return f; } return faces[faces.length - 1]; };
     for (let tries = 0; tries < o.count * 40 && out.length < o.count; tries++) {
-        const name = pickKind(R, kinds), d = DECALS[name]; let w = lerp(d.w, R), h = lerp(d.h, R);
+        const name = pickKind(R, kinds), d = TAB[name]; let w = lerp(d.w, R), h = lerp(d.h, R);
         if (d.on === 'floor') {
             const x = A.minX + 1.5 + R() * (A.maxX - A.minX - 3), z = A.minZ + 1.5 + R() * (A.maxZ - A.minZ - 3);
             if (!SP.clear(x, z) || !SP.free(x, z, Math.max(w, h) / 2)) continue;
@@ -71,7 +71,9 @@ export function placeDecals(o) {
     return out;
 }
 // Prostokąt UV komórki atlasu 4 x 2 (komórka 0 w lewym górnym rogu płótna), z marginesem na rozmycie tekstury
-export function cellUV(cell) {
-    const col = cell % 4, row = (cell / 4) | 0, e = 0.004;
-    return { u0: col / 4 + e, u1: (col + 1) / 4 - e, v0: 1 - (row + 1) / 2 + e, v1: 1 - row / 2 - e };
+export function cellUV(cell) { return cellUVGrid(cell, 4, 2); }
+// To samo dla atlasu o dowolnej siatce (mapy Become the Monster: 4 x 4)
+export function cellUVGrid(cell, cols, rows) {
+    const col = cell % cols, row = (cell / cols) | 0, e = 0.004;
+    return { u0: col / cols + e, u1: (col + 1) / cols - e, v0: 1 - (row + 1) / rows + e, v1: 1 - row / rows - e };
 }

@@ -8,6 +8,7 @@
 // a wygrana mapa (remis losuje) ładuje się dla wszystkich. Przycisk START NOW na tablicy (tylko host) kończy głosowanie od razu. Przez sieć idą liczniki głosów (cleanVotes), numer mapy i ziarno (cleanMapPick).
 // ==========================================
 import { applySurfaces, prefetchMap } from '../core/mtex.js';
+import { addMapDecals } from '../core/decals.js';
 import { THREE, L, tex, camera, addCrispBlock, addInstancedBlocks, world, lighting, scene } from '../core/engine.js';
 import { setDread, DREAD } from '../core/ambience.js';
 import { HUNT, pulseAt, finalHunt, monsterBoost, botBoost, fearLevel } from '../core/huntlogic.js';
@@ -143,6 +144,7 @@ function applyLayout(md, idx, seed, teleport) {
     } finally { L.root = root0; }
     root0.add(g); applySurfaces(g, md.id);
     S.mapGroup = g; S.mapObs = L.obstacles.slice(n.o); S.mapBodies = L.bodies.slice(n.b); S.mapPortals = L.portals.slice(n.p);
+    addMapDecals(g, md, seed, S.mapPortals.filter(p => p.box3).map(p => ({ minX: p.box3.min.x, maxX: p.box3.max.x, minY: p.box3.min.y, maxY: p.box3.max.y, minZ: p.box3.min.z, maxZ: p.box3.max.z })));   // krew, pazury, ślady (core/decals.js)
     S.md = md; S.map = idx; S.seed = seed; if (!md.pads) S.padLabels = null;
     if (S.hemi0 === undefined) S.hemi0 = lighting.hemi.intensity;   // światło otoczenia z presetu; lobby ma je mocniejsze (md.hemiMul), mapy rund wracają do wartości z presetu
     if (!S.final) lighting.hemi.intensity = S.hemi0 * ambientMul(md);

@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "levels/monster.js": {
-    "mtime": 1797125270.7937043,
-    "seen": 1797125447.2192678,
-    "ast_hash": "e9fefb226435e5962d560c5d193fded8",
+    "mtime": 1797149656.5211246,
+    "seen": 1797150667.0125144,
+    "ast_hash": "108fcb334dd45e5c6c55eeb01564e58a",
     "semantic_hash": ""
   },
   "levels/nursery.js": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797116875.332796,
-    "seen": 1797117037.7551138,
-    "ast_hash": "13c401b62479c42b5f2115c136a0de3c",
+    "mtime": 1797150609.0304298,
+    "seen": 1797150667.0126853,
+    "ast_hash": "854b9d0d4123b34176a5229838afdb6d",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -9978,15 +9978,15 @@
     "semantic_hash": ""
   },
   "core/monstermaps.js": {
-    "mtime": 1797125072.2975214,
-    "seen": 1797125447.219019,
-    "ast_hash": "97e0a86d7eb0e0e4e7daeca9829953d3",
+    "mtime": 1797150346.4823043,
+    "seen": 1797150667.012264,
+    "ast_hash": "2501f0265f8a3a6d39c46815b9d62b99",
     "semantic_hash": ""
   },
   "tests/modes/monster.mjs": {
-    "mtime": 1797125196.7561848,
-    "seen": 1797125447.2194479,
-    "ast_hash": "859125118f1c3706a67f43f22624bab2",
+    "mtime": 1797150609.0331945,
+    "seen": 1797150667.0127108,
+    "ast_hash": "4fc94a88b0c5de8a8ff9026e630b7ac7",
     "semantic_hash": ""
   },
   "core/room000map.js": {
@@ -10452,15 +10452,15 @@
     "semantic_hash": ""
   },
   "core/decallogic.js": {
-    "mtime": 1796559362.7262676,
-    "seen": 1797099504.5404027,
-    "ast_hash": "6f26b49db2741ec785c9bbff0c395e19",
+    "mtime": 1797150609.02615,
+    "seen": 1797150667.0118592,
+    "ast_hash": "b137027d5dee06a27517cb7ef1c57e67",
     "semantic_hash": ""
   },
   "core/decals.js": {
-    "mtime": 1796559362.7262676,
-    "seen": 1797099504.540405,
-    "ast_hash": "ad9cacaf85b88549162ecca963c80cc1",
+    "mtime": 1797150609.0264022,
+    "seen": 1797150667.0118625,
+    "ast_hash": "be09e44dea314d398ad5aa2a4f8cf51f",
     "semantic_hash": ""
   },
   "core/spotlogic.js": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797125403.952197,
-    "seen": 1797125447.2198536,
-    "ast_hash": "d50e0f327dfa31ca76116376f97d37d3",
+    "mtime": 1797150656.7748892,
+    "seen": 1797150667.0131161,
+    "ast_hash": "ec9ed6a5a496dcf802938231ec917150",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12384,15 +12384,15 @@
     "semantic_hash": ""
   },
   "core/mtex.js": {
-    "mtime": 1797125185.4083827,
-    "seen": 1797125447.2190285,
-    "ast_hash": "8ae29efca99f66f42c469b918fa3f7f0",
+    "mtime": 1797149649.4208477,
+    "seen": 1797150667.0122743,
+    "ast_hash": "57e6e52c705684dbf0e61f78f797fec5",
     "semantic_hash": ""
   },
   "tests/mapshot.mjs": {
-    "mtime": 1797124812.5549185,
-    "seen": 1797125447.219427,
-    "ast_hash": "32353c9254761cea2da9cf573bbad886",
+    "mtime": 1797150005.7753785,
+    "seen": 1797150667.0126877,
+    "ast_hash": "0e044e3794d345c171375075b2077ac7",
     "semantic_hash": ""
   },
   "tools/mtex_build.py": {
@@ -12408,9 +12408,9 @@
     "semantic_hash": ""
   },
   "assets/mtex/README.md": {
-    "mtime": 1797125403.958934,
-    "seen": 1797125447.2198467,
-    "ast_hash": "8c8f5eabc6e1f5408384e1d811e4491e",
+    "mtime": 1797150656.9682553,
+    "seen": 1797150667.0131063,
+    "ast_hash": "1534e396ff85f80545b6e170fcdf2973",
     "semantic_hash": ""
   },
   "assets/mtex/ceiling_concrete.jpg": {
@@ -12789,6 +12789,18 @@
     "mtime": 1797125073.7337866,
     "seen": 1797125447.222188,
     "ast_hash": "c237d1bbedff92a726719a47cc6bbebd",
+    "semantic_hash": ""
+  },
+  "tools/mtex_decals.py": {
+    "mtime": 1797149600.4423938,
+    "seen": 1797150667.0128436,
+    "ast_hash": "bbd110d2efe147093cb062cb3a00b151",
+    "semantic_hash": ""
+  },
+  "assets/mtex/decals.png": {
+    "mtime": 1797149601.598394,
+    "seen": 1797150667.0154116,
+    "ast_hash": "833036c6f646521a7ec4e10fdb4c659d",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -7,6 +7,7 @@
 // Układ wejścia: drzwi GAMES i start graczy są przy południowej ścianie (z = +A), potwór zaczyna daleko na północy.
 // ==========================================
 import { stationLayout } from './stationmap.js';
+import { placeDecals } from './decallogic.js';
 export const MAPS = [
     { id: 'station', name: 'Train Station', blurb: 'Five platforms, three trains, a footbridge, vents and hidden tunnels.', A: 40, H: 12 },
     { id: 'hedge', name: 'Hedge Maze', blurb: 'A new maze every round. Tall hedges, loops to run in circles, no climbing.', A: 18.9, H: 6 },
@@ -252,6 +253,52 @@ function carnival(seed) {
     for (let k = 0; k < 7; k++) { const x = -22 + R() * 44, z = -2 + R() * 22; if (!(z > A - 7 && Math.abs(x) < 6)) boxes.push(gbox(x, z, 1.1, 1.1, 1.1, 0x8a6a3a, 'wood')); }   // skrzynie
     const st = starts(boxes, A, R, 1.0), lights = [[0, 6, 0], [-17, 9, -12], [17, 9, -12], [-14, 5, 14], [14, 5, 14], [0, 5, -20]];
     return { boxes, lights, entry: [0, 1.0, A - 2], monster: st.monster, survivors: st.survivors, botJump: 4.2, floor: 0x3a3430, wall: 0x2a2026, ceil: 0x0c0a10 };
+}
+// Dekale map (atlas assets/mtex/decals.png, 4 x 4 po 256 px, tools/mtex_decals.py): krew, pazury, ślady, brud. Komórka = kolejność w atlasie; powierzchnia, rozmiary (m), zakotwiczenie i krycie jak w core/decallogic.js.
+export const MON_DECALS = {
+    blood_splatter: { cell: 0, on: 'floor', w: [1.2, 2.2], h: [1.2, 2.2], anchor: 'floor', alpha: [0.7, 0.9] },
+    blood_drips: { cell: 1, on: 'wall', w: [0.9, 1.6], h: [1.4, 2.4], anchor: 'top', alpha: [0.7, 0.9] },
+    blood_smear: { cell: 2, on: 'floor', w: [1.4, 2.4], h: [1.4, 2.4], anchor: 'floor', alpha: [0.6, 0.85] },
+    handprints: { cell: 3, on: 'wall', w: [0.6, 1.1], h: [0.6, 1.1], anchor: 'free', alpha: [0.7, 0.9] },
+    claw_gouges: { cell: 4, on: 'wall', w: [0.9, 1.6], h: [0.9, 1.6], anchor: 'free', alpha: [0.7, 0.9] },
+    footprints: { cell: 5, on: 'floor', w: [1.4, 2.2], h: [1.4, 2.2], anchor: 'floor', alpha: [0.6, 0.85] },
+    water_stain: { cell: 6, on: 'wall', w: [1.2, 2.4], h: [1.2, 2.4], anchor: 'top', alpha: [0.6, 0.85] },
+    mould_patch: { cell: 7, on: 'wall', w: [0.8, 1.6], h: [0.8, 1.6], anchor: 'low', alpha: [0.6, 0.85] },
+    crack_set: { cell: 8, on: 'wall', w: [1.0, 2.0], h: [1.0, 2.0], anchor: 'free', alpha: [0.7, 0.9] },
+    soot_smudge: { cell: 9, on: 'wall', w: [1.4, 2.6], h: [1.2, 2.4], anchor: 'top', alpha: [0.55, 0.8] },
+    mud_track: { cell: 10, on: 'floor', w: [1.4, 2.4], h: [1.4, 2.4], anchor: 'floor', alpha: [0.6, 0.85] },
+    leaf_litter: { cell: 11, on: 'floor', w: [1.4, 2.8], h: [1.4, 2.8], anchor: 'floor', alpha: [0.7, 0.9] },
+    rust_streak: { cell: 12, on: 'wall', w: [0.5, 0.9], h: [1.8, 3.2], anchor: 'top', alpha: [0.65, 0.85] },
+    torn_poster: { cell: 13, on: 'wall', w: [0.8, 1.2], h: [1.0, 1.6], anchor: 'free', alpha: [0.45, 0.65] },
+    chalk_x: { cell: 14, on: 'wall', w: [0.6, 1.0], h: [0.6, 1.0], anchor: 'free', alpha: [0.5, 0.7] },
+    cobweb_corner: { cell: 15, on: 'wall', w: [0.9, 1.4], h: [0.9, 1.4], anchor: 'top', alpha: [0.6, 0.85] }
+};
+// Ile i jakich dekali na mapie: [nazwa, waga]. Lobby (bezpieczne miejsce) bez krwi.
+export const MAP_DECALS = {
+    lobby: { count: 12, kinds: [['water_stain', 2], ['crack_set', 2], ['torn_poster', 1], ['rust_streak', 1], ['soot_smudge', 1], ['cobweb_corner', 1], ['mud_track', 1], ['footprints', 1]] },
+    station: { count: 40, kinds: [['blood_drips', 2], ['handprints', 2], ['claw_gouges', 2], ['crack_set', 2], ['water_stain', 2], ['soot_smudge', 1], ['rust_streak', 2], ['torn_poster', 2], ['chalk_x', 1], ['cobweb_corner', 1], ['footprints', 1], ['blood_splatter', 1], ['blood_smear', 1]] },
+    hedge: { count: 30, kinds: [['leaf_litter', 4], ['mud_track', 3], ['footprints', 2], ['blood_splatter', 1], ['blood_smear', 1], ['claw_gouges', 1], ['handprints', 1], ['mould_patch', 2], ['blood_drips', 1]] },
+    yard: { count: 34, kinds: [['rust_streak', 3], ['water_stain', 2], ['claw_gouges', 2], ['blood_splatter', 1], ['blood_smear', 1], ['mud_track', 2], ['footprints', 1], ['chalk_x', 2], ['crack_set', 1], ['handprints', 1]] },
+    aisles: { count: 30, kinds: [['blood_smear', 2], ['blood_splatter', 1], ['footprints', 2], ['handprints', 2], ['claw_gouges', 2], ['water_stain', 2], ['mould_patch', 1], ['torn_poster', 2], ['chalk_x', 1], ['cobweb_corner', 1], ['blood_drips', 1]] },
+    rooftops: { count: 28, kinds: [['crack_set', 2], ['water_stain', 2], ['soot_smudge', 2], ['rust_streak', 2], ['blood_splatter', 1], ['footprints', 2], ['mud_track', 1], ['leaf_litter', 1], ['chalk_x', 1], ['claw_gouges', 1], ['handprints', 1]] },
+    temple: { count: 30, kinds: [['mould_patch', 3], ['crack_set', 3], ['claw_gouges', 2], ['handprints', 2], ['blood_drips', 1], ['leaf_litter', 3], ['mud_track', 1], ['footprints', 1], ['cobweb_corner', 1], ['soot_smudge', 1]] },
+    carnival: { count: 30, kinds: [['torn_poster', 3], ['rust_streak', 2], ['blood_splatter', 2], ['blood_smear', 1], ['footprints', 2], ['handprints', 1], ['claw_gouges', 1], ['chalk_x', 2], ['mud_track', 1], ['leaf_litter', 1], ['water_stain', 1], ['soot_smudge', 1]] }
+};
+// Pudełka mapy (min/max) dla rozmieszczania dekali: bryły i instancje oraz cztery mury areny (jak w levels/monster.js: buildGenerated)
+export function decalBoxes(md) {
+    const A = md.A, H = md.H, out = [], bx = (x, y, z, w, h, d) => out.push({ minX: x - w / 2, maxX: x + w / 2, minY: y - h / 2, maxY: y + h / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+    for (const b of md.boxes.concat(md.inst || [])) bx(b.x, b.y, b.z, b.w, b.h, b.d);
+    for (const [x, z, w, d] of [[0, -A - 0.5, A * 2 + 2, 1], [0, A + 0.5, A * 2 + 2, 1], [-A - 0.5, 0, 1, A * 2], [A + 0.5, 0, 1, A * 2]]) bx(x, H / 2, z, w, H, d);
+    return out;
+}
+// Dekale mapy dla ziarna (te same u hosta i gościa); quality: 'high' pełna liczba, 'medium' 60%, 'low' brak. portals: [{ minX, maxX, minY, maxY, minZ, maxZ }] (drzwi do salonu)
+export function mapDecals(md, seed, quality, portals) {
+    const set = MAP_DECALS[md.id]; if (!set || quality === 'low') return [];
+    const count = quality === 'high' ? set.count : Math.ceil(set.count * 0.6), area = { minX: -md.A + 0.4, maxX: md.A - 0.4, minZ: -md.A + 0.4, maxZ: md.A - 0.4, maxY: md.H - 0.4 }, boxes = decalBoxes(md);   // obszar ruchu gracza jak L.bounds: dzięki niemu tył murów obwodowych odpada
+    // wall i floor osobno, liczba wg wag: inaczej ściany (łatwo wolne miejsce) wypełniają limit, zanim podłogowe znajdą wolny kawałek podłogi
+    const floorK = set.kinds.filter(k => MON_DECALS[k[0]].on === 'floor'), wallK = set.kinds.filter(k => MON_DECALS[k[0]].on === 'wall'), w = (a) => a.reduce((s, k) => s + k[1], 0);
+    const nf = floorK.length ? Math.round(count * w(floorK) / w(set.kinds)) : 0, o = { area: area, floorY: 0, boxes: boxes, spawn: md.entry, reserved: [], portals: portals || [], table: MON_DECALS }, s0 = 700 + (seed | 0) % 100000;
+    return placeDecals(Object.assign({ seed: s0, count: count - nf, kinds: wallK }, o)).concat(nf ? placeDecals(Object.assign({ seed: s0 + 1, count: nf, kinds: floorK }, o)) : []);
 }
 // Materiały PBR (assets/mtex/<id>.jpg + _n + _r, loader core/mtex.js): która powierzchnia mapy dostaje który zestaw.
 // Klucze: floor, ceil (tylko hale z widocznym sufitem), edge (obwodowe mury areny), potem rodzaje k z listy boxes/inst (wall, brick, stone, wood, metal, step, shelf, hedge).

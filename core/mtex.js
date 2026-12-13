@@ -34,6 +34,9 @@ export function loadSet(id) {
     if (!cache.has(id)) cache.set(id, Promise.all([loadTexture(id + '.jpg', true), loadTexture(id + '_n.jpg', false), loadTexture(id + '_r.jpg', false)]).then(([albedo, normal, rough]) => albedo ? { id: id, albedo: albedo, normal: normal, rough: rough } : null));
     return cache.get(id);
 }
+// Atlas dekali map (assets/mtex/decals.png, 4 x 4 po 256 px: core/monstermaps.js MON_DECALS), jedna tekstura na wszystkie mapy
+let atlasP = null;
+export function loadDecalAtlas() { return atlasP || (atlasP = loadTexture('decals.png', true)); }
 // Wczytuje zestawy mapy z wyprzedzeniem (np. mapy z głosowania w lobby), żeby po starcie rundy nie było widać podmiany
 export function prefetchMap(mapId) { for (const id of setsForMap(mapId)) loadSet(id); }
 
