@@ -18,6 +18,7 @@
     "../core/lobbylogic.js",
     "../core/xmaslogic.js",
     "../core/krampuslogic.js",
+    "../core/dreamlogic.js",
     "../core/dismemberlogic.js",
     "../core/rescuelogic.js",
     "../core/intensitylogic.js",

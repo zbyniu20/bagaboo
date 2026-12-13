@@ -26,7 +26,7 @@ export const info = { id: 'levels', name: 'Levels', spawn: [0, 1.0, 5.2] };
 // Po powrocie z poziomu stajesz przed terminalem (wszystkie poziomy wracają w to samo miejsce)
 const AR = [0, 1.2, -3.3];
 export const ARRIVAL_FROM_MAZE = AR, ARRIVAL_FROM_SILENCE = AR, ARRIVAL_FROM_WELL = AR, ARRIVAL_FROM_LAUNDRY = AR, ARRIVAL_FROM_MEMORY = AR, ARRIVAL_FROM_HOSPITAL = AR,
-    ARRIVAL_FROM_CEMETERY = AR, ARRIVAL_FROM_CATACOMBS = AR, ARRIVAL_FROM_NURSERY = AR, ARRIVAL_FROM_HOTEL = AR, ARRIVAL_FROM_FURAS = AR, ARRIVAL_FROM_ROOM000 = AR, ARRIVAL_FROM_MINE = AR, ARRIVAL_FROM_SCARYGTA = AR, ARRIVAL_FROM_BIOLAB = AR, ARRIVAL_FROM_METRO = AR, ARRIVAL_FROM_KRAMPUS = AR;
+    ARRIVAL_FROM_CEMETERY = AR, ARRIVAL_FROM_CATACOMBS = AR, ARRIVAL_FROM_NURSERY = AR, ARRIVAL_FROM_HOTEL = AR, ARRIVAL_FROM_FURAS = AR, ARRIVAL_FROM_ROOM000 = AR, ARRIVAL_FROM_MINE = AR, ARRIVAL_FROM_SCARYGTA = AR, ARRIVAL_FROM_BIOLAB = AR, ARRIVAL_FROM_METRO = AR, ARRIVAL_FROM_KRAMPUS = AR, ARRIVAL_FROM_DREAMCORE = AR;
 
 // Poziomy na liście (kolejność = numery na terminalu). rec: klucz rekordu w zapisie, threat 1-5, daily: ma Daily Run
 const LV_ALL = [
@@ -47,6 +47,7 @@ const LV_ALL = [
     { target: 'biolab', rec: 'biolab', label: 'BIO LAB', type: 'INFILTRATE', threat: 5, msg: 'The lights are still on in there...', desc: ['Find 3 access cards on 3 floors of', 'an abandoned server lab. Use stairs', 'and ladders. A red Specimen hunts.'] },
     { target: 'metro', rec: 'metro', label: 'FLOODED METRO', type: 'SURVIVAL', threat: 4, msg: 'Do not splash. It is listening...', desc: ['Find 3 fuses in stalled wagons.', 'Platforms are quiet, the water is fast', 'but loud. The Conductor hears it all.'] },
     { target: 'krampus', rec: 'krampus', label: "KRAMPUS' WORKSHOP", type: 'XMAS HUNT', threat: 4, season: true, msg: 'Do you hear bells?', desc: ['Find 5 broken gifts in the frozen', 'workshop. Krampus wears bells: when', 'they go silent, he is listening.'] },
+    { target: 'dreamcore', rec: 'dreamcore', label: 'DREAM CORE', type: 'DREAM', threat: 3, msg: 'It is such a lovely day...', desc: ['A sunny meadow, five houses and a', 'friendly man with a star for a head.', 'Do not make him angry. Find the cellar.'] },
     { secret: true, label: 'LAB', type: 'UNKNOWN', threat: 5, msg: 'It was never on the list.', desc: ['No one has opened this door.', 'It opens from the other side.', 'Do not knock twice.'] }
 ];
 // Lista widoczna na terminalu: poziomy sezonowe (Krampus' Workshop, core/xmaslogic.js) są tylko w sezonie; odświeżana przy budowie sali

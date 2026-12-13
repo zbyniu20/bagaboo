@@ -6,12 +6,14 @@
 import { THREE, tex } from './engine.js';
 import { LP } from './config.js';
 import { makeCanvas, toTex } from './textures.js';
+import { eyeTexture, starGeometry } from './starmanmodel.js';
 
 const ENV = LP.envIntensity;
 const mat = (o) => new THREE.MeshStandardMaterial(Object.assign({ envMapIntensity: ENV, roughness: 0.6 }, o));
 const at = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; return o; };
 const dark = () => new THREE.MeshBasicMaterial({ color: 0x050505 });
 const cache = {};
+const starEyeTex = () => cache.starEye || (cache.starEye = eyeTexture());   // jedna wspólna tekstura oka (zdjęcie) dla wszystkich masek Starmana
 
 // ---------- CZAPKI ----------
 export function extraHat(id) {
@@ -316,6 +318,13 @@ export function extraHat(id) {
         const cowl = at(new THREE.SphereGeometry(0.2, 22, 14, Math.PI * 1.5 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.78), cloth, 0, 0.02, 0.035); cowl.scale.set(1, 1.05, 1.1); g.add(cowl);
         g.add(at(new THREE.ConeGeometry(0.07, 0.2, 10), cloth, 0, 0.2, 0.15).rotateX(0.9));
         g.add(at(new THREE.TorusGeometry(0.15, 0.012, 6, 20, Math.PI * 1.4), cloth, 0, 0.04, -0.03).rotateX(Math.PI / 2));
+    } else if (id === 'dreamhouse') {   // Dream Core: domek z łąki na głowie: ściany, czerwony dach, drzwi od frontu, okno i komin
+        const wall = mat({ color: 0xf0ece0, roughness: 0.85 }), roof = mat({ color: 0xc8483a, roughness: 0.8, flatShading: true }), wood = mat({ color: 0x5a3a28, roughness: 0.8 }), glass = new THREE.MeshBasicMaterial({ color: 0xffe9a0 });
+        g.add(at(new THREE.BoxGeometry(0.22, 0.13, 0.17), wall, 0, 0.16, 0));
+        const rf = at(new THREE.ConeGeometry(0.17, 0.1, 4), roof, 0, 0.275, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1.05, 1, 0.82); g.add(rf);
+        g.add(at(new THREE.BoxGeometry(0.045, 0.085, 0.008), wood, -0.04, 0.13, -0.088));
+        g.add(at(new THREE.BoxGeometry(0.04, 0.035, 0.008), glass, 0.055, 0.17, -0.088));
+        g.add(at(new THREE.BoxGeometry(0.035, 0.07, 0.035), mat({ color: 0x8a3a30, roughness: 0.9 }), 0.065, 0.31, 0.03));
     } else if (id === 'krampushorns') {   // nagroda: dwa długie, wygięte rogi Krampusa na kudłatej opasce
         const bone = mat({ color: 0xd8cfb8, roughness: 0.6 }), fur = mat({ color: 0x2a1a12, roughness: 0.95 });
         g.add(at(new THREE.TorusGeometry(0.15, 0.04, 6, 16), fur, 0, 0.09, 0).rotateX(Math.PI / 2));
@@ -786,6 +795,9 @@ export function extraMask(id) {
         for (const sd of [-1, 1]) { const m = at(new THREE.CapsuleGeometry(0.014, 0.06, 4, 8), wh, sd * 0.035, -0.03, -0.168); m.rotation.z = sd * 1.25; g.add(m); }
         g.add(at(new THREE.SphereGeometry(0.022, 10, 8), mat({ color: 0xe06060, roughness: 0.5 }), 0, 0.0, -0.168));
         for (const sd of [-1, 1]) { const e = at(new THREE.CapsuleGeometry(0.01, 0.04, 4, 6), wh, sd * 0.05, 0.075, -0.162); e.rotation.z = Math.PI / 2 - sd * 0.2; g.add(e); }
+    } else if (id === 'starface') {   // Dream Core: twarz miłego Starmana: złota gwiazda z okiem pośrodku (przód maski = -Z)
+        const sg = at(starGeometry(0.155, 0.07, 0.022, 0.006), mat({ color: 0xffcf3a, roughness: 0.35, metalness: 0.5, emissive: 0x6a4a00, emissiveIntensity: 0.5 }), 0, 0.005, -0.165); sg.rotation.y = Math.PI; g.add(sg);
+        const eye = at(new THREE.SphereGeometry(0.052, 16, 12), new THREE.MeshBasicMaterial({ map: starEyeTex(), toneMapped: false }), 0, 0.0, -0.172); eye.rotation.y = Math.PI; g.add(eye);
     } else if (id === 'krampus') {   // maska Krampusa: brązowy pysk, rogi, świecące oczy i długi język
         shell(mat({ color: 0x2e1c14, roughness: 0.9 }), 0.14, 0.165, 0.07).position.z = -0.1;
         const horn = mat({ color: 0x14100c, roughness: 0.5 }), glow = new THREE.MeshBasicMaterial({ color: 0xff8a10 }), tongue = mat({ color: 0xa01020, roughness: 0.5 }), tooth = mat({ color: 0xe8e0c8, roughness: 0.5 });
@@ -996,7 +1008,7 @@ export const EXTRA_BADGES = {
 // ---------- WARSTWA GROZY NA WSZYSTKICH KOSMETYKACH ----------
 // Każda czapka, okulary i maska dostaje zabrudzone, przyciemnione materiały oraz krew i pęknięcia; słodkie przedmioty (CUTE) przechodzą w paletę zaschniętej krwi.
 // Rękawy i rękawice dostają tylko przyciemnienie (grim). Świecące (emissive), przezroczyste i bezcieniowe (MeshBasic) materiały zostają bez zmian, żeby aureole, neony i duchy nadal świeciły.
-const CUTE = new Set(['hat:party', 'hat:bunny', 'hat:teddyears', 'hat:sprout', 'hat:catears', 'hat:flowercrown', 'hat:donut', 'hat:unicorn', 'hat:santa', 'hat:chef', 'hat:beanie', 'hat:propeller',
+const CUTE = new Set(['hat:dreamhouse', 'mask:starface', 'hat:party', 'hat:bunny', 'hat:teddyears', 'hat:sprout', 'hat:catears', 'hat:flowercrown', 'hat:donut', 'hat:unicorn', 'hat:santa', 'hat:chef', 'hat:beanie', 'hat:propeller',
     'hat:elfhat', 'hat:reindeer', 'hat:hollywreath', 'hat:snowflakehat', 'hat:nicholasmitre', 'glasses:gingerglasses', 'mask:santabeard', 'sleeve:santasleeve', 'gloves:belgloves',
     'glasses:heart', 'glasses:starglasses', 'glasses:hippie', 'glasses:round', 'glasses:3d', 'mask:cat', 'mask:snowman', 'mask:luchador', 'mask:clown', 'sleeve:sweater', 'sleeve:hawaii', 'sleeve:plaid', 'sleeve:woven',
     'gloves:mittens', 'gloves:candy', 'gloves:rainbow', 'gloves:boxing', 'gloves:rubber']);

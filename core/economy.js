@@ -7,7 +7,7 @@
 // rzadkie (2200-3500) w 3-5 dni, a legendarne (6000) w około tydzień regularnej gry.
 // ==========================================
 import { toast, markAllDirty } from './terminal.js';
-import { RECORD_DEFS, DIFF_LEVEL_IDS } from './registry.js';
+import { RECORD_DEFS, DIFF_LEVEL_IDS, LEVEL_BY_ID } from './registry.js';
 import { isSeasonal } from './xmaslogic.js';
 const NM_CORE = DIFF_LEVEL_IDS.filter(id => !isSeasonal(id));   // poziomy sezonowe (Krampus' Workshop) nie wchodzą do Nightmare master: po sezonie nie dałoby się go zdobyć
 import { PERSONAL } from './modstate.js';
@@ -292,6 +292,9 @@ export const CATALOG = [
     { slot: 'glasses', id: 'gingerglasses', name: 'Gingerbread glasses', price: 1900 },
     { slot: 'mask', id: 'santabeard', name: 'Santa beard', price: 2200 },
     { slot: 'mask', id: 'krampus', name: 'Krampus mask', price: 4800 },
+    // win: do kupienia dopiero po przejściu poziomu o tym id (SAVE[id + 'Wins'] liczy levelReward); Dream Core: dom z łąki i twarz Starmana
+    { slot: 'hat', id: 'dreamhouse', name: 'Dream house', price: 3600, win: 'dreamcore' },
+    { slot: 'mask', id: 'starface', name: 'Starman face', price: 4200, win: 'dreamcore' },
     { slot: 'sleeve', id: 'santasleeve', name: 'Santa fur sleeve', price: 2000 },
     { slot: 'gloves', id: 'belgloves', name: 'Jingle bell gloves', price: 2100 },
     { slot: 'skin', id: 'santaape', name: 'Santa ape', price: 3400 },
@@ -379,6 +382,7 @@ export function priceOf(item) { return isFeatured(item) ? Math.round(item.price 
 export function lockText(item) {
     if (isOwned(item)) return '';
     if (item.locked) return item.hint || 'Locked';
+    if (item.win && !(SAVE[item.win + 'Wins'] > 0)) return 'Clear ' + ((LEVEL_BY_ID[item.win] || {}).name || item.win) + ' first';
     if (item.season && !seasonActive(item.season)) return SEASONS[item.season].name + ' ' + seasonText(item.season);
     if (item.weekly && !isFeatured(item)) return 'Not in stock this week';
     return '';
