@@ -41,6 +41,8 @@ const clickShoots = await ev(async () => { const T = await import('./core/termin
 ok('with the phone away a desktop click is not taken by any screen (it shoots as before)', clickShoots === false);
 await key('KeyP'); await w(700); p = await gx();
 ok('P takes the phone out on the home screen with the five apps', p.on && p.app === 'home' && p.listed && ['map', 'missions', 'contacts', 'messages', 'stats'].every(a => p.buttons.includes('app-' + a)), p);
+await w(1500);
+ok('the phone model (assets/gtaphone/phone.glb) loaded and its screen shows the canvas', p.model === true || (await gx()).model === true, p);
 await shot('phone-home');
 const rects = await ev(async () => { const G = await import('./levels/scarygta.js'); return G.debugPhoneButtons(); });
 ok('every button lies inside the screen (512 x 704)', rects.length >= 5 && rects.every(b => b.x >= 0 && b.y >= 0 && b.x + b.w <= 512 && b.y + b.h <= 704), rects.filter(b => !(b.x >= 0 && b.y >= 0 && b.x + b.w <= 512 && b.y + b.h <= 704)));

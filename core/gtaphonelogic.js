@@ -61,6 +61,9 @@ export function inboxAdd(inbox, text) {
 }
 export const newestId = (inbox) => inbox.length ? inbox[0].id : 0;
 export const unreadCount = (inbox, seenId) => inbox.filter(m => m.id > (seenId | 0)).length;
+// Dioda powiadomień na modelu telefonu (assets/gtaphone/phone.glb): połączenie przychodzące > nieprzeczytana wiadomość > przygaszona
+export const LED = { CALL: 0xff8a1e, MSG: 0x5cff9a, IDLE: 0x2a3a30 };
+export const ledColor = (unread, ringing) => ringing ? LED.CALL : (unread | 0) > 0 ? LED.MSG : LED.IDLE;
 // Wiersze aplikacji Messages: wiadomości (najnowsza pierwsza, nagłówek "Tip #id"), a pod nimi podpowiedź do następnego sekretu
 export function messageLines(inbox, hint, seenId) {
     const out = [];

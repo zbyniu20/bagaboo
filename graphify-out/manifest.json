@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797150609.0304298,
-    "seen": 1797150667.0126853,
-    "ast_hash": "854b9d0d4123b34176a5229838afdb6d",
+    "mtime": 1797154838.8438206,
+    "seen": 1797155042.5961106,
+    "ast_hash": "2c2555065d67ca106f4a0e46648759a3",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797150656.7748892,
-    "seen": 1797150667.0131161,
-    "ast_hash": "ec9ed6a5a496dcf802938231ec917150",
+    "mtime": 1797155035.6651304,
+    "seen": 1797155042.5964065,
+    "ast_hash": "089871230e25cca34a70c895820e30ff",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12348,21 +12348,21 @@
     "semantic_hash": ""
   },
   "core/gtaphone.js": {
-    "mtime": 1797102038.8545096,
-    "seen": 1797102326.4236267,
-    "ast_hash": "c9b28b407a26f5015a28cd26f0814376",
+    "mtime": 1797154936.8516977,
+    "seen": 1797155042.5957682,
+    "ast_hash": "4066f03e2a3dbdbe22fd2cbe055823f7",
     "semantic_hash": ""
   },
   "core/gtaphonelogic.js": {
-    "mtime": 1797102038.8545096,
-    "seen": 1797102326.4236288,
-    "ast_hash": "86002c84977ef52fd48d447c310a7dbf",
+    "mtime": 1797154712.559453,
+    "seen": 1797155042.5957708,
+    "ast_hash": "652cc098a69e8e447f6ed2fb65e07ff1",
     "semantic_hash": ""
   },
   "tests/phone.mjs": {
-    "mtime": 1797102038.8945098,
-    "seen": 1797102326.4240217,
-    "ast_hash": "0064403eedd11ddf1240027e9bf5964b",
+    "mtime": 1797154939.7953296,
+    "seen": 1797155042.596144,
+    "ast_hash": "6094a724bb225918cc31fb79949b7200",
     "semantic_hash": ""
   },
   "tests/loadprof.mjs": {

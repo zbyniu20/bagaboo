@@ -19,6 +19,7 @@ import * as PL from './gtaphonelogic.js';
 import { getGta } from './gtastore.js';
 import { dailyDate, SAVE } from './economy.js';
 import { formatTime } from './climblogic.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const _p = new THREE.Vector3(), _d = new THREE.Vector3(), _h = new THREE.Vector3();
 const W = PL.PH.W, TOP = PL.PH.TOP, CONTENT = PL.PH.CONTENT, NAVY = TOP + CONTENT;
@@ -173,14 +174,43 @@ export function createPhone(o) {
     }
 
     // ----- ręka / widok -----
+    // Do czasu wczytania modelu (assets/gtaphone/phone.glb) telefon to płaski ekran jak dawniej; potem ekran z pliku dostaje to samo płótno,
+    // a obudowa, dioda (Led) i animacje (PullOut przy wyjęciu, Ring przy połączeniu) dochodzą wokół niego. Klikanie idzie po UV ekranu, bez zmian.
+    let phoneBuf = null;
+    async function fetchPhone() {
+        if (phoneBuf) return phoneBuf;
+        const bundled = typeof __BAGABOO_BUNDLED__ !== 'undefined' && __BAGABOO_BUNDLED__;
+        for (const url of (bundled ? ['gtaphone/phone.glb', 'assets/gtaphone/phone.glb'] : ['assets/gtaphone/phone.glb', 'gtaphone/phone.glb'])) {
+            try { const r = await fetch(url); if (r.ok) { phoneBuf = await r.arrayBuffer(); return phoneBuf; } } catch (e) { /* następny adres */ }
+        }
+        return null;
+    }
+    function freeModel(o) {
+        o.traverse(n => { if (!n.isMesh) return; n.geometry.dispose(); for (const mt of [].concat(n.material)) { for (const k in mt) if (mt[k] && mt[k].isTexture) mt[k].dispose(); mt.dispose(); } });
+    }
+    async function loadModel() {
+        const buf = await fetchPhone(); if (!buf || !P.term || P.model) return;
+        let gltf = null; try { gltf = await new GLTFLoader().parseAsync(buf.slice(0), ''); } catch (e) { return; }
+        const scr = gltf.scene.getObjectByName('Screen');
+        if (!P.term || P.model || !scr) { freeModel(gltf.scene); return; }
+        scr.material.dispose(); scr.material = P.mesh.material; scr.material.depthTest = true; scr.material.transparent = false;
+        P.root.remove(P.mesh); P.mesh.geometry.dispose(); P.mesh = scr; scr.userData.terminal = P.term; P.term.mesh = scr; P.term.meshes = [scr];
+        P.root.add(gltf.scene); P.model = gltf.scene; P.term.dirty = true;
+        P.led = gltf.scene.getObjectByName('Led'); if (P.led) P.led.material = P.led.material.clone();
+        P.mixer = new THREE.AnimationMixer(gltf.scene); P.mixer.addEventListener('finished', (e) => e.action.stop());   // stop = z powrotem w pozie spoczynkowej
+        P.pull = P.mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, 'PullOut')); P.pull.setLoop(THREE.LoopOnce, 1);
+        P.ring = P.mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, 'Ring'));
+        if (P.open) P.pull.reset().play();
+    }
     function ensure() {
         if (P.term) return;
         P.term = new Terminal(draw, W, PL.PH.H); P.mesh = P.term.createMesh(1.0, PL.PH.H / W);
-        P.mesh.material.depthTest = false; P.mesh.material.transparent = true; P.mesh.renderOrder = 992;   // jak HUD: nie chowa się za ścianą
+        P.mesh.material.depthTest = false; P.mesh.material.transparent = true; P.mesh.renderOrder = 992;   // zastępczy płaski ekran jak HUD: nie chowa się za ścianą
+        P.root = new THREE.Group(); P.root.add(P.mesh); loadModel();
     }
     // VR: nad lewą dłonią (0,24 m), zwrócony do oczu, klika się go prawym laserem; komputer: w dolnej części widoku
     function place() {
-        camera.getWorldPosition(_p); const hl = renderer.xr.isPresenting && hands.L ? hands.L : null, m = P.mesh;
+        camera.getWorldPosition(_p); const hl = renderer.xr.isPresenting && hands.L ? hands.L : null, m = P.root;
         if (hl) {
             hl.getWorldPosition(_h); _d.copy(_p).sub(_h); _d.y = 0; if (_d.lengthSq() < 0.01) _d.set(0, 0, -1); _d.normalize();
             m.scale.setScalar(0.24); m.position.copy(_h).addScaledVector(_d, 0.06); m.position.y += 0.16; m.lookAt(_p.x, _p.y - 0.1, _p.z);
@@ -189,8 +219,8 @@ export function createPhone(o) {
             m.scale.setScalar(0.4); m.position.copy(_p).addScaledVector(_d, 0.75); m.position.y -= 0.28; m.lookAt(_p.x, m.position.y, _p.z);
         }
     }
-    function show() { ensure(); place(); scene.add(P.mesh); if (!terminals.includes(P.term)) terminals.push(P.term); P.term.mesh = P.mesh; P.term.meshes = [P.mesh]; P.open = true; P.term.dirty = true; }
-    function hide() { if (!P.term) return; scene.remove(P.mesh); const i = terminals.indexOf(P.term); if (i >= 0) terminals.splice(i, 1); P.open = false; }
+    function show() { ensure(); place(); scene.add(P.root); if (P.pull) P.pull.reset().play(); if (!terminals.includes(P.term)) terminals.push(P.term); P.term.mesh = P.mesh; P.term.meshes = [P.mesh]; P.open = true; P.term.dirty = true; }
+    function hide() { if (!P.term) return; scene.remove(P.root); if (P.ring) P.ring.stop(); const i = terminals.indexOf(P.term); if (i >= 0) terminals.splice(i, 1); P.open = false; }
 
     P.toggle = () => { P.st = PL.toggle(P.st); SFX.beep(P.st.on ? 880 : 520, 0.06, 0.05); if (P.st.on) show(); else hide(); };
     P.isOn = () => P.st.on;
@@ -207,14 +237,16 @@ export function createPhone(o) {
         const m = api.msg && api.msg(); if (m) { const n = PL.inboxAdd(P.inbox, m); if (n !== P.inbox) { P.inbox = n; if (P.term) P.term.dirty = true; } }
         if (!P.st.on || !P.term) return;
         if (P.st.app === 'messages') P.seen = PL.newestId(P.inbox);
-        place(); P.t -= dt; if (P.t <= 0) { P.t = 0.25; P.term.dirty = true; }
+        place(); P.t -= dt; if (P.t <= 0) { P.t = 0.25; P.term.dirty = true; P.ringing = !!(api.contacts && api.contacts().ringing); }
+        if (P.led) P.led.material.color.setHex(PL.ledColor(PL.unreadCount(P.inbox, P.seen), P.ringing));
+        if (P.mixer) { if (P.ring) { if (P.ringing && !P.pull.isRunning()) { if (!P.ring.isRunning()) P.ring.reset().play(); } else if (P.ring.isRunning()) P.ring.stop(); } P.mixer.update(dt); }
     };
     P.press = (id) => { const b = P.term && P.term.buttons.find(q => q.id === id); if (!b) return false; b.action(); return true; };   // test: to samo co kliknięcie laserem
     P.rects = () => P.term ? P.term.buttons.map(b => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h })) : [];
-    P.debug = () => ({ on: P.st.on, app: P.st.app, scroll: P.st.scroll, open: P.open, listed: !!P.term && terminals.includes(P.term), buttons: P.term ? P.term.buttons.map(b => b.id) : [], inbox: P.inbox.length, unread: PL.unreadCount(P.inbox, P.seen) });
+    P.debug = () => ({ model: !!P.model, ring: !!(P.ring && P.ring.isRunning()), on: P.st.on, app: P.st.app, scroll: P.st.scroll, open: P.open, listed: !!P.term && terminals.includes(P.term), buttons: P.term ? P.term.buttons.map(b => b.id) : [], inbox: P.inbox.length, unread: PL.unreadCount(P.inbox, P.seen) });
     P.dispose = () => {
         window.removeEventListener('keydown', onKey); hide();
-        if (P.term) { const i = terminals.indexOf(P.term); if (i >= 0) terminals.splice(i, 1); P.term.tex.dispose(); P.mesh.material.dispose(); P.mesh.geometry.dispose(); P.term = null; }
+        if (P.term) { const i = terminals.indexOf(P.term); if (i >= 0) terminals.splice(i, 1); P.term.tex.dispose(); if (P.model) { P.mixer.stopAllAction(); freeModel(P.model); } else { P.mesh.material.dispose(); P.mesh.geometry.dispose(); } P.model = null; P.mixer = null; P.term = null; }
     };
     return P;
 }
