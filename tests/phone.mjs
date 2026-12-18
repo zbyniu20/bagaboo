@@ -40,13 +40,13 @@ ok('the phone starts put away: not on, not in the terminal list (an invisible sc
 const clickShoots = await ev(async () => { const T = await import('./core/terminal.js'); return T.clickPointer(0); });
 ok('with the phone away a desktop click is not taken by any screen (it shoots as before)', clickShoots === false);
 await key('KeyP'); await w(700); p = await gx();
-ok('P takes the phone out on the home screen with the five apps', p.on && p.app === 'home' && p.listed && ['map', 'missions', 'contacts', 'messages', 'stats'].every(a => p.buttons.includes('app-' + a)), p);
+ok('P takes the phone out on the home screen with the six apps', p.on && p.app === 'home' && p.listed && ['map', 'missions', 'contacts', 'messages', 'stats', 'ghostcam'].every(a => p.buttons.includes('app-' + a)), p);
 await w(1500);
 ok('the phone model (assets/gtaphone/phone.glb) loaded and its screen shows the canvas', p.model === true || (await gx()).model === true, p);
 await shot('phone-home');
 const rects = await ev(async () => { const G = await import('./levels/scarygta.js'); return G.debugPhoneButtons(); });
 ok('every button lies inside the screen (512 x 704)', rects.length >= 5 && rects.every(b => b.x >= 0 && b.y >= 0 && b.x + b.w <= 512 && b.y + b.h <= 704), rects.filter(b => !(b.x >= 0 && b.y >= 0 && b.x + b.w <= 512 && b.y + b.h <= 704)));
-for (const app of ['map', 'missions', 'contacts', 'messages', 'stats']) {
+for (const app of ['map', 'missions', 'contacts', 'messages', 'stats', 'ghostcam']) {
     ok('a tap on ' + app + ' opens it and a HOME button appears', (await press('app-' + app)) && (await w(500), true) && (await gx()).app === app && (await gx()).buttons.includes('home'));
     await shot('phone-' + app);
     ok('HOME returns to the home screen from ' + app, (await press('home')) && (await w(400), true) && (await gx()).app === 'home');
@@ -69,6 +69,30 @@ await press('decline'); await w(500);
 const after = await ev(async () => { const G = await import('./levels/scarygta.js'), S = G.testState(); return { open: !!S.calls.open, job: !!S.job }; });
 p = await gx();
 ok('DECLINE on the phone ends the call without a job and the buttons disappear', after.open === false && after.job === false && !p.buttons.includes('accept'), { after, p });
+// Ghost Cam: dojście do ducha dnia, EMF, migotanie z bliska, zdjęcie płaci Bucks raz; pudło nic nie daje
+{
+    const bucks = () => ev(async () => (await import('./core/gtastore.js')).getBucks());
+    const goto = (x, z, yaw) => ev(async ([x, z, yaw]) => { const PP = await import('./core/player.js'), D = await import('./core/desktop.js'); PP.setPlayerPosition(x, 1.2, z); D.setDesktopFacing(yaw, 0); }, [x, z, yaw]);
+    if (!(await gx()).on) { await key('KeyP'); await w(400); }
+    await press('home'); await w(300); await press('app-ghostcam'); await w(600); p = await gx();
+    const g0 = p.ghost.spots[0], b0 = await bucks();
+    ok('Ghost Cam opens with the day\'s ghosts and a SNAP button', p.app === 'ghostcam' && p.buttons.includes('snap') && p.ghost.count === 5 && p.ghost.got === 0, p.ghost);
+    await goto(g0.x, g0.z + 60, Math.PI); await w(800); p = await gx();
+    ok('60 m away the EMF shows a weak signal pointing north', p.ghost.level >= 1 && p.ghost.level <= 2 && p.ghost.dir === 'N' && !p.ghost.visible, p.ghost);
+    await press('snap'); await w(400); p = await gx();
+    ok('a photo from afar catches nothing and pays nothing', p.ghost.hits === 0 && p.ghost.got === 0 && (await bucks()) === b0, p.ghost);
+    await goto(g0.x, g0.z + 5, 0); await w(800); p = await gx();
+    ok('5 m away, looking at it: EMF 5/5 and a faint shimmer is visible', p.ghost.level === 5 && p.ghost.visible, p.ghost);
+    await shot('phone-ghostcam-near');
+    await press('snap'); await w(300); p = await gx();
+    ok('SNAP catches the ghost: it appears, is saved for today and pays 250 Bucks', p.ghost.hits === 1 && p.ghost.got === 1 && p.ghost.showing && (await bucks()) === b0 + 250, { g: p.ghost, b: await bucks(), b0 });
+    await shot('phone-ghostcam-catch');
+    await w(2200); await press('snap'); await w(300); p = await gx();
+    ok('the same ghost again pays nothing and the reveal is over', p.ghost.hits === 1 && p.ghost.got === 1 && !p.ghost.showing && (await bucks()) === b0 + 250, p.ghost);
+    const saved = await ev(async () => (await import('./core/gtastore.js')).gtaGhosts());
+    ok('the catch is in the save (SAVE.gta.ghosts)', saved.got.length === 1 && saved.total === 1, saved);
+    await press('home'); await w(300);
+}
 // schowanie
 await key('KeyP'); await w(500); p = await gx();
 ok('P puts the phone away: off, back on the home screen and out of the terminal list', p.on === false && p.listed === false && p.app === 'home', p);

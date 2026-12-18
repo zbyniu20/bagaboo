@@ -32,6 +32,8 @@ import { GATE, countVotes, winnerOf, gateStep } from '../core/lobbylogic.js';
 import { GAMES_CALM, SETTINGS } from '../core/settings.js';
 import { startSpectate, stopSpectate, isSpectating } from '../core/spectate.js';
 import { forwardFromQuat } from '../core/spectatelogic.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { TOTEM, placeTotems, newTotems, totemStep, cleanTotems, litCount, isLit } from '../core/totemlogic.js';
 import { RESCUE, newFallen, nearestRescuer, rescueStep, secondsLeft, cleanFallen, canMark, groundBelow } from '../core/rescuelogic.js';
 import { pickDismember, cleanDismember, lostLeft, lostRight, lostHead, dismemberText, catchOutcome, GRACE, DM, GRAB, gripped, grabTarget, tearPart, tearReady, handVelocity, throwVelocity, cleanHold, cleanThrow } from '../core/dismemberlogic.js';
 import { PACE } from '../core/config.js';   // mnożnik tempa ruchu gracza (core/config.js): prędkości potworów skalowane razem z ruchem
@@ -48,7 +50,7 @@ let S = null;
 const _p = new THREE.Vector3(), _h = new THREE.Vector3();
 
 export function build() {
-    S = { clock: 0, phase: 'lobby', t: 0, gate: { ph: 'open', t: 0 }, opts: pickOptions(-1, Math.random), lastMap: -1, votes: [0, 0, 0], win: -1, mon: null, caught: new Set(), surv: [], lastHostMsg: -10, netT: 0, introT: 10, hudT: 0, rewarded: false, tinted: false, bot: null, map: -1, seed: 0, md: null, mapGroup: null, mapObs: [], mapBodies: [], mapPortals: [], dm: Object.create(null), dmApplied: new Set(), localDm: 0, tearT: 0, flashA: 0, final: false, pulseWarn: -1, pulseN: -1, pulseActive: false, marks: [], fear: null, fogBase: null, hemiBase: 0 };
+    S = { clock: 0, phase: 'lobby', t: 0, gate: { ph: 'open', t: 0 }, opts: pickOptions(-1, Math.random), lastMap: -1, votes: [0, 0, 0], win: -1, mon: null, caught: new Set(), surv: [], lastHostMsg: -10, netT: 0, introT: 10, hudT: 0, rewarded: false, tinted: false, bot: null, map: -1, seed: 0, md: null, mapGroup: null, mapObs: [], mapBodies: [], mapPortals: [], dm: Object.create(null), dmApplied: new Set(), localDm: 0, tearT: 0, flashA: 0, final: false, pulseWarn: -1, pulseN: -1, pulseActive: false, marks: [], fear: null, fogBase: null, hemiBase: 0, tpl: null, tot: newTotems(), tfx: null, tflash: [0, 0, 0] };
     prefetchOpts();
     // Wszyscy zaczynają w lobby; mapa ładuje się po głosowaniu (gość: po wiadomości od hosta)
     applyLobby(false);
@@ -140,6 +142,7 @@ function applyLayout(md, idx, seed, teleport) {
     try {
         buildGenerated(md);
         if (md.pads) buildPads(md);
+        S.tpl = placeTotems(md, seed); S.tot = newTotems(); S.tfx = S.tpl ? buildTotems(S.tpl) : null;   // totemy ucieczki (core/totemlogic.js): w grupie mapy, sprząta je clearMap
         buildDoor({ x: 0, z: md.A - 0.03, rotY: Math.PI, label: 'GAMES', color: '#d080ff', wood: 0x3a3048, portal: { target: 'games', spawn: ARRIVAL_FROM_MONSTER, onEnter: () => toast('Back to BagaBoo Games') } });
     } finally { L.root = root0; }
     root0.add(g); applySurfaces(g, md.id);
@@ -298,7 +301,7 @@ function onNet(msg) {
         const vt = cleanVotes(msg.vt); if (vt) S.votes = vt;
         S.gate = { ph: msg.gp === 'counting' || msg.gp === 'launching' ? msg.gp : 'open', t: Number.isFinite(msg.t) ? Math.max(0, Math.min(60, msg.t)) : 0 };
         S.win = Number.isInteger(msg.wn) && msg.wn >= 0 && msg.wn < LOBBY.OPTIONS ? msg.wn : -1;
-        S.phase = 'lobby'; S.t = S.gate.t; S.mon = null; S.caught = new Set(); S.surv = []; S.dm = cleanDismember(null); S.fallenNet = []; S.hold = null;
+        S.phase = 'lobby'; S.t = S.gate.t; S.mon = null; S.caught = new Set(); S.surv = []; S.dm = cleanDismember(null); S.fallenNet = []; S.hold = null; S.tot = newTotems();
         return;
     }
     if (pk && (pk.i !== S.map || pk.seed !== S.seed)) applyMap(pk.i, pk.seed, true);
@@ -307,6 +310,8 @@ function onNet(msg) {
     const wasCaught = S.caught.has('me');
     S.caught = new Set((msg.caught || []).map(fromNet)); S.surv = (msg.surv || []).map(fromNet); S.dm = cleanDismember(msg.dm);   // urwane kończyny od hosta (tylko poprawne kody)
     S.fallenNet = cleanFallen(msg.fl).map(e => Object.assign(e, { id: fromNet(e.id) }));   // znaczniki upadku od hosta (tylko poprawne liczby)
+    const tt = msg.ph === 'play' ? cleanTotems(msg.tm, msg.es) : null;   // totemy od hosta: postępy w zakresie, uciekinierzy jako napisy
+    if (tt) { tt.esc = tt.esc.map(fromNet); totemFx(S.tot, tt); S.tot = tt; } else if (msg.ph !== 'play') S.tot = newTotems();
     const hd = cleanHold(msg.hd); S.hold = hd && msg.ph === 'play' ? { id: fromNet(hd.id), hand: hd.hand } : null;   // kogo potwór trzyma w dłoni (od hosta)
     const tw = cleanThrow(msg.tw);   // rzut albo upuszczenie: każdy numer raz; pierwszy stan po wejściu tylko zapamiętuje numer
     if (S.lastTw === undefined) S.lastTw = tw ? tw.n : -1;
@@ -318,7 +323,8 @@ function onNet(msg) {
 }
 function broadcast() {
     N.sendLevelMsg({ k: 'st', mp: S.map, sd: S.seed, op: S.opts, vt: S.votes, gp: S.gate.ph, wn: S.win, ph: S.phase, t: S.t, mon: S.mon && S.mon !== 'bot' ? toNet(S.mon) : null, caught: [...S.caught].map(toNet), surv: S.surv.map(toNet), dm: Object.assign({}, S.dm),
-        hd: S.grab ? [toNet(S.grab.id), S.grab.hand] : null, tw: S.tw || null, fl: fallenList().map(e => [toNet(e.id), +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.p.toFixed(2), +e.r.toFixed(1)]) });
+        hd: S.grab ? [toNet(S.grab.id), S.grab.hand] : null, tw: S.tw || null, fl: fallenList().map(e => [toNet(e.id), +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.p.toFixed(2), +e.r.toFixed(1)]),
+        tm: S.tot.p.map(v => +v.toFixed(2)).concat([S.tot.open ? 1 : 0]), es: S.tot.esc.map(toNet) });
 }
 function startedRound() {
     S.rewarded = false;
@@ -335,7 +341,8 @@ function startedRound() {
 }
 function roundOver() {
     if (S.rewarded) return; S.rewarded = true;
-    if (S.surv.includes('me')) { toast('You survived!', '#7fc47f'); levelReward('monster', REWARD, REWARD, 'survived the monster'); }
+    if (S.surv.includes('me') && escaped('me')) { toast('You escaped through the gate! +' + TOTEM.BONUS + ' bonus', '#7fc47f'); levelReward('monster', REWARD + TOTEM.BONUS, REWARD + TOTEM.BONUS, 'escaped through the gate'); }
+    else if (S.surv.includes('me')) { toast('You survived!', '#7fc47f'); levelReward('monster', REWARD, REWARD, 'survived the monster'); }
     else if (S.mon === 'me' && S.surv.length === 0) { toast('You caught everyone!', '#7fc47f'); levelReward('monster', REWARD, REWARD, 'caught everyone'); }
     else if (S.mon === 'me') toast('Time is up. Some escaped you.', '#ffb030');
     else toast('You were caught. No reward this round.', '#e0533f');
@@ -368,7 +375,7 @@ function think(dt, p) {
         if (S.t <= 0) {
             const parts = participants();
             S.mon = parts.length >= 2 ? parts[(Math.random() * parts.length) | 0] : 'bot';
-            S.caught = new Set(); S.surv = []; S.dm = Object.create(null); S.fallen = Object.create(null); S.rescued = new Set(); S.grab = null; S.hold = null; S.phase = 'play'; S.t = ROUND;
+            S.caught = new Set(); S.surv = []; S.dm = Object.create(null); S.fallen = Object.create(null); S.rescued = new Set(); S.grab = null; S.hold = null; S.phase = 'play'; S.t = ROUND; S.tot = newTotems();
             if (S.mon === 'bot') { S.bot = { x: S.md.monster[0], y: 0, z: S.md.monster[2], vy: 0, speed: BOT_SPEED, ground: true, stuck: 0, lastD: 99, side: 0 }; }
             startedRound();
         }
@@ -376,8 +383,8 @@ function think(dt, p) {
         const parts = participants().filter(id => id !== S.mon);
         if (S.mon === 'bot') moveBot(dt, p);
         else { grabTick(dt, parts); for (const id of parts) if (!S.caught.has(id) && !graced(id) && !(S.grab && S.grab.id === id) && touched(id)) catchPlayer(id); }
-        rescueTick(dt, parts);
-        if (S.t <= 0 || parts.every(id => S.caught.has(id))) {
+        rescueTick(dt, parts); totemTick(dt, parts);
+        if (S.t <= 0 || parts.every(id => S.caught.has(id) || escaped(id))) {
             if (S.grab) release(false);
             S.surv = parts.filter(id => !S.caught.has(id)); S.phase = 'results'; S.t = RESULTS; roundOver();
         }
@@ -461,7 +468,8 @@ function applyThrow(v) {
 }
 // Złapanie: los (lewa ręka, prawa ręka, obie, głowa) decyduje o życiu (catchOutcome): jedna ręka = gracz żyje i gra dalej z krótką ochroną (GRACE), dwie ręce albo głowa = odpada.
 // Kod urwania idzie do wszystkich w S.dm (wygląd zależy od opcji Gore), a w S.caught ląduje tylko ten, kto odpadł.
-const graced = (id) => !!(S.grace && S.grace[id] > S.clock);
+const escaped = (id) => !!(S.tot && S.tot.esc.includes(id));   // uciekł bramą: bezpieczny do końca rundy
+const graced = (id) => !!(S.grace && S.grace[id] > S.clock) || escaped(id);
 // ---------- RATOWANIE (core/rescuelogic.js): host albo solo liczy z własnego widoku pozycji głów ----------
 const monsterSpot = () => { if (S.mon === 'bot') return S.bot ? { x: S.bot.x, z: S.bot.z } : null; const h = S.mon ? headOf(S.mon) : null; return h ? { x: h.x, z: h.z } : null; };
 function markFallen(id) {
@@ -514,6 +522,65 @@ function tickRescueMarks(dt) {
         mk.ring.material.opacity = (0.45 + 0.3 * pulse) * low; mk.beam.material.opacity = (0.18 + 0.22 * k + 0.08 * pulse) * low; mk.disc.material.opacity = (0.25 + 0.3 * k) * low;
         mk.disc.scale.setScalar(Math.max(0.001, k)); mk.ring.scale.setScalar(1 + 0.04 * pulse);
     }
+}
+// ---------- TOTEMY UCIECZKI (core/totemlogic.js): host albo solo liczy z własnego widoku głów, goście dostają postępy (cleanTotems) ----------
+function totemTick(dt, parts) {
+    if (!S.tpl) return;
+    const heads = []; for (const id of parts) { if (S.caught.has(id)) continue; const h = headOf(id); if (h) heads.push({ id: id, x: h.x, y: h.y, z: h.z }); }
+    const r = totemStep(S.tot, dt, heads, monsterSpot(), S.tpl);
+    if (r.events.length) { totemFx(S.tot, r.st); S.netT = 0; }
+    for (const e of r.events) if (e.type === 'lit' && S.mon === 'bot' && S.bot) S.bot.speed = Math.min(BOT_SPEED_MAX, S.bot.speed + 0.35);   // bot słyszy zapalony totem i przyspiesza
+    S.tot = r.st;
+}
+// Efekty zmian stanu (u hosta po kroku, u gościa po wiadomości): błysk i dźwięk zapalonego totemu (słyszy go też potwór), otwarcie bramy, ucieczka
+function totemFx(prev, next) {
+    if (!S.tpl) return;
+    for (let i = 0; i < TOTEM.COUNT; i++) if (!isLit(prev, i) && isLit(next, i)) {
+        const q = S.tpl.totems[i]; S.tflash[i] = S.clock; SFX.stinger({ x: q[0], y: q[2] + 1.6, z: q[1] });
+        if (S.mon === 'me') { toast('A totem was lit! Hunt them down before the gate opens.', '#ff6a4a'); buzz('both', 0.5, 200); }
+        else toast('Totem ' + litCount(next) + '/' + TOTEM.COUNT + ' lit! The monster heard it.', '#ffd27a');
+    }
+    if (!prev.open && next.open) { SFX.bell(); toast(S.mon === 'me' ? 'The gate is open! Guard it!' : 'All totems burn: the GATE is open! Run to it!', '#7fffd0'); }
+    if (!prev.esc.includes('me') && next.esc.includes('me')) {
+        SFX.bell(); buzz('both', 0.8, 300); toast('You escaped! +' + TOTEM.BONUS + ' bonus at the end of the round.', '#7fc47f');
+        setTimeout(() => { if (S && escaped('me') && S.phase === 'play') startSpectate(specCandidates); }, 1200);
+    }
+}
+// 3D: kamienne słupy z runą (jedna InstancedMesh na rodzaj), słup światła (addytywny, kolor = postęp), brama z ramą i portalem. 5 wywołań rysowania.
+function buildTotems(pl) {
+    const n = TOTEM.COUNT, I = (geo, mat) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; L.root.add(m); return m; };
+    const stone = I(new THREE.BoxGeometry(0.55, 1.3, 0.55).translate(0, 0.65, 0), new THREE.MeshStandardMaterial({ color: 0x5a5248, roughness: 0.9 }));
+    const rune = I(new THREE.OctahedronGeometry(0.26).translate(0, 1.62, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const beam = I(new THREE.CylinderGeometry(0.2, 0.2, 1, 10, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const m4 = new THREE.Matrix4(), c = new THREE.Color(0, 0, 0);
+    pl.totems.forEach((q, i) => { m4.makeTranslation(q[0], q[2], q[1]); stone.setMatrixAt(i, m4); rune.setMatrixAt(i, m4); beam.setMatrixAt(i, m4); rune.setColorAt(i, c); beam.setColorAt(i, c); });
+    const gq = pl.gate, gate = new THREE.Group(); gate.position.set(gq[0], gq[2], gq[1]); gate.lookAt(0, gq[2], 0);
+    const parts = [new THREE.BoxGeometry(0.35, 3.0, 0.35).translate(-1.35, 1.5, 0), new THREE.BoxGeometry(0.35, 3.0, 0.35).translate(1.35, 1.5, 0), new THREE.BoxGeometry(3.05, 0.35, 0.4).translate(0, 3.1, 0)];
+    const frame = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 0.7, metalness: 0.4, emissive: 0x200404 })); parts.forEach(g => g.dispose());
+    const portal = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 2.9).translate(0, 1.45, 0), new THREE.MeshBasicMaterial({ color: 0x40ffc0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    portal.visible = false; gate.add(frame, portal); L.root.add(gate);
+    return { stone: stone, rune: rune, beam: beam, gate: gate, frame: frame, portal: portal };
+}
+const _tc = new THREE.Color(), _tm = new THREE.Matrix4();
+function tickTotems(t) {
+    const fx = S.tfx; if (!fx || !S.tpl) return;
+    const on = S.phase === 'play' || S.phase === 'wait', st = S.tot;
+    fx.stone.visible = fx.rune.visible = fx.beam.visible = fx.gate.visible = on;
+    if (!on) return;
+    S.tpl.totems.forEach((q, i) => {
+        const k = st.p[i] / TOTEM.NEED, lit = k >= 1, fl = Math.max(0, 1 - (S.clock - S.tflash[i]) / 1.5), pu = 0.75 + 0.25 * Math.sin(t * 4 + i);
+        fx.rune.setColorAt(i, lit ? _tc.setRGB(0.5 + 0.5 * fl, 1, 1).multiplyScalar(pu) : _tc.setRGB(0.25 + 0.75 * k, 0.08 + 0.4 * k, 0.04));
+        fx.beam.setColorAt(i, lit ? _tc.setRGB(0.2 + 0.8 * fl, 0.7 + 0.3 * fl, 1).multiplyScalar(0.35 + 0.65 * fl) : _tc.setRGB(0.6 * k, 0.3 * k, 0.05 * k));
+        _tm.makeScale(1 + 1.5 * fl, lit ? 14 : 0.2 + 3 * k, 1 + 1.5 * fl).setPosition(q[0], q[2] + 1.6, q[1]); fx.beam.setMatrixAt(i, _tm);
+    });
+    fx.rune.instanceColor.needsUpdate = fx.beam.instanceColor.needsUpdate = fx.beam.instanceMatrix.needsUpdate = true;
+    fx.portal.visible = st.open; if (st.open) fx.portal.material.opacity = 0.45 + 0.25 * Math.sin(t * 5);
+    fx.frame.material.emissive.setHex(st.open ? 0x0a6a4a : 0x200404);
+}
+export function debugTotems(act, i) {   // tylko testy: stan totemów, pozycje i wymuszenie zapalenia (act 'light', i)
+    if (!S) return null;
+    if (act === 'light' && S.tpl) { const prev = S.tot, p = S.tot.p.slice(); p[i] = TOTEM.NEED; const nx = { p: p, open: prev.open, esc: prev.esc }; totemFx(prev, nx); S.tot = nx; }
+    return { tpl: S.tpl, p: S.tot.p.slice(), open: S.tot.open, esc: S.tot.esc.slice(), built: !!S.tfx, visible: !!(S.tfx && S.tfx.stone.visible), portal: !!(S.tfx && S.tfx.portal.visible), botSpeed: S.bot ? S.bot.speed : null, phase: S.phase };
 }
 function catchPlayer(id, forced) {   // forced: tylko testy (debugCatch) wymuszają wylosowany kod
     const key = toNet(id), out = catchOutcome(S.dm[key] || 0, forced || pickDismember(Math.random));
@@ -728,6 +795,7 @@ export function update(dt, t, ctx) {
             'Not caught after 2 minutes = 200 Bagabucks. The monster wins 200 if it catches everyone.',
             'Playing alone? A fast mannequin hunts you instead. It can jump, so keep moving!',
             'Every ~20 s the monster smells you: a warning first, then it sees you through walls for 2.5 s. The last 30 s are the FINAL HUNT: it gets faster.',
+            'Stand by the 3 TOTEMS to light them (each one alerts the monster). When all 3 burn, the GATE opens: escape through it for a +' + TOTEM.BONUS + ' bonus.',
             'Before every round you vote for 1 of 3 random maps by standing on a pad in the lobby. The GAMES door takes you back.'], 'This closes in ' + sec + ' s', { bg: 'rgba(16,4,4,0.9)', border: '#ff4a4a', title: '#ffd0c8', text: '#f4e0dc', footer: '#ffb030', size: 30 }); }
         S.intro.mesh.visible = S.introT > 0 && !S.introSkip;
     }
@@ -756,9 +824,9 @@ export function update(dt, t, ctx) {
     setTint(mon === 'me');
     L.moveScale = (mon === 'me' ? monsterBoost(MONSTER_BOOST, S.t) : (mon && !S.caught.has('me') ? MSL.bootsMul(getShop()) : 1)) * PACE;   // uciekinier ma ruch jak w lobby, potwór jest o MONSTER_BOOST szybszy od niego
     tickHunt(dt, t, mon, mpos, p);
-    tickRescueMarks(dt);
+    tickRescueMarks(dt); tickTotems(t);
     if (mpos && mon !== 'me' && !S.caught.has('me')) { _h.copy(mpos); SFX.heartbeat(Math.max(0, 1 - _h.distanceTo(p) / 12)); }
-    if (isSpectating() && (S.phase !== 'play' || !S.caught.has('me'))) stopSpectate();   // koniec rundy albo nowa runda: wracasz tam, gdzie zostałeś złapany
+    if (isSpectating() && (S.phase !== 'play' || (!S.caught.has('me') && !escaped('me')))) stopSpectate();   // koniec rundy albo nowa runda: wracasz tam, gdzie zostałeś złapany
     S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.15; drawHud(); }
     if (S.board) S.board.visible = S.phase === 'lobby';
     if (S.shop) { S.shop.visible = S.phase === 'lobby'; const ss = SAVE.wallet + ':' + MSL.MSHOP.ITEMS.map(i => MSL.roundsLeft(getShop(), i.id)).join(','); if (ss !== S.shopSig) { S.shopSig = ss; shopBoard.dirty = true; } }
@@ -770,7 +838,7 @@ export function update(dt, t, ctx) {
 // Polowanie (core/huntlogic.js): pulsy węchu, Final Hunt i strach. Każdy klient liczy to sam z zsynchronizowanego czasu rundy.
 function survivorsAlive() {
     const ids = ['me']; for (const id in N.playersState) { const st = N.playersState[id]; if (id !== N.myId() && st && st.lvl === 'monster' && st.head) ids.push(id); }
-    return ids.filter(id => id !== S.mon && !S.caught.has(id));
+    return ids.filter(id => id !== S.mon && !S.caught.has(id) && !escaped(id));
 }
 function setFinalLook(on) {
     if (on) { S.hemiBase = lighting.hemi.intensity; S.fogBase = scene.fog.color.clone(); scene.fog.color.lerp(new THREE.Color(0x4a0808), 0.6); DREAD.fogMul = 1.35; }
@@ -814,7 +882,8 @@ function drawHud() {
     let role = '', col = '#ffd8d0';
     if (S.phase === 'lobby') { role = S.gate.ph === 'open' ? 'Vote: stand on a pad' : 'Voting...'; col = '#ffb030'; }
     else if (S.phase === 'wait') { role = 'Next round starts soon'; col = '#ffb030'; }
-    else if (S.phase === 'results') { role = S.surv.includes('me') ? 'You survived! +200' : 'Round over'; col = '#9aff60'; }
+    else if (S.phase === 'results') { role = S.surv.includes('me') ? (escaped('me') ? 'You escaped! +' + (REWARD + TOTEM.BONUS) : 'You survived! +200') : 'Round over'; col = '#9aff60'; }
+    else if (escaped('me')) { role = 'You escaped! Watch the others.'; col = '#9aff60'; }
     else if (S.mon === 'me') { role = 'You are the MONSTER'; col = '#ff4a2a'; }
     else if (S.caught.has('me')) { const me = (isAuthority() ? fallenList() : S.fallenNet).find(e => e.id === 'me'); role = me ? 'Caught. A teammate can still save you (' + Math.ceil(me.r) + ' s)!' : 'Caught. Watch the others.'; col = me ? '#ffd27a' : '#ff8a6a'; }
     else { role = 'Run! Stay out of reach.'; col = '#9aff60'; }
@@ -825,6 +894,7 @@ function drawHud() {
         const r = S.radar.shown; x.save(); x.translate(690, 100); x.rotate(r.angle); x.fillStyle = r.band === 'VERY CLOSE' ? '#ff4a2a' : '#ffb030'; x.beginPath(); x.moveTo(0, -20); x.lineTo(14, 14); x.lineTo(0, 7); x.lineTo(-14, 14); x.closePath(); x.fill(); x.restore();
         x.font = 'bold 24px "Courier New", monospace'; x.fillStyle = r.band === 'VERY CLOSE' ? '#ff4a2a' : '#ffb030'; x.fillText(r.band + ' ' + r.dist + ' m', 720, 100); x.font = 'bold 32px "Courier New", monospace';
     }
+    if (S.phase === 'play' && S.tpl) { x.textAlign = 'right'; x.fillStyle = S.tot.open ? '#7fffd0' : '#ffb030'; x.fillText(S.tot.open ? 'GATE OPEN: escape!' : 'Totems ' + litCount(S.tot) + '/' + TOTEM.COUNT, 1000, 110); x.textAlign = 'left'; }
     x.fillStyle = '#ffd8d0'; x.fillText(S.phase === 'play' && S.mon !== 'bot' ? 'Caught ' + S.caught.size : (N.NET.mode === 'solo' ? 'Solo vs the mannequin' : 'Players here: ' + total), 330, 110);
     S.hud.update();
 }

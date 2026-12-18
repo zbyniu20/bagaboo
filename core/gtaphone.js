@@ -2,7 +2,7 @@
 // SCARY GTA: TELEFON Z APLIKACJAMI (3D i rysowanie; reguły w czystym core/gtaphonelogic.js, testy: tests/logic.mjs "telefon" i tests/phone.mjs).
 // To klikalny Terminal (laser kontrolera albo celownik na komputerze), więc działa tak samo jak inne ekrany. W VR leży nad lewą dłonią i klika się go prawym laserem
 // (kliknięcie w telefon NIE strzela: clickPointer idzie przed spustem broni), na komputerze wisi w dolnej części widoku. Wyjmuje się go i chowa przyciskiem
-// (VR lewa gałka, komputer P). Aplikacje: Map (dawny ekran telefonu), Missions, Contacts (kontakty i dzwoniąca osoba), Messages (skrzynka), Stats.
+// (VR lewa gałka, komputer P). Aplikacje: Map (dawny ekran telefonu), Missions, Contacts (kontakty i dzwoniąca osoba), Messages (skrzynka), Stats, Ghost Cam (miernik EMF i zdjęcia niewidzialnych duchów, core/gtaghostcam.js).
 // Zamknięty telefon NIE zostaje w liście terminali (inaczej niewidoczny ekran połykałby kliknięcia i strzały).
 // ==========================================
 import { THREE, scene, camera, renderer } from './engine.js';
@@ -16,6 +16,8 @@ import * as X from './gtaextras.js';
 import * as C from './citylayout.js';
 import * as CTm from './gtacontracts.js';
 import * as PL from './gtaphonelogic.js';
+import { createGhostCam } from './gtaghostcam.js';
+import { GHOST } from './gtaghostlogic.js';
 import { getGta } from './gtastore.js';
 import { dailyDate, SAVE } from './economy.js';
 import { formatTime } from './climblogic.js';
@@ -28,7 +30,7 @@ const CYAN = '#20e0ff', DIM = '#6a7a90', LIST_APPS = ['missions', 'contacts', 'm
 // o: { api, buildings, spots, G } (G: licznik paczek tagsGot i wspinaczki climbs z core/gtaprops.js)
 export function createPhone(o) {
     const api = o.api, B = o.buildings, spots = o.spots, G = o.G;
-    const P = { st: PL.newPhone(), inbox: PL.newInbox(), seen: 0, shown: 0, max: 0, t: 0, pos: { x: 0, z: 0, yaw: 0 }, open: false, term: null, mesh: null, tick: 0 };
+    const P = { st: PL.newPhone(), inbox: PL.newInbox(), seen: 0, shown: 0, max: 0, t: 0, pos: { x: 0, z: 0, yaw: 0 }, open: false, term: null, mesh: null, tick: 0, gc: createGhostCam() };
 
     // ----- przyciski: rysowane we współrzędnych treści (y od 0), rejestrowane w pikselach płótna -----
     const set = (st) => { if (st.app === 'messages' && P.st.app !== 'messages') P.shown = P.seen; P.st = st; if (st.app === 'messages') P.seen = PL.newestId(P.inbox); if (P.term) P.term.dirty = true; };
@@ -141,6 +143,21 @@ export function createPhone(o) {
         rows.forEach((r, i) => { const y = 82 + i * 52; label(t, r[0], 24, y, 20, DIM); label(t, String(r[1]).slice(0, 34), W - 24, y, 20, '#ffffff', 'right', true); t.ctx.fillStyle = '#1c2638'; t.ctx.fillRect(24, y + 22, W - 48, 1); });
     }
 
+    // ----- Ghost Cam: miernik EMF (5 kresek), kierunek sygnału, licznik dnia i przycisk SNAP (zdjęcie tam, gdzie patrzysz) -----
+    const EMF_COL = ['#2a3a50', '#40ff80', '#b0ff40', '#ffe040', '#ff9a30', '#ff3a3a'];
+    function drawGhostCam(t) {
+        const c = t.ctx, g = P.gc.info();
+        label(t, 'GHOST CAM', 24, 30, 26, '#9affd8', 'left', true); label(t, 'today ' + g.got + '/' + g.count, W - 24, 30, 20, '#ffffff', 'right', true);
+        label(t, 'EMF', 24, 84, 22, DIM, 'left', true);
+        for (let i = 0; i < 5; i++) { c.fillStyle = i < g.level ? EMF_COL[g.level] : '#1c2638'; c.fillRect(90 + i * 80, 104 - (i + 1) * 14, 66, (i + 1) * 14 + 30); }
+        label(t, g.done ? 'All ghosts caught today. New ones at midnight.' : g.level ? 'Signal ' + g.level + '/5 from the ' + g.dir : 'No signal. Faint trace to the ' + (g.dir || '?'), 24, 176, 20, g.level ? EMF_COL[g.level] : DIM);
+        PL.wrap('Follow the EMF to a crossroads. At 4/5 or more, look straight at the spot and press SNAP. Range ' + GHOST.PHOTO_R + ' m.', PL.PH.WRAP).forEach((l, i) => label(t, l, 24, 214 + i * 26, 18, '#c8d4e4'));
+        const hov = tile(t, 'snap', 106, 300, 300, 120, () => P.gc.snap(), '#9affd8', '#10302a');
+        label(t, 'SNAP', 256, 372, 48, hov ? '#08101c' : '#9affd8', 'center', true);
+        label(t, 'Photographed in total: ' + g.total, 24, CONTENT - 22, 16, DIM);
+        if (g.flash) { c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillRect(0, 0, W, CONTENT); }
+    }
+
     function drawHome(t) {
         PL.APPS.forEach((a, i) => {
             const x = 34 + (i % 3) * 157, y = 60 + Math.floor(i / 3) * 200;
@@ -151,7 +168,7 @@ export function createPhone(o) {
         label(t, renderer.xr.isPresenting ? 'Point the laser and pull the trigger.' : 'Aim the crosshair and click.', W / 2, CONTENT - 40, 18, DIM, 'center');
     }
 
-    const DRAW = { home: drawHome, map: drawMap, missions: drawMissions, contacts: drawContacts, messages: drawMessages, stats: drawStats };
+    const DRAW = { home: drawHome, map: drawMap, missions: drawMissions, contacts: drawContacts, messages: drawMessages, stats: drawStats, ghostcam: drawGhostCam };
 
     function draw(t) {
         const x = t.ctx, st = P.st, app = PL.appById(st.app); P.max = 0;
@@ -235,7 +252,9 @@ export function createPhone(o) {
     P.update = (dt, c) => {
         P.pos.x = c.x; P.pos.z = c.z; P.pos.yaw = c.yaw || 0;
         const m = api.msg && api.msg(); if (m) { const n = PL.inboxAdd(P.inbox, m); if (n !== P.inbox) { P.inbox = n; if (P.term) P.term.dirty = true; } }
+        const cam = P.st.on && P.st.app === 'ghostcam'; P.gc.update(dt, c.x, c.z, cam);
         if (!P.st.on || !P.term) return;
+        if (cam && P.gc.info().flash) P.term.dirty = true;
         if (P.st.app === 'messages') P.seen = PL.newestId(P.inbox);
         place(); P.t -= dt; if (P.t <= 0) { P.t = 0.25; P.term.dirty = true; P.ringing = !!(api.contacts && api.contacts().ringing); }
         if (P.led) P.led.material.color.setHex(PL.ledColor(PL.unreadCount(P.inbox, P.seen), P.ringing));
@@ -243,9 +262,9 @@ export function createPhone(o) {
     };
     P.press = (id) => { const b = P.term && P.term.buttons.find(q => q.id === id); if (!b) return false; b.action(); return true; };   // test: to samo co kliknięcie laserem
     P.rects = () => P.term ? P.term.buttons.map(b => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h })) : [];
-    P.debug = () => ({ model: !!P.model, ring: !!(P.ring && P.ring.isRunning()), on: P.st.on, app: P.st.app, scroll: P.st.scroll, open: P.open, listed: !!P.term && terminals.includes(P.term), buttons: P.term ? P.term.buttons.map(b => b.id) : [], inbox: P.inbox.length, unread: PL.unreadCount(P.inbox, P.seen) });
+    P.debug = () => ({ model: !!P.model, ring: !!(P.ring && P.ring.isRunning()), on: P.st.on, app: P.st.app, scroll: P.st.scroll, open: P.open, listed: !!P.term && terminals.includes(P.term), buttons: P.term ? P.term.buttons.map(b => b.id) : [], inbox: P.inbox.length, unread: PL.unreadCount(P.inbox, P.seen), ghost: P.gc.debug() });
     P.dispose = () => {
-        window.removeEventListener('keydown', onKey); hide();
+        window.removeEventListener('keydown', onKey); hide(); P.gc.dispose();
         if (P.term) { const i = terminals.indexOf(P.term); if (i >= 0) terminals.splice(i, 1); P.term.tex.dispose(); if (P.model) { P.mixer.stopAllAction(); freeModel(P.model); } else { P.mesh.material.dispose(); P.mesh.geometry.dispose(); } P.model = null; P.mixer = null; P.term = null; }
     };
     return P;

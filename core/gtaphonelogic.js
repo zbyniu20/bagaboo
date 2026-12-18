@@ -1,7 +1,7 @@
 // ==========================================
 // SCARY GTA: TELEFON Z APLIKACJAMI (czysta logika, bez THREE i bez sieci; rysowanie i ręka w core/gtaphone.js, testy: tests/logic.mjs, blok "telefon").
-// Telefon wyjmuje się i chowa przyciskiem (VR lewa gałka, komputer P). Po wyjęciu widać ekran główny z pięcioma aplikacjami: Map (mapa miasta), Missions (misja i zlecenie dnia),
-// Contacts (kontakty ze zleceniami i dzwoniąca osoba), Messages (skrzynka wiadomości "jesteś blisko" i podpowiedź) oraz Stats (portfel, gwiazdki, rekordy).
+// Telefon wyjmuje się i chowa przyciskiem (VR lewa gałka, komputer P). Po wyjęciu widać ekran główny z sześcioma aplikacjami: Map (mapa miasta), Missions (misja i zlecenie dnia),
+// Contacts (kontakty ze zleceniami i dzwoniąca osoba), Messages (skrzynka wiadomości "jesteś blisko" i podpowiedź), Stats (portfel, gwiazdki, rekordy) oraz Ghost Cam (miernik EMF i zdjęcia duchów, core/gtaghostcam.js).
 // Stan telefonu: { on, app ('home' albo id aplikacji), scroll (pierwszy widoczny wiersz listy) }. Nic tu nie jest zapisywane: skrzynka wiadomości żyje do wyjścia z poziomu.
 // ==========================================
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -13,7 +13,8 @@ export const APPS = [
     { id: 'missions', name: 'Missions', col: '#ff9a30', icon: '!' },
     { id: 'contacts', name: 'Contacts', col: '#7fff90', icon: 'C' },
     { id: 'messages', name: 'Messages', col: '#ffd27a', icon: '@' },
-    { id: 'stats', name: 'Stats', col: '#d09aff', icon: '#' }
+    { id: 'stats', name: 'Stats', col: '#d09aff', icon: '#' },
+    { id: 'ghostcam', name: 'Ghost Cam', col: '#9affd8', icon: 'G' }
 ];
 export const appById = (id) => APPS.find(a => a.id === id) || null;
 

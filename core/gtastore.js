@@ -47,3 +47,7 @@ import { repAfter, decayRep } from './gtagangs.js';
 export const gangRep = () => getGta().rep;
 export function markRep(ev) { const g = getGta(), rep = repAfter(g.rep, ev); setGta(Object.assign({}, g, { rep: rep })); return rep; }
 export function decayGangRep(n) { const g = getGta(), rep = decayRep(g.rep, n); setGta(Object.assign({}, g, { rep: rep })); return rep; }
+// Kamera duchów (core/gtaghostlogic.js): zdjęcie zapisuje się od razu i płaci w Bucks raz na ducha i dzień (komplet dnia z premią). Zwraca wynik snap
+import { snap as snapGhost } from './gtaghostlogic.js';
+export const gtaGhosts = () => getGta().ghosts;
+export function photoGhost(spots, px, pz, dir, iso) { const g = getGta(), r = snapGhost(g.ghosts, spots, px, pz, dir, iso); if (r.hit < 0) return r; setGta(Object.assign({}, g, { ghosts: r.state })); earnBucks(r.bucks); return r; }

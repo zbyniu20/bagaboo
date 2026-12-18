@@ -2904,13 +2904,40 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('ambient: odkrywanie potworów po jumpscare nie woła funkcji starego poziomu (setDread zeruje hideFn i scaredT, a dreadUpdate sprawdza poziom)', /export function setDread\(fn, opts\) \{ dst\.tell = \[\]; dst\.hideFn = null; dst\.scaredT = 0;/.test(amb) && /const fn = dst\.hideFn; dst\.hideFn = null;\s*if \(dread && dread\.id === L\.levelId\)/.test(amb));
         check('odzyskiwanie: każde cofnięcie i każdy nieoczekiwany skok trafia do raportu sesji z pozycją (diagNote), a setPlayerPosition i cofnięcie są skokami oczekiwanymi', /diagNote\('warn', '\[bagaboo\] recover-'/.test(pl) && /diagNote\('warn', '\[bagaboo\] jump /.test(pl) && /RC\.invalidate\(SAFE\); RC\.expectJump\(JUMP\)/.test(pl) && /RC\.expectJump\(JUMP\); const k = /.test(pl) && /recoverStep\(p, v, unresolved\); jumpCheck\(p\);/.test(pl));
     }
+    // --- kamera duchów w Scary GTA (core/gtaghostlogic.js) ---
+    {
+        const GH = await import(url('core/gtaghostlogic.js')), CL = await import(url('core/citylayout.js')), GX = await import(url('core/gtaextras.js'));
+        const a = GH.ghostSpots('2026-12-18'), b = GH.ghostSpots('2026-12-18'), c = GH.ghostSpots('2026-12-19');
+        check('kamera duchów: ' + GH.GHOST.COUNT + ' duchów dziennie, ten sam układ dla tej samej daty, inny następnego dnia', a.length === GH.GHOST.COUNT && JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(a) !== JSON.stringify(c));
+        const blds = CL.buildCity(1337), inB = (p) => blds.some(q => p.x > q.x0 && p.x < q.x1 && p.z > q.z0 && p.z < q.z1);
+        let okSpots = true;
+        for (let d = 1; d <= 31; d++) { const sp = GH.ghostSpots('2026-12-' + String(d).padStart(2, '0')); if (sp.length !== GH.GHOST.COUNT || sp.some(inB) || sp.some((p, i) => sp.some((q, k) => k > i && Math.hypot(p.x - q.x, p.z - q.z) < GH.GHOST.MIN_GAP)) || sp.some(p => p.x < CL.CITY.X0 || p.x > CL.CITY.X1 || p.z < CL.CITY.Z0 || p.z > CL.CITY.Z1)) okSpots = false; }
+        check('kamera duchów: przez cały miesiąc duchy stoją na skrzyżowaniach w mieście, poza budynkami i co najmniej ' + GH.GHOST.MIN_GAP + ' m od siebie', okSpots);
+        check('kamera duchów: EMF rośnie z bliskością (5 przy duchu, 0 daleko, śmieci = 0)', GH.emfLevel(1) === 5 && GH.emfLevel(10) === 4 && GH.emfLevel(30) === 2 && GH.emfLevel(79) === 1 && GH.emfLevel(500) === 0 && GH.emfLevel(NaN) === 0 && GH.emfLevel(undefined) === 0);
+        check('kamera duchów: kierunek sygnału (północ to -z, wschód +x)', GH.heading(0, -10) === 'N' && GH.heading(10, 0) === 'E' && GH.heading(0, 10) === 'S' && GH.heading(-10, 0) === 'W' && GH.heading(5, -5) === 'NE');
+        const g0 = a[0], iso = '2026-12-18';
+        check('kamera duchów: najbliższy pomija złapane', GH.nearest(a, [], g0.x, g0.z).id === 0 && GH.nearest(a, [0], g0.x, g0.z).id !== 0 && GH.nearest(a, [0, 1, 2, 3, 4], 0, 0) === null);
+        const look = { x: 0, z: -1 }, from = { x: g0.x, z: g0.z + 8 };
+        check('kamera duchów: zdjęcie trafia tylko z bliska i patrząc na ducha', GH.aimHit(g0, from.x, from.z, look) && !GH.aimHit(g0, from.x, from.z, { x: 0, z: 1 }) && !GH.aimHit(g0, from.x, from.z, { x: 1, z: 0 }) && !GH.aimHit(g0, g0.x, g0.z + GH.GHOST.PHOTO_R + 1, look) && !GH.aimHit(g0, from.x, from.z, { x: 0, z: 0 }) && !GH.aimHit(g0, NaN, 0, look));
+        let st = GH.newGhosts(); const r1 = GH.snap(st, a, from.x, from.z, look, iso);
+        check('kamera duchów: trafienie zapisuje ducha i płaci ' + GH.GHOST.BUCKS + ' Bucks', r1.hit === 0 && r1.bucks === GH.GHOST.BUCKS && r1.state.date === iso && r1.state.got.join() === '0' && r1.state.total === 1 && !r1.all);
+        const r2 = GH.snap(r1.state, a, from.x, from.z, look, iso);
+        check('kamera duchów: ten sam duch drugi raz tego dnia nie płaci, a pudło nic nie zmienia', r2.hit === -1 && r2.bucks === 0 && r2.state === r1.state);
+        check('kamera duchów: następnego dnia ten sam punkt to nowy dzień (lista złapanych od zera)', GH.gotToday(r1.state, '2026-12-19').length === 0 && GH.gotToday(r1.state, iso).length === 1);
+        st = r1.state; let last = null; for (const s of a.slice(1)) { last = GH.snap(st, a, s.x, s.z + 5, look, iso); st = last.state; }
+        check('kamera duchów: komplet dnia dokłada premię ' + GH.GHOST.ALL_BONUS, last.all && last.bucks === GH.GHOST.BUCKS + GH.GHOST.ALL_BONUS && st.got.length === GH.GHOST.COUNT && st.total === GH.GHOST.COUNT);
+        const n = GH.normalizeGhosts({ date: 'x', got: [0], total: -3 }), n2 = GH.normalizeGhosts({ date: iso, got: [1, 1, 9, -1, 2.5, '3', 4], total: 1e9 });
+        check('kamera duchów: zapis czyszczony (zła data = brak złapanych, indeksy tylko 0..' + (GH.GHOST.COUNT - 1) + ' bez powtórzeń, total w limicie)', n.date === '' && n.got.length === 0 && n.total === 0 && n2.got.join() === '1,4' && n2.total === GH.GHOST.MAX_TOTAL && GH.normalizeGhosts(null).total === 0);
+        const ng = GX.normalizeGta({ ghosts: { date: iso, got: [0, 2], total: 7 } });
+        check('kamera duchów: pole ghosts przeżywa normalizeGta (jawna lista pól), a brak pola daje pusty stan', ng.ghosts.got.join() === '0,2' && ng.ghosts.total === 7 && GX.normalizeGta(null).ghosts.total === 0 && GX.normalizeGta({}).ghosts.got.length === 0);
+    }
     // --- telefon z aplikacjami (core/gtaphonelogic.js) ---
     {
         const PL = await import(url('core/gtaphonelogic.js'));
         let st = PL.newPhone();
         check('telefon: schowany telefon nie otwiera aplikacji, nie wraca do ekranu głównego i nie reaguje na klawisze', PL.openApp(st, 'map') === st && PL.goHome(st) === st && PL.keyAction(st, 'Backspace', 5) === null && PL.scrollBy(st, 3, 9) === st);
         st = PL.toggle(st); check('telefon: wyjęcie zaczyna od ekranu głównego', st.on === true && st.app === 'home' && st.scroll === 0);
-        check('telefon: pięć aplikacji z unikalnymi id, nazwami i kolorami', PL.APPS.length === 5 && new Set(PL.APPS.map(a => a.id)).size === 5 && PL.APPS.every(a => a.name && /^#/.test(a.col) && a.icon));
+        check('telefon: sześć aplikacji z unikalnymi id, nazwami i kolorami', PL.APPS.length === 6 && new Set(PL.APPS.map(a => a.id)).size === 6 && PL.APPS.every(a => a.name && /^#/.test(a.col) && a.icon));
         for (const a of PL.APPS) check('telefon: aplikacja ' + a.id + ' otwiera się z ekranu głównego i wraca', PL.openApp(st, a.id).app === a.id && PL.goHome(PL.openApp(st, a.id)).app === 'home');
         check('telefon: nieznana aplikacja jest ignorowana', PL.openApp(st, 'nope') === st && PL.openApp(st, '__proto__') === st);
         let m = PL.openApp(st, 'messages'); m = PL.scrollBy(m, 3, 10); check('telefon: przewijanie trzyma się w granicach 0..max i nie działa na ekranie głównym', m.scroll === 3 && PL.scrollBy(m, 99, 10).scroll === 10 && PL.scrollBy(m, -99, 10).scroll === 0 && PL.scrollBy(st, 3, 10) === st && PL.scrollBy(m, 3, -5).scroll === 0);
