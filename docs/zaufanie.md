@@ -16,6 +16,7 @@ Konsekwencja: nic, co gracz zapisuje lokalnie, nie może dawać przewagi NAD INN
 - **Częstość wiadomości**: wiadro żetonów na połączenie (150/s, salwa 200). Uporczywy zalew odłącza gościa.
 - **Pozycje**: rundy, trafienia, łapanie i napady liczy host z WŁASNEGO widoku głów graczy, nigdy z pozycji zgłoszonej w osobnej wiadomości.
 - **Wiadomości trybów i poziomów**: każda przechodzi przez własny `clean*` (limity, typy, białe listy).
+- **Chwyt, rzut i urywanie w Become the Monster**: host decyduje z własnego widoku dłoni i zacisku potwora (`grabTick`); ofiara tylko wykonuje stan hosta (`cleanHold`, `cleanThrow`: prędkość rzutu najwyżej 12 m/s, każdy rzut raz). Gość nie może nikogo chwycić ani rzucić własną wiadomością, bo wiadomości poziomu od gościa nie idą do innych gości.
 
 ## Tożsamość i uprawnienia
 

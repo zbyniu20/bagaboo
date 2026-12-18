@@ -1,5 +1,5 @@
 // ==========================================
-// BESTIARIUSZ (czysta logika, bez THREE): 19 potworów: 15 odkrywanych na ich poziomach, 3 uliczne potwory ze Scary GTA i sezonowy Krampus (bonus, poza kompletem) (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
+// BESTIARIUSZ (czysta logika, bez THREE): 20 potworów: 15 odkrywanych na ich poziomach, 3 uliczne potwory ze Scary GTA, sezonowy Krampus i Limbs z Dream Core (odkrywany, gdy wyjdzie z ciemności) (bonus, poza kompletem) (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
 // Potwór jest "spotkany", gdy spędzisz na jego poziomie UNLOCK_SECONDS sekund (samo wejście nie wystarcza). Komplet daje jednorazową nagrodę.
 // Podpowiedzi to prawdziwe zasady z kart poziomów (core/levelcards.js), a nie ozdobniki.
 // ==========================================
@@ -30,7 +30,9 @@ export const BEASTS = [
     // id inne niż w GTA ('warden'), bo Strażnik z katakumb już jest w bestiariuszu
     { id: 'pierwarden', name: 'The Pier Warden', level: 'scarygta', proc: 'warden', event: true, place: 'Scary GTA, the pier', hint: 'Never leaves the end of the pier. Watch the marker under your feet and step away.' },
     // Potwór sezonowy (bonus, poza kompletem): poziom jest tylko od 1 do 23 grudnia, więc nie wolno od niego uzależniać nagrody za komplet. Figurka z core/krampusmodel.js (bez GLB)
-    { id: 'krampus', name: 'Krampus', level: 'krampus', krampus: true, bonus: true, place: "Krampus' Workshop, until 23 December", hint: 'Wears bells: silent bells mean he stands and listens. Hears running, your voice and lifted gifts.' }
+    { id: 'krampus', name: 'Krampus', level: 'krampus', krampus: true, bonus: true, place: "Krampus' Workshop, until 23 December", hint: 'Wears bells: silent bells mean he stands and listens. Hears running, your voice and lifted gifts.' },
+    // Potwór z podziemia Dream Core: figurka z core/limbsmodel.js (bez GLB); odkrywa go spotkanie (discoverBeast z levels/dreamcore.js, gdy wychodzi z ciemności), nie czas na poziomie, bo łąka u góry jest spokojna
+    { id: 'limbs', name: 'The Limbs', level: 'dreamcore', dream: true, event: true, place: 'Dream Core, the dark below', hint: 'Faster than you, but turns slowly: run around the pillars. Survive 20 s and the track grows.' }
 ];
 // Id potwora z GTA (core/gtamonsters.js: KINDS) -> id w bestiariuszu
 export const GTA_BEAST = { stalker: 'stalker', collector: 'collector', warden: 'pierwarden' };

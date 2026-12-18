@@ -20,7 +20,7 @@ import { levelReward, getLook, SAVE, CURRENCY } from '../core/economy.js';
 import * as MSL from '../core/mshoplogic.js';
 import { getShop, buyItem, buyPack, useRound, hasItem } from '../core/mshopstore.js';
 import { toast, Terminal, AMBER, AMBER_DIM, GOLD, OK_COL } from '../core/terminal.js';
-import { hands, setPlayerPosition } from '../core/player.js';
+import { hands, setPlayerPosition, playerBody } from '../core/player.js';
 import * as N from '../core/network.js';
 import * as SFX from '../core/audio.js';
 import { buzz } from '../core/haptics.js';
@@ -33,7 +33,7 @@ import { GAMES_CALM, SETTINGS } from '../core/settings.js';
 import { startSpectate, stopSpectate, isSpectating } from '../core/spectate.js';
 import { forwardFromQuat } from '../core/spectatelogic.js';
 import { RESCUE, newFallen, nearestRescuer, rescueStep, secondsLeft, cleanFallen, canMark } from '../core/rescuelogic.js';
-import { pickDismember, cleanDismember, lostLeft, lostRight, lostHead, dismemberText, catchOutcome, GRACE } from '../core/dismemberlogic.js';
+import { pickDismember, cleanDismember, lostLeft, lostRight, lostHead, dismemberText, catchOutcome, GRACE, DM, GRAB, gripped, grabTarget, tearPart, tearReady, handVelocity, throwVelocity, cleanHold, cleanThrow } from '../core/dismemberlogic.js';
 import { PACE } from '../core/config.js';   // mnożnik tempa ruchu gracza (core/config.js): prędkości potworów skalowane razem z ruchem
 
 const WAIT = 10, WAIT_AFTER_VOTE = 6, ROUND = 120, RESULTS = 8, REWARD = 200;
@@ -281,6 +281,7 @@ function isAuthority() {
     return !(hs && hs.lvl === 'monster' && S.clock - S.lastHostMsg < 1.5);
 }
 function participants() {
+    if (S.testParts) return S.testParts.slice();   // tylko testy (debugGrab): udawany gracz-potwór bez sieci
     const list = ['me'];
     if (N.NET.mode === 'host') for (const id in N.playersState) { if (id === N.myId()) continue; const st = N.playersState[id]; if (st && st.lvl === 'monster' && st.head) list.push(id); }
     return list;
@@ -297,7 +298,7 @@ function onNet(msg) {
         const vt = cleanVotes(msg.vt); if (vt) S.votes = vt;
         S.gate = { ph: msg.gp === 'counting' || msg.gp === 'launching' ? msg.gp : 'open', t: Number.isFinite(msg.t) ? Math.max(0, Math.min(60, msg.t)) : 0 };
         S.win = Number.isInteger(msg.wn) && msg.wn >= 0 && msg.wn < LOBBY.OPTIONS ? msg.wn : -1;
-        S.phase = 'lobby'; S.t = S.gate.t; S.mon = null; S.caught = new Set(); S.surv = []; S.dm = cleanDismember(null); S.fallenNet = [];
+        S.phase = 'lobby'; S.t = S.gate.t; S.mon = null; S.caught = new Set(); S.surv = []; S.dm = cleanDismember(null); S.fallenNet = []; S.hold = null;
         return;
     }
     if (pk && (pk.i !== S.map || pk.seed !== S.seed)) applyMap(pk.i, pk.seed, true);
@@ -306,13 +307,18 @@ function onNet(msg) {
     const wasCaught = S.caught.has('me');
     S.caught = new Set((msg.caught || []).map(fromNet)); S.surv = (msg.surv || []).map(fromNet); S.dm = cleanDismember(msg.dm);   // urwane kończyny od hosta (tylko poprawne kody)
     S.fallenNet = cleanFallen(msg.fl).map(e => Object.assign(e, { id: fromNet(e.id) }));   // znaczniki upadku od hosta (tylko poprawne liczby)
+    const hd = cleanHold(msg.hd); S.hold = hd && msg.ph === 'play' ? { id: fromNet(hd.id), hand: hd.hand } : null;   // kogo potwór trzyma w dłoni (od hosta)
+    const tw = cleanThrow(msg.tw);   // rzut albo upuszczenie: każdy numer raz; pierwszy stan po wejściu tylko zapamiętuje numer
+    if (S.lastTw === undefined) S.lastTw = tw ? tw.n : -1;
+    else if (tw && tw.n !== S.lastTw) { S.lastTw = tw.n; if (fromNet(tw.id) === 'me') applyThrow(tw.v); }
     if (!wasCaught && S.caught.has('me')) localCaught();
     if (wasCaught && !S.caught.has('me') && msg.ph === 'play') savedNotice();   // koledzy cię podnieśli
     if (msg.ph === 'play' && prev !== 'play') startedRound();
     if (msg.ph === 'results' && prev !== 'results') roundOver();
 }
 function broadcast() {
-    N.sendLevelMsg({ k: 'st', mp: S.map, sd: S.seed, op: S.opts, vt: S.votes, gp: S.gate.ph, wn: S.win, ph: S.phase, t: S.t, mon: S.mon && S.mon !== 'bot' ? toNet(S.mon) : null, caught: [...S.caught].map(toNet), surv: S.surv.map(toNet), dm: Object.assign({}, S.dm), fl: fallenList().map(e => [toNet(e.id), +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.p.toFixed(2), +e.r.toFixed(1)]) });
+    N.sendLevelMsg({ k: 'st', mp: S.map, sd: S.seed, op: S.opts, vt: S.votes, gp: S.gate.ph, wn: S.win, ph: S.phase, t: S.t, mon: S.mon && S.mon !== 'bot' ? toNet(S.mon) : null, caught: [...S.caught].map(toNet), surv: S.surv.map(toNet), dm: Object.assign({}, S.dm),
+        hd: S.grab ? [toNet(S.grab.id), S.grab.hand] : null, tw: S.tw || null, fl: fallenList().map(e => [toNet(e.id), +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.p.toFixed(2), +e.r.toFixed(1)]) });
 }
 function startedRound() {
     S.rewarded = false;
@@ -362,18 +368,20 @@ function think(dt, p) {
         if (S.t <= 0) {
             const parts = participants();
             S.mon = parts.length >= 2 ? parts[(Math.random() * parts.length) | 0] : 'bot';
-            S.caught = new Set(); S.surv = []; S.dm = Object.create(null); S.fallen = Object.create(null); S.rescued = new Set(); S.phase = 'play'; S.t = ROUND;
+            S.caught = new Set(); S.surv = []; S.dm = Object.create(null); S.fallen = Object.create(null); S.rescued = new Set(); S.grab = null; S.hold = null; S.phase = 'play'; S.t = ROUND;
             if (S.mon === 'bot') { S.bot = { x: S.md.monster[0], y: 0, z: S.md.monster[2], vy: 0, speed: BOT_SPEED, ground: true, stuck: 0, lastD: 99, side: 0 }; }
             startedRound();
         }
     } else if (S.phase === 'play') {
         const parts = participants().filter(id => id !== S.mon);
         if (S.mon === 'bot') moveBot(dt, p);
-        else for (const id of parts) if (!S.caught.has(id) && !graced(id) && touched(id)) catchPlayer(id);
+        else { grabTick(dt, parts); for (const id of parts) if (!S.caught.has(id) && !graced(id) && !(S.grab && S.grab.id === id) && touched(id)) catchPlayer(id); }
         rescueTick(dt, parts);
         if (S.t <= 0 || parts.every(id => S.caught.has(id))) {
+            if (S.grab) release(false);
             S.surv = parts.filter(id => !S.caught.has(id)); S.phase = 'results'; S.t = RESULTS; roundOver();
         }
+        S.hold = S.grab ? { id: S.grab.id, hand: S.grab.hand } : null;
     } else if (S.phase === 'results' && S.t <= 0) {
         S.phase = 'lobby'; S.gate = { ph: 'open', t: 0 }; S.opts = pickOptions(S.lastMap, Math.random); prefetchOpts(); S.votes = [0, 0, 0]; S.win = -1; S.t = 0; S.mon = null; S.bot = null; S.dm = Object.create(null); S.fallen = Object.create(null);   // po rundzie wszyscy wracają do lobby na nowe głosowanie
         applyLobby(true);
@@ -394,6 +402,62 @@ function touched(id) {
     const hd = headOf(id); if (!hd) return false;
     const body = hd.clone(); body.y -= 0.45;
     return handsOf(S.mon).some(h => h.distanceTo(hd) < CATCH_DIST || h.distanceTo(body) < CATCH_DIST + 0.05);
+}
+// ---------- CHWYT, RZUT I URYWANIE (gracz-potwór; core/dismemberlogic.js: GRAB). Liczy host z własnego widoku dłoni i zacisku potwora, ofiara tylko wykonuje jego stan ----------
+function gripsOf(id) {
+    if (id === 'me') return hands.L ? [hands.L.userData.rig.grip, hands.R.userData.rig.grip] : [0, 0];
+    const st = N.playersState[id]; return st && st.h1 ? [st.h1.g || 0, st.h2.g || 0] : [0, 0];
+}
+function grabTick(dt, parts) {
+    const hp = handsOf(S.mon), g = gripsOf(S.mon), G = S.grabSt || (S.grabSt = { was: [false, false], hist: [[], []] });
+    if (hp.length < 2) { if (S.grab) release(false); return; }
+    const on = [0, 1].map(i => gripped(g[i], G.was[i])); G.was = on;
+    for (let i = 0; i < 2; i++) { const h = G.hist[i]; h.push({ t: S.clock, x: hp[i].x, y: hp[i].y, z: hp[i].z }); while (h.length > 2 && S.clock - h[0].t > GRAB.VEL_WINDOW * 2) h.shift(); }
+    const gr = S.grab;
+    if (gr) {
+        gr.t += dt;
+        if (!parts.includes(gr.id) || S.caught.has(gr.id) || gr.t > (S.maxHold || GRAB.MAX_HOLD)) return release(false);   // wyszedł, odpadł albo potwór trzyma za długo: wypada bez rzutu
+        if (!on[gr.hand]) return release(true);   // potwór otworzył dłoń: rzut
+        const o = 1 - gr.hand;
+        if (!on[o]) { gr.pinch = null; return; }
+        const d = hp[0].distanceTo(hp[1]);
+        if (!gr.pinch) { const vh = handsOf(gr.id), part = tearPart(hp[o], { head: headOf(gr.id), l: vh[0] || null, r: vh[1] || null }, S.dm[toNet(gr.id)] || 0); if (part) gr.pinch = { part: part, d0: d }; return; }
+        if (tearReady(gr.pinch.d0, d)) tearOff(gr.id, gr.pinch.part);
+        return;
+    }
+    const cands = []; for (const id of parts) { if (S.caught.has(id) || graced(id)) continue; const h = headOf(id); if (h) cands.push({ id: id, x: h.x, y: h.y, z: h.z }); }
+    const tg = grabTarget(hp.map((h, i) => ({ x: h.x, y: h.y, z: h.z, on: on[i] })), cands); if (!tg) return;
+    S.grab = { id: tg.id, hand: tg.hand, t: 0, pinch: null }; S.netT = 0;
+    if (S.mon === 'me') { SFX.stinger(); buzz(tg.hand ? 'right' : 'left', 0.8, 200); toast('Got one! Open your hand to throw. Grab the head or an arm with your other hand and pull to rip it off.', '#ff6a4a'); }
+}
+// Urwana część trzymanego gracza: jedna ręka = żyje dalej w dłoni potwora, druga ręka albo głowa = odpada i wypada z dłoni
+function tearOff(id, part) {
+    const key = toNet(id), out = catchOutcome(S.dm[key] || 0, part); S.dm[key] = out.code; S.grab.pinch = null; S.netT = 0;
+    if (S.mon === 'me') { SFX.stinger(); buzz('both', 1, 250); toast(out.dead ? (part === DM.HEAD ? 'You ripped the head off!' : 'You tore off both arms!') : 'You tore off an arm!', '#ff3a2a'); }
+    if (out.dead) { S.caught.add(id); markFallen(id); if (id === 'me') localCaught(); release(false); }
+}
+// Puszczenie: rzut z prędkością dłoni (throw) albo upuszczenie; numer rzutu idzie w stanie (tw), ofiara stosuje każdy numer raz. Żywa ofiara (rzucona albo upuszczona) dostaje ochronę GRACE.
+function release(throwIt) {
+    const gr = S.grab; S.grab = null; S.hold = null; if (!gr) return;
+    const v = throwIt ? throwVelocity(handVelocity(S.grabSt.hist[gr.hand])) : [0, 0, 0];
+    if (!S.caught.has(gr.id)) (S.grace || (S.grace = Object.create(null)))[gr.id] = S.clock + GRACE;   // żywa ofiara (rzucona albo upuszczona po MAX_HOLD) nie zostaje od razu złapana ani chwycona znowu
+    if (throwIt && S.mon === 'me') toast('Thrown!', '#ff8a4a');
+    S.throwN = (S.throwN || 0) + 1; S.tw = [toNet(gr.id), +v[0].toFixed(2), +v[1].toFixed(2), +v[2].toFixed(2), S.throwN]; S.netT = 0;
+    if (gr.id === 'me') applyThrow(v);
+}
+// U ofiary: głowa wisi w dłoni potwora (ciało przesuwane co klatkę, bez prędkości); po puszczeniu prędkość rzutu od hosta
+function carryTick() {
+    const h = S.hold;
+    if (!h || h.id !== 'me' || S.phase !== 'play' || !S.mon || S.mon === 'me') { S.carried = false; return; }
+    const hp = handsOf(S.mon)[h.hand]; if (!hp) return;
+    camera.getWorldPosition(_p); const b = playerBody.position;
+    setPlayerPosition(b.x + hp.x - _p.x, b.y + hp.y - 0.15 - _p.y, b.z + hp.z - _p.z);
+    if (!S.carried) { S.carried = true; SFX.scare(); buzz('both', 0.9, 300); toast('The monster has you in its hand!', '#ff3a2a'); }
+}
+function applyThrow(v) {
+    S.carried = false; S.hold = null;
+    playerBody.velocity.set(v[0], v[1], v[2]);
+    if (Math.hypot(v[0], v[1], v[2]) > 2) { buzz('both', 0.7, 250); toast('You were thrown!', '#ff8a4a'); }
 }
 // Złapanie: los (lewa ręka, prawa ręka, obie, głowa) decyduje o życiu (catchOutcome): jedna ręka = gracz żyje i gra dalej z krótką ochroną (GRACE), dwie ręce albo głowa = odpada.
 // Kod urwania idzie do wszystkich w S.dm (wygląd zależy od opcji Gore), a w S.caught ląduje tylko ten, kto odpadł.
@@ -590,6 +654,11 @@ export function debugBotRun(sx, sz, px, py, pz, seconds, trace) {   // tylko dla
     }
     return { contact: contactAt >= 0, at: +contactAt.toFixed(1), x: +S.bot.x.toFixed(1), y: +S.bot.y.toFixed(2), z: +S.bot.z.toFixed(1), maxY: +maxY.toFixed(2), dist: +Math.hypot(S.bot.x - px, S.bot.z - pz).toFixed(1), trace: trace ? tr : undefined };
 }
+export function debugGrab(monId, maxHold) {   // tylko dla testów (tests/catch.mjs): udawany gracz-potwór monId, którego stan testy wpisują w N.playersState
+    if (!S) return false; S.testParts = ['me', monId, 'idle'];   // 'idle': drugi uciekinier bez stanu, żeby runda nie skończyła się po pierwszym odpadnięciu
+    S.phase = 'play'; S.mon = monId; S.t = 999; S.caught = new Set(); S.dm = Object.create(null); S.grace = Object.create(null); S.rescued = new Set(); S.fallen = Object.create(null); S.grab = null; S.hold = null; S.grabSt = null; S.maxHold = maxHold; return true;
+}
+export const debugGrabState = () => S ? { grab: S.grab ? { id: S.grab.id, hand: S.grab.hand, pinch: S.grab.pinch ? S.grab.pinch.part : 0 } : null, hold: S.hold, tw: S.tw || null, dm: S.dm[N.myId()] || 0, caught: S.caught.has('me'), carried: !!S.carried } : null;
 export function debugCatch(id, pick) {   // tylko dla testów (tests/catch.mjs)
     if (!S) return null; catchPlayer(id, pick);
     return { dm: S.dm[toNet(id)] || 0, caught: S.caught.has(id), grace: graced(id), localDm: S.localDm || 0 };
@@ -654,7 +723,7 @@ export function update(dt, t, ctx) {
         const sec = Math.max(0, Math.ceil(S.introT));
         if (sec !== S.intro.last) { S.intro.last = sec; drawInstructions(S.intro, 'Become the Monster', [
             'One player becomes the monster. Everyone else runs and climbs to stay out of reach.',
-            'The monster catches you by touching your head or body with a hand.',
+            'The monster catches you by touching your head or body with a hand. It can also grab you (squeeze), throw you, or rip off your head and arms.',
             'Not caught after 2 minutes = 200 Bagabucks. The monster wins 200 if it catches everyone.',
             'Playing alone? A fast mannequin hunts you instead. It can jump, so keep moving!',
             'Every ~20 s the monster smells you: a warning first, then it sees you through walls for 2.5 s. The last 30 s are the FINAL HUNT: it gets faster.',
@@ -665,6 +734,7 @@ export function update(dt, t, ctx) {
         think(dt, p);
         if (N.NET.mode === 'host') { S.netT -= dt; if (S.netT <= 0) { S.netT = 0.2; broadcast(); } }
     }
+    carryTick();
     syncDismember(); tickLocalTear(dt);
     // Potwór: czerwona poświata nad głową, u siebie czerwone dłonie i szybszy ruch
     const mon = S.phase === 'play' ? S.mon : null;

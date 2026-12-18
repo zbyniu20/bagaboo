@@ -7,7 +7,7 @@ let root = null, promise = null;
 const waiting = [];
 export const modelReady = () => !!root;
 // Nazwy węzłów i materiałów, na które powołuje się avatar.js (pilnuje ich test w tests/logic.mjs)
-export const NODES = ['Head_Root', 'Eye_L', 'Eye_R', 'Brow', 'Mouth', 'Chest', 'Arm', 'Hand_L_Root', 'Hand_R_Root', 'Thigh', 'Shin', 'Foot'];
+export const NODES = ['Head_Root', 'Eye_L', 'Eye_R', 'Brow', 'Mouth', 'Chest', 'Arm', 'Hand_L_Root', 'Hand_R_Root'];
 export const MATS = ['Fur', 'SkinPatch', 'Eye', 'Dark', 'Cuff'];
 
 async function fetchBuf() {

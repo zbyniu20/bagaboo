@@ -189,7 +189,7 @@ export function isOnRope() { return !!ropeConstraint; }
 function sphereVsBox(px, py, pz, r, b) {
     const cx = Math.max(b.min.x, Math.min(px, b.max.x)), cy = Math.max(b.min.y, Math.min(py, b.max.y)), cz = Math.max(b.min.z, Math.min(pz, b.max.z));
     const dx = px - cx, dy = py - cy, dz = pz - cz, d2 = dx * dx + dy * dy + dz * dz;
-    if (d2 >= r * r) return false;
+    if (d2 >= r * r - 1e-6) return false;   // tolerancja ok. 1 mikrometra: kula oparta na bryle wysoko nad zerem (np. arena Dream Core na y = 7) po zaokrągleniach wyglądała na wciąż wbitą po trzech przebiegach, liczyło się to jako zaklinowanie i co sekundę cofało gracza
     if (d2 > 1e-12) { const d = Math.sqrt(d2); hit.nx = dx / d; hit.ny = dy / d; hit.nz = dz / d; hit.depth = r - d; }
     else {
         const c = [px - b.min.x, b.max.x - px, py - b.min.y, b.max.y - py, pz - b.min.z, b.max.z - pz];

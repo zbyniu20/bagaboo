@@ -831,42 +831,6 @@ export function addRoleTag(head, look) {
     });
     return first;
 }
-// Nogi wyliczane z głowy (core/bodylogic.js): dwukostkowe IK, krok z prędkości tułowia, stopy zawsze nad podłogą
-const _legY = new THREE.Vector3(0, 1, 0), _legV = new THREE.Vector3();
-function buildLegs(look, sc) {
-    // Nogi to DWIE siatki instancjonowane (4 walce: uda i golenie, 2 stopy), a nie 6 osobnych: -4 wywołania rysowania na każdego zdalnego gracza.
-    // Pozycje liczą pośrednie Object3D (`limb` i reszta bez zmian), a po kroku ich macierze trafiają do instancji.
-    const glb = useGlb(look), group = new THREE.Group(), mat = glb ? glbFur(look) : furMat(look), r = 0.058 * sc;
-    const cyl = glb ? AVM.geometry('Thigh').clone().rotateX(Math.PI).translate(0, 0.5, 0) : new THREE.CylinderGeometry(r, r * 0.86, 1, 14), foot = glb ? AVM.geometry('Foot').clone() : new RoundedBoxGeometry(0.1 * sc, 0.06 * sc, 0.19 * sc, 3, 0.02 * sc);   // z pliku: rura 0..1 przekręcona i wyśrodkowana jak walec, skala w updateLegs
-    const cylI = new THREE.InstancedMesh(cyl, mat, 4), footI = new THREE.InstancedMesh(foot, mat, 2);
-    for (const im of [cylI, footI]) { im.castShadow = true; im.frustumCulled = false; group.add(im); }   // granice instancji liczone z geometrii bazowej w początku układu, więc bez przycinania widokiem
-    const legs = [0, 1].map(() => ({ thigh: new THREE.Object3D(), shin: new THREE.Object3D(), foot: new THREE.Object3D() }));
-    return { group, legs, inst: [cylI, footI], gait: BL.newGait(), geos: [cyl, foot], mat, sc };
-}
-function limb(m, p, q) {   // walec od punktu p do q
-    _legV.set(q.x - p.x, q.y - p.y, q.z - p.z); const len = _legV.length() || 1e-4;
-    m.position.set((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2); m.quaternion.setFromUnitVectors(_legY, _legV.multiplyScalar(1 / len)); m.scale.set(1, len, 1);
-}
-// floorY: wysokość podłogi pod graczem (NaN = nieznana, nogi ukryte); hip: początek tułowia w świecie
-export function updateLegs(av, dt, floorY, hide) {
-    const L = av && av.legs; if (!L) return;
-    const known = Number.isFinite(floorY) && !hide; L.group.visible = known;
-    if (!known) { L.gait.x = NaN; return; }
-    const t = av.torso, yaw = t.rotation.y, sc = L.sc * (av.sz || 1), hipY = Math.max(t.position.y - BL.BODY.HIP * sc, floorY + 0.15 * sc);
-    BL.gaitStep(L.gait, t.position.x, t.position.z, dt);
-    const feet = BL.footTargets(L.gait, t.position.x, t.position.z, yaw, floorY, sc), seg = BL.segLength(hipY - floorY, sc), fwd = { x: -Math.sin(yaw), y: 0.15, z: -Math.cos(yaw) };
-    for (let i = 0; i < 2; i++) {
-        const side = i === 0 ? -1 : 1, hip = { x: t.position.x + Math.cos(yaw) * side * BL.BODY.LAT * sc, y: hipY, z: t.position.z - Math.sin(yaw) * side * BL.BODY.LAT * sc };
-        const k = BL.kneeFor(hip, feet[i], seg, fwd), lg = L.legs[i];
-        limb(lg.thigh, hip, k); limb(lg.shin, k, k.foot);
-        lg.thigh.scale.x = lg.thigh.scale.z = lg.shin.scale.x = lg.shin.scale.z = sc;
-        lg.foot.position.set(k.foot.x - Math.sin(yaw) * 0.04 * sc, k.foot.y + 0.03 * sc, k.foot.z - Math.cos(yaw) * 0.04 * sc); lg.foot.rotation.set(0, yaw, 0); lg.foot.scale.setScalar(1);
-        for (const o of [lg.thigh, lg.shin, lg.foot]) o.updateMatrix();
-        L.inst[0].setMatrixAt(i * 2, lg.thigh.matrix); L.inst[0].setMatrixAt(i * 2 + 1, lg.shin.matrix); L.inst[1].setMatrixAt(i, lg.foot.matrix);
-    }
-    L.inst[0].instanceMatrix.needsUpdate = true; L.inst[1].instanceMatrix.needsUpdate = true;
-}
-export function disposeLegs(av) { const L = av && av.legs; if (!L) return; for (const im of L.inst) im.dispose(); for (const g of L.geos) g.dispose(); L.mat.dispose(); L.group.parent && L.group.parent.remove(L.group); av.legs = null; }
 export const ULTIMATE_SCALE = 4;   // ultimate admin: skala awatara 4 (zmniejszona o połowę z 8)
 export function createAvatar(look) {
     const group = new THREE.Group(), ult = look.skin === 'ultimate', sc = ult ? ULTIMATE_SCALE : (look.monster ? 1.25 : 1);
@@ -877,7 +841,6 @@ export function createAvatar(look) {
     const armL = createGorillaArm(look), armR = createGorillaArm(look);
     if (ult) for (const a of [armL, armR]) a.geometry = a.geometry.clone().scale(sc, 1, sc);
     group.add(handL, handR, armL, armR);
-    const legs = buildLegs(look, sc); group.add(legs.group);
     const hammer = buildHammer(look.tool); if (hammer) handR.add(hammer);   // inni gracze widzą młotek w dłoni
     // Ramiona dociągane do dłoni tuż przed rysowaniem
     // Oddychanie: klatka piersiowa lekko pulsuje (każdy avatar ma własną fazę). Zmiana skali działa od następnej klatki, więc jest płynna.
@@ -888,7 +851,7 @@ export function createAvatar(look) {
         chest.scale.set(1 + b * 0.012, 1 + b * 0.022, 1 + b * 0.03);
         if (torso.userData.tail) { const tm = performance.now() * 0.004 + breathPh; torso.userData.tail.rotation.y = Math.sin(tm) * 0.32; torso.userData.tail.rotation.x = Math.sin(tm * 0.5) * 0.06; }   // ogon Furas merda
     };
-    return { group, torso, head, handL, handR, armL, armR, legs, base: sc, key: lookKey(look), torsoDrop: 0.35 * sc };
+    return { group, torso, head, handL, handR, armL, armR, base: sc, key: lookKey(look), torsoDrop: 0.35 * sc };
 }
 
 // Mimika przy rozmowie: level 0..1 (głośność), pitch 0..1 (wysokość głosu).

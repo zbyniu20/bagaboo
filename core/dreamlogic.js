@@ -28,8 +28,9 @@ const hb = (h, k, lx0, lx1, y0, y1, lz0, lz1) => {   // pudełko lokalne -> osio
     return { k: k, x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), y0: y0, y1: y1, z0: Math.min(a[1], b[1]), z1: Math.max(a[1], b[1]) };
 };
 // Piwnica: studnia schodów przy lewej ścianie, wejście od strony drzwi, w dół ku tylnej ścianie; ostatni stopień kończy się dziurą (spadek)
-export const STAIRS = { x0: -5.5, x1: -3.5, z0: 3.0, n: 14, run: 0.5, rise: 0.25, depth: 9 };   // stopień i: z od z0 - run * i, wierzch na -rise * (i + 1)
-export const stairsBottom = () => -STAIRS.rise * STAIRS.n;   // wierzch ostatniego stopnia (-3,5)
+export const STAIRS = { x0: -5.5, x1: -3.5, z0: 3.0, n: 11, run: 0.5, rise: 0.25, depth: 9 };   // stopień i: z od z0 - run * i, wierzch na -rise * (i + 1); 11 stopni zostawia za ostatnim dziurę 2,2 m (przy 14 była szczelina 0,7 m = średnica ciała i gracz się klinował)
+export const pitLength = () => (STAIRS.z0 - STAIRS.run * STAIRS.n) - (-HOUSE.D / 2 + HOUSE.T);   // długość dziury za ostatnim stopniem (do ściany domu)
+export const stairsBottom = () => -STAIRS.rise * STAIRS.n;   // wierzch ostatniego stopnia (-2,75)
 export const BODY_Y = 0.35;   // środek kuli ciała gracza nad podłogą (promień w core/player.js)
 export const PIT_Y = stairsBottom() - 0.5;   // ciało stoi na ostatnim stopniu na stairsBottom() + BODY_Y; niżej, nad dziurą, zaczyna się spadek
 export function houseBoxes(h, cellar) {
@@ -189,6 +190,7 @@ export const onPad = (x, y, z) => { const p = trackPlatforms()[TRACK.N - 1]; ret
 // Samokontrola układu: osiągalność skoków, brak nakładania brył, rozstaw domów
 export function problems() {
     const e = [], tr = trackPlatforms();
+    if (pitLength() < 6 * BODY_Y) e.push('the hole after the last cellar step is too short: the player body jams instead of falling');
     const edge = (a, b) => { const dx = Math.max(0, Math.abs(a.x - b.x) - (a.w + b.w) / 2), dz = Math.max(0, Math.abs(a.z - b.z) - (a.d + b.d) / 2); return Math.hypot(dx, dz); };
     const arenaP = { x: ARENA.x, z: ARENA.z, w: ARENA.w, d: ARENA.d };
     tr.forEach((p, i) => {

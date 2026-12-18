@@ -12,6 +12,7 @@ import { SAVE, saveGame, addBones, getLook } from './economy.js';
 import { createHead } from './avatar.js';
 import { buildLabMonster } from './labmonster.js';
 import { buildKrampus } from './krampusmodel.js';
+import { buildLimbs } from './limbsmodel.js';
 import { findDeepSecret } from './deep.js';
 import { hands } from './player.js';
 import { swapRoot } from './glbmonster.js';
@@ -48,7 +49,7 @@ function labelTexture(name, known) {
 
 // Miejsca witryn względem środka (dx, dz) i obrót: 12 w dwóch rzędach po sześć, Policjant na końcu pierwszego rzędu, potem trzy uliczne potwory GTA:
 // koniec drugiego rzędu (wschód), początek drugiego rzędu (zachód, obok witryny YOU z pierwszego) i osobna witryna przy południowej ścianie (przód do niej)
-const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }, { dx: -2.5, dz: 4.4, rot: 0 }, { dx: 3.5, dz: 4.4, rot: 0 }];
+const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }, { dx: -2.5, dz: 4.4, rot: 0 }, { dx: 3.5, dz: 4.4, rot: 0 }, { dx: -3.5, dz: 4.4, rot: 0 }];
 export function slotOf(i) {
     if (i < 6) return { dx: (i - 2.5), dz: -1.9, rot: 0 };
     if (i < 12) return { dx: (i % 6 - 2.5), dz: 1.9, rot: Math.PI };
@@ -73,9 +74,9 @@ function labFigure(fig, known, sil) {
     fig.add(m.group);
 }
 
-// Krampus (potwór sezonowy): własny model z prymitywów (core/krampusmodel.js), figurka 0,85 m, nieodkryty jako czarna sylwetka; zasoby zwalnia disposeBestiary przez G.labs
-function krampusFigure(fig, known, sil) {
-    const m = buildKrampus(); G.labs.push(m);
+// Krampus (potwór sezonowy, core/krampusmodel.js) i Limbs z Dream Core (core/limbsmodel.js): modele z prymitywów, figurka 0,85 m, nieodkryty jako czarna sylwetka; zasoby zwalnia disposeBestiary przez G.labs
+function primFigure(fig, m, known, sil) {
+    G.labs.push(m);
     const box = new THREE.Box3().setFromObject(m.group), h = Math.max(0.5, box.max.y - box.min.y);
     m.group.scale.setScalar(0.85 / h); m.group.position.y = -box.min.y * (0.85 / h);
     if (!known) m.group.traverse((o) => { if (o.isMesh) o.material = sil; });
@@ -101,7 +102,8 @@ export function buildBestiary(cx, cz) {
         const glass = new THREE.Mesh(glassG, glassMat.clone()); G.mats.push(glass.material); glass.position.y = 0.92 + 0.575; g.add(glass);   // osobny materiał: wybrana witryna lśni sama
         const fig = new THREE.Group(); fig.position.y = 0.94; g.add(fig);
         if (b.lab) labFigure(fig, known, sil);
-        else if (b.krampus) krampusFigure(fig, known, sil);
+        else if (b.krampus) primFigure(fig, buildKrampus(), known, sil);
+        else if (b.dream) primFigure(fig, buildLimbs(), known, sil);
         else if (b.proc) procFigure(fig, b.proc, known, sil);
         else swapRoot(fig, b.model, { height: 0.85, onLoad: (m) => { if (known) return; m.group.traverse((o) => { if (o.isMesh) o.material = sil; else if (o.isSprite) o.visible = false; }); } });   // nieodkryty: czarna sylwetka
         addCollider(x - 0.42, 0, z - 0.37, x + 0.42, 2.1, z + 0.37);
