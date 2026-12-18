@@ -32,7 +32,7 @@ import { GATE, countVotes, winnerOf, gateStep } from '../core/lobbylogic.js';
 import { GAMES_CALM, SETTINGS } from '../core/settings.js';
 import { startSpectate, stopSpectate, isSpectating } from '../core/spectate.js';
 import { forwardFromQuat } from '../core/spectatelogic.js';
-import { RESCUE, newFallen, nearestRescuer, rescueStep, secondsLeft, cleanFallen, canMark } from '../core/rescuelogic.js';
+import { RESCUE, newFallen, nearestRescuer, rescueStep, secondsLeft, cleanFallen, canMark, groundBelow } from '../core/rescuelogic.js';
 import { pickDismember, cleanDismember, lostLeft, lostRight, lostHead, dismemberText, catchOutcome, GRACE, DM, GRAB, gripped, grabTarget, tearPart, tearReady, handVelocity, throwVelocity, cleanHold, cleanThrow } from '../core/dismemberlogic.js';
 import { PACE } from '../core/config.js';   // mnożnik tempa ruchu gracza (core/config.js): prędkości potworów skalowane razem z ruchem
 
@@ -469,7 +469,8 @@ function markFallen(id) {
     const runners = participants().filter(x => x !== S.mon).length;
     if (!canMark(runners, S.rescued.has(id))) return;
     const hd = headOf(id); if (!hd) return;
-    S.fallen[id] = newFallen(hd.x, Math.max(0, hd.y - 1.4), hd.z, S.clock);   // znacznik na ziemi pod miejscem złapania
+    const boxes = L.obstacles.filter(o => o.box3).map(o => ({ minX: o.box3.min.x, maxX: o.box3.max.x, minY: o.box3.min.y, maxY: o.box3.max.y, minZ: o.box3.min.z, maxZ: o.box3.max.z }));
+    S.fallen[id] = newFallen(hd.x, groundBelow(boxes, hd.x, hd.y - 1.0, hd.z, L.floorY || 0), hd.z, S.clock);   // znacznik na ziemi (albo dachu) pod miejscem złapania, także gdy ofiara wisiała w dłoni potwora
 }
 function fallenList() {
     const out = [];

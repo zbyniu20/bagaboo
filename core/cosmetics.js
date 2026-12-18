@@ -332,6 +332,12 @@ export function extraHat(id) {
             g.add(at(new THREE.ConeGeometry(0.055, 0.3, 7), bone, sx * 0.15, 0.24, 0).rotateZ(-sx * 0.4));
             g.add(at(new THREE.ConeGeometry(0.04, 0.26, 7), bone, sx * 0.26, 0.45, 0.05).rotateZ(-sx * 0.15).rotateX(0.3));
         }
+    } else if (id === 'ny2027') {   // nagroda sylwestrowa: czapka imprezowa w złote i czarne pasy, złota gwiazdka na czubku i tabliczka 2027 z przodu
+        const gold = mat({ color: 0xe8b830, metalness: 0.7, roughness: 0.3, emissive: 0x302000 }), black = mat({ color: 0x18161c, roughness: 0.6 });
+        for (let k = 0; k < 4; k++) { const r0 = 0.13 * (1 - k / 4), r1 = 0.13 * (1 - (k + 1) / 4); g.add(at(new THREE.CylinderGeometry(Math.max(0.004, r1), r0, 0.08, 16), k % 2 ? black : gold, 0, 0.14 + k * 0.08, 0)); }
+        g.add(at(new THREE.OctahedronGeometry(0.035, 0), gold, 0, 0.49, 0));
+        const tex = patternTex('ny2027', (x, n) => { x.fillStyle = '#18161c'; x.fillRect(0, 0, n, n); x.fillStyle = '#ffd040'; x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('2027', n / 2, n / 2 + 4); });
+        const plate = at(new THREE.PlaneGeometry(0.12, 0.12), new THREE.MeshBasicMaterial({ map: tex, transparent: false }), 0, 0.17, -0.112); plate.rotation.x = -0.36; plate.rotation.y = Math.PI; g.add(plate);
     } else if (id === 'metrolamp') {   // nagroda: pomarańczowy kask z lampą czołową i baterią z tyłu (metro)
         const orange = mat({ color: 0xe0701a, roughness: 0.5 }), dk = mat({ color: 0x24262c, metalness: 0.6, roughness: 0.45 });
         g.add(at(new THREE.SphereGeometry(0.14, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), orange, 0, 0.1, 0));

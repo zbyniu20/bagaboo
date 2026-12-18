@@ -16,6 +16,7 @@ import { SETTINGS } from '../core/settings.js';
 import * as SFX from '../core/audio.js';
 import { HAUNT, nextIn, manStep, poseVariant } from '../core/hauntlogic.js';
 import { buildNightChest, updateNightChest, disposeNightChest } from '../core/nightchest.js';   // skrzynia z codzienną nagrodą
+import { addLobbyNewYear, updateNewYear, disposeNewYear } from '../core/newyear.js';   // sylwester: wystrój, zegar i fajerwerki (24-31 grudnia, core/newyearlogic.js)
 import { buildSecrets, updateSecrets, disposeSecrets } from '../core/secrets.js';   // ukryte złote czaszki
 import { buildEggs, updateEggs, disposeEggs } from '../core/eggs.js';   // easter eggi
 import { buildAnnexShell, buildAnnex, updateAnnex, disposeAnnex } from '../core/annex.js';   // aneks: druga hala za tunelem w południowej ścianie
@@ -45,6 +46,7 @@ export function build() {
     const root = L.root;
     buildLobbyPlay();   // Nocna Zmiana (core/lobbyplay.js)
     buildPetNest(0, -12.6);   // Stworek: podest z jajem przy północnej ścianie
+    addLobbyNewYear();   // przed resztą rekwizytów nic nie rezerwuje miejsca: dekoracje i tak omijają drogę gracza (X.placeDecor)
     buildNightChest(1.5, 8.0); buildSecrets(); buildEggs();   // skrzynia nocna i sekrety (core/nightchest.js, secrets.js); bestiariusz stoi teraz w sali Levels
 
     for (const f of LP.flickers) {
@@ -610,11 +612,12 @@ export function update(dt, t, ctx) {
     updateMannequins(dt);
     updateLobbyPlay(dt, t, ctx);
     updatePetNest(dt, t, ctx);
-    updateNightChest(dt, t); updateSecrets(dt, t); updateEggs(dt, t, SFX.micLevel()); updateAnnex(dt, t); updateAnnexPlay(dt, t); updateAnnexZip(dt, t); updateAnnexGallery(dt, t); updateAnnexSlide(dt, t); updateDeepSkulls(dt, t); updateAnnexStatues(dt, t); updateAnnexRoom(dt, t); updateAnnexGate(dt); updateAnnexRadio(dt, t); updateAnnexTunnel(dt, t);
+    updateNewYear(dt); updateNightChest(dt, t); updateSecrets(dt, t); updateEggs(dt, t, SFX.micLevel()); updateAnnex(dt, t); updateAnnexPlay(dt, t); updateAnnexZip(dt, t); updateAnnexGallery(dt, t); updateAnnexSlide(dt, t); updateDeepSkulls(dt, t); updateAnnexStatues(dt, t); updateAnnexRoom(dt, t); updateAnnexGate(dt); updateAnnexRadio(dt, t); updateAnnexTunnel(dt, t);
     // Zadanie dzienne: stanie na szczycie spiralnych schodów
     const p = ctx.pos;
     if (p.y > 15.4 && Math.hypot(p.x + 7, p.z + 7) < 2.2) track('top');
 }
 
 // Po wyjściu z lobby zwykła prędkość (inne poziomy ustawiają własną)
-export function dispose() { L.moveScale = 1; detachGorillaMachine(); disposeLobbyPlay(); disposePetNest(); disposeNightChest(); disposeSecrets(); disposeEggs(); disposeAnnex(); disposeAnnexPlay(); disposeAnnexZip(); disposeAnnexGallery(); disposeAnnexSlide(); disposeDeepSkulls(); disposeAnnexStatues(); disposeAnnexRoom(); disposeAnnexGate(); disposeAnnexRadio(); disposeAnnexTunnel(); }
+export function dispose() {
+    L.moveScale = 1; disposeNewYear(); detachGorillaMachine(); disposeLobbyPlay(); disposePetNest(); disposeNightChest(); disposeSecrets(); disposeEggs(); disposeAnnex(); disposeAnnexPlay(); disposeAnnexZip(); disposeAnnexGallery(); disposeAnnexSlide(); disposeDeepSkulls(); disposeAnnexStatues(); disposeAnnexRoom(); disposeAnnexGate(); disposeAnnexRadio(); disposeAnnexTunnel(); }

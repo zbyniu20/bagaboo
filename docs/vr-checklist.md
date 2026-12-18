@@ -17,6 +17,7 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 1.5 | Lustro w lobby z 3 m (odbicie co 2. klatkę) | brak spadku poniżej 60 FPS | |
 | 1.6 | Pokój z 4 zdalnymi graczami (nogi i ręce awatarów) | ≥ 60 FPS | |
 | 1.7 | Become the Monster, stacja (534 kolizje) | ≥ 72 FPS | |
+| 1.8 | Lobby z pokazem sylwestrowym (`?nyt=2026-12-31T23:59:30`): fajerwerki, zegar, wystrój | ≥ 72 FPS, zegar czytelny z 10 m | |
 
 ## 2. Lokomocja i komfort
 
