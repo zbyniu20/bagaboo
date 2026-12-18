@@ -18,6 +18,7 @@ import { buildDoor, cameraPanel, panelBg, drawInstructions, createJumpscare, int
 import { setDread, heardVoice } from '../core/ambience.js';
 import { buildStarman, eyeTexture } from '../core/starmanmodel.js';
 import { buildLimbs } from '../core/limbsmodel.js';
+import { discoverBeast } from '../core/bestiary.js';
 import * as DL from '../core/dreamlogic.js';
 
 const { MOVE, TIMES, SURFACE, HOUSE, ARENA, LIMBS, TRACK } = DL;
@@ -233,7 +234,7 @@ function land() {
     S.phase = 'dark'; S.chaseT = 0; toast('The only way is up. Use your head lamp.', '#ffd27a'); SFX.thud && SFX.thud({ x: DL.PLAT_A.x, y: 0, z: DL.PLAT_A.z }); buzz('both', 0.9, 200);
 }
 function activateLimbs(p) {
-    const s = DL.limbsStart(p.x, p.z), m = S.limbs; m.pos.x = s.x; m.pos.z = s.z; m.pos.h = Math.PI; m.active = true; m.m.group.visible = true;
+    const s = DL.limbsStart(p.x, p.z), m = S.limbs; m.pos.x = s.x; m.pos.z = s.z; m.pos.h = Math.PI; m.active = true; m.m.group.visible = true; discoverBeast('limbs');
     toast('Something is crawling toward you. RUN around the pillars!', '#ff4a2a'); SFX.growl && SFX.growl({ x: s.x, y: ARENA.top + 1.5, z: s.z });
 }
 function caught(kind) {
