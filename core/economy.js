@@ -9,6 +9,7 @@
 import { toast, markAllDirty } from './terminal.js';
 import { RECORD_DEFS, DIFF_LEVEL_IDS, LEVEL_BY_ID } from './registry.js';
 import { isSeasonal } from './xmaslogic.js';
+import { NY, cleanNy, noteClear, nyNow } from './newyearlogic.js';   // wydarzenie sylwestrowe: 5 różnych poziomów -> czapka 2027
 const NM_CORE = DIFF_LEVEL_IDS.filter(id => !isSeasonal(id));   // poziomy sezonowe (Krampus' Workshop) nie wchodzą do Nightmare master: po sezonie nie dałoby się go zdobyć
 import { PERSONAL } from './modstate.js';
 import { mutatorActive } from './mutators.js';
@@ -141,6 +142,7 @@ export const CATALOG = [
     { slot: 'hat', id: 'campaignhat', name: 'Radio Hollow cap', price: 0, locked: true, hint: 'Scary GTA: finish the Radio Hollow campaign' },
     { slot: 'hat', id: 'minerhelmet', name: 'Miner helmet', price: 0, locked: true, hint: 'The Mine on Nightmare' },
     { slot: 'hat', id: 'krampushorns', name: 'Krampus horns', price: 0, locked: true, hint: "Reward: Krampus' Workshop on Nightmare (limited event)" },
+    { slot: 'hat', id: 'ny2027', name: '2027 party hat', price: 0, locked: true, hint: 'New Year event: clear 5 different levels, 24-31 December' },
     { slot: 'hat', id: 'metrolamp', name: 'Metro lamp helmet', price: 0, locked: true, hint: 'Reward: Metro worker lamp helmet' },
     { slot: 'hat', id: 'skullcrown', name: 'Skull crown', price: 0, locked: true, hint: 'Catacombs on Nightmare' },
     { slot: 'hat', id: 'lanternhat', name: 'Lantern hat', price: 0, locked: true, hint: 'Cemetery on Nightmare' },
@@ -437,6 +439,7 @@ export const ACHIEVEMENTS = [
     { id: 'nm_catacombs', name: 'Bone collector', desc: 'Escape The Catacombs on Nightmare', reward: ['hat', 'skullcrown'], rewardName: 'Skull crown' },
     { id: 'nm_room000', name: 'Inmate 000', desc: 'Escape Room 000 on Nightmare', reward: ['hat', 'prisoncap'], rewardName: 'Prisoner cap' },
     { id: 'nm_mine', name: 'Deep digger', desc: 'Escape The Mine on Nightmare', reward: ['hat', 'minerhelmet'], rewardName: 'Miner helmet' },
+    { id: 'ny_2027', name: 'Happy New Year', desc: 'Clear 5 different levels between 24 and 31 December 2026', reward: ['hat', 'ny2027'], rewardName: '2027 party hat', goal: NY.GOAL, val: () => cleanNy(SAVE.ny).lv.length },
     { id: 'nm_krampus', name: 'Naughty list', desc: "Escape Krampus' Workshop on Nightmare", reward: ['hat', 'krampushorns'], rewardName: 'Krampus horns' },
     { id: 'nm_metro', name: 'Last train', desc: 'Escape the Flooded Metro on Nightmare', reward: ['hat', 'metrolamp'], rewardName: 'Metro lamp helmet' },
     { id: 'nm_biolab', name: 'Specimen zero', desc: 'Escape the LAB on Nightmare', reward: ['glasses', 'labgoggles'], rewardName: 'Lab goggles' },
@@ -697,10 +700,17 @@ export function levelReward(level, first, repeat, label) {
         const k = dailyKey(level); pruneDaily(SAVE.dailyDone);
         if (!SAVE.dailyDone[k]) { SAVE.dailyDone[k] = 1; SAVE.dailyRuns = (SAVE.dailyRuns || 0) + 1; addBones(Math.round(first * 0.3 * df.reward), 'Daily Run bonus'); }
     }
-    bumpStat('clears');
+    bumpStat('clears'); noteNewYear(level);
     checkCompletionist(); checkCounters();
     saveGame();
     return amount;
+}
+// Sylwester (core/newyearlogic.js): każdy RÓŻNY poziom zaliczony od 24 do 31 grudnia (lokalnie) liczy się raz; po NY.GOAL osiągnięcie ny_2027 daje czapkę
+function noteNewYear(level) {
+    const r = noteClear(SAVE.ny, level, (id) => !!LEVEL_BY_ID[id] && LEVEL_BY_ID[id].kind === 'level', nyNow(typeof location !== 'undefined' ? location.search : '', new Date()));
+    SAVE.ny = r.state; if (!r.added) return;
+    if (r.count < NY.GOAL) toast('New Year event: ' + r.count + ' / ' + NY.GOAL + ' different levels', '#ffd27a');
+    else unlockAchievement('ny_2027');
 }
 export function rewardActivity(key) { capped(key, ACTIVITY[key].each); }
 // Rekordy czasów (w sekundach). Zwraca true przy nowym rekordzie. Easy nie liczy się do rekordów,

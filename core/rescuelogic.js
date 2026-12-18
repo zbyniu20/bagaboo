@@ -43,3 +43,13 @@ export function cleanFallen(raw) {
 }
 // Czy w ogóle zaznaczać upadek: są co najmniej dwaj uciekinierzy (ktoś może uratować) i ten gracz jeszcze nie był ratowany w tej rundzie
 export const canMark = (runners, rescuedBefore) => runners >= 2 && !rescuedBefore;
+// Podłoga pod punktem (znacznik upadku): najwyższy wierzch bryły, który leży pod (x, z) i nie wyżej niż y (+ mały zapas), inaczej floor.
+// boxes: [{ minX, maxX, minY, maxY, minZ, maxZ }]. Gracz zabity wysoko w dłoni potwora dostaje znacznik na ziemi (albo dachu) pod sobą, a nie w powietrzu.
+export function groundBelow(boxes, x, y, z, floor) {
+    let best = Number.isFinite(floor) ? floor : 0;
+    for (const b of boxes || []) {
+        if (!b || x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) continue;
+        if (b.maxY <= y + 0.05 && b.maxY > best) best = b.maxY;
+    }
+    return best;
+}

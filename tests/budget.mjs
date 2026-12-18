@@ -39,11 +39,18 @@ for (const id of LEVELS) {
         const sm = R.shadowMap.enabled; R.shadowMap.enabled = false;
         const draw = () => { I.reset(); R.render(E.scene, E.camera); return I.render.calls; };
         draw(); const withAll = draw(); ex.forEach(o => o.visible = false); const base = draw(); ex.forEach(o => o.visible = true); R.shadowMap.enabled = sm;
-        return { withAll, base, added: withAll - base };
+        const out = { withAll, base, added: withAll - base };
+        if (E.L.levelId === 'levels') {   // sala Levels: osobny widok z przejścia bestiariusza (główna kamera go nie obejmuje), szerokie pole widzenia jak w goglach
+            const B = (await import('./levels/levels.js')).BEST_AT, cam = new E.THREE.PerspectiveCamera(100, 1.25, 0.05, 200); R.shadowMap.enabled = false;
+            out.aisle = 0; for (const [x, tx] of [[B[0] - 4.6, B[0] + 4], [B[0] + 4.6, B[0] - 4]]) { cam.position.set(x, 1.6, B[1] + 0.6); cam.lookAt(tx, 1.2, B[1] + 0.6); cam.updateMatrixWorld(); I.reset(); R.render(E.scene, cam); I.reset(); R.render(E.scene, cam); out.aisle = Math.max(out.aisle, I.render.calls); }
+            R.shadowMap.enabled = sm;
+        }
+        return out;
     });
     const lim = BUDGET[id] || BUDGET.default;
     console.log('     ', id, Q, JSON.stringify(r), 'budżet', lim);
     ok(id + ': main pass within the budget with props and shafts', r.withAll <= lim, r);
+    if (r.aisle !== undefined) ok(id + ': the bestiary aisle view stays within the budget too', r.aisle <= lim, r);
 }
 await browser.close(); server.close();
 console.log(fails ? 'budget: FAILED' : 'budget: all checks passed'); process.exit(fails ? 1 : 0);

@@ -17,6 +17,7 @@
   "files": [
     "../core/lobbylogic.js",
     "../core/xmaslogic.js",
+    "../core/newyearlogic.js",
     "../core/krampuslogic.js",
     "../core/dreamlogic.js",
     "../core/cosmeticglb.js",

@@ -1,5 +1,5 @@
 // ==========================================
-// BESTIARIUSZ (czysta logika, bez THREE): 20 potworów: 15 odkrywanych na ich poziomach, 3 uliczne potwory ze Scary GTA, sezonowy Krampus i Limbs z Dream Core (odkrywany, gdy wyjdzie z ciemności) (bonus, poza kompletem) (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
+// BESTIARIUSZ (czysta logika, bez THREE): 21 potworów: 16 odkrywanych na ich poziomach (w tym Starman z Dream Core), 3 uliczne potwory ze Scary GTA, sezonowy Krampus i Limbs z Dream Core (odkrywany, gdy wyjdzie z ciemności) (bonus, poza kompletem) (pole event: odkrywa je spotkanie, nie czas na poziomie). Stan: SAVE.bestiary (core/bestiary.js).
 // Potwór jest "spotkany", gdy spędzisz na jego poziomie UNLOCK_SECONDS sekund (samo wejście nie wystarcza). Komplet daje jednorazową nagrodę.
 // Podpowiedzi to prawdziwe zasady z kart poziomów (core/levelcards.js), a nie ozdobniki.
 // ==========================================
@@ -32,7 +32,9 @@ export const BEASTS = [
     // Potwór sezonowy (bonus, poza kompletem): poziom jest tylko od 1 do 23 grudnia, więc nie wolno od niego uzależniać nagrody za komplet. Figurka z core/krampusmodel.js (bez GLB)
     { id: 'krampus', name: 'Krampus', level: 'krampus', krampus: true, bonus: true, place: "Krampus' Workshop, until 23 December", hint: 'Wears bells: silent bells mean he stands and listens. Hears running, your voice and lifted gifts.' },
     // Potwór z podziemia Dream Core: figurka z core/limbsmodel.js (bez GLB); odkrywa go spotkanie (discoverBeast z levels/dreamcore.js, gdy wychodzi z ciemności), nie czas na poziomie, bo łąka u góry jest spokojna
-    { id: 'limbs', name: 'The Limbs', level: 'dreamcore', dream: true, event: true, place: 'Dream Core, the dark below', hint: 'Faster than you, but turns slowly: run around the pillars. Survive 20 s and the track grows.' }
+    { id: 'limbs', name: 'The Limbs', level: 'dreamcore', build: 'limbs', event: true, place: 'Dream Core, the dark below', hint: 'Faster than you, but turns slowly: run around the pillars. Survive 20 s and the track grows.' },
+    // Miły Starman z łąki Dream Core: figurka z core/starmanmodel.js (bez GLB); stoi na łące od początku, więc odkrywa go zwykły czas na poziomie (beastForLevel('dreamcore'))
+    { id: 'starman', name: 'The Starman', level: 'dreamcore', build: 'starman', place: 'Dream Core, the sunny meadow', hint: 'Friendly until you poke, bump or shout at him. Angry, he chases you: hide in a house to calm him.' }
 ];
 // Id potwora z GTA (core/gtamonsters.js: KINDS) -> id w bestiariuszu
 export const GTA_BEAST = { stalker: 'stalker', collector: 'collector', warden: 'pierwarden' };

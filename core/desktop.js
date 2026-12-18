@@ -1,7 +1,7 @@
 // ==========================================
 // TRYB TESTOWY NA KOMPUTERZE (bez gogli)
 // Kliknij w obraz, żeby złapać mysz. WASD ruch, Shift bieg, Spacja skok, mysz rozglądanie.
-// Lewy przycisk: sięgnij prawą dłonią / kliknij ekran. E: chwyt (liny, kule, łańcuchy). Q: pociągnij w dół.
+// Lewy przycisk: sięgnij prawą dłonią / kliknij ekran. E: chwyt prawą dłonią (liny, kule, łańcuchy), R: chwyt lewą (np. potwór urywa drugą dłonią). Q: pociągnij w dół.
 // F: lot (Spacja w górę, C w dół). Esc: pauza.
 // ==========================================
 import { THREE, camera, renderer } from './engine.js';
@@ -19,7 +19,8 @@ const cross = document.createElement('div');
 cross.style.cssText = 'position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#ffd27a;box-shadow:0 0 6px #000;z-index:200;display:none;pointer-events:none';
 const help = document.createElement('div');
 help.style.cssText = 'position:fixed;left:12px;bottom:12px;padding:10px 14px;background:rgba(10,8,8,0.75);color:#e8dcc8;font:13px/1.5 sans-serif;border-radius:8px;z-index:200;display:none;max-width:360px';
-help.innerHTML = '<b>Desktop test mode</b><br>Click the view to capture the mouse.<br>WASD move, Shift run, Space jump, mouse look.<br>Left click: reach with your hand, press screens.<br>E: grab (ropes, balls, chains), Q: pull down.<br>G: flashlight on/off (Hotel).<br>F: fly mode (Space up, C down). Esc: pause.<br>In a car: W gas, S brake, A/D steer, X get out.';
+help.innerHTML = '<b>Desktop test mode</b><br>Click the view to capture the mouse.<br>WASD move, Shift run, Space jump, mouse look.<br>Left click: reach with your hand, press screens.<br>' +
+    'E: grab with the right hand (ropes, balls, chains), R: grab with the left hand, Q: pull down.<br>G: flashlight on/off (Hotel).<br>F: fly mode (Space up, C down). Esc: pause.<br>In a car: W gas, S brake, A/D steer, X get out.';
 document.body.appendChild(cross); document.body.appendChild(help);
 
 export const isMouseDown = () => mouseL;   // przytrzymany lewy przycisk (np. malowanie na Ścianie Graffiti)
@@ -35,6 +36,7 @@ window.addEventListener('keydown', (e) => {
     if (keys[e.code]) return;
     keys[e.code] = true;
     if (e.code === 'KeyE') squeeze(1, true);
+    if (e.code === 'KeyR') squeeze(0, true);
     if (e.code === 'KeyF') fly = !fly;
     if (keyHooks[e.code] && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) keyHooks[e.code]();
     if (e.code === 'KeyG' && L.onKeyG) L.onKeyG();   // klawisz G: akcja poziomu (np. latarka w Hotelu)
@@ -43,6 +45,7 @@ window.addEventListener('keyup', (e) => {
     if (!keys[e.code]) return;
     keys[e.code] = false;
     if (e.code === 'KeyE') squeeze(1, false);
+    if (e.code === 'KeyR') squeeze(0, false);
 });
 canvas.addEventListener('mousedown', (e) => {
     if (!DESKTOP.enabled || renderer.xr.isPresenting) return;
@@ -90,6 +93,6 @@ export function updateDesktop(dt) {
         _o.set(i ? 0.22 : -0.22, -0.25 - (i ? pull * 0.45 : 0), -(0.42 + (i ? reach * 0.38 : 0)));
         camera.localToWorld(_o);
         h.position.copy(_o); h.quaternion.copy(_q);
-        h.userData.rig.target = i && keys.KeyE ? 1.0 : (i && mouseL ? 0.55 : 0.22);
+        h.userData.rig.target = (i ? keys.KeyE : keys.KeyR) ? 1.0 : (i && mouseL ? 0.55 : 0.22);
     });
 }

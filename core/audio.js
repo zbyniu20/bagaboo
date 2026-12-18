@@ -333,6 +333,13 @@ export function boom(pos) {
     const n = ctx.createBufferSource(); n.buffer = noiseBuffer(1.4); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(5000, t0); lp.frequency.exponentialRampToValueAtTime(300, t0 + 1.2);
     const ng = ctx.createGain(); env(ng, t0, 0.9, 0.003, 1.2); n.connect(lp); lp.connect(ng); ng.connect(dst); n.start(t0);
 }
+// Fajerwerk (sylwester w lobby, core/newyear.js): cichy, daleki huk i trzask iskier; bez wibracji (wybuchy są wysoko nad graczem i co kilka sekund)
+export function firework(pos) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime, dst = outAt(pos), o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(70, t0); o.frequency.exponentialRampToValueAtTime(30, t0 + 0.6); env(g, t0, 0.35, 0.004, 0.7); o.connect(g); g.connect(dst); o.start(t0); o.stop(t0 + 0.8);
+    for (let i = 0; i < 7; i++) { const s = t0 + 0.15 + Math.random() * 0.9, n = ctx.createBufferSource(); n.buffer = noiseBuffer(0.05); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000; const ng = ctx.createGain(); env(ng, s, 0.12, 0.002, 0.05); n.connect(hp); hp.connect(ng); ng.connect(dst); n.start(s); }
+}
 // Głuche uderzenie pięścią w ciało (krótki spadek tonu i stłumiony szum)
 // Krótki stuk dłoni o powierzchnię (materiał z `handMat`): filtrowany szum, dla metalu dodatkowo cichy dźwięczący ton. Stała liczba węzłów.
 let lastTapAt = 0;

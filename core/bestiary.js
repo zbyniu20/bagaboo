@@ -13,12 +13,14 @@ import { createHead } from './avatar.js';
 import { buildLabMonster } from './labmonster.js';
 import { buildKrampus } from './krampusmodel.js';
 import { buildLimbs } from './limbsmodel.js';
+import { buildStarman } from './starmanmodel.js';
 import { findDeepSecret } from './deep.js';
 import { hands } from './player.js';
 import { swapRoot } from './glbmonster.js';
 import { buildMonsterModel } from './gtamonsterfx.js';
 import * as SFX from './audio.js';
 import * as B from './bestiarylogic.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 let G = null, visit = { level: '', t: 0 };
 const TOUCH = 0.5, _w = new THREE.Vector3();
@@ -40,16 +42,21 @@ export function bestiaryTick(levelId, dt) {
 }
 
 function labelTexture(name, known) {
-    const c = T.makeCanvas(256, 64), x = c.getContext('2d');
+    const c = T.makeCanvas(256, 64); drawLabel(c.getContext('2d'), 0, name, known);
+    return T.toTex(c, false);
+}
+// Tabliczka 256 x 64 w pasie y0 płótna (wszystkie tabliczki gablot leżą na jednej teksturze zbiorczej: jedno wywołanie rysowania)
+function drawLabel(x, y0, name, known) {
+    x.save(); x.translate(0, y0);
     x.fillStyle = '#1a1209'; x.fillRect(0, 0, 256, 64); x.strokeStyle = known ? '#c8a040' : '#4a3a28'; x.lineWidth = 4; x.strokeRect(2, 2, 252, 60);
     x.font = 'bold 26px "Courier New", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = known ? '#ffd27a' : '#6a5a40';
     x.fillText(known ? name.toUpperCase().replace('THE ', '') : '???', 128, 34);
-    return T.toTex(c, false);
+    x.restore();
 }
 
 // Miejsca witryn względem środka (dx, dz) i obrót: 12 w dwóch rzędach po sześć, Policjant na końcu pierwszego rzędu, potem trzy uliczne potwory GTA:
 // koniec drugiego rzędu (wschód), początek drugiego rzędu (zachód, obok witryny YOU z pierwszego) i osobna witryna przy południowej ścianie (przód do niej)
-const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }, { dx: -2.5, dz: 4.4, rot: 0 }, { dx: 3.5, dz: 4.4, rot: 0 }, { dx: -3.5, dz: 4.4, rot: 0 }];
+const SLOTS_EXTRA = [{ dx: 3.5, dz: 1.9, rot: Math.PI }, { dx: -3.5, dz: 1.9, rot: Math.PI }, { dx: 0, dz: 4.4, rot: 0 }, { dx: 2.5, dz: 4.4, rot: 0 }, { dx: -2.5, dz: 4.4, rot: 0 }, { dx: 3.5, dz: 4.4, rot: 0 }, { dx: -3.5, dz: 4.4, rot: 0 }, { dx: 1.25, dz: 4.4, rot: 0 }];
 export function slotOf(i) {
     if (i < 6) return { dx: (i - 2.5), dz: -1.9, rot: 0 };
     if (i < 12) return { dx: (i % 6 - 2.5), dz: 1.9, rot: Math.PI };
@@ -92,23 +99,35 @@ export function buildBestiary(cx, cz) {
     const glassMat = mat(0xaad8ff, { transparent: true, opacity: 0.13, roughness: 0.08, metalness: 0, depthWrite: false });
     const sil = new THREE.MeshBasicMaterial({ color: 0x040404 }); G.mats.push(sil);
     const plinthG = geo(new THREE.BoxGeometry(0.8, 0.9, 0.7)), trimG = geo(new THREE.BoxGeometry(0.84, 0.04, 0.74)), glassG = geo(new THREE.BoxGeometry(0.78, 1.15, 0.68)), plateG = geo(new THREE.PlaneGeometry(0.62, 0.155));
+    // Gabloty taniej w rysowaniu: cokoły, listwy i szkło to siatki instancjonowane, tabliczki jedna scalona siatka z teksturą zbiorczą, a wybraną gablotę podświetla jedna nakładka (G.hl)
+    const N = B.BEASTS.length, atlas = T.makeCanvas(256, 64 * N), ax = atlas.getContext('2d'), plates = [], _m = new THREE.Matrix4(), _l = new THREE.Matrix4();
+    const plinths = new THREE.InstancedMesh(plinthG, dark, N), trims = new THREE.InstancedMesh(trimG, mat(0xffffff, { metalness: 0.8, roughness: 0.35, emissive: 0x302008 }), N), glasses = new THREE.InstancedMesh(glassG, glassMat, N);
+    plinths.castShadow = plinths.receiveShadow = true;
+    const gc = new THREE.Color(0xc8a040), dc = new THREE.Color(0x2a211a);
     B.BEASTS.forEach((b, i) => {
         const sl = slotOf(i), x = cx + sl.dx, z = cz + sl.dz, known = B.isSeen(st, b.id);
-        const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = sl.rot; root.add(g);   // przód witryny zawsze do przejścia (albo do południowej ściany)
-        const plinth = new THREE.Mesh(plinthG, dark); plinth.position.y = 0.45; plinth.castShadow = plinth.receiveShadow = true; g.add(plinth);
-        const trim = new THREE.Mesh(trimG, known ? gold : dark); trim.position.y = 0.92; g.add(trim);
-        const lt = labelTexture(b.name, known); G.texs.push(lt);
-        const plate = new THREE.Mesh(plateG, new THREE.MeshBasicMaterial({ map: lt, toneMapped: false })); G.mats.push(plate.material); plate.position.set(0, 0.55, 0.352); g.add(plate);
-        const glass = new THREE.Mesh(glassG, glassMat.clone()); G.mats.push(glass.material); glass.position.y = 0.92 + 0.575; g.add(glass);   // osobny materiał: wybrana witryna lśni sama
+        const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = sl.rot; root.add(g); g.updateMatrix();   // przód witryny zawsze do przejścia (albo do południowej ściany)
+        const at = (y, inst) => { _m.multiplyMatrices(g.matrix, _l.makeTranslation(0, y, 0)); inst.setMatrixAt(i, _m); };
+        at(0.45, plinths); at(0.92, trims); at(0.92 + 0.575, glasses); trims.setColorAt(i, known ? gc : dc);
+        drawLabel(ax, 64 * i, b.name, known);
+        const pl = plateG.clone(), uv = pl.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / N);   // pas i tekstury zbiorczej
+        pl.applyMatrix4(_m.multiplyMatrices(g.matrix, _l.makeTranslation(0, 0.55, 0.352))); plates.push(pl);
         const fig = new THREE.Group(); fig.position.y = 0.94; g.add(fig);
         if (b.lab) labFigure(fig, known, sil);
         else if (b.krampus) primFigure(fig, buildKrampus(), known, sil);
-        else if (b.dream) primFigure(fig, buildLimbs(), known, sil);
+        else if (b.build === 'limbs') primFigure(fig, buildLimbs(), known, sil);
+        else if (b.build === 'starman') primFigure(fig, buildStarman(), known, sil);
         else if (b.proc) procFigure(fig, b.proc, known, sil);
         else swapRoot(fig, b.model, { height: 0.85, onLoad: (m) => { if (known) return; m.group.traverse((o) => { if (o.isMesh) o.material = sil; else if (o.isSprite) o.visible = false; }); } });   // nieodkryty: czarna sylwetka
         addCollider(x - 0.42, 0, z - 0.37, x + 0.42, 2.1, z + 0.37);
-        G.cases.push({ id: b.id, x: x, z: z, g: g, fig: fig, glass: glass });
+        G.cases.push({ id: b.id, x: x, z: z, g: g, fig: fig });
     });
+    root.add(plinths, trims, glasses);
+    const at = T.toTex(atlas, false); G.texs.push(at);
+    const pm = new THREE.MeshBasicMaterial({ map: at, toneMapped: false }); G.mats.push(pm);
+    const pg2 = geo(mergeGeometries(plates, false)); for (const p of plates) p.dispose(); root.add(new THREE.Mesh(pg2, pm));
+    const hm = new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); G.mats.push(hm);
+    G.hl = new THREE.Mesh(glassG, hm); G.hl.scale.setScalar(1.01); root.add(G.hl);   // podświetlenie wybranej gabloty (pulsuje w updateBestiary)
     // Panel w środku przejścia: lista, notka i postęp (zwykły Terminal: laser kontrolera albo celownik)
     G.term = new Terminal(draw, 1024, 640);
     const pg = new THREE.Group(); pg.position.set(cx, 0, cz); root.add(pg);
@@ -140,11 +159,12 @@ function ensureYou() {
 function draw(t) {
     const st = getBestiary(), c = t.ctx; t.background();
     t.header('BESTIARY', B.seenCount(st) + ' / ' + B.BEASTS.length, B.isComplete(st) ? OK_COL : AMBER_DIM);
-    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * 28, 330, 26, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 19 wierszy po 28 px mieści się w panelu 640 pxlu 640 px
+    const step = Math.min(28, Math.floor(548 / B.BEASTS.length));   // wiersze ściskają się, gdy potworów przybywa (21 x 26 px mieści się w panelu)
+    B.BEASTS.forEach((b, i) => { const known = B.isSeen(st, b.id); t.btn('b' + i, 24, 80 + i * step, 330, step - 2, (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + (known ? b.name.replace('The ', '') : '???'), () => select(i), { active: G.sel === i, size: 20, tone: known ? undefined : 'bad' }); });   // 19 wierszy po 28 px mieści się w panelu 640 pxlu 640 px
     const b = B.BEASTS[G.sel], known = B.isSeen(st, b.id), X = 390;
     c.fillStyle = '#1c1208'; c.fillRect(X - 14, 86, 624, 478);
     t.text(known ? b.name : '???', X, 126, 40, known ? GOLD : '#6a5a40', 'left', true);
-    t.text(known ? 'Found in: ' + b.place : b.event ? 'Meet it on the streets of Scary GTA.' : b.bonus ? 'Spend ' + B.UNLOCK_SECONDS + ' s in its level (holiday event, until 23 Dec).' : 'Spend ' + B.UNLOCK_SECONDS + ' s in its level to meet it.', X, 170, 24, AMBER, 'left');
+    t.text(known ? 'Found in: ' + b.place : b.event ? 'Meet it in ' + b.place + '.' : b.bonus ? 'Spend ' + B.UNLOCK_SECONDS + ' s in its level (holiday event, until 23 Dec).' : 'Spend ' + B.UNLOCK_SECONDS + ' s in its level to meet it.', X, 170, 24, AMBER, 'left');
     if (known) { let y = 224; for (const ln of wrapText(b.hint, 40)) { t.text(ln, X, y, 28, '#e0d2b8', 'left'); y += 36; } }
     else t.text('Level: ' + b.place, X, 224, 28, '#8a7660', 'left');
     t.bar(X, 520, 590, 22, B.coreSeen(st) / B.CORE.length, B.isComplete(st) ? OK_COL : AMBER);
@@ -166,8 +186,9 @@ export function updateBestiary(dt, t) {
     if (G.you) { G.you.head.rotation.y = Math.PI + Math.sin(G.clock * 0.6) * 0.5; camera.getWorldPosition(_w); if (Math.hypot(_w.x - G.you.x, _w.z - G.you.z) < 1.4 && _w.y < 3) findDeepSecret('you'); }
     // Wybrana witryna lekko lśni; figurki odkryte obracają się wolno
     const st = getBestiary();
-    G.cases.forEach((q, i) => { q.glass.material.opacity = 0.13; q.fig.rotation.y = B.isSeen(st, q.id) ? Math.sin(G.clock * 0.5 + i) * 0.35 : 0; });
-    if (G.cases[G.sel]) G.cases[G.sel].glass.material.opacity = 0.13 + 0.07 * Math.sin(G.clock * 4);
+    G.cases.forEach((q, i) => { q.fig.rotation.y = B.isSeen(st, q.id) ? Math.sin(G.clock * 0.5 + i) * 0.35 : 0; });
+    const sc = G.cases[G.sel]; G.hl.visible = !!sc;
+    if (sc) { G.hl.position.set(sc.x, 0.92 + 0.575, sc.z); G.hl.rotation.y = sc.g.rotation.y; G.hl.material.opacity = 0.05 + 0.05 * Math.sin(G.clock * 4); }
 }
 export function disposeBestiary() {
     if (!G) return;
