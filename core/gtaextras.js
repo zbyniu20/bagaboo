@@ -22,6 +22,7 @@ import { normalizeRep, newRep } from './gtagangs.js';   // wrogość gangów (SA
 import { SPECIAL as CITY_SPECIAL } from './citylayout.js';
 import { normalizeContracts, newContracts } from './gtacontracts.js';
 import { normalizeMissions } from './gtamissions.js';
+import { normalizeGhosts } from './gtaghostlogic.js';
 export { newLock, lockStep };
 const fin = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -92,6 +93,7 @@ export const TAG_IDS = (() => { const ids = []; for (let j = 0; j < CITY.ROWS_OL
      const r = ROLES[j][i]; if (!isOpenRole(r)) ids.push('t' + i + j); } return ids.concat(['scasino', 'sradio', 'tcrane']); })();
 export function normalizeGta(raw) {
     const out = { contracts: newContracts(), found: [], climbBest: {}, vault: '', daily: { date: '', best: 0 }, sprayed: 0, gate: newGate(), eggs: normalizeGtaEggs(null), stunts: normalizeStunts(null), boss: normalizeBoss(null), mystery: normalizeMystery(null), encounters: normalizeEnc(null), heists: normalizeHeists(null), rep: newRep(), vaults: normalizeVaults(null), missions: normalizeMissions(null), bucks: 0, arms: normalizeArms(null), home: newHome(), bounty: normalizeBountySave(null), jobs: normalizeJobs(null) };
+    out.ghosts = normalizeGhosts(null);   // kamera duchów (core/gtaghostlogic.js): { date, got, total }
     if (!raw || typeof raw !== 'object') return out;
     if (Array.isArray(raw.found)) for (const id of raw.found) if (typeof id === 'string' && TAG_IDS.includes(id) && !out.found.includes(id)) out.found.push(id);
     if (raw.climbBest && typeof raw.climbBest === 'object') for (const k of ['casino', 'radio']) { const v = raw.climbBest[k]; if (fin(v) && v >= 0.5 && v <= 5999) out.climbBest[k] = Math.round(v * 100) / 100; }
@@ -103,6 +105,7 @@ export function normalizeGta(raw) {
     out.home = normalizeHome(raw.home);   // własna kryjówka: JAWNA lista pól (nowe pole zapisu trzeba dopisać tutaj)
     out.bucks = normalizeBucks(raw.bucks); out.arms = normalizeArms(raw.arms);   // Bucks i sklep AMMU-NATION (core/ammulogic.js)
     out.stunts = normalizeStunts(raw.stunts); out.boss = normalizeBoss(raw.boss); out.mystery = normalizeMystery(raw.mystery); out.encounters = normalizeEnc(raw.encounters); out.contracts = normalizeContracts(raw.contracts); out.missions = normalizeMissions(raw.missions); out.heists = normalizeHeists(raw.heists); out.bounty = normalizeBountySave(raw.bounty); out.jobs = normalizeJobs(raw.jobs); out.vaults = normalizeVaults(raw.vaults);
+    out.ghosts = normalizeGhosts(raw.ghosts);
     if (fin(raw.sprayed) && raw.sprayed >= 0) out.sprayed = Math.min(9999, Math.floor(raw.sprayed));
     return out;
 }

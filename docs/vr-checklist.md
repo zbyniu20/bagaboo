@@ -34,6 +34,7 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 
 | # | Co zrobić | Próg | Wynik |
 |---|---|---|---|
+| 3.0 | Scary GTA: Ghost Cam w telefonie, dojście do ducha po EMF i zdjęcie | pisk i migotanie czytelne, zdjęcie trafia przy patrzeniu na ducha | |
 | 3.1 | Jazda skradzionym autem 5 minut, lewa gałka i spusty | bez mdłości; skręt przy 10 m/s czytelny | |
 | 3.2 | Wyrównanie widoku do kursu (skok 30°) przy ciasnym zakręcie | nie męczy; da się wyłączyć (Free view) | |
 | 3.3 | Mokra jezdnia (burza) | auto nadal sterowne, różnica czytelna | |

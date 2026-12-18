@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797620157.3089821,
-    "seen": 1797620967.28065,
-    "ast_hash": "7c0b8954d7ad76010d3a525030dc4440",
+    "mtime": 1797621529.3793154,
+    "seen": 1797622311.6052675,
+    "ast_hash": "bf79b6a869e65762b96471cd87c8ab3d",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797620225.8982327,
-    "seen": 1797620967.2803721,
-    "ast_hash": "927a3d396dfd6c1563eee9e07d873bea",
+    "mtime": 1797621553.6280909,
+    "seen": 1797622311.60505,
+    "ast_hash": "ce623a8ea1e450c07d6f072e782a19f0",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10032,9 +10032,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1797620157.3092387,
-    "seen": 1797620967.280436,
-    "ast_hash": "3e57f81edf313207125e61903776f24b",
+    "mtime": 1797621529.3816571,
+    "seen": 1797622311.6050994,
+    "ast_hash": "d39b8d4ffb360b6a072aefec1a2f2bf9",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10902,9 +10902,9 @@
     "semantic_hash": ""
   },
   "core/gtaextras.js": {
-    "mtime": 1797023951.3789637,
-    "seen": 1797099504.5405493,
-    "ast_hash": "d321c8eb5e2b054ffbd2b1caaa55d3b8",
+    "mtime": 1797621478.2081976,
+    "seen": 1797622311.6047628,
+    "ast_hash": "533b6da88643e554b387172c9e2c1b5b",
     "semantic_hash": ""
   },
   "core/gtaprops.js": {
@@ -10914,9 +10914,9 @@
     "semantic_hash": ""
   },
   "core/gtastore.js": {
-    "mtime": 1796559362.7302675,
-    "seen": 1797099504.5406115,
-    "ast_hash": "c38d1d53d904ddc7361923c27452fa7d",
+    "mtime": 1797621478.2086437,
+    "seen": 1797622311.6048093,
+    "ast_hash": "1bf9c09230f14a5faac711def84ede40",
     "semantic_hash": ""
   },
   "tests/gtaextras.mjs": {
@@ -12294,15 +12294,15 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797620914.521216,
-    "seen": 1797620967.2806468,
-    "ast_hash": "e45da557459cde64486530a1806099e9",
+    "mtime": 1797622239.8492634,
+    "seen": 1797622311.6052647,
+    "ast_hash": "3ad133a9cafe17fa3563160a6ebb0e76",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
-    "mtime": 1797620918.5066385,
-    "seen": 1797620967.280648,
-    "ast_hash": "83198e8664bb5a22d4ccf998637f2121",
+    "mtime": 1797622239.8557885,
+    "seen": 1797622311.6052654,
+    "ast_hash": "e334b98935b4fb5135483310f05f02dc",
     "semantic_hash": ""
   },
   "docs/zaufanie.md": {
@@ -12348,21 +12348,21 @@
     "semantic_hash": ""
   },
   "core/gtaphone.js": {
-    "mtime": 1797197347.798643,
-    "seen": 1797197378.3111575,
-    "ast_hash": "4066f03e2a3dbdbe22fd2cbe055823f7",
+    "mtime": 1797621526.7447171,
+    "seen": 1797622311.6047957,
+    "ast_hash": "d75bbc032560b13fd3e947cf60067dab",
     "semantic_hash": ""
   },
   "core/gtaphonelogic.js": {
-    "mtime": 1797197347.798643,
-    "seen": 1797197378.3111594,
-    "ast_hash": "652cc098a69e8e447f6ed2fb65e07ff1",
+    "mtime": 1797621520.581268,
+    "seen": 1797622311.604797,
+    "ast_hash": "b425317b14d39e908179f1dd7cc80df1",
     "semantic_hash": ""
   },
   "tests/phone.mjs": {
-    "mtime": 1797197347.8466432,
-    "seen": 1797197378.3114457,
-    "ast_hash": "6094a724bb225918cc31fb79949b7200",
+    "mtime": 1797621839.9076512,
+    "seen": 1797622311.6050756,
+    "ast_hash": "9c58e70b9b230234e216485f9dd6ba9e",
     "semantic_hash": ""
   },
   "tests/loadprof.mjs": {
@@ -12897,6 +12897,18 @@
     "mtime": 1797620446.246733,
     "seen": 1797620967.2803946,
     "ast_hash": "39bc7008274d80035ea346027f73eaa2",
+    "semantic_hash": ""
+  },
+  "core/gtaghostcam.js": {
+    "mtime": 1797621957.8980706,
+    "seen": 1797622311.6047711,
+    "ast_hash": "5bd1c117c2b0b109017c2e80bf3c4fb5",
+    "semantic_hash": ""
+  },
+  "core/gtaghostlogic.js": {
+    "mtime": 1797621470.0292358,
+    "seen": 1797622311.6047723,
+    "ast_hash": "e8d1c01468cb64a36e2c663d347d0fb9",
     "semantic_hash": ""
   },
   "package-lock.json": {
