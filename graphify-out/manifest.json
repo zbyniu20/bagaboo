@@ -216,8 +216,8 @@
     "semantic_hash": ""
   },
   "core/player.js": {
-    "mtime": 1797615046.8356392,
-    "seen": 1797617867.99701,
+    "mtime": 1797618604.9143028,
+    "seen": 1797618673.7734654,
     "ast_hash": "328b5c8856e7695e606010644364c584",
     "semantic_hash": ""
   },
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "levels/monster.js": {
-    "mtime": 1797617191.290351,
-    "seen": 1797617867.9971406,
-    "ast_hash": "8b51141f67f051edf705f88601057556",
+    "mtime": 1797618046.797804,
+    "seen": 1797618673.7735853,
+    "ast_hash": "b52a9973257b39c75de8456f4234f7d4",
     "semantic_hash": ""
   },
   "levels/nursery.js": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "tests/modes/monster.mjs": {
-    "mtime": 1797616790.9996183,
-    "seen": 1797617867.9972856,
-    "ast_hash": "6c4cf31d6989f4c36f8bc9629eb0bba5",
+    "mtime": 1797618060.3288548,
+    "seen": 1797618673.7737033,
+    "ast_hash": "22af9e9197118ba28c699e17332c9070",
     "semantic_hash": ""
   },
   "core/room000map.js": {
@@ -10122,9 +10122,9 @@
     "semantic_hash": ""
   },
   "core/dismemberlogic.js": {
-    "mtime": 1797616708.4329767,
-    "seen": 1797617867.9967487,
-    "ast_hash": "dd270050d99e9a1a63021d7e001a6153",
+    "mtime": 1797618046.7969167,
+    "seen": 1797618673.7731998,
+    "ast_hash": "4c3eb25af9fd2706f0446bebbf05bc21",
     "semantic_hash": ""
   },
   "tests/goreshot.mjs": {
@@ -10344,9 +10344,9 @@
     "semantic_hash": ""
   },
   "tests/catch.mjs": {
-    "mtime": 1797617191.2907152,
-    "seen": 1797617867.9971745,
-    "ast_hash": "51a3fad99caea0a86aa63ec95ea4c3c5",
+    "mtime": 1797618060.3291001,
+    "seen": 1797618673.7736142,
+    "ast_hash": "e0c0b33c268e252a9983df0ea76ba80e",
     "semantic_hash": ""
   },
   "tests/tutorial.mjs": {
@@ -12810,8 +12810,8 @@
     "semantic_hash": ""
   },
   "core/dreamlogic.js": {
-    "mtime": 1797614153.924318,
-    "seen": 1797617867.9967527,
+    "mtime": 1797618604.9143028,
+    "seen": 1797618673.7732048,
     "ast_hash": "cacbb6c5e774c46d26667addac327b29",
     "semantic_hash": ""
   },

@@ -77,6 +77,10 @@ await mon(c, 1, far, 0.2); await page.waitForTimeout(400); c = await cam(); cons
 await mon(hh, 1, [c[0], c[1] + 0.05, c[2]], 1); await until(async () => ((await gs()).grab || {}).pinch, 3000);
 await mon(hh, 1, [c[0], c[1] + 0.8, c[2]], 1); await until(async () => (await gs()).caught, 3000); g = await gs();
 ok('tear: then the head: the player is out (code 5 = left hand and head) and drops out of the hand', g.dm === 5 && g.caught && !g.grab, g);
+await page.evaluate(async () => (await import('./levels/monster.js')).debugGrab('m1', 1.2));   // krótki MAX_HOLD: ofiara wypada sama, choć potwór dalej zaciska dłoń przy niej
+c = await cam(); await mon(c, 1, far, 0.2); await until(async () => (await gs()).carried, 4000);
+await until(async () => !(await gs()).grab, 5000); const drop = await gs(); await page.waitForTimeout(900); const later = await gs();
+ok('hold: after MAX_HOLD the player drops out alive and untouched, and the still squeezing hand does not catch or grab them again at once', drop.tw && drop.tw[1] === 0 && drop.dm === 0 && !drop.caught && !later.grab && later.dm === 0 && !later.caught, { drop, later });
 ok('no page errors', errs.length === 0, errs);
 await browser.close(); server.close();
 console.log(fails ? 'catch: FAILED ' + fails : 'catch: all checks passed'); process.exit(fails ? 1 : 0);

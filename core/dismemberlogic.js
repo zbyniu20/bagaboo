@@ -23,7 +23,7 @@ export function catchOutcome(prev, pick) {
 export const lostLeft = (c) => (c & DM.LEFT) !== 0;
 export const lostRight = (c) => (c & DM.RIGHT) !== 0;
 export const lostHead = (c) => (c & DM.HEAD) !== 0;
-export function dismemberText(c) { return c === 4 ? 'your head' : (c === 3 ? 'both hands' : (c === 1 ? 'your left hand' : (c === 2 ? 'your right hand' : ''))); }
+export function dismemberText(c) { return (c & 4) ? 'your head' : ((c & 3) === 3 ? 'both hands' : ((c & 1) ? 'your left hand' : ((c & 2) ? 'your right hand' : ''))); }   // po bitach: 5-7 (ręka, potem głowa) też mają tekst
 // Mapa od hosta: tylko poprawne kody i rozsądne klucze; reszta jest odrzucana (zwraca zawsze nowy obiekt bez prototypu)
 export function cleanDismember(raw) {
     const out = Object.create(null);

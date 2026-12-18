@@ -416,7 +416,7 @@ function grabTick(dt, parts) {
     const gr = S.grab;
     if (gr) {
         gr.t += dt;
-        if (!parts.includes(gr.id) || S.caught.has(gr.id) || gr.t > GRAB.MAX_HOLD) return release(false);   // wyszedł, odpadł albo potwór trzyma za długo: wypada bez rzutu
+        if (!parts.includes(gr.id) || S.caught.has(gr.id) || gr.t > (S.maxHold || GRAB.MAX_HOLD)) return release(false);   // wyszedł, odpadł albo potwór trzyma za długo: wypada bez rzutu
         if (!on[gr.hand]) return release(true);   // potwór otworzył dłoń: rzut
         const o = 1 - gr.hand;
         if (!on[o]) { gr.pinch = null; return; }
@@ -436,11 +436,12 @@ function tearOff(id, part) {
     if (S.mon === 'me') { SFX.stinger(); buzz('both', 1, 250); toast(out.dead ? (part === DM.HEAD ? 'You ripped the head off!' : 'You tore off both arms!') : 'You tore off an arm!', '#ff3a2a'); }
     if (out.dead) { S.caught.add(id); markFallen(id); if (id === 'me') localCaught(); release(false); }
 }
-// Puszczenie: rzut z prędkością dłoni (throw) albo upuszczenie; numer rzutu idzie w stanie (tw), ofiara stosuje każdy numer raz. Rzucony dostaje ochronę GRACE.
+// Puszczenie: rzut z prędkością dłoni (throw) albo upuszczenie; numer rzutu idzie w stanie (tw), ofiara stosuje każdy numer raz. Żywa ofiara (rzucona albo upuszczona) dostaje ochronę GRACE.
 function release(throwIt) {
     const gr = S.grab; S.grab = null; S.hold = null; if (!gr) return;
     const v = throwIt ? throwVelocity(handVelocity(S.grabSt.hist[gr.hand])) : [0, 0, 0];
-    if (throwIt) { (S.grace || (S.grace = Object.create(null)))[gr.id] = S.clock + GRACE; if (S.mon === 'me') toast('Thrown!', '#ff8a4a'); }
+    if (!S.caught.has(gr.id)) (S.grace || (S.grace = Object.create(null)))[gr.id] = S.clock + GRACE;   // żywa ofiara (rzucona albo upuszczona po MAX_HOLD) nie zostaje od razu złapana ani chwycona znowu
+    if (throwIt && S.mon === 'me') toast('Thrown!', '#ff8a4a');
     S.throwN = (S.throwN || 0) + 1; S.tw = [toNet(gr.id), +v[0].toFixed(2), +v[1].toFixed(2), +v[2].toFixed(2), S.throwN]; S.netT = 0;
     if (gr.id === 'me') applyThrow(v);
 }
@@ -653,9 +654,9 @@ export function debugBotRun(sx, sz, px, py, pz, seconds, trace) {   // tylko dla
     }
     return { contact: contactAt >= 0, at: +contactAt.toFixed(1), x: +S.bot.x.toFixed(1), y: +S.bot.y.toFixed(2), z: +S.bot.z.toFixed(1), maxY: +maxY.toFixed(2), dist: +Math.hypot(S.bot.x - px, S.bot.z - pz).toFixed(1), trace: trace ? tr : undefined };
 }
-export function debugGrab(monId) {   // tylko dla testów (tests/catch.mjs): udawany gracz-potwór monId, którego stan testy wpisują w N.playersState
+export function debugGrab(monId, maxHold) {   // tylko dla testów (tests/catch.mjs): udawany gracz-potwór monId, którego stan testy wpisują w N.playersState
     if (!S) return false; S.testParts = ['me', monId, 'idle'];   // 'idle': drugi uciekinier bez stanu, żeby runda nie skończyła się po pierwszym odpadnięciu
-    S.phase = 'play'; S.mon = monId; S.t = 999; S.caught = new Set(); S.dm = Object.create(null); S.grace = Object.create(null); S.rescued = new Set(); S.fallen = Object.create(null); S.grab = null; S.hold = null; S.grabSt = null; return true;
+    S.phase = 'play'; S.mon = monId; S.t = 999; S.caught = new Set(); S.dm = Object.create(null); S.grace = Object.create(null); S.rescued = new Set(); S.fallen = Object.create(null); S.grab = null; S.hold = null; S.grabSt = null; S.maxHold = maxHold; return true;
 }
 export const debugGrabState = () => S ? { grab: S.grab ? { id: S.grab.id, hand: S.grab.hand, pinch: S.grab.pinch ? S.grab.pinch.part : 0 } : null, hold: S.hold, tw: S.tw || null, dm: S.dm[N.myId()] || 0, caught: S.caught.has('me'), carried: !!S.carried } : null;
 export function debugCatch(id, pick) {   // tylko dla testów (tests/catch.mjs)
