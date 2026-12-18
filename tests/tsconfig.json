@@ -22,7 +22,7 @@
     "../core/dreamlogic.js",
     "../core/cosmeticglb.js",
     "../core/dismemberlogic.js",
-    "../core/rescuelogic.js",
+    "../core/rescuelogic.js", "../core/totemlogic.js",
     "../core/intensitylogic.js",
     "../core/minelogic.js",
     "../core/bestiarylogic.js",

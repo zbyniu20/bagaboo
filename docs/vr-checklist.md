@@ -18,6 +18,7 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 1.6 | Pokój z 4 zdalnymi graczami (nogi i ręce awatarów) | ≥ 60 FPS | |
 | 1.7 | Become the Monster, stacja (534 kolizje) | ≥ 72 FPS | |
 | 1.8 | Lobby z pokazem sylwestrowym (`?nyt=2026-12-31T23:59:30`): fajerwerki, zegar, wystrój | ≥ 72 FPS, zegar czytelny z 10 m | |
+| 1.9 | Become the Monster: zapalenie 3 totemów i ucieczka przez bramę (solo i z drugim graczem) | słup światła widać zza ścian, gość widzi ten sam postęp co host | |
 
 ## 2. Lokomocja i komfort
 

@@ -175,3 +175,42 @@ check(T('hunt: the mode uses the logic, runs the director in calm mode and clean
     check(T('decals: placeDecals and cellUV keep their old behaviour (4 x 2 atlas, level decals) and also give 4 x 4 cells inside 0-1'), (() => { const a = DCL.cellUV(5), b = DCL.cellUVGrid(5, 4, 4), c = DCL.cellUVGrid(15, 4, 4); return Math.abs(a.u0 - (0.25 + 0.004)) < 1e-9 && Math.abs(a.v1 - (1 - 0.5 - 0.004)) < 1e-9 && Math.abs(b.u1 - 0.5 + 0.004) < 1e-9 && Math.abs(b.v0 - 0.5 - 0.004) < 1e-9 && c.u0 > 0.74 && c.u1 < 1 && c.v0 > 0 && c.v1 < 0.26; })());
     check(T('decals: the level draws them as one mesh after the atlas loads and skips a group removed meanwhile, and the quality setting is respected'), /addMapDecals\(g, md, seed/.test(monSrc3) && /export function addMapDecals/.test(decJs) && /!group\.parent/.test(decJs) && /SETTINGS\.quality/.test(decJs) && /loadDecalAtlas/.test(decJs));
 }
+// --- totems: totemy ucieczki (core/totemlogic.js) i wpięcie w rundę ---
+{
+    const TL = await import(pathToFileURL(path.join(ROOT, 'core/totemlogic.js')).href), TO = TL.TOTEM, src = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8');
+    const ids = M.MAPS.map(m => m.id), seeds = SEEDS.slice(0, 12);
+    check(T('totems: every map gets 3 totems and a gate for every seed, the same for the same seed; the lobby gets none'), ids.every(id => seeds.every(sd => { const md = M.generateMap(id, sd), a = TL.placeTotems(md, sd); return a && a.totems.length === TO.COUNT && JSON.stringify(a) === JSON.stringify(TL.placeTotems(M.generateMap(id, sd), sd)); })) && TL.placeTotems(M.lobbyMap(), 1) === null && TL.placeTotems(null, 1) === null);
+    check(T('totems: totems and the gate stand on free, reachable ground (floor cells reachable from the survivor starts, or station cars, rooms and kiosks), inside the arena'), ids.every(id => seeds.every(sd => {
+        const md = M.generateMap(id, sd), a = TL.placeTotems(md, sd), boxes = md.boxes.concat(md.inst || []), cells = TL.reachableCells(md), hides = (md.hides || []).filter(h => TL.HIDE_KINDS.includes(h[3]));
+        const ok = (q) => Math.abs(q[0]) < md.A - 1 && Math.abs(q[1]) < md.A - 1 && (q[2] === 0 ? TL.floorFree(boxes, q[0], q[1], 0.9) && cells.some(c => c.x === q[0] && c.z === q[1]) : hides.some(h => h[0] === q[0] && h[2] === q[1] && h[1] === q[2]));
+        return a.totems.every(ok) && ok(a.gate);
+    })));
+    check(T('totems: they are spread out (at least 0.2 A apart), away from the starts, and the gate is a run away from the survivor starts'), ids.every(id => seeds.every(sd => {
+        const md = M.generateMap(id, sd), a = TL.placeTotems(md, sd), t = a.totems, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+        return d(t[0], t[1]) >= md.A * 0.2 && d(t[0], t[2]) >= md.A * 0.2 && d(t[1], t[2]) >= md.A * 0.2 && t.every(q => md.survivors.every(s => d(q, [s[0], s[2]]) >= 6)) && md.survivors.every(s => d(a.gate, [s[0], s[2]]) >= 15) && d(a.gate, [md.monster[0], md.monster[2]]) >= 8;
+    })));
+    const pl = { totems: [[0, 0, 0], [10, 0, 0], [-10, 0, 0]], gate: [0, 10, 0] }, at = (id, x, z) => ({ id: id, x: x, y: 1.6, z: z });
+    let st = TL.newTotems(), r = null;
+    for (let i = 0; i < 39; i++) { r = TL.totemStep(st, 0.1, [at('a', 0.5, 0)], null, pl); st = r.st; }
+    check(T('totems: one survivor at a totem lights it in ' + TO.NEED + ' s (not before), two light it faster'), !TL.isLit(st, 0) && (r = TL.totemStep(st, 0.15, [at('a', 0.5, 0)], null, pl), TL.isLit(r.st, 0) && r.events.some(e => e.type === 'lit' && e.i === 0)) && (() => { let s2 = TL.newTotems(); for (let i = 0; i < 30; i++) s2 = TL.totemStep(s2, 0.1, [at('a', 0, 0.5), at('b', 0.5, 0)], null, pl).st; return TL.isLit(s2, 0); })());
+    check(T('totems: without anyone the progress falls back, a head far above (on a roof) does not count, and a monster close by stops it'), (() => {
+        let s2 = TL.newTotems(); for (let i = 0; i < 20; i++) s2 = TL.totemStep(s2, 0.1, [at('a', 0, 0)], null, pl).st; const p0 = s2.p[0];
+        const back = TL.totemStep(s2, 1, [], null, pl).st.p[0], roof = TL.totemStep(s2, 1, [{ id: 'a', x: 0, y: 8, z: 0 }], null, pl).st.p[0], guard = TL.totemStep(s2, 1, [at('a', 0, 0)], { x: 1, z: 1 }, pl).st.p[0];
+        return p0 > 1.9 && Math.abs(back - (p0 - TO.DECAY)) < 1e-9 && roof < p0 && guard === p0;
+    })());
+    check(T('totems: the gate opens only when all 3 burn, then a survivor at the gate escapes once (event), and escaped heads no longer light anything'), (() => {
+        let s2 = { p: [TO.NEED, TO.NEED, 0], open: false, esc: [] };
+        const shut = TL.totemStep(s2, 0.1, [at('a', 0, 10)], null, pl); if (shut.st.open || shut.st.esc.length) return false;
+        s2 = { p: [TO.NEED, TO.NEED, TO.NEED - 0.05], open: false, esc: [] };
+        const r1 = TL.totemStep(s2, 0.1, [at('b', -10, 0.5)], null, pl); if (!r1.st.open || !r1.events.some(e => e.type === 'open')) return false;
+        const r2 = TL.totemStep(r1.st, 0.1, [at('a', 0.4, 10)], null, pl), r3 = TL.totemStep(r2.st, 0.1, [at('a', 0.4, 10)], null, pl);
+        return r2.st.esc.join() === 'a' && r2.events.some(e => e.type === 'escape' && e.id === 'a') && r3.st.esc.join() === 'a' && !r3.events.length;
+    })());
+    check(T('totems: data from the network is clamped and checked (wrong length = nothing, open only when all are lit, escape ids are short unique strings)'), (() => {
+        const a = TL.cleanTotems([1, 99, -5, 1], ['x', 'x', 5, '', 'y'.repeat(99), 'z']), b = TL.cleanTotems([TO.NEED, TO.NEED, TO.NEED, 1], null);
+        return a.p.join() === '1,' + TO.NEED + ',0' && a.open === false && a.esc.join() === 'x,z' && b.open === true && b.esc.length === 0 && TL.cleanTotems([1, 2], []) === null && TL.cleanTotems('x', []) === null && TL.cleanTotems([NaN, 1, 1, 0], []).p[0] === 0;
+    })());
+    check(T('totems: the mode places them from the map and seed, the host steps them from heads, escaped players are safe (graced) and end the round like caught ones, the net carries tm/es through cleanTotems, and the escape bonus is paid'),
+        /S\.tpl = placeTotems\(md, seed\)/.test(src) && /totemTick\(dt, parts\)/.test(src) && /const graced = \(id\) => .*\|\| escaped\(id\)/.test(src) && /parts\.every\(id => S\.caught\.has\(id\) \|\| escaped\(id\)\)/.test(src)
+        && /tm: S\.tot\.p\.map/.test(src) && /cleanTotems\(msg\.tm, msg\.es\)/.test(src) && /REWARD \+ TOTEM\.BONUS/.test(src) && /S\.t = ROUND; S\.tot = newTotems\(\)/.test(src));
+}
