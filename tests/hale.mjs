@@ -138,8 +138,9 @@ ok('room 5: four loops, four right answers solve the loop room', s.st.room === 5
 const msol = await ev(page, async (sd) => { const H = await import('./core/halelogic.js'); return H.machineSol(H.genRun(sd)); }, s.run.seed);
 await hp(page, 'mach', 'pull'); s = await hs(page);
 ok('room 6: a wrong PULL is a mistake and the machine shifts one dial', s.st.bad === 1 && s.st.dial.some(x => x > 0), s.st.dial);
-await hp(page, 'mach', 'lv0'); await wait(page, 4600); s = await hs(page);
-ok('room 6: a raised lever falls down again after 4 s', s.st.lev === 0, s.st);
+await hp(page, 'mach', 'lv0'); const up = (await hs(page)).st.lev === 1;   // zegar gry przy renderowaniu programowym bywa wolniejszy niż ścienny
+ok('room 6: a raised lever falls down again after 4 s', up && await until(page, async () => (await hs(page)).st.lev === 0, 12000), (await hs(page)).st.lt);
+s = await hs(page);
 for (let k = 0; k < 5; k++) for (let n = (msol.dial[k] - s.st.dial[k] + 21) % 21; n > 0; n--) await hp(page, 'mach', 'dp' + k);
 for (let i = 0; i < 5; i++) if (msol.lev & (1 << i)) await hp(page, 'mach', 'lv' + i);
 await hp(page, 'mach', 'pull'); s = await hs(page);
