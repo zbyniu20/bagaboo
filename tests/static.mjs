@@ -97,13 +97,13 @@ for (const m of modes) {
     if (new RegExp('spawn:\\s*ARRIVAL_FROM_' + up + '\\b').test(src)) check('mode ' + m.target + ': imports ARRIVAL_FROM_' + up + ' from games.js', new RegExp('import\\s*\\{[^}]*\\bARRIVAL_FROM_' + up + '\\b[^}]*\\}\\s*from\\s*[\'"]\\./games\\.js[\'"]').test(src));
 }
 const lvSrc = read('levels/levels.js'), lvBlock = (lvSrc.match(/const LV(?:_ALL)? = \[([\s\S]*?)\n\];/) || ['', ''])[1];
-const lvTargets = [...lvBlock.matchAll(/target:\s*'(\w+)'/g)].map(m => m[1]), levelIds = R.LEVEL_DEFS.filter(d => d.kind === 'level').map(d => d.id);
+const lvTargets = [...lvBlock.matchAll(/target:\s*'(\w+)'/g)].map(m => m[1]), levelIds = R.LEVEL_DEFS.filter(d => d.kind === 'level' && !d.hidden).map(d => d.id);   // ukryte poziomy (hidden, np. Gabinet Hale) nie stoją na liście
 check('levels.js: LV parsed', lvTargets.length > 0);
 check('levels: every level in the registry is on the LV list and vice versa', levelIds.every(i => lvTargets.includes(i)) && lvTargets.every(t => levelIds.includes(t) || t === 'lab'),
     'missing in LV: ' + levelIds.filter(i => !lvTargets.includes(i)) + '; unknown in LV: ' + lvTargets.filter(t => !levelIds.includes(t) && t !== 'lab'));
 
 // ---------- karty ----------
-const isGame = new Set(gameIds), isLevel = new Set(levelIds);
+const isGame = new Set(gameIds), isLevel = new Set(R.LEVEL_DEFS.filter(d => d.kind === 'level').map(d => d.id));   // karta należy też do ukrytego poziomu
 for (const [id, c] of Object.entries(LC.CARDS)) {
     check('card ' + id + ': belongs to a level, a mode or is lab', isGame.has(id) || isLevel.has(id) || id === 'lab');
     for (const k of ['place', 'goal', 'watch']) check('card ' + id + ': ' + k + ' is a non-empty text', typeof c[k] === 'string' && c[k].trim().length > 0);
@@ -137,6 +137,14 @@ check('avatar: slim Gorilla Tag arm profile (>= 5 points, thin)', (/const ARM_GE
     const dm = path.join(ROOT, 'assets/music/dreamcore.mp3'), dh = fs.existsSync(dm) ? fs.readFileSync(dm).subarray(0, 3) : Buffer.alloc(0);
     check('music: assets/music/dreamcore.mp3 is an mp3 file and Dream Core plays as loud as the lobby', (dh.toString('latin1') === 'ID3' || (dh[0] === 0xff && (dh[1] & 0xe0) === 0xe0)) && /DREAM_TRACK = \{ gain: LOBBY_TRACK\.gain/.test(mus) && /music\/dreamcore\.mp3/.test(mus));
     check('music: LOBBY_TRACK paths point at the published file', /music\/lobby\.mp3/.test(mus));
+}
+
+// ---------- build Vite: extras spoza levels/ muszą być w import.meta.glob w main.js, inaczej paczka na Pages ich nie zawiera ----------
+{
+    const mainSrc = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+    const outside = [...new Set(R.LEVEL_DEFS.flatMap(d => d.extras || []).filter(p => !p.startsWith('./levels/')))];
+    const missing = outside.filter(p => !mainSrc.includes("'" + p + "'"));
+    check('bundle: extras outside levels/ are listed in import.meta.glob in main.js', missing.length === 0, missing);
 }
 
 // ---------- składnia wszystkich plików JS (moduły z three.js nie ładują się w czystym Node, więc literówka mogła przejść niezauważona do przeglądarki) ----------

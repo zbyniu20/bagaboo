@@ -147,6 +147,11 @@ LIGHT_PRESETS.dreamcore = {   // Dream Core, łąka: słoneczny dzień, niebiesk
     hemiSky: 0xcfe6ff, hemiGround: 0x5a8a3a, hemiIntensity: 2.2,
     sunColor: 0xfff2d4, sunIntensity: 3.4, sunPos: [38, 70, 24], envIntensity: 0.45, flashlight: null
 };
+LIGHT_PRESETS.study = {   // Gabinet Profesora Hale: ciepłe, jasne światło lamp (escape room dla dzieci, bez latarki i bez mroku)
+    background: 0x1a120c, fogColor: 0x1a120c, fogDensity: 0.003, exposure: 1.5,
+    hemiSky: 0xffe0b8, hemiGround: 0x5a4430, hemiIntensity: 3.8,
+    sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.45, flashlight: null
+};
 LIGHT_PRESETS.dreamdark = {   // Dream Core, podziemie (przełączane w trakcie poziomu): czerń i słaba latarka na głowie
     background: 0x000000, fogColor: 0x020202, fogDensity: 0.03, exposure: 1.4,
     hemiSky: 0x4a5a6a, hemiGround: 0x050505, hemiIntensity: 0.35,
