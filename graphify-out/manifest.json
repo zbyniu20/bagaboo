@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "levels/monster.js": {
-    "mtime": 1797699461.3070967,
-    "seen": 1797700545.2667227,
-    "ast_hash": "10cfbc5f206d25a3980021093d418df9",
+    "mtime": 1797700828.9974442,
+    "seen": 1797701113.1071362,
+    "ast_hash": "e91cb2be03628b8cc40d93f8f61b6f67",
     "semantic_hash": ""
   },
   "levels/nursery.js": {
@@ -13050,9 +13050,9 @@
     "semantic_hash": ""
   },
   "tests/monsterlab.mjs": {
-    "mtime": 1797696587.3249202,
-    "seen": 1797700545.2669044,
-    "ast_hash": "0b8aa9c00ce9c42e616c78b2a52757cf",
+    "mtime": 1797700828.9981482,
+    "seen": 1797701113.107311,
+    "ast_hash": "699f6d389cedfd6d94492a57d300e691",
     "semantic_hash": ""
   },
   "package-lock.json": {
