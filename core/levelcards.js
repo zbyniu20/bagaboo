@@ -44,6 +44,12 @@ export const CARDS = {
         watch: 'Fall and you restart at the last corner. Ropes cut corners, but miss and you fall.' },
     workshop: { place: 'A workshop with a build screen on the wall and a model of your course on the table.', goal: 'Build a course from START to FINISH, check it, save it and press TEST.', how: ['Pick BLOCK, set size and level, click the grid.', 'CHECK says if you can get from S to F.', 'The host plays their saved map with everyone.'], watch: 'Gaps over 1.4 m and steps over 1 m cannot be crossed.' },
     custom: { place: 'A course floating over the void, built by a player in the Workshop.', goal: 'Be first to the FINISH gate. Custom maps pay no Bagabucks.', how: ['The host picks the map in the Workshop.', 'Fall and you return to the last block you stood on.', 'Alone: a time trial against the par time.'], watch: 'A broken or missing map falls back to a demo course.' },
+    cove: {
+        place: "Captain Blackbones' hidden cove at night, behind the COVE door in the lobby (whole pirate map needed).",
+        goal: 'Follow the clue on the board, dig up the right mound and open the treasure chest.',
+        how: ['Count paces from a landmark, as the board says.', 'Dig: hand in the sand, or hold E next to the mound.', 'First chest: press the six map symbols in order.'],
+        watch: 'Digging is loud and the ghost captain comes for you: if he catches you, you go back to the boat. A new treasure every Monday.'
+    },
     hale: {
         place: "Professor Hale's hidden study behind the lobby bookshelf: a hall and six locked puzzle rooms.",
         goal: 'Cipher, scale, light, radio, loop room, machine: open six doors and find the professor.',

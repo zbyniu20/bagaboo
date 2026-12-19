@@ -61,7 +61,7 @@
     "../core/petlogic.js",
     "../core/homelogic.js",
     "../core/workshoplogic.js",
-    "../core/racinglogic.js",
+    "../core/racinglogic.js", "../core/treasurelogic.js",
     "../core/graffitilogic.js",
     "../core/graffitiround.js",
     "../core/netguard.js",

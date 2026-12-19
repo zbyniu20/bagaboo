@@ -64,6 +64,7 @@ import { LEVEL_DATA, payload as levelPayload, accept as levelAccept } from './co
 import './core/workshopstore.js';   // rejestruje dane mapy dla gości (Własna mapa)
 import './core/homestore.js';       // rejestruje układ pokoju dla gości (odwiedziny)
 import './core/racingstore.js';     // rejestruje numer toru dla gości (Racing League)
+import './core/covestore.js';       // rejestruje tryb i tydzień skarbu dla gości (Zatoka Upiora)
 import { SETTINGS, saveSettings, GAMES_CALM } from './core/settings.js';
 import { applyIntensity, needsWarning, LEVELS as INTENSITY_LEVELS } from './core/intensitylogic.js';
 import { bestiaryTick } from './core/bestiary.js';   // czas na poziomie odkrywa potwora w bestiariuszu
@@ -91,7 +92,7 @@ let level = null, extras = [], levelId = null, started = false, switching = fals
 const cfgKind = (id) => (LEVEL_DEFS.find(d => d.id === id) || {}).kind;
 // Poziomy ładują się dynamicznie. W buildzie Vite (npm run build, stała __BAGABOO_BUNDLED__) ścieżka ze zmiennej nie przejdzie przez bundler, więc bierzemy mapę ładowarek z import.meta.glob;
 // w zwykłej przeglądarce (strona z repozytorium) GLOB jest null i działa dotychczasowy import(ścieżka).
-const GLOB = typeof __BAGABOO_BUNDLED__ !== 'undefined' ? import.meta.glob(['./levels/*.js', './core/haleclues.js']) : null;
+const GLOB = typeof __BAGABOO_BUNDLED__ !== 'undefined' ? import.meta.glob(['./levels/*.js', './core/haleclues.js', './core/treasureclues.js']) : null;
 const loadModule = (p) => (GLOB && GLOB[p]) ? GLOB[p]() : import(p);
 let pendingAssets = null;
 // Rozgrzewka: shadery (też cieni) kompilują się teraz, pod ekranem ładowania, a nie w pierwszych klatkach gry (stąd zacięcia 0,5-1 s po wejściu)

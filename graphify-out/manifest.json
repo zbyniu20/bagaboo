@@ -36,15 +36,15 @@
     "semantic_hash": "d5d631eabcc794a6df15b9a02d235980"
   },
   "core/config.js": {
-    "mtime": 1797671334.2161524,
-    "seen": 1797674908.9406886,
-    "ast_hash": "b53ff64417ec3959daa949b2a0f4e8a7",
+    "mtime": 1797689662.9553885,
+    "seen": 1797691060.519836,
+    "ast_hash": "e1bce384aa60be7e76998c5933fd6973",
     "semantic_hash": ""
   },
   "core/cosmetics.js": {
-    "mtime": 1797671786.078758,
-    "seen": 1797674908.9407063,
-    "ast_hash": "9fc43b16e6900584e325846f992c0b4d",
+    "mtime": 1797688993.9610445,
+    "seen": 1797691060.519853,
+    "ast_hash": "d821911840369863f8a35bf312aeeeac",
     "semantic_hash": ""
   },
   "core/debug.js": {
@@ -66,9 +66,9 @@
     "semantic_hash": "a5afb8e9bb215279e0fa2227cad1e3ed"
   },
   "core/economy.js": {
-    "mtime": 1797671779.9223218,
-    "seen": 1797674908.9407678,
-    "ast_hash": "1b17429f1617ac2576dcde325819e024",
+    "mtime": 1797688979.3194492,
+    "seen": 1797691060.5199096,
+    "ast_hash": "faa90ce1a48e95819731d0d02eceb768",
     "semantic_hash": ""
   },
   "core/emotepanel.js": {
@@ -144,9 +144,9 @@
     "semantic_hash": "b470eeb0c98db5e45c6b7a74131fd80a"
   },
   "core/levelcards.js": {
-    "mtime": 1797672007.4295661,
-    "seen": 1797674908.9411814,
-    "ast_hash": "d0385979f0ddabb2eac3f6a2a88c74e5",
+    "mtime": 1797689251.5199192,
+    "seen": 1797691060.5202475,
+    "ast_hash": "49bcacf74d3c621ec828c26d70f78507",
     "semantic_hash": ""
   },
   "core/levelkit.js": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "core/registry.js": {
-    "mtime": 1797671996.247616,
-    "seen": 1797674908.9413438,
-    "ast_hash": "47140bcbb5c093d3f2260cfdee4852c1",
+    "mtime": 1797689662.9610116,
+    "seen": 1797691060.5203893,
+    "ast_hash": "d9b3a12a85a9acbf9c889d7e12c293ae",
     "semantic_hash": ""
   },
   "core/roundkit.js": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1797671996.2494323,
-    "seen": 1797674908.9416127,
-    "ast_hash": "e253060940969851fd3335c8c9977494",
+    "mtime": 1797689122.7420182,
+    "seen": 1797691060.5206249,
+    "ast_hash": "9755dd9259c58c6c5ebccba241b04567",
     "semantic_hash": ""
   },
   "tests/package.json": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797671996.2488737,
-    "seen": 1797674908.9423833,
-    "ast_hash": "52a50e93fa879d56625596166693ecd8",
+    "mtime": 1797689251.5181453,
+    "seen": 1797691060.5213494,
+    "ast_hash": "88d64b65c99a1d6e18c6c61b31be208f",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797672210.6103172,
-    "seen": 1797674908.9418423,
-    "ast_hash": "dffa801f728085c57f441d06a0adbe03",
+    "mtime": 1797689909.0384607,
+    "seen": 1797691060.5208075,
+    "ast_hash": "594b8e0449c5da359b467e36b8326c43",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10032,9 +10032,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1797671996.2496505,
-    "seen": 1797674908.941998,
-    "ast_hash": "2aa41c6a726ae7a254e1e24483bf4c41",
+    "mtime": 1797689251.519346,
+    "seen": 1797691060.520953,
+    "ast_hash": "ad5f191c5ef1f0f50c670ebae7a87fbf",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10242,9 +10242,9 @@
     "semantic_hash": ""
   },
   "core/artlogic.js": {
-    "mtime": 1797671996.2499115,
-    "seen": 1797674908.940621,
-    "ast_hash": "f0c03e42d129a60b07ce92707a04ad51",
+    "mtime": 1797689251.5196152,
+    "seen": 1797691060.5197763,
+    "ast_hash": "adcc54158a7bbd93b21d61dc0e90d48d",
     "semantic_hash": ""
   },
   "core/bakelogic.js": {
@@ -12294,21 +12294,21 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797675722.4833713,
-    "seen": 1797675809.5453749,
-    "ast_hash": "63b3eb5863f20f6007259c009546a2fb",
+    "mtime": 1797690336.590486,
+    "seen": 1797691060.5213428,
+    "ast_hash": "ae2f43286f9cf23956e81bf5bbd82bfb",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
-    "mtime": 1797673809.149569,
-    "seen": 1797674908.9423804,
-    "ast_hash": "9b96c82d63c4d2fb505948b894846df3",
+    "mtime": 1797690336.617405,
+    "seen": 1797691060.5213447,
+    "ast_hash": "8bf972efa2744fd2f47a2754f9de716e",
     "semantic_hash": ""
   },
   "docs/zaufanie.md": {
-    "mtime": 1797673809.148784,
-    "seen": 1797674908.9423819,
-    "ast_hash": "5d9ead0216623f564253822087dc530d",
+    "mtime": 1797690336.6169662,
+    "seen": 1797691060.5213466,
+    "ast_hash": "7dcf600d4215ea6b4cb300cd8c4fd146",
     "semantic_hash": ""
   },
   "core/diag.js": {
@@ -12987,6 +12987,42 @@
     "mtime": 1797674787.5516279,
     "seen": 1797674908.941931,
     "ast_hash": "1550c3a2a94a1c31336536b126f9bd46",
+    "semantic_hash": ""
+  },
+  "core/covestore.js": {
+    "mtime": 1797689122.7291267,
+    "seen": 1797691060.5198565,
+    "ast_hash": "cdf266146e3fea0d043df04d01be5dd8",
+    "semantic_hash": ""
+  },
+  "core/treasureclues.js": {
+    "mtime": 1797689073.990411,
+    "seen": 1797691060.5204706,
+    "ast_hash": "2a4ec71c3c557e853bf1717620daa1c4",
+    "semantic_hash": ""
+  },
+  "core/treasurelogic.js": {
+    "mtime": 1797690211.3593402,
+    "seen": 1797691060.5204732,
+    "ast_hash": "354bf84d87e004877b8e37dc9eb57c42",
+    "semantic_hash": ""
+  },
+  "levels/cove.js": {
+    "mtime": 1797689264.579997,
+    "seen": 1797691060.5205429,
+    "ast_hash": "0c556cfbee7857255d09f1feb1ecbc4f",
+    "semantic_hash": ""
+  },
+  "tests/modes/cove.mjs": {
+    "mtime": 1797689893.8592763,
+    "seen": 1797691060.5208232,
+    "ast_hash": "bff961c24e442770984ce989afa31536",
+    "semantic_hash": ""
+  },
+  "tests/treasure.mjs": {
+    "mtime": 1797690304.1409082,
+    "seen": 1797691060.5209498,
+    "ast_hash": "12e43f36cb570ab776f12bd665415bc3",
     "semantic_hash": ""
   },
   "package-lock.json": {
