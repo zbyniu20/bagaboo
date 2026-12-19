@@ -139,6 +139,14 @@ check('avatar: slim Gorilla Tag arm profile (>= 5 points, thin)', (/const ARM_GE
     check('music: LOBBY_TRACK paths point at the published file', /music\/lobby\.mp3/.test(mus));
 }
 
+// ---------- build Vite: extras spoza levels/ muszą być w import.meta.glob w main.js, inaczej paczka na Pages ich nie zawiera ----------
+{
+    const mainSrc = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+    const outside = [...new Set(R.LEVEL_DEFS.flatMap(d => d.extras || []).filter(p => !p.startsWith('./levels/')))];
+    const missing = outside.filter(p => !mainSrc.includes("'" + p + "'"));
+    check('bundle: extras outside levels/ are listed in import.meta.glob in main.js', missing.length === 0, missing);
+}
+
 // ---------- składnia wszystkich plików JS (moduły z three.js nie ładują się w czystym Node, więc literówka mogła przejść niezauważona do przeglądarki) ----------
 {
     const { execFile } = await import('node:child_process'), files = [];

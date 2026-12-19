@@ -90,7 +90,7 @@ let level = null, extras = [], levelId = null, started = false, switching = fals
 const cfgKind = (id) => (LEVEL_DEFS.find(d => d.id === id) || {}).kind;
 // Poziomy ładują się dynamicznie. W buildzie Vite (npm run build, stała __BAGABOO_BUNDLED__) ścieżka ze zmiennej nie przejdzie przez bundler, więc bierzemy mapę ładowarek z import.meta.glob;
 // w zwykłej przeglądarce (strona z repozytorium) GLOB jest null i działa dotychczasowy import(ścieżka).
-const GLOB = typeof __BAGABOO_BUNDLED__ !== 'undefined' ? import.meta.glob('./levels/*.js') : null;
+const GLOB = typeof __BAGABOO_BUNDLED__ !== 'undefined' ? import.meta.glob(['./levels/*.js', './core/haleclues.js']) : null;
 const loadModule = (p) => (GLOB && GLOB[p]) ? GLOB[p]() : import(p);
 let pendingAssets = null;
 // Rozgrzewka: shadery (też cieni) kompilują się teraz, pod ekranem ładowania, a nie w pierwszych klatkach gry (stąd zacięcia 0,5-1 s po wejściu)

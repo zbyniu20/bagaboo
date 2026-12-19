@@ -78,6 +78,8 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 6.6 | Muzyka lobby (zapętlony utwór) po Play i Enter VR; wyjście do innego poziomu i powrót | gra od razu bez klikania, zapętla się, milknie poza lobby, nie zagłusza głosów graczy | |
 | 6.7 | Scary GTA: lewa gałka wyjmuje telefon nad lewą dłonią; ekran główny, otwarcie każdej z 5 aplikacji prawym laserem, HOME, UP / DOWN | tekst czytelny z 0,5 m, klik w telefon nie strzela z broni, lewa gałka chowa telefon | |
 | 6.8 | Telefon: Contacts z dzwoniącą osobą (ACCEPT / DECLINE), Messages z plakietką nieprzeczytanych | przyciski działają jak panel w świecie; na koncie ekipy telefon nie zasłania się z menu modów | |
+| 6.9 | Gabinet Hale: złoty tryb pod kufrem w lobby (przykucnij i sięgnij), dzwonienie do 8 m, wibracja do 2 m | da się sięgnąć bez wychodzenia poza strefę; dzwonek słychać z kierunku trybu | |
+| 6.10 | Gabinet Hale: panele (zegar, kłódka, szuflady, koło szyfrowe, waga, lustra) laserem | przyciski trafialne z 1-2 m; tekst czytelny; promień światła widoczny | |
 
 ## 7. Dwóch prawdziwych klientów (sieć)
 

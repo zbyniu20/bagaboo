@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1797643866.2726398,
-    "seen": 1797644952.5480797,
-    "ast_hash": "ebc3149fe3c9c54a1b7f2afe158d6588",
+    "mtime": 1797645135.1348207,
+    "seen": 1797647878.5513234,
+    "ast_hash": "1edea9b9b6a89fb52287d0f70f7da84b",
     "semantic_hash": ""
   },
   "tests/package.json": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797643965.3766499,
-    "seen": 1797644952.5481877,
-    "ast_hash": "6aa0c9c2a9498e5bdb6e453b5144ad00",
+    "mtime": 1797646362.0490122,
+    "seen": 1797647878.551408,
+    "ast_hash": "c62ab0600b6b8d28e932cd1e33f80299",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "tests/static.mjs": {
-    "mtime": 1797643885.5879455,
-    "seen": 1797644952.5482652,
-    "ast_hash": "686b0cdb87814ad6b4dbd149fcf1d62e",
+    "mtime": 1797645144.3849397,
+    "seen": 1797647878.5515,
+    "ast_hash": "41ddf43418de96e431cb0f18868a409d",
     "semantic_hash": ""
   },
   "tests/changed.mjs": {
@@ -12294,21 +12294,21 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797622914.2412875,
-    "seen": 1797623180.1037536,
-    "ast_hash": "01c10fcf066d8426d7e14b6ed3f9af7c",
+    "mtime": 1797647855.841442,
+    "seen": 1797647878.5517092,
+    "ast_hash": "74e0a9af7ebe3f96b660db250ae85c87",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
-    "mtime": 1797622914.2438233,
-    "seen": 1797623180.1037545,
-    "ast_hash": "c1eacca3ca1344a554d1c95d30bbfcfb",
+    "mtime": 1797645039.5453768,
+    "seen": 1797647878.5517104,
+    "ast_hash": "d47c4b48aee8117e551effcd8dddfa94",
     "semantic_hash": ""
   },
   "docs/zaufanie.md": {
-    "mtime": 1797619251.3447382,
-    "seen": 1797620967.2806487,
-    "ast_hash": "73b778baf748a8b2f5e099578db8be02",
+    "mtime": 1797645039.544914,
+    "seen": 1797647878.5517113,
+    "ast_hash": "e0bb7bb73aab88aa94a2c9a860fa4767",
     "semantic_hash": ""
   },
   "core/diag.js": {
@@ -12894,9 +12894,9 @@
     "semantic_hash": ""
   },
   "tests/newyear.mjs": {
-    "mtime": 1797620446.246733,
-    "seen": 1797620967.2803946,
-    "ast_hash": "39bc7008274d80035ea346027f73eaa2",
+    "mtime": 1797647244.5148854,
+    "seen": 1797647878.5514655,
+    "ast_hash": "83187a82408bb3c3f567fdb9d48fd8cf",
     "semantic_hash": ""
   },
   "core/gtaghostcam.js": {
@@ -12948,9 +12948,9 @@
     "semantic_hash": ""
   },
   "tests/modes/hale.mjs": {
-    "mtime": 1797643309.7024105,
-    "seen": 1797644952.5482013,
-    "ast_hash": "02e8b75bbaee1fa89728f32261ed56b2",
+    "mtime": 1797647782.82495,
+    "seen": 1797647878.551418,
+    "ast_hash": "50b2e4f5604af5cbb3894b147f061c17",
     "semantic_hash": ""
   },
   "package-lock.json": {

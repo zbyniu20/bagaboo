@@ -99,4 +99,6 @@ check(T('cleanState clamps numbers (time, penalty, lock, charge) and drops unkno
 const src = fs.readFileSync(path.join(ROOT, 'levels/hale.js'), 'utf8');
 check(T('the level goes through cleanAction/cleanState and checks its own id in the host state'), /cleanAction\(/.test(src) && /cleanState\(/.test(src) && /hs\.lvl === 'hale'/.test(src));
 check(T('the level builds the rooms from the seed (genRun with L.levelSeed)'), /genRun\(/.test(src) && /L\.levelSeed/.test(src));
+const lvSrc = fs.readFileSync(path.join(ROOT, 'levels/levels.js'), 'utf8');
+check(T('the hidden level is not on the Levels terminal (only the shelf in the lobby leads there)'), !/target: 'hale'/.test(lvSrc) && !/'hale'/.test(lvSrc));
 done('hale');
