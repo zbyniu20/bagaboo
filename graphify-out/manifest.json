@@ -144,9 +144,9 @@
     "semantic_hash": "b470eeb0c98db5e45c6b7a74131fd80a"
   },
   "core/levelcards.js": {
-    "mtime": 1797649397.4080167,
-    "seen": 1797649847.3599422,
-    "ast_hash": "07b7803e60f454a5294138620cb8f0ed",
+    "mtime": 1797665812.2550232,
+    "seen": 1797665863.8802528,
+    "ast_hash": "b3535643b82bf259c8dd698c918e8e3b",
     "semantic_hash": ""
   },
   "core/levelkit.js": {
@@ -12294,21 +12294,21 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797664139.5842905,
-    "seen": 1797664249.7774155,
-    "ast_hash": "20d81fc8d2100fcdcdc0a984a2a7dfbe",
+    "mtime": 1797666151.8783145,
+    "seen": 1797666159.1812158,
+    "ast_hash": "4868ab9b04bbf6d3329c1788885ebfc9",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
-    "mtime": 1797649637.7036037,
-    "seen": 1797649847.36056,
-    "ast_hash": "b1219b26fd95285ccf7a8132d17acd99",
+    "mtime": 1797665231.2685215,
+    "seen": 1797665863.881004,
+    "ast_hash": "11d0d56a49c7b0b4a7a5a883de0c49b0",
     "semantic_hash": ""
   },
   "docs/zaufanie.md": {
-    "mtime": 1797649637.703372,
-    "seen": 1797649847.360561,
-    "ast_hash": "950e1cc280db5fbca1b3dbbadf7b13e0",
+    "mtime": 1797665231.2683458,
+    "seen": 1797665863.881005,
+    "ast_hash": "e6402982b9bba53c13dc2a5471534477",
     "semantic_hash": ""
   },
   "core/diag.js": {
@@ -12930,27 +12930,27 @@
     "semantic_hash": ""
   },
   "core/halelogic.js": {
-    "mtime": 1797650086.1363473,
-    "seen": 1797650644.2317111,
-    "ast_hash": "78af7e9d12cc63ea748c029d2ec029d2",
+    "mtime": 1797664672.654464,
+    "seen": 1797665863.8801727,
+    "ast_hash": "b792701b6da935d30d11124f5baf80a9",
     "semantic_hash": ""
   },
   "levels/hale.js": {
-    "mtime": 1797650110.872527,
-    "seen": 1797650644.2319543,
-    "ast_hash": "5617790303012eee5f237838b3b72802",
+    "mtime": 1797666065.9520626,
+    "seen": 1797666159.180738,
+    "ast_hash": "4705518b80f99c33e8c8c3cc57ebe3d4",
     "semantic_hash": ""
   },
   "tests/hale.mjs": {
-    "mtime": 1797650147.3862154,
-    "seen": 1797650644.2320776,
-    "ast_hash": "23d19b4095f606839ae8c3c82c74fbfb",
+    "mtime": 1797665097.5399847,
+    "seen": 1797665863.8806126,
+    "ast_hash": "03f688ea428d90e1d66f01a274588bd6",
     "semantic_hash": ""
   },
   "tests/modes/hale.mjs": {
-    "mtime": 1797650133.0601578,
-    "seen": 1797650644.2321222,
-    "ast_hash": "871f2b284e9fc26b856eb4a601b9994c",
+    "mtime": 1797664739.0934927,
+    "seen": 1797665863.8806646,
+    "ast_hash": "27b54a9d5bf00958a9d4505bbeffc1dc",
     "semantic_hash": ""
   },
   "tests/hubs.mjs": {
