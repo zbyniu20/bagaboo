@@ -1,6 +1,6 @@
 // Test w przeglądarce: Gabinet Profesora Hale od czystego zapisu (core/haleclues.js, levels/hale.js, core/halelogic.js): plakat, złoty tryb, cyfry w Metro, Hotelu
 // i Dream Core, kłódka w sali Levels, miedziany tryb, zegar i regał, pokoje 1-6 przez prawdziwe przyciski paneli, gwiazdki, EXIT, nagrody i osiągnięcia, zapis po przeładowaniu,
-// reguły hosta i gościa (także PULL we dwoje od 3 graczy).
+// bieg dnia, pętla pokoju 5 przez prawdziwe drzwi, pełna maszyna, reguły hosta i gościa (POWER i PULL od 3 graczy, gość przejmujący sam).
 // Użycie: cd tests && CHROMIUM_PATH=... node hale.mjs
 import { chromium } from 'playwright';
 import fs from 'fs'; import path from 'path'; import http from 'http';
@@ -87,6 +87,9 @@ ok('walking into the bookshelf opening loads the study', await until(page, async
 // ---------- pokoje ----------
 let s = await hs(page);
 ok('the study starts in room 1 with every door closed', s.st.room === 0 && s.doors.every(d => !d), s.doors);
+const today = await ev(page, async () => { const E = await import('./core/economy.js'), H = await import('./core/halelogic.js'); return { d: E.dailyDate(), seed: H.dailySeed(E.dailyDate()) }; });
+await hp(page, 'letter', 'daily'); s = await hs(page);
+ok('the DAILY RUN button on the letter switches to today\'s rooms (seed from the date)', s.st.dy === 1 && s.run.seed === today.seed && s.st.room === 0, { dy: s.st.dy, seed: s.run.seed, today });
 await ev(page, async () => { const P = await import('./core/player.js'); P.setPlayerPosition(-3, 1, -4); });
 await hp(page, 'wheel', 'hint0'); s = await hs(page);
 ok('asking the parrot gives a hint and adds 30 s', s.st.hints[0] === 1 && s.st.pen === 30, s.st);
@@ -118,15 +121,29 @@ ok('room 4: a wrong word counts as a mistake', s.st.bad === 1 && s.st.room === 3
 for (let i = 0; i < 4; i++) for (let k = 0; k < s.run.mw.charCodeAt(i) - 65; k++) await hp(page, 'radio', 'mu' + i);
 await hp(page, 'radio', 'send'); s = await hs(page);
 ok('room 4: the decoded word on the dials solves the radio', s.st.room === 4 && s.st.ml.map(x => String.fromCharCode(65 + x)).join('') === s.run.mw, s.st);
-for (let i = 0; i < 8; i++) if (s.run.dm & (1 << i)) await hp(page, 'diffT', 'p' + i);
-await hp(page, 'diffT', 'check'); s = await hs(page);
-ok('room 5: picking the three changed things solves it', s.st.room === 5, s.st);
+// pokój 5: prawdziwe wejście w drzwi pętli (strefa przy wschodniej ścianie) przenosi na początek pokoju
+const body = (page) => ev(page, async () => { const P = await import('./core/player.js'); const p = P.playerBody.position; return [p.x, p.z]; });
+const loopWalk = async () => { await pos(page, 5.9, 1.0, -38.6); await wait(page, 500); };
+await loopWalk(); s = await hs(page); let b = await body(page);
+ok('room 5: walking into the LOOP door takes you back to the start of the room and changes one thing', s.st.ls === 1 && s.st.la === 0 && Math.abs(b[1] + 33.3) < 1 && b[0] < 0, { ls: s.st.ls, b });
+await wait(page, 1600); await loopWalk(); s = await hs(page);
+ok('room 5: the LOOP door stays shut until you name what changed', s.st.ls === 1, s.st);
+await hp(page, 'loopT', 'f' + ((s.run.ch[0] + 1) % 8)); s = await hs(page);
+ok('room 5: naming the wrong thing counts as a mistake', s.st.bad === 1 && s.st.la === 0, s.st);
+for (let i = 0; i < 4; i++) {
+    if (i > 0) { await wait(page, 1600); await loopWalk(); }
+    await hp(page, 'loopT', 'f' + s.run.ch[i]); s = await hs(page);
+}
+ok('room 5: four loops, four right answers solve the loop room', s.st.room === 5 && s.st.la === 4, s.st);
 const msol = await ev(page, async (sd) => { const H = await import('./core/halelogic.js'); return H.machineSol(H.genRun(sd)); }, s.run.seed);
-for (let i = 0; i < msol.a; i++) await hp(page, 'mach', 'dp0');
-for (let i = 0; i < msol.b; i++) await hp(page, 'mach', 'dp1');
-for (let i = 0; i < 3; i++) if (msol.lev & (1 << i)) await hp(page, 'mach', 'lv' + i);
 await hp(page, 'mach', 'pull'); s = await hs(page);
-ok('room 6: the machine set from the blueprint works and every door opens', s.st.room === 6 && s.st.sp.every(x => x > 0) && await until(page, async () => (await hs(page)).doors.every(Boolean), 4000), s.st);
+ok('room 6: a wrong PULL is a mistake and the machine shifts one dial', s.st.bad === 1 && s.st.dial.some(x => x > 0), s.st.dial);
+await hp(page, 'mach', 'lv0'); await wait(page, 4600); s = await hs(page);
+ok('room 6: a raised lever falls down again after 4 s', s.st.lev === 0, s.st);
+for (let k = 0; k < 5; k++) for (let n = (msol.dial[k] - s.st.dial[k] + 21) % 21; n > 0; n--) await hp(page, 'mach', 'dp' + k);
+for (let i = 0; i < 5; i++) if (msol.lev & (1 << i)) await hp(page, 'mach', 'lv' + i);
+await hp(page, 'mach', 'pull'); s = await hs(page);
+ok('room 6: five dials and the levers set from the blueprint make the machine work and every door opens', s.st.room === 6 && s.st.sp.every(x => x > 0) && await until(page, async () => (await hs(page)).doors.every(Boolean), 4000), { st: s.st, msol });
 const before = await ev(page, async () => { const E = await import('./core/economy.js'); return { w: E.SAVE.wallet, wins: E.SAVE.haleWins || 0 }; });
 const stars = await ev(page, async () => { const H = await import('./core/halelogic.js'), L = await import('./levels/hale.js'); return H.roomStars(L.testState().st); });
 ok('stars: room 1 used a hint (silver at best), the other rooms were quick and gold', stars[0] <= 2 && stars.slice(1).every(n => n === 3), stars);
@@ -134,6 +151,7 @@ await pos(page, 3.5, 1.0, -51.3);
 ok('the EXIT at the end takes you back to the lobby', await until(page, async () => (await lvl(page)) === 'lobby', 15000));
 const after = await ev(page, async () => { const E = await import('./core/economy.js'); return { w: E.SAVE.wallet, wins: E.SAVE.haleWins || 0, h: E.getHale() }; });
 ok('the first clear pays the reward, counts the run and keeps the team time', after.wins === before.wins + 1 && after.w - before.w >= 300 && after.h.runs === 1 && after.h.best > 0 && after.h.top.length === 1, { before, after });
+ok('the daily run keeps today\'s best time', after.h.daily && after.h.daily.d === today.d && after.h.daily.t === after.h.best, after.h.daily);
 const ach = await ev(page, async () => { const E = await import('./core/economy.js'); return { a: Object.keys(E.SAVE.achievements), o: E.SAVE.owned.filter(k => /hale/.test(k)), st: E.getHale().stars }; });
 ok("rewards: professor's glasses for six rooms, the top hat under 30 min, no all-gold badge with a hint used", ach.a.includes('hale_done') && ach.a.includes('hale_fast') && !ach.a.includes('hale_gold') && ach.o.includes('glasses:halespecs') && ach.o.includes('hat:haletophat'), ach);
 ok('no page errors during the whole run', errs.length === 0, errs);
@@ -156,11 +174,14 @@ const net = await ev(page, async () => {
     Hl.debugNet({ k: 'st', s: Object.assign({}, good, { room: 99 }) }, 'host'); out.guestJunk = Hl.testState().st.room === 0;
     Hl.debugNet({ k: 'st', s: good, ev: 'solved' }, 'host'); out.guestGood = Hl.testState().st.room === 2;
     const H = await import('./core/halelogic.js'), m = H.machineSol(Hl.testState().run);
-    Hl.debugNet({ k: 'st', s: Object.assign({}, Hl.testState().st, { room: 5, dial: [m.a, m.b], lev: m.lev, np: 3 }) }, 'host');
+    const set = { room: 5, dial: m.dial, lev: m.lev, np: 3, pw: 0, bad: 0 };
+    Hl.debugNet({ k: 'st', s: Object.assign({}, Hl.testState().st, set) }, 'host');
     N.NET.mode = 'host'; N.playersState.peerA = { lvl: 'hale' }; N.playersState.peerB = { lvl: 'hale' };
+    Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerA'); out.noPower = Hl.testState().st.room === 5;
+    Hl.debugNet({ k: 'a', a: { k: 'power', v: 0 } }, 'peerB'); Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerB'); out.holderCannotPull = Hl.testState().st.room === 5 && Hl.testState().st.pw > 0;
     Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerA'); Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerA'); out.onePuller = Hl.testState().st.room === 5;
-    Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerB'); out.twoPullers = Hl.testState().st.room === 6;
-    N.NET.mode = 'guest'; Hl.debugNet({ k: 'st', s: Object.assign({}, Hl.testState().st, { room: 5, dial: [m.a, m.b], lev: m.lev, np: 3 }) }, 'host');
+    Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerIn'); out.twoPullers = Hl.testState().st.room === 6;
+    N.NET.mode = 'guest'; Hl.debugNet({ k: 'st', s: Object.assign({}, Hl.testState().st, set) }, 'host');
     await new Promise(r => setTimeout(r, 2500));   // host milczy dłużej niż 1,5 s: gość przejmuje i sam ma dać radę z maszyną
     const pull = (await import('./levels/hale.js')).debugPress('mach', 'pull'); out.guestAlone = pull && Hl.testState().st.room === 6 && Hl.testState().st.np === 1;
     N.NET.mode = prev; delete N.playersState.peerIn; delete N.playersState.peerOut; delete N.playersState.peerA; delete N.playersState.peerB;
@@ -170,7 +191,8 @@ ok('host: a player outside the study cannot touch the puzzles', net.out, net);
 ok('host: junk actions are dropped, a clean action from a player in the study works', net.junk && net.in, net);
 ok('host: ignores puzzle state sent by others', net.hostIgnoresSt, net);
 ok('guest: refuses a broken state and applies a clean one from the host', net.guestJunk && net.guestGood, net);
-ok('3+ players: the machine needs PULL from two different players, one player pressing twice is not enough', net.onePuller && net.twoPullers, net);
+ok('3+ players: PULL does nothing without POWER, and the one holding POWER cannot PULL', net.noPower && net.holderCannotPull, net);
+ok('3+ players: with POWER held the machine needs PULL from the two others, one player pressing twice is not enough', net.onePuller && net.twoPullers, net);
 ok('guest taking over from a silent host solves the machine alone (no stuck two-player PULL)', net.guestAlone, net);
 ok('no page errors after reload', errs.length === 0, errs);
 await browser.close(); server.close();

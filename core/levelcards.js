@@ -43,11 +43,11 @@ export const CARDS = {
     custom: { place: 'A course floating over the void, built by a player in the Workshop.', goal: 'Be first to the FINISH gate. Custom maps pay no Bagabucks.', how: ['The host picks the map in the Workshop.', 'Fall and you return to the last block you stood on.', 'Alone: a time trial against the par time.'], watch: 'A broken or missing map falls back to a demo course.' },
     hale: {
         place: "Professor Hale's hidden study behind the lobby bookshelf: a hall and six locked puzzle rooms.",
-        goal: 'Cipher, scale, light, radio, changed shelf, machine: open six doors and find the professor.',
-        how: ['Each room has a clue on one side of a wall and the machine on the other.',
-            'Click the panels (laser in VR). Stuck? Ask the parrot for a hint (+30 s).',
+        goal: 'Cipher, scale, light, radio, loop room, machine: open six doors and find the professor.',
+        how: ['Clue on one side of each wall, machine on the other. Click the panels (laser in VR); the parrot gives hints (+30 s).',
+            'Loop room: walk through the LOOP door and say what changed. DAILY RUN on the letter = same rooms for all today.',
             'Stars per room for speed, best team times on the lobby poster. Under 30 min = top hat.'],
-        watch: 'No monsters. Three mistakes lock a puzzle for 20 s. With 3+ players two must pull the lever.'
+        watch: 'No monsters. Three mistakes lock a puzzle for 20 s. With 3+ players every room has an extra task and one holds POWER.'
     },
     dodgeball: { place: 'A court split into two halves by a center line.', goal: 'Eliminate the other team (200 Bagabucks).', how: ['Grab a ball (E on desktop, grip in VR) and throw it hard.', 'You cannot cross the center line.', 'A fast enemy ball sends you to the balcony.'], watch: 'After 2.5 minutes the team with more players left wins.' }
 };

@@ -2,14 +2,17 @@
 // POZIOM: GABINET PROFESORA HALE (ukryty escape room dla ok. 12-latków, solo i w grupie, bez straszenia; wejście przez regał w lobby, core/haleclues.js)
 // Sień z listem profesora i papugą Pióro, potem sześć pokoi. Każdy pokój dzieli ścianka: po jednej stronie mechanizm, po drugiej wskazówka (solo obchodzisz
 // ściankę, w grupie jeden czyta, drugi działa). 1: szyfr (koło szyfrowe i 16 szuflad), 2: waga (dokładnie 37), 3: lustra i filtry (kolor z tablicy, 5 s światła),
-// 4: radio (Morse, tabela za ścianką), 5: co się zmieniło (półka kontra zdjęcie), 6: maszyna (tarcze i dźwignie z odpowiedzi pokoi 1-3; od 3 graczy PULL we dwoje).
+// 4: radio (Morse, tabela za ścianką), 5: pokój-pętla (drzwi pętli wracają na początek, co etap zmienia się jedna rzecz), 6: maszyna (5 tarcz z działań na liczbach
+// z pokoi 1-4, 5 dźwigni opadających po 4 s; w grupie PULL wszyscy, od 3 graczy jeden trzyma POWER). Od 3 graczy każdy pokój ma dodatkowe zadanie (H.big).
+// Bieg dnia: przycisk na liście w sieni (ziarno z daty, rekord dnia w zapisie).
 // Reguły i układ z ziarna: core/halelogic.js (genRun, applyAction, tick). Stan liczy host (albo gracz solo), goście wysyłają akcje; z sieci tylko przez cleanAction / cleanState.
 // Pióro daje podpowiedzi (+30 s do czasu). Za ostatnimi drzwiami profesor, tablica z gwiazdkami pokoi, czasem i top 5 drużyny, znak EXIT i nagrody
 // (Bagabucks, osiągnięcia: okulary profesora, cylinder za mniej niż 30 min, Bagabucks za same złote gwiazdki).
 // ==========================================
 import { THREE, L, tex, addCrispBlock, world } from '../core/engine.js';
 import * as T from '../core/textures.js';
-import { levelReward, getHale, patchHale, unlockAchievement } from '../core/economy.js';
+import { levelReward, getHale, patchHale, unlockAchievement, dailyDate } from '../core/economy.js';
+import { playerBody, setPlayerPosition } from '../core/player.js';
 import { Terminal, terminals, toast, AMBER, AMBER_DIM, GOLD, OK_COL, BAD_COL } from '../core/terminal.js';
 import { buildDoor, cameraPanel, panelBg, drawInstructions, introSeen } from '../core/levelkit.js';
 import * as SFX from '../core/audio.js';
@@ -24,7 +27,7 @@ const DOORS = [{ x: -3, z: -8, w: 2 }, { x: -3, z: -16, w: 2 }, { x: -5.7, z: -2
 const cellX = (c) => -5.6 + c * 1.2, cellZ = (r) => -17.6 - r * 1.2;
 const BEAM_COL = { white: 0xfff4d0, red: 0xff3030, blue: 0x3a6aff, yellow: 0xffe030, purple: 0xb040ff, green: 0x30e060, orange: 0xff8a20, brown: 0x8a5a30 };
 const CSS_COL = { '': '#7a6a50', red: '#ff4040', blue: '#4a7aff', yellow: '#ffe040', purple: '#b84cff', green: '#3ae070', orange: '#ff9a30', white: '#fff4d0', brown: '#9a6a40' };
-const EVENTS = ['ok', 'bad', 'lock', 'solved', 'heavy', 'light', 'hint', 'turn', 'wait'];
+const EVENTS = ['ok', 'bad', 'lock', 'solved', 'heavy', 'light', 'hint', 'turn', 'wait', 'loop', 'drop', 'power', 'holder'];
 const PAL_HEX = { red: 0xd83a30, blue: 0x3a6ad8, green: 0x3aa850, yellow: 0xf0c830 };
 const PARROT = 'Pi\u00f3ro';
 export const info = { id: 'hale', name: "Professor Hale's Study", spawn: [0, 1.0, 5] };
@@ -35,7 +38,7 @@ export function build() {
     L.spawn = info.spawn.slice();
     L.bounds = { minX: -W + 0.35, maxX: W - 0.35, minZ: ZN + 0.35, maxZ: ZS - 0.35, maxY: HT - 0.2 };
     const seed = L.levelSeed !== undefined ? L.levelSeed : (Math.random() * 1e9) | 0, run = H.genRun(seed);
-    S = { run: run, st: H.newState(run), clock: 0, lastHostMsg: -10, netT: 0, hudT: 0, terms: [], doors: [], keys: {}, leaving: false, shownRoom: 0, lastEv: '', hint: '', introT: introSeen('hale') ? 0 : 9, pulls: [], tape: '', morse: null, mOn: false };
+    S = { seed0: seed, run: run, st: H.newState(run), clock: 0, lastHostMsg: -10, netT: 0, hudT: 0, terms: [], doors: [], keys: {}, leaving: false, shownRoom: 0, lastEv: '', hint: '', introT: introSeen('hale') ? 0 : 9, pulls: [], tape: '', morse: null, mOn: false };
     buildShell(); buildFoyer(); buildRoom1(); buildRoom2(); buildRoom3(); buildRoom4(); buildRoom5(); buildRoom6(); buildEnd();
     N.onLevelMsg(onNet);
     S.hud = cameraPanel(1024, 150, 0.42, 0.062, 0.2, -0.75, 990);
@@ -117,7 +120,10 @@ function buildFoyer() {
 function drawLetter(t) {
     t.background(); t.header('A LETTER ON THE WALL', 'Prof. Hale', AMBER_DIM);
     const lines = ['Dear young detectives,', '', 'I have hidden myself behind six locked rooms.', 'Each room is split by a wall: the clue is on one side,', 'the machine on the other. Talk, look, think!', '', 'My parrot ' + PARROT + ' knows a little. Ask him,', 'but every hint costs 30 seconds.', '', 'Good luck! - Professor Hale'];
-    lines.forEach((l, i) => t.text(l, 40, 110 + i * 46, 28, i === 0 || i === 9 ? GOLD : AMBER, 'left', i === 0));
+    lines.forEach((l, i) => t.text(l, 40, 100 + i * 40, 26, i === 0 || i === 9 ? GOLD : AMBER, 'left', i === 0));
+    const st = S.st, sv = getHale(), best = sv.daily && sv.daily.d === dailyDate() ? '  today best ' + mmss(sv.daily.t) : '';
+    t.btn('daily', 40, 520, 420, 70, st.dy ? 'DAILY RUN: ON' : 'DAILY RUN: OFF', () => act('daily', st.dy ? 0 : 1), { size: 26, tone: 'gold', active: !!st.dy, disabled: !dailyFree(st) });
+    t.text('Same rooms for everyone today.' + best, 480, 555, 20, AMBER_DIM, 'left');
     t.scanlines();
 }
 
@@ -131,9 +137,9 @@ function buildRoom1() {
 }
 function drawCabinet(t) {
     const st = S.st, lk = st.lk > 0;
-    t.background(); t.header('16 DRAWERS', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (st.room > 0 ? 'OPEN!' : 'Order: ' + st.step + '/3'), lk ? BAD_COL : (st.room > 0 ? OK_COL : AMBER_DIM));
+    t.background(); t.header('16 DRAWERS', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (st.room > 0 ? 'OPEN!' : 'Order: ' + st.step + '/' + H.drawersNeed(st)), lk ? BAD_COL : (st.room > 0 ? OK_COL : AMBER_DIM));
     H.DRAWERS.forEach((ch, i) => {
-        const opened = st.room > 0 ? S.run.word.includes(i) : S.run.word.slice(0, st.step).includes(i);
+        const opened = st.room > 0 ? S.run.word.slice(0, H.drawersNeed(st)).includes(i) : S.run.word.slice(0, st.step).includes(i);
         t.btn('d' + i, 30 + (i % 4) * 148, 92 + Math.floor(i / 4) * 134, 132, 118, ch, () => act('drawer', i), { size: 52, active: opened, tone: opened ? 'ok' : undefined, disabled: lk || st.room > 0 });
     });
 }
@@ -149,7 +155,7 @@ function drawWheel(t) {
     c.strokeStyle = AMBER_DIM; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, 175, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(cx, cy, 125, 0, Math.PI * 2); c.stroke();
     t.btn('wl', cx - 120, cy - 30, 100, 60, '<', () => act('wheel', -1), { size: 40 }); t.btn('wr', cx + 20, cy - 30, 100, 60, '>', () => act('wheel', 1), { size: 40 });
     t.text('NOTE:', 520, 130, 28, AMBER_DIM, 'left', true);
-    t.text(S.run.enc.join('  '), 520, 190, 64, GOLD, 'left', true);
+    t.text(S.run.enc.slice(0, H.drawersNeed(st)).join(' '), 520, 190, 60, GOLD, 'left', true);
     t.text('Outer ring = note,', 520, 260, 22, AMBER, 'left'); t.text('inner ring = drawer.', 520, 290, 22, AMBER, 'left');
     hintArea(t, 0, 520, 360);
     t.scanlines();
@@ -196,7 +202,7 @@ function drawScale(t) {
     const st = S.st, solved = st.room > 1, res = solved ? 'ok' : st.wres;
     t.background(); t.header('THE SCALE', 'needs exactly ' + HALE.TARGET, AMBER_DIM);
     H.ITEMS.forEach((nm, i) => {
-        const on = (st.pan & (1 << i)) !== 0, label = i === 4 ? nm + ' (' + S.run.w[4] + ')' : nm;
+        const on = (st.pan & (1 << i)) !== 0, label = i === 4 && !H.big(st) ? nm + ' (' + S.run.w[4] + ')' : nm;
         t.btn('it' + i, 30, 96 + i * 82, 340, 68, (on ? '[x] ' : '[ ] ') + label, () => act('pan', i), { size: 26, active: on, disabled: st.room !== 1 });
     });
     t.btn('weigh', 30, 520, 340, 76, 'WEIGH', () => act('weigh', 0), { size: 34, tone: 'ok', disabled: st.room !== 1 });
@@ -207,8 +213,8 @@ function drawScale(t) {
 }
 function drawBoard2(t) {
     t.background(); t.header('WHAT THINGS WEIGH', '', AMBER_DIM);
-    H.scaleClues(S.run).forEach((l, i) => t.text(l, 400, 140 + i * 90, 46, i === 0 ? GOLD : AMBER, 'center', true));
-    t.text('The stone has its weight written on it.', 400, 510, 24, AMBER_DIM, 'center');
+    const bg = H.big(S.st); H.scaleClues(S.run, S.st).forEach((l, i) => t.text(l, 400, 130 + i * (bg ? 74 : 90), bg ? 42 : 46, i === 0 ? GOLD : AMBER, 'center', true));
+    t.text(bg ? 'Big team: the stone weight is only here!' : 'The stone has its weight written on it.', 400, 515, 24, bg ? OK_COL : AMBER_DIM, 'center');
 }
 
 // ---------- POKÓJ 3: LUSTRA I FILTRY ----------
@@ -250,8 +256,8 @@ function drawDesk3(t) {
     hintArea(t, 2, 430, 100);
 }
 function drawBoard3(t) {
-    const need = S.run.need;
-    t.background(); t.header('THE DOOR WANTS', '', AMBER_DIM);
+    const need = H.doorColor(S.run, S.st), bg = H.big(S.st);
+    t.background(); t.header('THE DOOR WANTS', bg ? (S.st.l2 ? 'second colour (big team)' : 'first of two colours (big team)') : '', bg ? OK_COL : AMBER_DIM);
     t.text(need.toUpperCase() + ' LIGHT', 400, 140, 64, CSS_COL[need], 'center', true);
     const rows = [['red', 'blue', 'purple'], ['blue', 'yellow', 'green'], ['red', 'yellow', 'orange']], c = t.ctx;
     rows.forEach((r, i) => {
@@ -273,11 +279,11 @@ function buildRoom4() {
 }
 function playMorse() {
     if (!H.tuned(S.run, S.st)) { SFX.beep && SFX.beep(90, 0.05, 0.4); toast('Only noise... Turn TUNE until it goes quiet.', '#c8b890'); return; }
-    S.morse = { seq: H.morseSeq(S.run.mw), i: -1, t: 0 }; S.tape = '';
+    S.morse = { seq: H.morseSeq(S.st.m2 ? S.run.mw2 : S.run.mw), i: -1, t: 0 }; S.tape = '';
 }
 function drawRadio(t) {
     const st = S.st, lk = st.lk > 0, done = st.room > 3, c = t.ctx, on = H.tuned(S.run, st), dis = st.room !== 3 || lk;
-    t.background(); t.header('THE RADIO', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'MESSAGE SENT!' : 'tune, listen, decode'), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
+    t.background(); t.header('THE RADIO', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'MESSAGE SENT!' : (st.m2 ? 'second word (big team)' : 'tune, listen, decode')), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
     t.btn('play', 30, 96, 200, 70, S.morse ? 'PLAYING' : 'PLAY', playMorse, { size: 28, tone: 'gold', disabled: !!S.morse || st.room !== 3 });
     c.fillStyle = S.mOn ? '#ffd040' : '#3a2a14'; c.beginPath(); c.arc(270, 131, 26, 0, Math.PI * 2); c.fill();
     t.btn('tl', 330, 96, 70, 70, '<', () => act('tune', -1), { size: 34, disabled: st.room !== 3 }); t.text('TUNE ' + st.fq, 465, 131, 28, on ? OK_COL : AMBER, 'center', true);
@@ -287,7 +293,7 @@ function drawRadio(t) {
     for (let i = 0; i < 4; i++) {
         const x = 30 + i * 120;
         t.btn('mu' + i, x, 282, 104, 56, '\u25B2', () => act('mup', i), { size: 26, disabled: dis });
-        t.text(done ? S.run.mw[i] : H.letterOf(st.ml[i]), x + 52, 392, 80, done ? OK_COL : GOLD, 'center', true);
+        t.text(done ? (st.m2 ? S.run.mw2 : S.run.mw)[i] : H.letterOf(st.ml[i]), x + 52, 392, 80, done ? OK_COL : GOLD, 'center', true);
         t.btn('md' + i, x, 448, 104, 56, '\u25BC', () => act('mdn', i), { size: 26, disabled: dis });
     }
     t.btn('send', 30, 560, 464, 76, 'SEND', () => act('send', 0), { size: 34, tone: 'ok', disabled: dis });
@@ -298,74 +304,95 @@ function drawChart(t) {
     t.background(); t.header('MORSE CODE', 'dot = short, dash = long', AMBER_DIM);
     Object.keys(H.MORSE).forEach((ch, i) => { const col = i % 3, row = Math.floor(i / 3); t.text(ch + '  ' + H.MORSE[ch].replace(/\./g, '\u2022').replace(/-/g, '\u2014'), 60 + col * 290, 110 + row * 66, 40, i % 2 ? AMBER : GOLD, 'left', true); });
 }
-// ---------- POKÓJ 5: CO SIĘ ZMIENIŁO ----------
-const thingZ = (i) => -34.45 - i * 0.44;
+// ---------- POKÓJ 5: POKÓJ-PĘTLA ----------
+// Osiem cech pokoju; drzwi pętli (wschodnia ściana) przenoszą na początek pokoju, a każdy etap zmienia jedną cechę: kształt, liczbę albo miejsce (nie kolor).
+const LOOP_TO = [-3, 1.0, -33.3], LOOP_Z = -38.6;
 function buildRoom5() {
-    addCrispBlock(-W + 0.35, 0.55, -36, 0.6, 1.1, 3.8, 0x5a3a22, 0x1a0e06, tex.wood);
-    const geos = [new THREE.CylinderGeometry(0.06, 0.1, 0.3, 14), new THREE.SphereGeometry(0.11, 14, 10), new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.CylinderGeometry(0.035, 0.035, 0.32, 10),
-        new THREE.SphereGeometry(0.12, 14, 10), new THREE.CylinderGeometry(0.12, 0.12, 0.05, 18), new THREE.BoxGeometry(0.12, 0.26, 0.2), new THREE.SphereGeometry(0.1, 14, 10)];
-    const lift = [0.15, 0.11, 0.1, 0.16, 0.09, 0.13, 0.13, 0.1];
-    S.things = geos.map((geo, i) => {
-        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: PAL_HEX[H.PALETTE[S.run.rc[i]]], roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 0 }));
-        m.position.set(-W + 0.4, 1.1 + lift[i], thingZ(i)); if (i === 5) m.rotation.z = Math.PI / 2; if (i === 4) m.scale.y = 0.75; L.root.add(m); return m;
-    });
-    S.diffT = panel(drawDiff, 900, 720, 1.6, 1.28, -0.12, 1.6, -36, -Math.PI / 2); frame(-0.12, 1.6, -36, 1.6, 1.28, -Math.PI / 2);
-    S.photo = panel(drawPhoto, 1000, 520, 2.2, 1.14, W - 0.02, 1.75, -36, -Math.PI / 2); frame(W - 0.02, 1.75, -36, 2.2, 1.14, -Math.PI / 2);
+    const wood = new THREE.MeshStandardMaterial({ color: 0x6a4a2a, map: tex.wood, roughness: 0.7 }), wax = new THREE.MeshStandardMaterial({ color: 0xf4ecd8, roughness: 0.6 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xd8a640, metalness: 0.8, roughness: 0.35 }), cloth = new THREE.MeshStandardMaterial({ color: 0x7a3a2a, roughness: 0.95 });
+    const grp = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); L.root.add(g); return g; };
+    const box = (g, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+    const pic = grp(-W + 0.06, 1.9, -35); box(pic, 0.05, 0.72, 1.02, wood, 0, 0, 0); box(pic, 0.02, 0.56, 0.86, new THREE.MeshStandardMaterial({ color: 0x9cc0d8 }), 0.03, 0.04, 0);
+    box(pic, 0.02, 0.2, 0.86, new THREE.MeshStandardMaterial({ color: 0x5a8a4a }), 0.04, -0.16, 0);
+    addCrispBlock(-4.6, 0.4, -38.7, 1.6, 0.8, 0.7, 0x5a3a22, 0x1a0e06, tex.wood);
+    const cand = grp(0, 0, 0), cs = [-5.1, -4.85, -4.6].map(x => box(cand, 0.07, 0.26, 0.07, wax, x, 0.93, -38.7));
+    const books = grp(-4.1, 0.8, -38.7), bk = [0, 1, 2, 3, 4].map(k => box(books, 0.34, 0.07, 0.26, new THREE.MeshStandardMaterial({ color: [0x7a2a2a, 0x2a4a7a, 0x2a6a3a, 0x6a5a2a, 0x4a2a5a][k] }), 0, 0.04 + k * 0.075, 0));
+    const chair = grp(-2.2, 0, -38.5); box(chair, 0.46, 0.05, 0.46, wood, 0, 0.46, 0); box(chair, 0.46, 0.55, 0.05, wood, 0, 0.74, 0.2); box(chair, 0.06, 0.44, 0.06, wood, 0, 0.22, 0);
+    const clock = grp(W - 0.05, 2.1, -34.6), face = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 24), wax); face.rotation.z = Math.PI / 2; clock.add(face);
+    const hand = grp(0, 0, 0); clock.add(hand); hand.position.set(-0.03, 0, 0); box(hand, 0.02, 0.2, 0.035, brass, 0, 0.1, 0); box(clock, 0.02, 0.26, 0.025, brass, -0.035, 0.12, 0);
+    const vase = grp(1.4, 0, -34.6), vm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.5, 14), new THREE.MeshStandardMaterial({ color: 0xd8d0c0, roughness: 0.4 })); vm.position.y = 0.25; vase.add(vm);
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), cloth); rug.rotation.x = -Math.PI / 2; rug.position.set(3.2, 0.012, -36.6); L.root.add(rug);
+    const lamp = grp(5.5, 0, -35.8); box(lamp, 0.05, 1.5, 0.05, brass, 0, 0.75, 0);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.3, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffd890, emissiveIntensity: 1.2, side: THREE.DoubleSide })); shade.position.y = 1.62; lamp.add(shade);
+    S.feat = [
+        (on) => { pic.rotation.x = on ? 0.35 : 0; }, (on) => { cs[2].visible = on; }, (on) => { chair.position.set(on ? -1.1 : -2.2, 0, on ? -36.9 : -38.5); chair.rotation.y = on ? 1.4 : 0; },
+        (on) => { bk[3].visible = bk[4].visible = on; }, (on) => { hand.rotation.x = on ? Math.PI / 2 : -Math.PI / 2; }, (on) => { vase.position.set(on ? 5.2 : 1.4, 0, on ? -39.2 : -34.6); },
+        (on) => { rug.rotation.z = on ? Math.PI / 2 : 0; }, (on) => { shade.material.emissiveIntensity = on ? 0.03 : 1.2; }
+    ];
+    addCrispBlock(W - 0.06, 1.1, LOOP_Z, 0.12, 2.2, 1.2, 0x4a2e1a, 0xffc040, tex.wood);
+    S.loopGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.9), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.6 })); S.loopGlow.position.set(W - 0.13, 1.05, LOOP_Z); S.loopGlow.rotation.y = -Math.PI / 2; L.root.add(S.loopGlow);
+    S.loopT = panel(drawLoop, 900, 720, 1.6, 1.28, -0.12, 1.6, -36, -Math.PI / 2); frame(-0.12, 1.6, -36, 1.6, 1.28, -Math.PI / 2);
+    S.loopSign = panel((t) => { t.background(); t.text('LOOP DOOR', 200, 70, 44, H.loopOpen(S.st) ? OK_COL : AMBER_DIM, 'center', true); }, 400, 140, 1.0, 0.35, W - 0.02, 2.5, LOOP_Z, -Math.PI / 2);
+    S.loopCd = 0;
 }
-function drawDiff(t) {
-    const st = S.st, lk = st.lk > 0, done = st.room > 4;
-    t.background(); t.header('WHAT CHANGED?', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'WELL SPOTTED!' : 'pick 3 things'), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
-    H.THINGS.forEach((nm, i) => {
-        const on = done ? (S.run.dm & (1 << i)) !== 0 : (st.sel & (1 << i)) !== 0;
-        t.btn('p' + i, 30 + (i % 2) * 220, 96 + Math.floor(i / 2) * 104, 205, 88, (i + 1) + ' ' + nm, () => act('pick', i), { size: 24, active: on, tone: on ? 'ok' : undefined, disabled: st.room !== 4 || lk });
-    });
-    t.btn('check', 30, 530, 425, 76, 'CHECK', () => act('check', 0), { size: 34, tone: 'ok', disabled: st.room !== 4 || lk });
-    t.text('Shelf: 1 on the left, 8 on the right.', 30, 650, 22, AMBER_DIM, 'left');
+function drawLoop(t) {
+    const st = S.st, lk = st.lk > 0, done = st.room > 4, need = H.loopNeed(st), ask = st.room === 4 && st.ls > st.la && !lk;
+    t.background(); t.header('THE LOOP ROOM', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'ALL CHANGES FOUND' : (ask ? 'what changed?' : 'go through the LOOP door')), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
+    H.LOOP_FEATS.forEach((nm, i) => t.btn('f' + i, 30 + (i % 2) * 220, 96 + Math.floor(i / 2) * 96, 205, 82, (i + 1) + ' ' + nm, () => act('spot', i), { size: 22, disabled: !ask }));
+    t.text('CODE: ' + S.run.ch.slice(0, need).map((f, k) => k < st.la ? String(f + 1) : '_').join(' '), 30, 515, 40, GOLD, 'left', true);
+    t.text('Loop ' + Math.min(st.ls, need) + ' of ' + need + (H.big(st) ? ' (big team: one more)' : ''), 30, 575, 24, AMBER, 'left', true);
+    t.text('One thing changes after every loop.', 30, 625, 22, AMBER_DIM, 'left');
     hintArea(t, 4, 520, 240);
     t.scanlines();
 }
-function drawPhoto(t) {
-    const c = t.ctx;
-    t.background(); t.header('AS I LEFT MY SHELF', 'photo by Prof. Hale', AMBER_DIM);
-    H.THINGS.forEach((nm, i) => {
-        const x = 70 + i * 123, y = 260; c.fillStyle = CSS_PAL[H.PALETTE[S.run.pc[i]]];
-        c.beginPath(); if (i === 2 || i === 6) c.fillRect(x - 36, y - 40, 72, 80); else if (i === 3) c.fillRect(x - 12, y - 50, 24, 100); else c.arc(x, y, 40, 0, Math.PI * 2); c.fill();
-        t.text((i + 1) + '', x, y + 90, 30, AMBER, 'center', true); t.text(nm, x, y + 130, 20, AMBER_DIM, 'center');
-    });
+function loopDoor(dt) {
+    S.loopCd -= dt; const st = S.st, p = playerBody.position;
+    if (st.room !== 4 || S.loopCd > 0 || p.x < W - 1.0 || Math.abs(p.z - LOOP_Z) > 0.7) return;
+    S.loopCd = 1.5;
+    if (!H.loopOpen(st)) { toast(st.lk > 0 ? 'The loop door is locked for a moment.' : 'Locked: first tell the panel what changed.', '#ff9a70'); return; }
+    act('loop', 0); setPlayerPosition(LOOP_TO[0], LOOP_TO[1], LOOP_TO[2]); toast('Back at the start... but something is different.', '#ffd8a0');
 }
-const CSS_PAL = { red: '#e04a40', blue: '#4a7ae8', green: '#48c060', yellow: '#f8d840' };
 // ---------- POKÓJ 6: MASZYNA ----------
+const LEVER_HEX = [0xd83a30, 0x3a6ad8, 0xf0c830, 0xe8e8e8, 0x303034], LEVER_CSS = ['#e04a40', '#4a7ae8', '#f8d840', '#e8e8e8', '#9a9aa4'], LEVER_NAME = ['RED', 'BLUE', 'YELLOW', 'E', 'ODD'];
 function buildRoom6() {
     const iron = new THREE.MeshStandardMaterial({ color: 0x4a4a50, metalness: 0.7, roughness: 0.45 }), brass = new THREE.MeshStandardMaterial({ color: 0xd8a640, metalness: 0.9, roughness: 0.3 });
     addCrispBlock(-W + 0.6, 0.9, -44, 1.0, 1.8, 2.8, 0x4a4a50, 0x18181c, tex.wood);
-    S.levers = H.LEVERS.map((col, i) => {
-        const g = new THREE.Group(); g.position.set(-W + 1.25, 1.05, -43.2 - i * 0.8); L.root.add(g);
+    S.levers = H.LEVERS.map((c, i) => {
+        const g = new THREE.Group(); g.position.set(-W + 1.25, 1.05, -42.9 - i * 0.55); L.root.add(g);
         const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 8), iron); rod.position.y = 0.25; g.add(rod);
-        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshStandardMaterial({ color: PAL_HEX[col], roughness: 0.4 })); knob.position.y = 0.5; g.add(knob);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshStandardMaterial({ color: LEVER_HEX[i], roughness: 0.4 })); knob.position.y = 0.5; g.add(knob);
         return g;
     });
     S.cog = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.08, 8, 12), brass); S.cog.position.set(-W + 0.6, 2.25, -44); S.cog.rotation.y = Math.PI / 2; L.root.add(S.cog);
-    S.mach = panel(drawMachine, 900, 720, 1.6, 1.28, -0.12, 1.6, -44, -Math.PI / 2); frame(-0.12, 1.6, -44, 1.6, 1.28, -Math.PI / 2);
-    S.blue = panel(drawBlueprint, 900, 640, 2.0, 1.42, W - 0.02, 1.75, -44, -Math.PI / 2); frame(W - 0.02, 1.75, -44, 2.0, 1.42, -Math.PI / 2);
+    S.mach = panel(drawMachine, 1000, 760, 1.7, 1.29, -0.12, 1.6, -44, -Math.PI / 2); frame(-0.12, 1.6, -44, 1.7, 1.29, -Math.PI / 2);
+    S.blue = panel(drawBlueprint, 1000, 700, 2.1, 1.47, W - 0.02, 1.75, -44, -Math.PI / 2); frame(W - 0.02, 1.75, -44, 2.1, 1.47, -Math.PI / 2);
 }
 function drawMachine(t) {
-    const st = S.st, lk = st.lk > 0, done = st.room > 5, dis = st.room !== 5 || lk;
-    t.background(); t.header('THE MACHINE', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'IT WORKS!' : (st.np >= 3 ? 'two players press PULL' : 'set it, then PULL')), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
-    H.LEVERS.forEach((col, i) => { const up = (st.lev & (1 << i)) !== 0; t.btn('lv' + i, 30 + i * 145, 96, 130, 100, col.toUpperCase(), () => act('lever', i), { size: 24, active: up, disabled: dis }); t.ctx.fillStyle = CSS_PAL[col]; t.ctx.fillRect(30 + i * 145, 202, 130, 10); t.text(up ? 'UP' : 'DOWN', 95 + i * 145, 236, 26, up ? OK_COL : AMBER_DIM, 'center', true); });
-    ['A', 'B'].forEach((nm, k) => {
-        const y = 270 + k * 110; t.text('DIAL ' + nm, 30, y + 35, 30, AMBER, 'left', true);
-        t.btn('dm' + k, 170, y, 80, 70, '-', () => act('dial', k * 2), { size: 40, disabled: dis }); t.text(String(st.dial[k]), 310, y + 35, 56, GOLD, 'center', true); t.btn('dp' + k, 370, y, 80, 70, '+', () => act('dial', k * 2 + 1), { size: 40, disabled: dis });
+    const st = S.st, lk = st.lk > 0, done = st.room > 5, dis = st.room !== 5 || lk, bg = H.big(st);
+    const sub = lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'IT WORKS!' : (bg ? 'POWER on, everyone else PULLs' : (st.np >= 2 ? 'everyone presses PULL' : 'dials first, then levers and PULL')));
+    t.background(); t.header('THE MACHINE', sub, lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
+    H.LEVERS.forEach((c, i) => {
+        const up = (st.lev & (1 << i)) !== 0, x = 20 + i * 132;
+        t.btn('lv' + i, x, 92, 120, 76, LEVER_NAME[i], () => act('lever', i), { size: 22, active: up, disabled: dis }); t.ctx.fillStyle = LEVER_CSS[i]; t.ctx.fillRect(x, 172, 120, 8);
+        t.text(up ? 'UP ' + Math.ceil(st.lt[i]) : 'DOWN', x + 60, 204, 22, up ? OK_COL : AMBER_DIM, 'center', true);
     });
-    t.btn('pull', 30, 520, 420, 90, 'PULL!', () => act('pull', 0), { size: 44, tone: 'ok', disabled: dis });
-    hintArea(t, 5, 520, 240);
+    for (let k = 0; k < 5; k++) {
+        const y = 240 + k * 66; t.text('DIAL ' + 'ABCDE'[k], 20, y + 28, 26, AMBER, 'left', true);
+        t.btn('dm' + k, 170, y, 70, 56, '-', () => act('dial', k * 2), { size: 34, disabled: dis }); t.text(String(st.dial[k]), 300, y + 28, 44, GOLD, 'center', true);
+        t.btn('dp' + k, 360, y, 70, 56, '+', () => act('dial', k * 2 + 1), { size: 34, disabled: dis });
+    }
+    t.btn('pull', 20, 590, 440, 90, 'PULL!', () => act('pull', 0), { size: 44, tone: 'ok', disabled: dis });
+    if (bg) t.btn('power', 540, 590, 420, 90, st.pw > 0 ? 'POWER ON ' + Math.ceil(st.pw) + ' s' : 'HOLD POWER', () => act('power', 0), { size: 30, tone: 'gold', active: st.pw > 0, disabled: dis });
+    hintArea(t, 5, 540, 250);
     t.scanlines();
 }
 function drawBlueprint(t) {
-    t.background(); t.header('BLUEPRINT', 'Prof. Hale', AMBER_DIM);
-    const lines = ['DIAL A = the KEY number from room 1', 'DIAL B = the STONE weight from room 2', 'LEVERS UP = the two colours that', '    made the door light in room 3', 'All other levers DOWN.'];
-    lines.forEach((l, i) => t.text(l, 50, 130 + i * 64, 34, i < 2 ? GOLD : AMBER, 'left', true));
-    t.text('The doors stay open: go back and look!', 50, 470, 26, AMBER_DIM, 'left');
-    if (S.st.np >= 3) t.text('Big team? Two of you press PULL together (3 s).', 50, 540, 26, OK_COL, 'left', true);
+    const st = S.st; t.background(); t.header('BLUEPRINT', 'Prof. Hale', AMBER_DIM);
+    H.DIAL_RULES.forEach((r, k) => t.text('DIAL ' + 'ABCDE'[k] + ' = ' + r, 50, 110 + k * 50, 32, GOLD, 'left', true));
+    ['LEVERS UP: RED / BLUE / YELLOW = the two colours', '  of the FIRST door light in room 3,', '  E = the radio word has an E,  ODD = the KEY is odd.', 'Raised levers fall after 4 s: set the dials first!']
+        .forEach((l, i) => t.text(l, 50, 380 + i * 44, 26, AMBER, 'left', i === 3));
+    if (st.np >= 2) t.text(H.big(st) ? 'Big team: one holds POWER, all others PULL (3 s).' : 'Together: both of you press PULL (3 s).', 50, 600, 26, OK_COL, 'left', true);
+    t.text('KEY: room 1   CUP, LAMP, STONE: room 2   TUNE: room 4', 50, 660, 22, AMBER_DIM, 'left');
 }
 
 // ---------- ZAKOŃCZENIE ----------
@@ -389,14 +416,14 @@ function drawEnd(t) {
     const top = sv.top.length ? sv.top : [];
     if (!top.length) t.text('No finished runs yet: be the first!', 500, 450, 24, AMBER, 'center');
     top.forEach((x, i) => t.text((i + 1) + '.  ' + mmss(x), 500, 450 + i * 44, 30, i === 0 ? GOLD : AMBER, 'center', true));
-    t.text('Under 30 min = top hat!', 500, 690, 22, AMBER_DIM, 'center');
+    t.text('Under 30 min = top hat!' + (sv.daily && sv.daily.d === dailyDate() ? '   Daily run today: ' + mmss(sv.daily.t) : ''), 500, 690, 22, AMBER_DIM, 'center');
 }
 function finish() {
     if (!S || S.leaving) return; S.leaving = true;
     if (S.st.room < HALE.ROOMS) return;
-    const sec = H.totalTime(S.st), stars = H.roomStars(S.st), r = H.finishRun(getHale(), sec, stars); patchHale(r.state);
+    const sec = H.totalTime(S.st), stars = H.roomStars(S.st), r = H.finishRun(getHale(), sec, stars, S.st.dy ? dailyDate() : undefined); patchHale(r.state);
     const gold = stars.filter(n => n === 3).length;
-    toast('You found Professor Hale in ' + mmss(sec) + (r.best ? ' - a new team record!' : (r.rank ? ' - place ' + r.rank + ' in your top 5!' : '')) + ' Gold stars: ' + gold + '/6', '#ffd27a');
+    toast('You found Professor Hale in ' + mmss(sec) + (r.best ? ' - a new team record!' : (r.rank ? ' - place ' + r.rank + ' in your top 5!' : '')) + (r.dailyBest ? ' Best daily run today!' : '') + ' Gold stars: ' + gold + '/6', '#ffd27a');
     levelReward('hale', HALE.REWARD_FIRST, HALE.REWARD_REPEAT, "Professor Hale's Study");
     unlockAchievement('hale_done'); if (r.fast) unlockAchievement('hale_fast'); if (r.allGold) unlockAchievement('hale_gold');
 }
@@ -412,9 +439,19 @@ function act(k, v) {
     if (!S) return; const a = H.cleanAction({ k: k, v: v }); if (!a) return;
     if (isAuthority()) apply(a, 'me'); else N.sendLevelMsg({ k: 'a', a: a });
 }
+// Bieg dnia przełącza się tylko w sieni przed pierwszym ruchem (nowe ziarno = nowy układ wszystkich pokoi)
+const dailyFree = (st) => st.room === 0 && st.step === 0 && st.bad === 0 && st.hints[0] === 0 && st.lk <= 0;
 function apply(a, who) {
-    if (a.k === 'pull' && S.st.room === 5 && S.st.lk <= 0 && S.st.np >= 3) {   // duża drużyna: dwie różne osoby w ciągu PULL_WIN s (liczy host po id nadawcy)
-        const p = H.pullCheck(S.pulls, who, S.clock, S.st.np); S.pulls = p.pulls; if (!p.ready) { feedback('wait'); S.lastEv = 'wait'; S.netT = 0; return; }
+    const ev = (e) => { feedback(e); S.lastEv = e; S.netT = 0; };
+    if (a.k === 'daily') {
+        if (!dailyFree(S.st) || (a.v === 1) === !!S.st.dy) return;
+        const old = S.st; S.run = H.genRun(a.v ? H.dailySeed(dailyDate()) : S.seed0); S.st = H.newState(S.run);
+        S.st.np = old.np; S.st.grp = old.grp; S.st.t = old.t; S.st.wheel = old.wheel; S.st.dy = a.v; S.keys = {}; S.pulls = []; ev('ok'); return;
+    }
+    if (a.k === 'power' && S.st.room === 5) S.pwWho = who;   // kto trzyma zasilanie (host po id nadawcy)
+    if (a.k === 'pull' && S.st.room === 5 && S.st.lk <= 0) {   // w grupie wszyscy w ciągu PULL_WIN s; od 3 graczy oprócz trzymającego POWER
+        const p = H.pullCheck(S.pulls, who, S.clock, S.st.np, S.pwWho, S.st.pw > 0); S.pulls = p.pulls;
+        if (!p.ready) { S.need = p.need; ev(p.power ? 'power' : (p.holder ? 'holder' : 'wait')); return; }
     }
     const r = H.applyAction(S.run, S.st, a); S.st = r.st; if (r.ev) { feedback(r.ev); S.lastEv = r.ev; } S.netT = 0;
 }
@@ -430,15 +467,20 @@ function onNet(msg, from) {
     S.lastHostMsg = S.clock; S.st = st;
     if (EVENTS.includes(msg.ev)) feedback(msg.ev, true);
 }
-const BAD_MSG = ['Wrong drawer! The order starts again.', '', '', 'The radio crackles: wrong word.', 'Not quite: your picks are cleared.', 'The machine coughs: something is set wrong.'];
-const LOCK_NAME = ['cabinet', '', '', 'radio', 'shelf', 'machine'];
+const BAD_MSG = ['Wrong drawer! The order starts again.', '', '', 'The radio crackles: wrong word.', 'No, that did not change. Look again!', 'The machine coughs and one dial jumps!'];
+const LOCK_NAME = ['cabinet', '', '', 'radio', 'loop panel', 'machine'];
+const OK_MSG = ['', '', 'First colour done! Now the board wants a second colour.', 'First word right! Listen again: a second word.', 'Right! Go through the LOOP door again.', ''];
 function feedback(ev, remote) {
     const room = S.st.room;
-    if (ev === 'ok') SFX.beep && SFX.beep(880, 0.05, 0.08);
+    if (ev === 'ok') { SFX.beep && SFX.beep(880, 0.05, 0.08); if (OK_MSG[room]) toast(OK_MSG[room], '#9fe8ff'); }
+    else if (ev === 'loop') { SFX.beep && SFX.beep(300, 0.05, 0.3); }
+    else if (ev === 'drop') { SFX.beep && SFX.beep(200, 0.05, 0.15); toast('Clunk! The levers fell down. Dials first, then levers, then PULL.', '#ffb070'); }
+    else if (ev === 'power') { SFX.beep && SFX.beep(240, 0.05, 0.2); toast('No power! One player must HOLD POWER first.', '#9fe8ff'); }
+    else if (ev === 'holder') { SFX.beep && SFX.beep(520, 0.05, 0.12); toast('You hold the power: the others must PULL!', '#9fe8ff'); }
     else if (ev === 'turn') SFX.beep && SFX.beep(620, 0.03, 0.04);
     else if (ev === 'bad') { SFX.beep && SFX.beep(180, 0.06, 0.25); toast(BAD_MSG[room] || 'Not quite. Try again!', '#ff9a70'); }
     else if (ev === 'lock') { SFX.beep && SFX.beep(120, 0.08, 0.5); toast('Three mistakes: the ' + (LOCK_NAME[room] || 'machine') + ' locks for ' + HALE.LOCK + ' s.', '#ff7a5a'); }
-    else if (ev === 'wait') { SFX.beep && SFX.beep(520, 0.05, 0.12); toast('One more player: press PULL within ' + HALE.PULL_WIN + ' s!', '#9fe8ff'); }
+    else if (ev === 'wait') { SFX.beep && SFX.beep(520, 0.05, 0.12); toast('Everyone must press PULL within ' + HALE.PULL_WIN + ' s!', '#9fe8ff'); }
     else if (ev === 'heavy' || ev === 'light') SFX.beep && SFX.beep(ev === 'heavy' ? 220 : 440, 0.05, 0.2);
     else if (ev === 'hint') { const r = Math.min(room, HALE.ROOMS - 1), h = H.HINTS[r][Math.max(0, S.st.hints[r] - 1)]; toast(PARROT + ': "' + h + '" (+30 s)', '#9fe870'); S.parrotT = 1.2; SFX.beep && SFX.beep(1400, 0.04, 0.06); }
     else if (ev === 'solved') { SFX.bell && SFX.bell(); buzz('both', 0.5, 160); toast(room >= HALE.ROOMS ? 'The machine roars to life! The last door is open.' : 'Room ' + room + ' solved! A door slides open.', '#ffd27a'); }
@@ -454,6 +496,7 @@ export function update(dt, t) {
         const r = H.tick(S.run, S.st, dt); S.st = r.st; if (r.ev) { feedback(r.ev); S.lastEv = r.ev; }
         if (N.NET.mode === 'host') { S.netT -= dt; if (S.netT <= 0) { S.netT = 0.2; N.sendLevelMsg({ k: 'st', sd: S.run.seed, s: S.st, ev: S.lastEv }); S.lastEv = ''; } }
     }
+    loopDoor(dt);
     render(dt, t);
 }
 function dirtyIf(term, key) { if (S.keys[term] !== key) { S.keys[term] = key; S[term].dirty = true; } }
@@ -463,18 +506,21 @@ function render(dt, t) {
         if (st.room > d.i && !d.open) { d.open = true; if (d.ob) { world.removeBody(d.ob.body); const k = L.obstacles.indexOf(d.ob); if (k >= 0) L.obstacles.splice(k, 1); d.ob = null; } SFX.creak && SFX.creak(0.4, { x: d.m.position.x, y: 1.5, z: d.m.position.z }); }
         if (d.open && d.slide < 1) { d.slide = Math.min(1, d.slide + dt / 1.6); d.m.position.y = HT / 2 - d.slide * (HT + 0.05); if (d.slide >= 1) d.m.visible = false; }
     }
-    dirtyIf('cab', st.room + ',' + st.step + ',' + Math.ceil(st.lk));
-    dirtyIf('wheel', st.wheel + ',' + st.hints[0] + ',' + st.room);
+    dirtyIf('cab', st.room + ',' + st.step + ',' + Math.ceil(st.lk) + ',' + H.big(st) + ',' + S.run.seed);
+    dirtyIf('wheel', st.wheel + ',' + st.hints[0] + ',' + st.room + ',' + H.big(st) + ',' + S.run.seed);
     dirtyIf('key', st.grp + ',' + S.run.seed);
-    dirtyIf('scaleT', st.pan + ',' + st.wres + ',' + st.room + ',' + st.hints[1]);
-    dirtyIf('board2', String(S.run.seed)); dirtyIf('board3', String(S.run.seed)); dirtyIf('endSign', H.totalTime(st) + ',' + st.room + ',' + getHale().top.join());
+    dirtyIf('scaleT', st.pan + ',' + st.wres + ',' + st.room + ',' + st.hints[1] + ',' + H.big(st) + ',' + S.run.seed);
+    dirtyIf('board2', S.run.seed + ',' + H.big(st)); dirtyIf('board3', S.run.seed + ',' + H.big(st) + ',' + st.l2); dirtyIf('endSign', H.totalTime(st) + ',' + st.room + ',' + getHale().top.join());
     dirtyIf('desk3', st.mir.join() + st.fil.join() + ',' + st.room + ',' + Math.round(st.charge * 10) + ',' + st.hints[2]);
     runMorse(dt);
-    dirtyIf('radio', st.ml.join() + ',' + st.fq + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[3] + ',' + S.tape + ',' + S.mOn + ',' + !!S.morse);
-    dirtyIf('chart', String(S.run.seed)); dirtyIf('photo', String(S.run.seed)); dirtyIf('blue', S.run.seed + ',' + (st.np >= 3));
-    dirtyIf('diffT', st.sel + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[4]);
-    dirtyIf('mach', st.lev + ',' + st.dial.join() + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[5] + ',' + (st.np >= 3));
-    S.things.forEach((m, i) => { m.material.emissiveIntensity = (st.room === 4 && (st.sel & (1 << i))) || (st.room > 4 && (S.run.dm & (1 << i))) ? 0.35 : 0; });
+    dirtyIf('radio', st.ml.join() + ',' + st.fq + ',' + st.m2 + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[3] + ',' + S.tape + ',' + S.mOn + ',' + !!S.morse);
+    dirtyIf('chart', String(S.run.seed)); dirtyIf('blue', S.run.seed + ',' + Math.min(st.np, 3));
+    dirtyIf('letter', st.dy + ',' + dailyFree(st) + ',' + (getHale().daily || {}).t);
+    const lo = H.loopOpen(st), fk = S.run.seed + ',' + st.ls;
+    dirtyIf('loopT', st.ls + ',' + st.la + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[4] + ',' + H.big(st)); dirtyIf('loopSign', lo);
+    if (S.featKey !== fk) { S.featKey = fk; S.feat.forEach((f, i) => f(H.featChanged(S.run, st, i))); }
+    S.loopGlow.visible = lo;
+    dirtyIf('mach', st.lev + ',' + st.dial.join() + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[5] + ',' + Math.min(st.np, 3) + ',' + st.lt.map(Math.ceil).join() + ',' + Math.ceil(st.pw));
     // dźwignia w górze stoi pionowo, w dole pochyla się do gracza
     S.levers.forEach((g, i) => { const want = (st.lev & (1 << i)) ? 0.15 : -0.95; g.rotation.z += (want - g.rotation.z) * Math.min(1, dt * 8); });
     if (st.room >= HALE.ROOMS) S.cog.rotation.x += dt * 1.5;
