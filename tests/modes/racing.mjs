@@ -1,6 +1,7 @@
 // Test własny Racing League (core/racinglogic.js, core/racingstore.js przez leveldata): przejezdność torów progami Warsztatu, bramki (tylko następna,
 // tylko w przód, bez teleportu), okrążenia i meta, odrodzenie, klasyfikacja, medale, rywale, Grand Prix, głosowanie, nagrody, zapis i czyszczenie sieci.
 // Uruchamiany przez levelpack.mjs (poziom 'racing'), działa też osobno: cd tests && node modes/racing.mjs
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { check, done } from '../lib.mjs';
@@ -48,6 +49,16 @@ check(T('a trampoline hop may rise 3 m, a plain hop only 1 m; a mover counts at 
     return !R.hopOk(A, B) && R.hopOk(Object.assign({}, A, { k: 'tramp' }), B) && R.gapOf(A, M) <= 1.4 && R.gapOf(A, Object.assign({}, M, { k: 'slab' })) > 1.4;
 })());
 
+// Trampolina pod limitem prędkości w górę tego trybu: wybicie (player.js) ma 0,5 s bez limitu maxUp, potem limit; szczyt liczony ze stałych w kodzie
+check(T('a trampoline bounce under the racing speed cap still clears the highest trampoline hop with 1 m to spare'), (() => {
+    const pl = fs.readFileSync(path.join(ROOT, 'core/player.js'), 'utf8'), en = fs.readFileSync(path.join(ROOT, 'core/engine.js'), 'utf8'), lv = fs.readFileSync(path.join(ROOT, 'levels/racing.js'), 'utf8');
+    const v0 = +(pl.match(/velocity\.y = ([\d.]+) \* POWER/) || [])[1], free = +(pl.match(/lastTrampTime > ([\d.]+)\) v\.y = maxUp/) || [])[1];
+    const g = Math.abs(+(en.match(/gravity: new CANNON\.Vec3\(0, (-?[\d.]+), 0\)/) || [])[1]) + +(lv.match(/EXTRA_G = ([\d.]+)/) || [])[1], cap = +(lv.match(/MAX_UP = ([\d.]+)/) || [])[1];
+    if (![v0, free, g, cap].every(Number.isFinite)) return false;
+    const v1 = Math.max(0, v0 - g * free), h1 = v0 * free - g * free * free / 2, peak = h1 + Math.pow(Math.min(v1, cap), 2) / (2 * g);
+    let need = 0; for (const t of R.TRACKS) t.pieces.forEach((p, i) => { if (p.k === 'tramp') { const n = t.pieces[i + 1]; need = Math.max(need, n.top - p.top); } });
+    return need > R.RL.RISE && peak >= need + 1;
+})());
 // ---------- bramki ----------
 const t0 = R.TRACKS[0], g0 = t0.gates[0], g1 = t0.gates[1];
 check(T('crossing the next gate forward counts'), R.advance(t0, 0, before(g0), after(g0)).g === 1);
