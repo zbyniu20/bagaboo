@@ -80,6 +80,8 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 6.8 | Telefon: Contacts z dzwoniącą osobą (ACCEPT / DECLINE), Messages z plakietką nieprzeczytanych | przyciski działają jak panel w świecie; na koncie ekipy telefon nie zasłania się z menu modów | |
 | 6.9 | Gabinet Hale: złoty tryb pod kufrem w lobby (przykucnij i sięgnij), dzwonienie do 8 m, wibracja do 2 m | da się sięgnąć bez wychodzenia poza strefę; dzwonek słychać z kierunku trybu | |
 | 6.10 | Gabinet Hale: panele (zegar, kłódka, szuflady, koło szyfrowe, waga, lustra) laserem | przyciski trafialne z 1-2 m; tekst czytelny; promień światła widoczny | |
+| 6.11 | Gabinet Hale: radio (lampka i piszczenie Morse'a), półka z ośmioma rzeczami, maszyna z dźwigniami | lampkę widać z 2 m, dźwięk słychać; kolory rzeczy odróżnialne w goglach; dźwignie widać po przełączeniu | |
+| 6.12 | Gabinet Hale: koniec (profesor, tablica z gwiazdkami i top 5), okulary i cylinder profesora na awatarze | tablica czytelna z 2 m; okulary nie zasłaniają widoku w lustrze, cylinder nie wchodzi w twarz | |
 
 ## 7. Dwóch prawdziwych klientów (sieć)
 

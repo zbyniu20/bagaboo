@@ -42,12 +42,12 @@ export const CARDS = {
     workshop: { place: 'A workshop with a build screen on the wall and a model of your course on the table.', goal: 'Build a course from START to FINISH, check it, save it and press TEST.', how: ['Pick BLOCK, set size and level, click the grid.', 'CHECK says if you can get from S to F.', 'The host plays their saved map with everyone.'], watch: 'Gaps over 1.4 m and steps over 1 m cannot be crossed.' },
     custom: { place: 'A course floating over the void, built by a player in the Workshop.', goal: 'Be first to the FINISH gate. Custom maps pay no Bagabucks.', how: ['The host picks the map in the Workshop.', 'Fall and you return to the last block you stood on.', 'Alone: a time trial against the par time.'], watch: 'A broken or missing map falls back to a demo course.' },
     hale: {
-        place: "Professor Hale's hidden study behind the lobby bookshelf: a hall and three locked puzzle rooms.",
-        goal: 'Solve the cipher drawers, the scale and the light mirrors to open every door, then take the EXIT.',
+        place: "Professor Hale's hidden study behind the lobby bookshelf: a hall and six locked puzzle rooms.",
+        goal: 'Cipher, scale, light, radio, changed shelf, machine: open six doors and find the professor.',
         how: ['Each room has a clue on one side of a wall and the machine on the other.',
-            'Click the panels (laser in VR) to turn the wheel, open drawers, weigh things and turn mirrors.',
-            'Stuck? Ask the parrot on the panel for a hint (+30 s).'],
-        watch: 'No monsters. Three wrong drawers lock the cabinet for 20 s. Together: one reads, one works.'
+            'Click the panels (laser in VR). Stuck? Ask the parrot for a hint (+30 s).',
+            'Stars per room for speed, best team times on the lobby poster. Under 30 min = top hat.'],
+        watch: 'No monsters. Three mistakes lock a puzzle for 20 s. With 3+ players two must pull the lever.'
     },
     dodgeball: { place: 'A court split into two halves by a center line.', goal: 'Eliminate the other team (200 Bagabucks).', how: ['Grab a ball (E on desktop, grip in VR) and throw it hard.', 'You cannot cross the center line.', 'A fast enemy ball sends you to the balcony.'], watch: 'After 2.5 minutes the team with more players left wins.' }
 };
