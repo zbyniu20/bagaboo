@@ -344,6 +344,12 @@ export function extraHat(id) {
         g.add(at(new THREE.CylinderGeometry(0.105, 0.11, 0.2, 20), felt, 0, 0.21, 0));
         g.add(at(new THREE.CylinderGeometry(0.112, 0.112, 0.035, 20), band, 0, 0.13, 0));
         const gear = at(new THREE.TorusGeometry(0.022, 0.008, 6, 8), brass, 0, 0.13, -0.115); gear.rotation.y = Math.PI; g.add(gear);
+    } else if (id === 'racehelmet') {   // Racing League (złoto na każdym torze): biały kask z pomarańczowym pasem i ciemną szybką z przodu
+        const shell = mat({ color: 0xf2f2f0, roughness: 0.35, metalness: 0.1 }), stripe = mat({ color: 0xff7a20, roughness: 0.4 }), visor = mat({ color: 0x14181e, roughness: 0.15, metalness: 0.6 });
+        g.add(at(new THREE.SphereGeometry(0.15, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), shell, 0, 0.09, 0));
+        g.add(at(new THREE.BoxGeometry(0.04, 0.02, 0.3), stripe, 0, 0.235, 0));
+        g.add(at(new THREE.CylinderGeometry(0.152, 0.152, 0.03, 18), stripe, 0, 0.1, 0));
+        const vz = at(new THREE.BoxGeometry(0.2, 0.05, 0.02), visor, 0, 0.14, -0.14); vz.rotation.x = -0.25; g.add(vz);
     } else if (id === 'metrolamp') {   // nagroda: pomarańczowy kask z lampą czołową i baterią z tyłu (metro)
         const orange = mat({ color: 0xe0701a, roughness: 0.5 }), dk = mat({ color: 0x24262c, metalness: 0.6, roughness: 0.45 });
         g.add(at(new THREE.SphereGeometry(0.14, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), orange, 0, 0.1, 0));

@@ -30,6 +30,7 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 2.4 | Chwyt rusztowań (kasyno, wieża, dźwig) | chwyt trzyma, brak „zsuwania” | |
 | 2.5 | Schody i szczeble w LAB (stawianie stóp rękami) | da się wejść na 3 piętra bez utknięcia | |
 | 2.6 | Odzyskiwanie po utknięciu (wciśnięcie w ścianę) | po ok. 0,4 s wraca na bezpieczne miejsce | |
+| 2.7 | Racing League: bieg po torze rękami, przyspieszacz, błoto, trampolina w kanionie, ruchome platformy, lina w dżungli; terminal z 1,5 m | każdy skok osiągalny, przyspieszenie nie zrzuca z płyty, lina trzyma; czasy medali osiągalne | |
 
 ## 3. Auta (Scary GTA)
 

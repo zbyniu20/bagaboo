@@ -21,7 +21,7 @@ const FAMILY_OF = {
     laundry: 'industrial', maze: 'industrial', silence: 'industrial',
     hotel: 'hotel',
     room000: 'dread', furas: 'dread', memory: 'dread', mine: 'industrial', metro: 'industrial', krampus: 'hotel', dreamcore: 'arcade', hale: 'hotel', biolab: 'clinical', scarygta: 'dread',
-    games: 'arcade', lava: 'arcade', route: 'arcade', redlight: 'arcade', lasttile: 'arcade', range: 'arcade', monster: 'dread', hideseek: 'arcade', banana: 'arcade', dodgeball: 'arcade', custom: 'arcade', workshop: 'arcade'
+    games: 'arcade', lava: 'arcade', route: 'arcade', redlight: 'arcade', lasttile: 'arcade', range: 'arcade', monster: 'dread', hideseek: 'arcade', banana: 'arcade', dodgeball: 'arcade', custom: 'arcade', workshop: 'arcade', racing: 'arcade'
 };
 export function familyName(levelId) {
     if (FAMILY_OF[levelId]) return FAMILY_OF[levelId];

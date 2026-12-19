@@ -404,6 +404,13 @@ for (const [label, pack, n] of [['Metro / Neon noir', METRO_PACK, 12], ['Saint N
     })());
 }
 check('cosmetics: the sweet Saint Nicholas items are in CUTE (blood palette) and Krampus is not', (() => { const cosm = fs.readFileSync(path.join(ROOT, 'core/cosmetics.js'), 'utf8'); return ['hat:elfhat', 'hat:reindeer', 'hat:hollywreath', 'hat:snowflakehat', 'hat:nicholasmitre', 'glasses:gingerglasses', 'mask:santabeard', 'sleeve:santasleeve', 'gloves:belgloves'].every(k => cosm.includes("'" + k + "'")) && !cosm.includes("'mask:krampus'"); })());
+check('racing: the League helmet is locked with a hat model and is the reward for gold everywhere; the save is cleaned on read and write', (() => {
+    const it = E.CATALOG.find(i => i.id === 'racehelmet'), ach = E.ACHIEVEMENTS.find(a => a.id === 'race_gold'), cosm = fs.readFileSync(path.join(ROOT, 'core/cosmetics.js'), 'utf8');
+    const keep = E.SAVE.racing; E.SAVE.racing = { best: { sunny: 'x', canyon: 88 }, medal: { canyon: 9 }, wins: -4 }; const r = E.getRacing();
+    const w = E.patchRacing({ best: { jungle: 120 }, medal: { jungle: 3 }, races: 2, junk: 1 }); E.SAVE.racing = keep;
+    return it && it.slot === 'hat' && it.locked === true && it.price === 0 && /id === 'racehelmet'/.test(cosm) && ach && ach.reward.join() === 'hat,racehelmet'
+        && r.best.canyon === 88 && !('sunny' in r.best) && !('canyon' in r.medal) && r.wins === 0 && w.best.jungle === 120 && w.medal.jungle === 3 && !('junk' in w);
+})());
 check('cosmetics: Metro lamp helmet is locked (price 0, like the Nightmare rewards) and has a hat model', (() => { const it = E.CATALOG.find(i => i.id === 'metrolamp'), m = E.CATALOG.find(i => i.id === 'minerhelmet'), cosm = fs.readFileSync(path.join(ROOT, 'core/cosmetics.js'), 'utf8'); return it && it.slot === 'hat' && it.locked === true && it.price === 0 && !it.season && Object.keys(it).sort().join() === Object.keys(m).sort().join() && /id === 'metrolamp'/.test(cosm); })());
 check('Dream Core: the hat and mask are sold only after clearing the level (win gate in lockText, buyItem refuses, levelReward opens it) and both have a model', (() => {
     const hat = E.CATALOG.find(x => x.slot === 'hat' && x.id === 'dreamhouse'), mask = E.CATALOG.find(x => x.slot === 'mask' && x.id === 'starface'); if (!hat || !mask || hat.win !== 'dreamcore' || mask.win !== 'dreamcore') return false;

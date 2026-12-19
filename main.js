@@ -63,6 +63,7 @@ import { PAUSE, pauseMenu, pollPauseButtons, closePause } from './core/pause.js'
 import { LEVEL_DATA, payload as levelPayload, accept as levelAccept } from './core/leveldata.js';
 import './core/workshopstore.js';   // rejestruje dane mapy dla gości (Własna mapa)
 import './core/homestore.js';       // rejestruje układ pokoju dla gości (odwiedziny)
+import './core/racingstore.js';     // rejestruje numer toru dla gości (Racing League)
 import { SETTINGS, saveSettings, GAMES_CALM } from './core/settings.js';
 import { applyIntensity, needsWarning, LEVELS as INTENSITY_LEVELS } from './core/intensitylogic.js';
 import { bestiaryTick } from './core/bestiary.js';   // czas na poziomie odkrywa potwora w bestiariuszu
