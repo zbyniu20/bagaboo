@@ -80,11 +80,11 @@ export function normalizeTreasure(raw) {
     if (int(raw.best, 1, TREASURE.MAX_T)) out.best = raw.best;
     return out;
 }
-// Otwarta skrzynia: pierwszy skarb (tylko z własną całą mapą) albo skarb tygodnia (raz na tydzień); czas w sekundach do rekordu
+// Otwarta skrzynia: pierwszy skarb (tylko z własną całą mapą) albo skarb tygodnia (raz na tydzień, po własnej pierwszej skrzyni); czas w sekundach do rekordu
 export function openChest(save, mode, week, sec) {
     const s = normalizeTreasure(save), r = { state: s, first: false, weekly: false, record: false, bones: 0 };
     if (mode === 'first') { if (s.step > CHAIN.length && !s.done) { s.done = true; r.first = true; r.bones = TREASURE.REWARD_FIRST; } return r; }
-    if (mode !== 'week' || !int(week, 0, 1e6) || s.wk === week) return r;
+    if (mode !== 'week' || !s.done || !int(week, 0, 1e6) || week <= s.wk) return r;   // tylko po własnej pierwszej skrzyni i tylko tydzień nowszy niż ostatni
     s.wk = week; s.weeks++; r.weekly = true; r.bones = TREASURE.REWARD_WEEK;
     const t = Math.round(sec); if (int(t, 1, TREASURE.MAX_T) && (!s.best || t < s.best)) { s.best = t; r.record = true; }
     return r;

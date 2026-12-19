@@ -113,9 +113,11 @@ const hostSym = await ev(page, async ([tx, tz]) => {
     Cv.debugNet({ k: 'a', a: { k: 'sym', v: 'skull' } }, 'peerFar'); out.far = Cv.testState().code;
     Cv.debugNet({ k: 'a', a: { k: 'sym', v: 'skull' } }, 'peerNear'); out.near = Cv.testState().code;
     Cv.debugNet({ k: 'a', a: { k: 'sym', v: 'gold' } }, 'peerNear'); out.junk = Cv.testState().code;
+    Cv.debugNet({ k: 'a', a: { k: 'sym', v: 'moon' } }, 'peerNear'); out.wrong = Cv.testState().code; out.chase = Cv.testState().ghost.chase;
     N.NET.mode = prev; delete N.playersState.peerFar; delete N.playersState.peerNear; return out;
 }, [M[LOGIC.FIRST_MOUND].x, M[LOGIC.FIRST_MOUND].z]);
 ok('host: a lock symbol counts only from a player at the chest, junk symbols are dropped', hostSym.far === 0 && hostSym.near === 1 && hostSym.junk === 1, hostSym);
+ok('host: a wrong symbol from a guest resets the lock and sends the ghost after that guest, not the host', hostSym.wrong === 0 && hostSym.chase === 'peerNear', hostSym);
 await press(page, 's_moon');
 ok('a wrong symbol resets the lock', (await cs(page)).code === 0);
 for (const q of LOGIC.CHAIN.slice(0, 5)) await press(page, 's_' + q.sym);

@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797690336.590486,
-    "seen": 1797691060.5213428,
-    "ast_hash": "ae2f43286f9cf23956e81bf5bbd82bfb",
+    "mtime": 1797691225.790539,
+    "seen": 1797692009.73906,
+    "ast_hash": "44b7677764ef970bec899e57931373b7",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -13002,27 +13002,27 @@
     "semantic_hash": ""
   },
   "core/treasurelogic.js": {
-    "mtime": 1797690211.3593402,
-    "seen": 1797691060.5204732,
-    "ast_hash": "354bf84d87e004877b8e37dc9eb57c42",
+    "mtime": 1797691207.084377,
+    "seen": 1797692009.7383955,
+    "ast_hash": "0c9ee2baaaa60ca9d65faf3bfef1df0f",
     "semantic_hash": ""
   },
   "levels/cove.js": {
-    "mtime": 1797689264.579997,
-    "seen": 1797691060.5205429,
-    "ast_hash": "0c556cfbee7857255d09f1feb1ecbc4f",
+    "mtime": 1797691579.4519312,
+    "seen": 1797692009.738452,
+    "ast_hash": "aef15e4dc9be4f531bed28a129b47883",
     "semantic_hash": ""
   },
   "tests/modes/cove.mjs": {
-    "mtime": 1797689893.8592763,
-    "seen": 1797691060.5208232,
-    "ast_hash": "bff961c24e442770984ce989afa31536",
+    "mtime": 1797691217.5428543,
+    "seen": 1797692009.7386937,
+    "ast_hash": "0768da8cabd8c5de3b7912b5eb11324f",
     "semantic_hash": ""
   },
   "tests/treasure.mjs": {
-    "mtime": 1797690304.1409082,
-    "seen": 1797691060.5209498,
-    "ast_hash": "12e43f36cb570ab776f12bd665415bc3",
+    "mtime": 1797691217.5434651,
+    "seen": 1797692009.7387974,
+    "ast_hash": "cb0a50b0a4555a93bd1f3e1edc9814e6",
     "semantic_hash": ""
   },
   "package-lock.json": {

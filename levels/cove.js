@@ -155,8 +155,8 @@ function pressSym(sym) {
     if (N.NET.mode === 'guest' && !isAuthority()) { N.sendLevelMsg({ k: 'a', a: { k: 'sym', v: sym } }); return; }
     symResult(T.pressSymbol(S.st, sym));
 }
-function symResult(r) {
-    if (r === 'wrong') { toast('Wrong symbol! The lock resets. Check the map order on the board.', '#ff8a6a'); SFX.beep && SFX.beep(160, 0.08, 0.3); S.st.g.chase = S.st.g.chase || 'me'; S.st.g.calm = TREASURE.GHOST_CALM; }
+function symResult(r, who) {   // who: kto nacisnął ('me' albo id gościa u hosta); zły symbol budzi upiora na niego
+    if (r === 'wrong') { if (!who || who === 'me') toast('Wrong symbol! The lock resets. Check the map order on the board.', '#ff8a6a'); SFX.beep && SFX.beep(160, 0.08, 0.3); S.st.g.chase = who || 'me'; S.st.g.calm = TREASURE.GHOST_CALM; }
     else if (r === 'ok') SFX.beep && SFX.beep(900, 0.04, 0.06);
     if (S.lock) S.lock.dirty = true;
 }
@@ -175,7 +175,7 @@ function onNet(msg, from) {
         if (a.k === 'dig') {   // tempo: najwyżej VR_RATE na sekundę od ostatniej akcji tego gracza; odległość z własnego widoku głowy
             const last = S.lastAct[from] !== undefined ? S.lastAct[from] : S.clock - 0.25, w = Math.min(a.w, TREASURE.VR_RATE * Math.max(0, S.clock - last)); S.lastAct[from] = S.clock;
             const q = T.MOUNDS[a.m]; digOn(a.m, w, Math.hypot(hx - q.x, hz - q.z), from);
-        } else if (a.k === 'sym') { const q = T.MOUNDS[S.st.target]; if (Math.hypot(hx - q.x, hz - q.z) < 3) symResult(T.pressSymbol(S.st, a.v)); }
+        } else if (a.k === 'sym') { const q = T.MOUNDS[S.st.target]; if (Math.hypot(hx - q.x, hz - q.z) < 3) symResult(T.pressSymbol(S.st, a.v), from); }
         return;
     }
     if (msg.k === 'caught') { if (typeof msg.id === 'string' && msg.id === N.myId()) caughtMe(); return; }
@@ -263,6 +263,7 @@ function opened() {
     if (r.first) { addBones(r.bones, "Captain Blackbones' treasure"); unlockAchievement('pirate_gold'); toast("Captain Blackbones' treasure! +" + r.bones + ' Bagabucks and the Ghost captain\'s hat. A new treasure is buried every week!', '#ffd040'); }
     else if (S.mode === 'first') toast('The chest is open! Find all six map pieces yourself to claim the captain\'s hat.', '#ffd27a');
     else if (r.weekly) { addBones(r.bones, 'treasure of the week'); toast('Treasure of the week in ' + fmt(sec) + '! +' + r.bones + ' Bagabucks' + (r.record ? ' - new best time!' : ''), '#ffd040'); if (r.state.weeks >= 5) unlockAchievement('pirate_weeks'); }
+    else if (!r.state.done) toast('The chest is open! Find the six map pieces and open the captain\'s first chest yourself to claim weekly treasure.', '#ffd27a');
     else toast('You already found this week\'s treasure. A new one is buried on Monday!', '#ffd27a');
     S.board.dirty = true;
 }

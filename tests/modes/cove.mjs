@@ -53,6 +53,11 @@ check(T('weekly chest: bad mode, week or time gives nothing or no record'), (() 
     return a.weekly && !a.record && a.state.best === 0 && b.weekly && !b.record;
 })());
 
+check(T('weekly chest: nothing without your own first chest (a guest following a host), nothing for an older week'), (() => {
+    const fresh = R.openChest(null, 'week', 2973, 60), mapOnly = R.openChest({ step: N + 1 }, 'week', 2973, 60), back = R.openChest({ step: N + 1, done: true, wk: 2974, weeks: 1 }, 'week', 2973, 60);
+    return !fresh.weekly && fresh.bones === 0 && fresh.state.weeks === 0 && !mapOnly.weekly && mapOnly.bones === 0 && !back.weekly && back.bones === 0 && back.state.wk === 2974;
+})());
+
 // ---------- tydzień ----------
 check(T('the week changes on Monday 00:00 UTC, not on Sunday'), R.weekOf(day('2026-12-21')) === R.weekOf(day('2026-12-27') + 86399999) && R.weekOf(day('2026-12-21')) === R.weekOf(day('2026-12-20') + 86399999) + 1);
 check(T('known weeks: Monday 2026-12-21 is week 2973 and its start date reads back'), R.weekOf(day('2026-12-21')) === 2973 && R.weekStart(2973) === '2026-12-21' && R.weekStart(R.weekOf(day('2027-01-01'))) === '2026-12-28');
