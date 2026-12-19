@@ -362,11 +362,12 @@ function meshVoice() {
 
 // --- Awatary innych graczy ---
 // Become the Monster: gracz-potwór dostaje pełny awatar w wyglądzie potwora (to samo śledzenie głowy, rąk, tułowia i nóg co zwykły awatar)
-const monsterLook = new Set();
-export function setMonsterLook(id, on) { if (on ? monsterLook.has(id) : !monsterLook.has(id)) return; if (on) monsterLook.add(id); else monsterLook.delete(id); }
+// build: budowa z Laboratorium potworów (już oczyszczona przez levels/monster.js: cleanBuild albo własny zapis) albo null = zwykły potwór
+const monsterLook = new Map();
+export function setMonsterLook(id, on, build) { if (on) monsterLook.set(id, build || null); else monsterLook.delete(id); }
 function updateRemote(id, st) {
     if (!st || !st.head || !st.profile) return;
-    const prof = monsterLook.has(id) ? Object.assign({}, st.profile, { monster: true, hat: 'none', mask: 'none', glasses: 'none', skin: 'default' }) : st.profile;
+    const prof = monsterLook.has(id) ? Object.assign({}, st.profile, { monster: true, hat: 'none', mask: 'none', glasses: 'none', skin: 'default', mlab: monsterLook.get(id) }) : st.profile;
     const k = lookKey(prof);
     if (remoteAvatars[id] && remoteAvatars[id].key !== k) removeRemote(id);   // gracz zmienił wygląd w sklepie
     if (!remoteAvatars[id]) { const a = createAvatar(prof); scene.add(a.group); remoteAvatars[id] = a; }
@@ -471,7 +472,7 @@ export function tickDismember(dt) {
         if (b.life > 0.9) { scene.remove(b.sp); b.sp.material.dispose(); blood.splice(i, 1); }
     }
 }
-function removeRemote(id) { if (remoteAvatars[id]) { scene.remove(remoteAvatars[id].group); delete remoteAvatars[id]; } }
+function removeRemote(id) { if (remoteAvatars[id]) { scene.remove(remoteAvatars[id].group); if (remoteAvatars[id].extras) remoteAvatars[id].extras.dispose(); delete remoteAvatars[id]; } }
 // Tryb Become the Monster: chowa awatar gracza, który wygląda jak wybrany potwór
 export function setAvatarHidden(id, hidden) { const a = remoteAvatars[id]; if (a) a.group.visible = !hidden; }
 // Zabity gracz (Scary GTA, core/gtacorpsefx.js): awatar zostaje ukryty u nas także po kolejnych stanach z sieci, aż go odznaczymy (ciało leży w miejscu śmierci)

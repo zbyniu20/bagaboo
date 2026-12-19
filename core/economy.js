@@ -13,6 +13,7 @@ import { NY, cleanNy, noteClear, nyNow } from './newyearlogic.js';   // wydarzen
 import { normalizeHale, addGear, copperFor } from './halelogic.js';   // Gabinet Profesora Hale: SAVE.hale i miedziany tryb za przejście poziomu
 import { normalizeRacing } from './racinglogic.js';   // Racing League: SAVE.racing (rekordy i medale torów)
 import { normalizeTreasure } from './treasurelogic.js';   // Skarb Upiora-Pirata: SAVE.treasure (łańcuch mapy, skarby tygodnia)
+import { normalizeMlab } from './mlablogic.js';   // Laboratorium potworów: SAVE.mlab (własne potwory i liczniki rund)
 const NM_CORE = DIFF_LEVEL_IDS.filter(id => !isSeasonal(id));   // poziomy sezonowe (Krampus' Workshop) nie wchodzą do Nightmare master: po sezonie nie dałoby się go zdobyć
 import { PERSONAL } from './modstate.js';
 import { mutatorActive } from './mutators.js';
@@ -455,6 +456,7 @@ export const ACHIEVEMENTS = [
     { id: 'pirate_map', name: 'Map maker', desc: 'Find all six pieces of the pirate map', reward: ['glasses', 'skullpatch'], rewardName: "Captain's skull patch" },
     { id: 'pirate_gold', name: "Blackbones' gold", desc: "Open Captain Blackbones' treasure chest", reward: ['hat', 'ghostcaptain'], rewardName: "Ghost captain's hat" },
     { id: 'pirate_weeks', name: 'Treasure hunter', desc: 'Dig up 5 weekly treasures in the cove', reward: ['bones', 1000], rewardName: '+1000 Bagabucks' },
+    { id: 'mlab_win', name: 'Mad scientist', desc: 'Catch everyone with a monster you built in the Monster Lab', reward: ['bones', 500], rewardName: '+500 Bagabucks' },
     { id: 'race_cup', name: 'Champion', desc: 'Racing League: win a Grand Prix', reward: ['bones', 500], rewardName: '+500 Bagabucks' },
     { id: 'race_win', name: 'First past the post', desc: 'Racing League: win a race against other players', reward: ['bones', 200], rewardName: '+200 Bagabucks' },
     { id: 'nm_krampus', name: 'Naughty list', desc: "Escape Krampus' Workshop on Nightmare", reward: ['hat', 'krampushorns'], rewardName: 'Krampus horns' },
@@ -732,6 +734,9 @@ export function patchRacing(st) { SAVE.racing = normalizeRacing(st); saveGame();
 // Skarb Upiora-Pirata (core/treasurelogic.js): łańcuch mapy i skarby tygodnia zawsze przez normalizeTreasure
 export function getTreasure() { const st = normalizeTreasure(SAVE.treasure); SAVE.treasure = st; return st; }
 export function patchTreasure(st) { SAVE.treasure = normalizeTreasure(st); saveGame(); markAllDirty(); return SAVE.treasure; }
+// Laboratorium potworów (core/mlablogic.js): sloty potworów i liczniki rund zawsze przez normalizeMlab
+export function getMlab() { const st = normalizeMlab(SAVE.mlab); SAVE.mlab = st; return st; }
+export function patchMlab(st) { SAVE.mlab = normalizeMlab(st); saveGame(); markAllDirty(); return SAVE.mlab; }
 function noteHaleCopper(level) {
     if (!copperFor(level, (id) => LEVEL_BY_ID[id] && LEVEL_BY_ID[id].kind)) return;
     const r = addGear(getHale(), 'copper'); if (!r.isNew) return;

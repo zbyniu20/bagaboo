@@ -16,6 +16,8 @@ import { goobyTexture } from './gooby.js';
 import { rimify } from './visuals.js';
 import { withGlb } from './cosmeticmodel.js';
 import { hasGlb } from './cosmeticglb.js';
+import { COLORS as MLAB_COLORS } from './mlablogic.js';
+import { avatarExtras } from './mlabmodel.js';
 import { extraHat, extraGlasses, extraMask, extraSleeveMat, extraGloveMat, EXTRA_SKINS, EXTRA_BADGES, scaryify, grim } from './cosmetics.js';
 
 const ENV = LP.envIntensity;
@@ -75,7 +77,7 @@ const SKINS = {
     cheater: { fur: 0x39ff14, face: 0xff00aa, glowEyes: true }   // przyłapany haker: jaskrawozielony z różową twarzą, na zawsze
 };
 Object.assign(SKINS, EXTRA_SKINS);   // nowe skórki (sezonowe i za wyzwania)
-export function furColor(look) { if (look.monster) return new THREE.Color(0x3a1815); const k = SKINS[look.skin]; return new THREE.Color(k ? k.fur : (look.color || '#3d2314')); }
+export function furColor(look) { if (look.monster) return new THREE.Color(look.mlab ? MLAB_COLORS[look.mlab.c] || MLAB_COLORS[0] : 0x3a1815); const k = SKINS[look.skin]; return new THREE.Color(k ? k.fur : (look.color || '#3d2314')); }
 
 // Skóra z podpowierzchniowym rozpraszaniem (tani trik): czerwonawa poświata na krawędziach, tam gdzie światło przechodzi przez cienką skórę
 function sssify(mat, k) {
@@ -805,7 +807,7 @@ function buildHammerRaw(tool) {
     g.userData.headOffset = new THREE.Vector3(0, 0, -0.44);
     return g;
 }
-export function lookKey(look) { return [look.name, look.hideTag ? 1 : 0, look.color, look.skin, look.badge, look.tool, look.hat, look.glasses, look.mask, look.sleeve, look.gloves, look.monster ? 'M' : '', Array.isArray(look.roleTags) ? look.roleTags.join(',') : ''].join('|'); }
+export function lookKey(look) { return [look.name, look.hideTag ? 1 : 0, look.color, look.skin, look.badge, look.tool, look.hat, look.glasses, look.mask, look.sleeve, look.gloves, look.monster ? 'M' + (look.mlab ? look.mlab.c + ':' + look.mlab.p.join('') : '') : '', Array.isArray(look.roleTags) ? look.roleTags.join(',') : ''].join('|'); }
 // Stały napis nad głową (ULTIMATE ADMIN, OWNER)
 export function roleLabel(text, color, glow) {
     const c = makeCanvas(512, 96), x = c.getContext('2d');
@@ -842,6 +844,7 @@ export function createAvatar(look) {
     if (ult) for (const a of [armL, armR]) a.geometry = a.geometry.clone().scale(sc, 1, sc);
     group.add(handL, handR, armL, armR);
     const hammer = buildHammer(look.tool); if (hammer) handR.add(hammer);   // inni gracze widzą młotek w dłoni
+    const extras = look.monster && look.mlab ? avatarExtras(look.mlab) : null; if (extras) { head.add(extras.head); torso.add(extras.back); }   // gracz-potwór z Laboratorium potworów: rogi, kaptur, oczy i grzbiet z jego budowy
     // Ramiona dociągane do dłoni tuż przed rysowaniem
     // Oddychanie: klatka piersiowa lekko pulsuje (każdy avatar ma własną fazę). Zmiana skali działa od następnej klatki, więc jest płynna.
     const breathPh = Math.random() * 6.28, chest = torso.userData.chest;
@@ -851,7 +854,7 @@ export function createAvatar(look) {
         chest.scale.set(1 + b * 0.012, 1 + b * 0.022, 1 + b * 0.03);
         if (torso.userData.tail) { const tm = performance.now() * 0.004 + breathPh; torso.userData.tail.rotation.y = Math.sin(tm) * 0.32; torso.userData.tail.rotation.x = Math.sin(tm * 0.5) * 0.06; }   // ogon Furas merda
     };
-    return { group, torso, head, handL, handR, armL, armR, base: sc, key: lookKey(look), torsoDrop: 0.35 * sc };
+    return { group, torso, head, handL, handR, armL, armR, base: sc, key: lookKey(look), torsoDrop: 0.35 * sc, extras };
 }
 
 // Mimika przy rozmowie: level 0..1 (głośność), pitch 0..1 (wysokość głosu).

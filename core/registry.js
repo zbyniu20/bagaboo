@@ -45,6 +45,7 @@ export const LEVEL_DEFS = [
     { id: 'scarygta', name: 'Scary GTA', kind: 'level', light: 'night', rec: 'Scary GTA', diff: true, theme: 'chase', room: { sec: 1.4, wet: 0.1 }, ambience: { loops: [['wind', null]], rand: [{ t: 'creak', e: [12, 26], d: [10, 24], v: 0.1 }, { t: 'whisper', e: [30, 60], d: [3, 8], v: 0.2 }] } },
     { id: 'hale', name: "Professor Hale's Study", kind: 'level', hidden: true, light: 'study', theme: 'calm', room: { sec: 1.2, wet: 0.08 }, ambience: { rand: [{ t: 'creak', e: [30, 60], d: [6, 14], v: 0.05 }] } },
     { id: 'cove', name: "Blackbones' Cove", kind: 'level', hidden: true, light: 'cove', theme: 'dread', room: { sec: 0.6, wet: 0.04 }, ambience: { loops: [['wind', null]], rand: [{ t: 'whisper', e: [30, 60], d: [4, 10], v: 0.12 }, { t: 'creak', e: [20, 40], d: [8, 16], v: 0.1 }] } },
+    { id: 'monsterlab', name: 'Monster Lab', kind: 'level', hidden: true, light: 'monsterlab', theme: 'dread', room: { sec: 1.4, wet: 0.12 }, ambience: { loops: [['hum', null]], rand: [{ t: 'drip', e: [6, 12], d: [3, 9], v: 0.15 }] } },
     { id: 'route', kind: 'virtual', rec: 'Red route' },
     { id: 'redlight', name: 'Red Light, Green Light', kind: 'game', light: 'station', rec: 'Red Light, Green Light', theme: 'chase' },
     { id: 'lasttile', name: 'Last Tile', kind: 'game', light: 'arcade', rec: 'Last Tile (seconds)', score: true, theme: 'arcade' },
