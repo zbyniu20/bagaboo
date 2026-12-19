@@ -117,7 +117,10 @@ function drawPoster(t) {
     gearRow(t, 590, 'copper', has('copper') ? 'FOUND' : 'any level', has('copper'));
     if (H.canOpen(st)) { t.text(st.open ? 'The study is open!' : H.CLOCK_RHYME[0], t.W / 2, 820, 26, GOLD, 'center', true); if (!st.open) t.text(H.CLOCK_RHYME[1], t.W / 2, 860, 26, GOLD, 'center', true); }
     else t.text('Gears: ' + st.gears.length + ' / 3', t.W / 2, 840, 40, AMBER, 'center', true);
-    t.text('Slots below light up for every gear.', t.W / 2, 960, 20, AMBER_DIM, 'center');
+    if (st.open && st.top.length) {   // ranking drużyny na tym urządzeniu (SAVE.hale.top)
+        t.text('BEST TEAM TIMES', t.W / 2, 905, 24, AMBER_DIM, 'center', true);
+        t.text(st.top.slice(0, 3).map((x, i) => (i + 1) + '. ' + Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0')).join('    '), t.W / 2, 950, 28, GOLD, 'center', true);
+    } else t.text('Slots below light up for every gear.', t.W / 2, 960, 20, AMBER_DIM, 'center');
 }
 function drawClock(t) {
     const Lb = G.lobby, ck = Lb.clock, ready = H.canOpen(getHale()), c = t.ctx, cx = 200, cy = 190, locked = performance.now() / 1000 < ck.lock.until;

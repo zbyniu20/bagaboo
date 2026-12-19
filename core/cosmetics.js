@@ -338,6 +338,12 @@ export function extraHat(id) {
         g.add(at(new THREE.OctahedronGeometry(0.035, 0), gold, 0, 0.49, 0));
         const tex = patternTex('ny2027', (x, n) => { x.fillStyle = '#18161c'; x.fillRect(0, 0, n, n); x.fillStyle = '#ffd040'; x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('2027', n / 2, n / 2 + 4); });
         const plate = at(new THREE.PlaneGeometry(0.12, 0.12), new THREE.MeshBasicMaterial({ map: tex, transparent: false }), 0, 0.17, -0.112); plate.rotation.x = -0.36; plate.rotation.y = Math.PI; g.add(plate);
+    } else if (id === 'haletophat') {   // Gabinet Profesora Hale (sześć pokoi poniżej 30 min): czarny cylinder z zieloną wstążką i mosiężnym trybem z przodu
+        const felt = mat({ color: 0x1a1a1e, roughness: 0.75 }), band = mat({ color: 0x2f6a3e, roughness: 0.6 }), brass = mat({ color: 0xd8a640, metalness: 0.9, roughness: 0.3 });
+        g.add(at(new THREE.CylinderGeometry(0.17, 0.17, 0.014, 22), felt, 0, 0.1, 0));
+        g.add(at(new THREE.CylinderGeometry(0.105, 0.11, 0.2, 20), felt, 0, 0.21, 0));
+        g.add(at(new THREE.CylinderGeometry(0.112, 0.112, 0.035, 20), band, 0, 0.13, 0));
+        const gear = at(new THREE.TorusGeometry(0.022, 0.008, 6, 8), brass, 0, 0.13, -0.115); gear.rotation.y = Math.PI; g.add(gear);
     } else if (id === 'metrolamp') {   // nagroda: pomarańczowy kask z lampą czołową i baterią z tyłu (metro)
         const orange = mat({ color: 0xe0701a, roughness: 0.5 }), dk = mat({ color: 0x24262c, metalness: 0.6, roughness: 0.45 });
         g.add(at(new THREE.SphereGeometry(0.14, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), orange, 0, 0.1, 0));
@@ -462,6 +468,10 @@ export function extraGlasses(id) {
         g.add(at(new THREE.BoxGeometry(0.22, 0.014, 0.01), strap, 0, 0.045, -0.13));
         for (const sx of [-1, 1]) { g.add(at(new THREE.BoxGeometry(0.092, 0.05, 0.012), rim, sx * 0.05, 0.02, -0.131)); g.add(at(new THREE.BoxGeometry(0.076, 0.036, 0.008), glass, sx * 0.05, 0.02, -0.138)); }
         g.add(at(new THREE.BoxGeometry(0.02, 0.012, 0.012), mat({ color: 0xff3020, emissive: 0xff3020, emissiveIntensity: 1.4 }), 0, 0.02, -0.131));
+    } else if (id === 'halespecs') {   // Gabinet Profesora Hale (sześć pokoi): okrągłe okulary w złotej oprawce, cienki mostek i zauszniki
+        const gold = mat({ color: 0xd4a640, metalness: 1, roughness: 0.25 }), glass = mat({ color: 0xdff0ff, transparent: true, opacity: 0.35, roughness: 0.05, side: THREE.DoubleSide });
+        for (const sx of [-1, 1]) { g.add(at(new THREE.TorusGeometry(0.03, 0.0035, 6, 22), gold, sx * 0.045, 0.02, -0.13)); g.add(at(new THREE.CircleGeometry(0.028, 18), glass, sx * 0.045, 0.02, -0.131)); g.add(at(new THREE.BoxGeometry(0.004, 0.004, 0.12), gold, sx * 0.076, 0.025, -0.07)); }
+        g.add(at(new THREE.TorusGeometry(0.012, 0.003, 4, 10, Math.PI), gold, 0, 0.026, -0.13));
     } else if (id === 'heart') {
         const pink = mat({ color: 0xff3a7a, emissive: 0x80103a, emissiveIntensity: 0.7, roughness: 0.3 });
         for (const s of [-1, 1]) {

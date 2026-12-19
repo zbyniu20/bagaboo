@@ -84,6 +84,67 @@ check(T('hints: only for the current room, at most 3, each adds 30 s'), (() => {
 })());
 check(T('the run clock stops when all rooms are done'), (() => { let st = H.newState(run); st.room = HALE.ROOMS; st.t = 50; st = H.tick(run, st, 0.5).st; return st.t === 50; })());
 
+// ---------- część 2: pokoje 4-6, gwiazdki, ranking ----------
+const at = (room) => Object.assign(H.newState(run), { room: room });
+check(T('room 4: every word has four letters with Morse, the signal has one flash per dot or dash'), H.WORDS.every(w => /^[A-Z]{4}$/.test(w)) && H.WORDS.every(w => H.morseSeq(w).filter(q => q.on).length === [...w].reduce((n, c) => n + H.MORSE[c].length, 0))
+    && H.morseSeq('ET').map(q => q.d).join() === [H.MORSE_T.dot, H.MORSE_T.letter, H.MORSE_T.dash, H.MORSE_T.word].join());
+check(T('room 4: TUNE finds the one clear frequency (500 seeds in range, not at the start), the dials wrap A-Z, the right word solves, three wrong lock the radio'), (() => {
+    for (let sd = 1; sd <= 500; sd++) { const g = H.genRun(sd); if (!(g.fq > 0 && g.fq <= HALE.FQ_MAX)) return false; }
+    let st = at(3); const deaf = !H.tuned(run, st); for (let i = 0; i < run.fq; i++) st = act(st, 'tune', 1).st; const clear = H.tuned(run, st);
+    for (let i = 0; i < 40; i++) st = act(st, 'tune', 1).st; const capped = st.fq === HALE.FQ_MAX;
+    st = at(3); const down = act(st, 'mdn', 0).st.ml[0] === 25 && deaf && clear && capped;
+    let r = act(st, 'send', 0); const bad = r.ev === 'bad'; st = r.st; st = act(st, 'send', 0).st; r = act(st, 'send', 0); const lock = r.ev === 'lock' && r.st.lk === HALE.LOCK && act(r.st, 'send', 0).ev === '';
+    st = at(3); [...run.mw].forEach((c, i) => { for (let k = 0; k < c.charCodeAt(0) - 65; k++) st = act(st, 'mup', i).st; });
+    r = act(st, 'send', 0); return down && bad && lock && r.ev === 'solved' && r.st.room === 4;
+})());
+check(T('room 5: 500 seeds change exactly three colours, picking allows three, the right three solve and a wrong check clears the picks'), (() => {
+    for (let sd = 1; sd <= 500; sd++) { const g = H.genRun(sd); let n = 0; for (let i = 0; i < 8; i++) { const d = g.pc[i] !== g.rc[i]; if (d !== !!(g.dm & (1 << i))) return false; n += d ? 1 : 0; } if (n !== 3) return false; }
+    let st = at(4); const ids = [0, 1, 2, 3, 4, 5, 6, 7], wrong = ids.filter(i => !(run.dm & (1 << i))).slice(0, 4);
+    for (const i of wrong) st = act(st, 'pick', i).st; const three = st.sel !== 0 && wrong.slice(0, 3).every(i => st.sel & (1 << i)) && !(st.sel & (1 << wrong[3]));
+    let r = act(st, 'check', 0); const bad = r.ev === 'bad' && r.st.sel === 0; st = r.st;
+    for (const i of ids) if (run.dm & (1 << i)) st = act(st, 'pick', i).st;
+    r = act(st, 'check', 0); return three && bad && r.ev === 'solved' && r.st.room === 5;
+})());
+check(T('room 6: the machine wants the key, the stone and the two colours of the door light; the dials wrap 0-15'), (() => {
+    const m = H.machineSol(run); let st = at(5); const wrap = act(st, 'dial', 0).st.dial[0] === H.DIAL_MAX && act(st, 'dial', 3).st.dial[1] === 1;
+    const wrong = act(st, 'pull', 0), bad = wrong.ev === 'bad' && wrong.st.dial.join() !== st.dial.join();   // maszyna się broni: przestawia jedno pokrętło
+    st.dial = [m.a, m.b]; for (let i = 0; i < 3; i++) if (m.lev & (1 << i)) st = act(st, 'lever', i).st;
+    const r = act(st, 'pull', 0), cols = H.LEVERS.filter((c, i) => m.lev & (1 << i)).sort().join();
+    return wrap && bad && r.ev === 'solved' && r.st.room === HALE.ROOMS && m.a === run.shift && m.b === run.w[4] && cols === H.filterSolution(run.need).map(k => H.COLORS[k]).sort().join();
+})());
+check(T('a whole run of six rooms through actions and time: splits grow, the clock stops, stars from time and hints'), (() => {
+    let st = H.newState(run); const step = (s) => { for (let i = 0; i < 20; i++) st = H.tick(run, st, 0.5).st; return s; };
+    step(); for (const d of run.word) st = act(st, 'drawer', d).st;
+    step(); for (let i = 0; i < 5; i++) if (run.sol & (1 << i)) st = act(st, 'pan', i).st; st = act(st, 'weigh', 0).st;
+    st.mir = H.LIGHT_SOL.slice(); st.fil = H.filterSolution(run.need); for (let i = 0; i < 12 && st.room === 2; i++) st = H.tick(run, st, 0.5).st;
+    st = act(st, 'hint', 3).st; [...run.mw].forEach((c, i) => { for (let k = 0; k < c.charCodeAt(0) - 65; k++) st = act(st, 'mup', i).st; }); st = act(st, 'send', 0).st;
+    for (let i = 0; i < 8; i++) if (run.dm & (1 << i)) st = act(st, 'pick', i).st; st = act(st, 'check', 0).st;
+    const m = H.machineSol(run); st.dial = [m.a, m.b]; st.lev = m.lev; st = act(st, 'pull', 0).st;
+    const t = st.t; st = H.tick(run, st, 0.5).st; const sp = st.sp, grow = sp.every((x, i) => x > 0 && (!i || x >= sp[i - 1]));
+    const stars = H.roomStars(st);
+    return st.room === 6 && st.t === t && grow && stars.join() === '3,3,3,2,3,3';
+})());
+check(T('stars: gold without hints and lock, silver with at most one hint, bronze otherwise, 0 when unsolved; a lock marks its room'), (() => {
+    const st = H.newState(run); st.sp = [10, 20, 30, 40, 0, 0]; st.hints = [0, 1, 0, 2, 0, 0]; st.lks = 1 << 2;
+    let q = H.newState(run); for (let i = 0; i < 3; i++) q = act(q, 'drawer', run.word[0] === 15 ? 14 : 15).st;
+    return H.roomStars(st).join() === '3,2,2,1,0,0' && q.lks === 1;
+})());
+check(T('3-4 players: PULL needs two different players within 3 s, one or two players need one press'), (() => {
+    const one = H.pullCheck([], 'a', 10, 2).ready, p1 = H.pullCheck([], 'a', 10, 3), same = H.pullCheck(p1.pulls, 'a', 11, 3), two = H.pullCheck(same.pulls, 'b', 12, 3), late = H.pullCheck(p1.pulls, 'b', 13.5, 3);
+    return one && !p1.ready && !same.ready && same.pulls.length === 1 && two.ready && two.pulls.length === 0 && !late.ready;
+})());
+check(T('part-1 saves (3 rooms) lose only their times; finishRun keeps the top 5 sorted with the rank, best stars per room, all-gold and under-30-minutes flags'), (() => {
+    const old = H.normalizeHale({ best: 900, runs: 2, gears: ['gold'], open: true }), v2 = H.normalizeHale({ v: 2, best: 900, top: [900] });
+    const mig = old.best === 0 && old.top.length === 0 && old.runs === 2 && old.open && old.gears.join() === 'gold' && v2.best === 900 && v2.top.join() === '900' && JSON.stringify(H.normalizeHale(old)) === JSON.stringify(old);
+    let s = v2;
+    for (const t of [1500, 700, 2000, 1200, 1100]) s = H.finishRun(s, t).state;
+    const r = H.finishRun(s, 800, [3, 3, 3, 3, 3, 3]), r2 = H.finishRun(r.state, 1790, [1, 2, 3, 1, 1, 1]), r3 = H.finishRun(r2.state, 5000, 'x');
+    return mig && r.rank === 2 && r.state.top.join() === '700,800,900,1100,1200' && r.allGold && r.fast && r2.state.stars.join() === '3,3,3,3,3,3' && !r2.allGold && r2.fast && r2.rank === 0 && r3.rank === 0 && !r3.fast && r3.state.runs === 8 && r3.state.v === 2;
+})());
+check(T('save: junk stars and top are dropped'), (() => { const s = H.normalizeHale({ v: 2, stars: [9, 0, 0, 0, 0, 0], top: [5, -1, 'x', 3, 1e9] }); return s.stars.join() === '0,0,0,0,0,0' && s.top.join() === '3,5'; })());
+check(T('net: new actions are cleaned, cleanState refuses four picks and bad dials'), H.cleanAction({ k: 'pull', v: 'x' }).v === 0 && !H.cleanAction({ k: 'pick', v: 8 }) && H.cleanAction({ k: 'hint', v: 5 }).v === 5
+    && !H.cleanState(Object.assign(H.newState(run), { sel: 15 })) && !H.cleanState(Object.assign(H.newState(run), { dial: [0, 16] })) && !H.cleanState(Object.assign(H.newState(run), { ml: [0, 0, 0] })) && !H.cleanAction({ k: 'tune', v: 0 }) && !H.cleanState(Object.assign(H.newState(run), { fq: 99 })) && H.cleanState(Object.assign(H.newState(run), { sel: 7, np: 4 })).np === 4);
+
 // ---------- sieć ----------
 check(T('cleanAction keeps only known actions with values in range'), H.cleanAction({ k: 'drawer', v: 3 }).v === 3 && H.cleanAction({ k: 'weigh', v: 'x' }).v === 0 && H.cleanAction({ k: 'wheel', v: -1 }).v === -1
     && !H.cleanAction({ k: 'wheel', v: 0 }) && !H.cleanAction({ k: 'drawer', v: 16 }) && !H.cleanAction({ k: 'drawer', v: 1.5 }) && !H.cleanAction({ k: 'toString', v: 0 }) && !H.cleanAction({ k: 'room', v: 3 }) && !H.cleanAction(null));
