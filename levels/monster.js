@@ -16,8 +16,10 @@ import * as T from '../core/textures.js';
 import { buildMannequin } from '../core/mannequin.js';
 import { loadGlbMonster } from '../core/glbmonster.js';
 import { BOT_KINDS } from '../core/glblogic.js';
-import { levelReward, getLook, SAVE, CURRENCY } from '../core/economy.js';
+import { levelReward, getLook, SAVE, CURRENCY, getMlab, patchMlab, unlockAchievement } from '../core/economy.js';
+import { buildMonsterModel } from '../core/mlabmodel.js';
 import * as MSL from '../core/mshoplogic.js';
+import * as MLB from '../core/mlablogic.js';
 import { getShop, buyItem, buyPack, useRound, hasItem } from '../core/mshopstore.js';
 import { toast, Terminal, AMBER, AMBER_DIM, GOLD, OK_COL } from '../core/terminal.js';
 import { hands, setPlayerPosition, playerBody } from '../core/player.js';
@@ -39,11 +41,10 @@ import { pickDismember, cleanDismember, lostLeft, lostRight, lostHead, dismember
 import { PACE } from '../core/config.js';   // mnożnik tempa ruchu gracza (core/config.js): prędkości potworów skalowane razem z ruchem
 
 const WAIT = 10, WAIT_AFTER_VOTE = 6, ROUND = 120, RESULTS = 8, REWARD = 200;
-const CATCH_DIST = 0.5;                     // dłoń potwora tak blisko głowy lub tułowia = złapany
-const BOT_SPEED = 4.2 * PACE, BOT_SPEED_MAX = 5.4 * PACE;   // trochę wolniej od szybkiego biegu gracza: da się uciec, ale z wysiłkiem   // bot jest trochę szybszy od gracza i przyspiesza w trakcie rundy
+// Zasięg łapania, szybkość potwora i bota, puls węchu, strach i poświata idą z budowy potwora (Laboratorium potworów, core/mlablogic.js abilities -> S.ab);
+// domyślna budowa daje dawne stałe: łapanie 0,5 m, potwór x1,15, bot 4,2-5,4 (razy PACE), bot łapie z 1,0 m
 const BOT_GRAVITY = 18, BOT_JUMP_MAX = 4.2;   // BOT_JUMP_MAX: domyślnie, mapa może dać własny (md.botJump)
 const _unusedJump = 0;    // bot skacze na perony, wagony i schody (do 4,2 m w górę)
-const MONSTER_BOOST = 1.15;                 // potwór jest trochę szybszy
 const SCARE_MIN = 25, SCARE_MAX = 55;       // co ile sekund (losowo) jumpscare
 export const info = { id: 'monster', name: 'Become the Monster', spawn: [0, 1.0, 12] };
 let S = null;
@@ -83,6 +84,7 @@ export function build() {
     const b = buildMannequin(T.mkRng(666)); b.group.scale.setScalar(1.25); b.group.visible = false; L.root.add(b.group);
     for (const sx of [-1, 1]) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.dot, color: 0xff2000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); e.scale.set(0.1, 0.1, 1); e.position.set(sx * 0.04, 0.152, 0.11); b.head.add(e); }
     S.botMesh = b; S.mannequin = b;
+    S.builds = Object.create(null); S.mbT = 0; S.lab = null; setBuild(null);   // budowy potworów graczy (host: zgłoszone przez gości) i bieżąca budowa rundy
     N.setSpectatorCheck((id) => !!(S && S.phase === 'play' && S.caught.has(id)));   // host: flaga sp gracza jest wiarygodna tylko dla złapanych w trwającej rundzie
     // Model z pliku assets/monsters/<rodzaj>.glb (core/glbmonster.js, losowy z BOT_KINDS): gdy jest, zastępuje manekina bota; brak pliku = manekin zostaje
     const lvl = S, kind = BOT_KINDS[(Math.random() * BOT_KINDS.length) | 0]; loadGlbMonster(kind).then((g) => {
@@ -144,6 +146,7 @@ function applyLayout(md, idx, seed, teleport) {
         if (md.pads) buildPads(md);
         S.tpl = placeTotems(md, seed); S.tot = newTotems(); S.tfx = S.tpl ? buildTotems(S.tpl) : null;   // totemy ucieczki (core/totemlogic.js): w grupie mapy, sprząta je clearMap
         buildDoor({ x: 0, z: md.A - 0.03, rotY: Math.PI, label: 'GAMES', color: '#d080ff', wood: 0x3a3048, portal: { target: 'games', spawn: ARRIVAL_FROM_MONSTER, onEnter: () => toast('Back to BagaBoo Games') } });
+        if (md.pads) buildDoor({ x: MLB.LAB_DOOR.x, z: MLB.LAB_DOOR.z, rotY: -Math.PI / 2, label: 'LAB', color: '#9aff60', wood: 0x2a3a2a, portal: { target: 'monsterlab', spawn: null, onEnter: () => toast('Monster Lab: build your own monster', '#9aff60') } });   // Laboratorium potworów: tylko w sali głosowania (nie da się wyjść z rundy)
     } finally { L.root = root0; }
     root0.add(g); applySurfaces(g, md.id);
     S.mapGroup = g; S.mapObs = L.obstacles.slice(n.o); S.mapBodies = L.bodies.slice(n.b); S.mapPortals = L.portals.slice(n.p);
@@ -291,8 +294,15 @@ function participants() {
 }
 const toNet = (id) => id === 'me' ? N.myId() : id;
 const fromNet = (id) => id === N.myId() ? 'me' : id;
-function onNet(msg) {
-    if (!S || !msg || N.NET.mode === 'host' || msg.k !== 'st') return;
+// Laboratorium potworów: host wybiera budowę na starcie rundy (gracz-potwór: jego zgłoszona i oczyszczona, bot: własna), rozsyła ją w 'st' i każdy liczy z niej
+// to samo (puls, strach, bicie serca, poświata). Zasięg łapania i bota liczy host; szybkość ruchu potwora ustawia jego własny klient (jak dawniej MONSTER_BOOST).
+const myBuild = () => MLB.activeBuild(getMlab());
+const plainBuild = (b) => !b || (b.c === 0 && b.p.every(v => v === 0));
+function setBuild(b) { S.mb = b || null; S.ab = MLB.abilities(S.mb); }
+function onNet(msg, from) {
+    if (!S || !msg) return;
+    if (N.NET.mode === 'host') { const st = N.playersState[from], b = msg.k === 'mb' ? MLB.cleanBuild(msg.b) : null; if (b && st && st.lvl === 'monster') S.builds[from] = b; return; }
+    if (msg.k !== 'st') return;
     S.lastHostMsg = S.clock;
     const pk = cleanMapPick(msg.mp, msg.sd);   // mapa od hosta: tylko liczby z zakresów
     if (msg.ph === 'lobby') {
@@ -301,12 +311,13 @@ function onNet(msg) {
         const vt = cleanVotes(msg.vt); if (vt) S.votes = vt;
         S.gate = { ph: msg.gp === 'counting' || msg.gp === 'launching' ? msg.gp : 'open', t: Number.isFinite(msg.t) ? Math.max(0, Math.min(60, msg.t)) : 0 };
         S.win = Number.isInteger(msg.wn) && msg.wn >= 0 && msg.wn < LOBBY.OPTIONS ? msg.wn : -1;
-        S.phase = 'lobby'; S.t = S.gate.t; S.mon = null; S.caught = new Set(); S.surv = []; S.dm = cleanDismember(null); S.fallenNet = []; S.hold = null; S.tot = newTotems();
+        S.phase = 'lobby'; S.t = S.gate.t; S.mon = null; setBuild(null); S.caught = new Set(); S.surv = []; S.dm = cleanDismember(null); S.fallenNet = []; S.hold = null; S.tot = newTotems();
         return;
     }
     if (pk && (pk.i !== S.map || pk.seed !== S.seed)) applyMap(pk.i, pk.seed, true);
     const prev = S.phase;
     S.phase = msg.ph; S.t = msg.t; S.mon = msg.mon ? fromNet(msg.mon) : null;
+    setBuild(msg.ph === 'play' || msg.ph === 'results' ? MLB.cleanBuild(msg.mb) : null);   // budowa potwora od hosta: tylko poprawne części w budżecie
     const wasCaught = S.caught.has('me');
     S.caught = new Set((msg.caught || []).map(fromNet)); S.surv = (msg.surv || []).map(fromNet); S.dm = cleanDismember(msg.dm);   // urwane kończyny od hosta (tylko poprawne kody)
     S.fallenNet = cleanFallen(msg.fl).map(e => Object.assign(e, { id: fromNet(e.id) }));   // znaczniki upadku od hosta (tylko poprawne liczby)
@@ -324,7 +335,7 @@ function onNet(msg) {
 function broadcast() {
     N.sendLevelMsg({ k: 'st', mp: S.map, sd: S.seed, op: S.opts, vt: S.votes, gp: S.gate.ph, wn: S.win, ph: S.phase, t: S.t, mon: S.mon && S.mon !== 'bot' ? toNet(S.mon) : null, caught: [...S.caught].map(toNet), surv: S.surv.map(toNet), dm: Object.assign({}, S.dm),
         hd: S.grab ? [toNet(S.grab.id), S.grab.hand] : null, tw: S.tw || null, fl: fallenList().map(e => [toNet(e.id), +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), +e.p.toFixed(2), +e.r.toFixed(1)]),
-        tm: S.tot.p.map(v => +v.toFixed(2)).concat([S.tot.open ? 1 : 0]), es: S.tot.esc.map(toNet) });
+        tm: S.tot.p.map(v => +v.toFixed(2)).concat([S.tot.open ? 1 : 0]), es: S.tot.esc.map(toNet), mb: S.phase === 'play' || S.phase === 'results' ? S.mb : null });
 }
 function startedRound() {
     S.rewarded = false;
@@ -336,7 +347,7 @@ function startedRound() {
     if (S.mon !== 'me' && S.scare) S.scare.trigger();
     if (S.mon !== 'me' && S.md && S.md.monster) SFX.roar(0.55, { x: S.md.monster[0], y: S.md.monster[1] + 1.5, z: S.md.monster[2] });   // uciekinierzy słyszą ryk z miejsca startu potwora
     if (S.mon === 'me') { toast('You are the MONSTER! Catch everyone!', '#ff4a2a'); SFX.roar(0.8); buzz('both', 0.8, 400); }
-    else if (S.mon === 'bot') toast('The mannequin is hunting you. Survive 2 minutes!', '#ff6a4a');
+    else if (S.mon === 'bot') toast((plainBuild(S.mb) ? 'The mannequin' : S.mb.n) + ' is hunting you. Survive 2 minutes!', '#ff6a4a');
     else toast('Run! Do not let the monster touch you!', '#ff6a4a');
 }
 function roundOver() {
@@ -346,6 +357,10 @@ function roundOver() {
     else if (S.mon === 'me' && S.surv.length === 0) { toast('You caught everyone!', '#7fc47f'); levelReward('monster', REWARD, REWARD, 'caught everyone'); }
     else if (S.mon === 'me') toast('Time is up. Some escaped you.', '#ffb030');
     else toast('You were caught. No reward this round.', '#e0533f');
+    // Bestiariusz graczy: rundy, złapani i wygrane mojej budowy (gracz-potwór albo mój bot solo); osiągnięcie za złapanie wszystkich własnym potworem
+    const mine = S.mon === 'me' || (S.mon === 'bot' && N.NET.mode !== 'guest'), caught = S.mon === 'bot' ? (S.caught.has('me') ? 1 : 0) : S.caught.size, all = caught > 0 && S.surv.length === 0;
+    if (mine) patchMlab(MLB.noteRound(getMlab(), caught, all));
+    if (S.mon === 'me' && all && !plainBuild(S.mb)) unlockAchievement('mlab_win');
 }
 
 // ---------- LOBBY: liczenie głosów (host albo gracz solo, z własnego widoku pozycji głów) ----------
@@ -375,8 +390,9 @@ function think(dt, p) {
         if (S.t <= 0) {
             const parts = participants();
             S.mon = parts.length >= 2 ? parts[(Math.random() * parts.length) | 0] : 'bot';
+            setBuild(S.mon === 'me' || S.mon === 'bot' ? myBuild() : S.builds[S.mon] || null);
             S.caught = new Set(); S.surv = []; S.dm = Object.create(null); S.fallen = Object.create(null); S.rescued = new Set(); S.grab = null; S.hold = null; S.phase = 'play'; S.t = ROUND; S.tot = newTotems();
-            if (S.mon === 'bot') { S.bot = { x: S.md.monster[0], y: 0, z: S.md.monster[2], vy: 0, speed: BOT_SPEED, ground: true, stuck: 0, lastD: 99, side: 0 }; }
+            if (S.mon === 'bot') { S.bot = { x: S.md.monster[0], y: 0, z: S.md.monster[2], vy: 0, speed: S.ab.botSpeed * PACE, ground: true, stuck: 0, lastD: 99, side: 0 }; }
             startedRound();
         }
     } else if (S.phase === 'play') {
@@ -390,7 +406,7 @@ function think(dt, p) {
         }
         S.hold = S.grab ? { id: S.grab.id, hand: S.grab.hand } : null;
     } else if (S.phase === 'results' && S.t <= 0) {
-        S.phase = 'lobby'; S.gate = { ph: 'open', t: 0 }; S.opts = pickOptions(S.lastMap, Math.random); prefetchOpts(); S.votes = [0, 0, 0]; S.win = -1; S.t = 0; S.mon = null; S.bot = null; S.dm = Object.create(null); S.fallen = Object.create(null);   // po rundzie wszyscy wracają do lobby na nowe głosowanie
+        setBuild(null); S.phase = 'lobby'; S.gate = { ph: 'open', t: 0 }; S.opts = pickOptions(S.lastMap, Math.random); prefetchOpts(); S.votes = [0, 0, 0]; S.win = -1; S.t = 0; S.mon = null; S.bot = null; S.dm = Object.create(null); S.fallen = Object.create(null);   // po rundzie wszyscy wracają do lobby na nowe głosowanie
         applyLobby(true);
         S.netT = 0; mapBoard.dirty = true;
     }
@@ -408,7 +424,7 @@ function headOf(id) {
 function touched(id) {
     const hd = headOf(id); if (!hd) return false;
     const body = hd.clone(); body.y -= 0.45;
-    return handsOf(S.mon).some(h => h.distanceTo(hd) < CATCH_DIST || h.distanceTo(body) < CATCH_DIST + 0.05);
+    return handsOf(S.mon).some(h => h.distanceTo(hd) < S.ab.catchDist || h.distanceTo(body) < S.ab.catchDist + 0.05);
 }
 // ---------- CHWYT, RZUT I URYWANIE (gracz-potwór; core/dismemberlogic.js: GRAB). Liczy host z własnego widoku dłoni i zacisku potwora, ofiara tylko wykonuje jego stan ----------
 function gripsOf(id) {
@@ -529,7 +545,7 @@ function totemTick(dt, parts) {
     const heads = []; for (const id of parts) { if (S.caught.has(id)) continue; const h = headOf(id); if (h) heads.push({ id: id, x: h.x, y: h.y, z: h.z }); }
     const r = totemStep(S.tot, dt, heads, monsterSpot(), S.tpl);
     if (r.events.length) { totemFx(S.tot, r.st); S.netT = 0; }
-    for (const e of r.events) if (e.type === 'lit' && S.mon === 'bot' && S.bot) S.bot.speed = Math.min(BOT_SPEED_MAX, S.bot.speed + 0.35);   // bot słyszy zapalony totem i przyspiesza
+    for (const e of r.events) if (e.type === 'lit' && S.mon === 'bot' && S.bot) S.bot.speed = Math.min(S.ab.botMax * PACE, S.bot.speed + 0.35);   // bot słyszy zapalony totem i przyspiesza
     S.tot = r.st;
 }
 // Efekty zmian stanu (u hosta po kroku, u gościa po wiadomości): błysk i dźwięk zapalonego totemu (słyszy go też potwór), otwarcie bramy, ucieczka
@@ -674,7 +690,7 @@ function tickLocalTear(dt) {
 // Hak dla testu w przeglądarce (tests/rescue.mjs): kolega 't1' leży złapany pod graczem, a gracz stoi przy nim; zwraca stan przed i po ratowaniu
 export function debugRescue(steps, off) {
     if (!S) return null;
-    camera.getWorldPosition(_p); S.phase = 'play'; S.t = 90; S.introT = 0; S.mon = 'bot'; S.bot = { x: _p.x + 80, y: 0, z: _p.z, vy: 0, speed: BOT_SPEED, ground: true, stuck: 0, lastD: 99, side: 0 }; S.caught = new Set(['t1']); S.rescued = new Set(); S.dm = Object.assign(Object.create(null), { t1: 4 });
+    camera.getWorldPosition(_p); S.phase = 'play'; S.t = 90; S.introT = 0; S.mon = 'bot'; S.bot = { x: _p.x + 80, y: 0, z: _p.z, vy: 0, speed: S.ab.botSpeed * PACE, ground: true, stuck: 0, lastD: 99, side: 0 }; S.caught = new Set(['t1']); S.rescued = new Set(); S.dm = Object.assign(Object.create(null), { t1: 4 });
     S.fallen = Object.create(null); S.fallen.t1 = newFallen(_p.x, _p.y - 1.4, _p.z - (off || 0), S.clock);
     const before = { caught: S.caught.has('t1'), marks: fallenList().length };
     tickRescueMarks(0.016); const markVisible = !!(S.rmarks[0] && S.rmarks[0].g.visible);
@@ -686,8 +702,13 @@ export function debugRescue(steps, off) {
 export function debugTear() { return S && S.tearParts ? { parts: S.tearParts.length, sinews: S.tearParts.filter(p => p.sinew.parent).length, ghosts: S.tearParts.filter(p => p.ghost.parent).length } : null; }   // animacja urywania widziana przez ofiarę (tests/gore.mjs)
 export function debugDismember(code) { if (!S) return false; S.dm = code ? Object.assign(Object.create(null), { [N.myId()]: code }) : Object.create(null); return true; }
 // Haki dla testu w przeglądarce (tests/hunt.mjs): wymuszają rundę z botem na zadanym czasie i podają stan polowania. Nie są używane w grze.
-export function debugPlay(timeLeft, botDx) { if (!S) return false; S.phase = 'play'; S.mon = 'bot'; S.t = timeLeft; S.caught = new Set(); S.dm = Object.create(null); camera.getWorldPosition(_p); S.bot = { x: _p.x + (botDx === undefined ? 40 : botDx), y: 0, z: _p.z, vy: 0, speed: BOT_SPEED, ground: true, stuck: 0, lastD: 99, side: 0 }; return true; }
+export function debugPlay(timeLeft, botDx) { if (!S) return false; S.phase = 'play'; S.mon = 'bot'; S.t = timeLeft; S.caught = new Set(); S.dm = Object.create(null); camera.getWorldPosition(_p); S.bot = { x: _p.x + (botDx === undefined ? 40 : botDx), y: 0, z: _p.z, vy: 0, speed: S.ab.botSpeed * PACE, ground: true, stuck: 0, lastD: 99, side: 0 }; return true; }
 export function debugShop() { return S ? { shop: !!S.shop, visible: S.shop ? S.shop.visible : false, radar: S.radar && S.radar.shown ? Object.assign({}, S.radar.shown) : null, round: S.rstep, phase: S.phase, mon: S.mon, moveScale: L.moveScale, mapSense: S.mapSense ? { t: S.mapSense.t, n: S.mapSense.pts.geometry.attributes.position.count, visible: S.mapSense.pts.visible } : null, hides: S.md && S.md.hides ? S.md.hides.length : 0 } : null; }   // tylko testy (tests/mshop.mjs)
+export function debugLab(startRound) {   // tylko testy (tests/monsterlab.mjs): budowa rundy, zdolności, model bota i drzwi LAB; startRound: koniec odliczania, runda rusza prawdziwą ścieżką think()
+    if (!S) return null;
+    if (startRound) { S.phase = 'wait'; S.t = 0.001; return true; }
+    return { phase: S.phase, mon: S.mon, mb: S.mb, ab: S.ab, speed: S.bot ? S.bot.speed : null, lab: !!(S.lab && S.lab.m.group.visible), mannequin: S.botMesh.group.visible, moveScale: L.moveScale, labDoor: L.portals.some(q => q.target === 'monsterlab') };
+}
 export function debugEndRound() { if (S) { S.phase = 'lobby'; S.mon = null; } }   // tylko testy: powrót do lobby (koniec rundy)
 export function debugHunt() { return S ? { phase: S.phase, final: S.final, pulse: S.pulseActive, fogMul: DREAD.fogMul, fear: S.fear.material.opacity, fearVisible: S.fear.visible, marks: S.marks.length } : null; }
 function syncDismember() {
@@ -713,7 +734,7 @@ export function debugMap(i, seed) { if (!S) return null; applyMap(i, seed, true)
 export function debugBotRun(sx, sz, px, py, pz, seconds, trace) {   // tylko dla testów (tests/station.mjs): bot rusza z (sx, sz) i goni stałą pozycję gracza (ciało: px, py, pz); zwraca, czy dotknął gracza (contact: pierwsze złapanie może tylko urwać rękę), czy go złapał i gdzie jest
     if (!S) return null;
     S.phase = 'play'; S.mon = 'bot'; S.t = 999; S.caught = new Set(); S.dm = Object.create(null); S.rescued = new Set(); S.fallen = Object.create(null); S.grace = Object.create(null);
-    S.bot = { x: sx, y: 0, z: sz, vy: 0, speed: BOT_SPEED, ground: true, stuck: 0, lastD: 99, side: 0 };
+    S.bot = { x: sx, y: 0, z: sz, vy: 0, speed: S.ab.botSpeed * PACE, ground: true, stuck: 0, lastD: 99, side: 0 };
     const pp = { x: px, y: py, z: pz }, steps = Math.round((seconds || 30) * 60), tr = []; let maxY = 0, t = 0, contactAt = -1;
     for (let i = 0; i < steps && contactAt < 0; i++) {
         moveBot(1 / 60, pp); t += 1 / 60; S.clock += 1 / 60; maxY = Math.max(maxY, S.bot.y);
@@ -741,7 +762,7 @@ function localCaught() { SFX.scare(); toast('You were caught! Watch the others.'
 // i zeskakuje w dół. Stoi na górnych ściankach pudełek kolizji.
 function moveBot(dt, p) {
     const b = S.bot, R = 0.4, TALL = 1.2, jumpMax = S.md.botJump || BOT_JUMP_MAX;
-    b.speed = Math.min(BOT_SPEED_MAX, b.speed + dt * 0.015);
+    b.speed = Math.min(S.ab.botMax * PACE, b.speed + dt * 0.015);
     const goal = S.md.nav ? S.md.nav.next(b.x, b.z, p.x, p.z, b.y, p.y) : p;   // w labiryncie i na stacji bot idzie trasą po komórkach (stacja zna też wysokości: wchodzi drzwiami, a nie wskakuje na dach nad ukrytym graczem)
     let dx = goal.x - b.x, dz = goal.z - b.z; const d = Math.hypot(p.x - b.x, p.z - b.z), dg = Math.hypot(dx, dz);
     if (dg > 0.05) { dx /= dg; dz /= dg; } else { dx = 0; dz = 0; }
@@ -776,7 +797,7 @@ function moveBot(dt, p) {
     // Utknął (nie zbliża się): obejście w bok
     const moved = Math.hypot(b.x - ox, b.z - oz);
     if (moved < sp * dt * 0.3 && b.ground) { b.stuck += dt; if (b.stuck > 0.8) { b.stuck = 0; b.side = Math.random() < 0.5 ? -1 : 1; b.sideT = 1.0; b.vy = Math.sqrt(2 * BOT_GRAVITY * 1.2); b.ground = false; } } else b.stuck = 0;
-    if (!S.caught.has('me') && !graced('me') && Math.hypot(p.x - b.x, p.z - b.z) < 1.0 && Math.abs(p.y - (b.y + 1.0)) < 1.5) catchPlayer('me');
+    if (!S.caught.has('me') && !graced('me') && Math.hypot(p.x - b.x, p.z - b.z) < S.ab.botCatch && Math.abs(p.y - (b.y + 1.0)) < 1.5) catchPlayer('me');
 }
 
 // ---------- CO KLATKĘ ----------
@@ -803,29 +824,31 @@ export function update(dt, t, ctx) {
         think(dt, p);
         if (N.NET.mode === 'host') { S.netT -= dt; if (S.netT <= 0) { S.netT = 0.2; broadcast(); } }
     }
+    if (N.NET.mode === 'guest' && S.phase !== 'play') { S.mbT -= dt; if (S.mbT <= 0) { S.mbT = 2; N.sendLevelMsg({ k: 'mb', b: myBuild() }); } }   // moja budowa z laboratorium dla hosta (na wypadek wylosowania mnie na potwora)
     carryTick();
     syncDismember(); tickLocalTear(dt);
     // Potwór: czerwona poświata nad głową, u siebie czerwone dłonie i szybszy ruch
     const mon = S.phase === 'play' ? S.mon : null;
     let mpos = null;
     if (mon === 'bot') {
-        const b = S.bot, m = S.botMesh; m.group.visible = true;
-        m.group.position.set(b.x, b.y + (b.ground && !S.glb ? Math.abs(Math.sin(t * 9)) * 0.06 : 0), b.z); m.group.rotation.y = Math.atan2(p.x - b.x, p.z - b.z);
-        if (S.glb) S.glb.update(dt, b.speed, true);   // animacja chodu i biegu z pliku
+        const b = S.bot, m = botMesh(); m.group.visible = true;
+        m.group.position.set(b.x, b.y + (b.ground && m === S.mannequin ? Math.abs(Math.sin(t * 9)) * 0.06 : 0), b.z); m.group.rotation.y = Math.atan2(p.x - b.x, p.z - b.z);
+        if (m === S.glb) S.glb.update(dt, b.speed, true);   // animacja chodu i biegu z pliku
+        else if (S.lab && m === S.lab.m) m.update(dt, true, t);   // potwór z laboratorium
         mpos = new THREE.Vector3(b.x, b.y + 2.3, b.z);
         if (Math.floor(t * 2.2) !== S.step) { S.step = Math.floor(t * 2.2); SFX.step(0.8, { x: b.x, y: 0, z: b.z }); }
-    } else S.botMesh.group.visible = false;
+    } else { S.botMesh.group.visible = false; if (S.lab) S.lab.m.group.visible = false; }
     if (mon && mon !== 'bot') mpos = headOf(mon);
     updateSkins(mon, mpos, t);
     randomScares(dt, t, p);
     S.tag.visible = S.aura.visible = !!mpos && mon !== 'me';
-    S.auraLight.intensity = mpos && mon !== 'me' ? 5 : 0;
+    S.auraLight.intensity = mpos && mon !== 'me' ? S.ab.aura : 0;
     if (mpos) { S.tag.position.copy(mpos).y += 0.55; S.aura.position.copy(mpos); S.auraLight.position.copy(mpos); }
     setTint(mon === 'me');
-    L.moveScale = (mon === 'me' ? monsterBoost(MONSTER_BOOST, S.t) : (mon && !S.caught.has('me') ? MSL.bootsMul(getShop()) : 1)) * PACE;   // uciekinier ma ruch jak w lobby, potwór jest o MONSTER_BOOST szybszy od niego
+    L.moveScale = (mon === 'me' ? monsterBoost(S.ab.move, S.t) : (mon && !S.caught.has('me') ? MSL.bootsMul(getShop()) : 1)) * PACE;   // uciekinier ma ruch jak w lobby, potwór jest szybszy od niego o S.ab.move (budowa z laboratorium, domyślnie x1,15)
     tickHunt(dt, t, mon, mpos, p);
     tickRescueMarks(dt); tickTotems(t);
-    if (mpos && mon !== 'me' && !S.caught.has('me')) { _h.copy(mpos); SFX.heartbeat(Math.max(0, 1 - _h.distanceTo(p) / 12)); }
+    if (mpos && mon !== 'me' && !S.caught.has('me')) { _h.copy(mpos); SFX.heartbeat(Math.max(0, 1 - _h.distanceTo(p) / S.ab.heart)); }
     if (isSpectating() && (S.phase !== 'play' || (!S.caught.has('me') && !escaped('me')))) stopSpectate();   // koniec rundy albo nowa runda: wracasz tam, gdzie zostałeś złapany
     S.hudT -= dt; if (S.hudT <= 0) { S.hudT = 0.15; drawHud(); }
     if (S.board) S.board.visible = S.phase === 'lobby';
@@ -845,11 +868,11 @@ function setFinalLook(on) {
     else { if (S.fogBase) { scene.fog.color.copy(S.fogBase); lighting.hemi.intensity = S.hemiBase; S.fogBase = null; } DREAD.fogMul = 1; if (S.md && S.hemi0 !== undefined) lighting.hemi.intensity = S.hemi0 * ambientMul(S.md); }   // po Final Hunt wraca światło aktualnej sali (lobby jest jaśniejsze)
 }
 function tickHunt(dt, t, mon, mpos, p) {
-    const playing = S.phase === 'play', alive = playing ? survivorsAlive() : [], pu = playing ? pulseAt(HUNT.ROUND - S.t, alive.length) : { active: false, warn: false, n: -1 }, fin = playing && finalHunt(S.t);
+    const playing = S.phase === 'play', alive = playing ? survivorsAlive() : [], pu = playing ? pulseAt(HUNT.ROUND - S.t, alive.length, S.ab) : { active: false, warn: false, n: -1 }, fin = playing && finalHunt(S.t);
     S.pulseActive = pu.active;
     // Radar ze sklepu (tylko uciekinier, żywy): odczyt odświeżany co 2 s; ostrzeżenie o pulsie wcześniej (Early warning)
     if (playing && mon && mon !== 'me' && mpos && !S.caught.has('me') && hasItem('radar')) { camera.getWorldDirection(_h); S.radar = MSL.radarStep(S.radar, S.clock, () => MSL.radarReading({ x: p.x, z: p.z }, { x: _h.x, z: _h.z }, { x: mpos.x, z: mpos.z })); } else if (S.radar.shown) S.radar = MSL.newRadar();
-    const lead = playing && mon !== 'me' ? MSL.earlyLead(getShop()) : 0, pw = lead ? pulseAt(HUNT.ROUND - S.t + lead, alive.length) : pu;
+    const lead = playing && mon !== 'me' ? MSL.earlyLead(getShop()) : 0, pw = lead ? pulseAt(HUNT.ROUND - S.t + lead, alive.length, S.ab) : pu;
     if (fin !== S.final) { S.final = fin; setFinalLook(fin); if (fin) { toast('FINAL HUNT: the monster is faster!', '#ff3a2a'); SFX.bell && SFX.bell(); } }
     if (S.final && S.fogBase) lighting.hemi.intensity = S.hemiBase * (Math.random() < 0.05 ? 0.25 : 1);   // światło miga
     if (pw.warn && S.pulseWarn !== pw.n && mon !== 'me' && !S.caught.has('me')) { S.pulseWarn = pw.n; SFX.whisper(); toast('The monster is sniffing the air...', '#ff8a6a'); }
@@ -864,7 +887,7 @@ function tickHunt(dt, t, mon, mpos, p) {
     }
     // strach: czerwona winieta tym mocniejsza, im bliżej potwór (uciekinier; wyłączana razem z komfortową winietą)
     let fear = 0;
-    if (playing && mpos && mon !== 'me' && !S.caught.has('me') && SETTINGS.vignette) { camera.getWorldPosition(_p); fear = fearLevel(Math.hypot(mpos.x - _p.x, mpos.z - _p.z)); }
+    if (playing && mpos && mon !== 'me' && !S.caught.has('me') && SETTINGS.vignette) { camera.getWorldPosition(_p); fear = fearLevel(Math.hypot(mpos.x - _p.x, mpos.z - _p.z), S.ab.fear); }
     S.fear.material.opacity = fear * (0.45 + 0.15 * Math.sin(t * 9)); S.fear.visible = fear > 0.02;
 }
 // Czerwone, świecące dłonie gdy jesteś potworem
@@ -900,8 +923,16 @@ function drawHud() {
 }
 // Wygląd potwora: gracz-potwór (u innych) ma pełny awatar w wyglądzie potwora (ciemna skóra, świecące oczy, pazury, większy), więc ma tę samą ruchomość ciała co zwykły gracz: głowa, ręce, tułów i nogi idą za śledzeniem
 function updateSkins(mon, mpos, t) {
-    for (const id in N.playersState) { N.setAvatarHidden(id, false); N.setMonsterLook(id, !!mon && mon !== 'me' && mon !== 'bot' && id === mon); }
+    for (const id in N.playersState) { const on = !!mon && mon !== 'me' && mon !== 'bot' && id === mon; N.setAvatarHidden(id, false); N.setMonsterLook(id, on, on && !plainBuild(S.mb) ? S.mb : null); }   // budowa z laboratorium: kolor skóry, głowa i grzbiet na awatarze
 }
+// Bot solo to mój potwór z laboratorium (core/mlabmodel.js); domyślna budowa zostawia manekina albo model z pliku
+function botMesh() {
+    if (plainBuild(S.mb)) { if (S.lab) S.lab.m.group.visible = false; return S.botMesh; }
+    const k = JSON.stringify(S.mb);
+    if (!S.lab || S.lab.k !== k) { dropLab(); const m = buildMonsterModel(S.mb); m.group.scale.setScalar(1.2); L.root.add(m.group); S.lab = { k: k, m: m }; }
+    S.botMesh.group.visible = false; return S.lab.m;
+}
+function dropLab() { if (S.lab) { L.root.remove(S.lab.m.group); S.lab.m.dispose(); S.lab = null; } }
 // Losowe jumpscare'y w losowym czasie i miejscu (u każdego gracza osobno)
 function randomScares(dt, t, p) {
     S.scare.update(dt); if (S.catchScare) S.catchScare.update(dt);
@@ -937,6 +968,7 @@ export function dispose() {
     if (S) { S.scare.dispose(); if (S.catchScare) S.catchScare.dispose(); for (const id in N.playersState) { N.setAvatarHidden(id, false); N.setMonsterLook(id, false); } N.clearDismember(); camera.remove(S.flash); clearLocalTear(); for (const h of S.tornHeads) h.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S.neckGeo.dispose(); S.neckMat.dispose(); S.blobGeo.dispose(); S.sinewGeo.dispose(); S.sinewMat.dispose(); camera.remove(S.fear); if (S.final || S.fogBase) setFinalLook(false); DREAD.fogMul = 1; for (const mk of S.marks) L.root.remove(mk); setDread(null); if (hands.L) hands.L.visible = true; if (hands.R) hands.R.visible = true; }
     if (S) { setTint(false); S.hud.dispose(); S.intro.dispose(); S.board = null; }
     if (S && S.glb) { L.root.remove(S.glb.group); S.glb.dispose(); S.glb = null; }
+    if (S) dropLab();
     L.moveScale = 1;
     N.onLevelMsg(null);
     S = null;

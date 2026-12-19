@@ -24,7 +24,7 @@ export const CARDS = {
     redlight: { place: 'A long hall with a doll that watches from the far end.', goal: 'Be first across the finish line. Solo: beat the par time.', how: ['GREEN: run. RED: freeze at once.', 'After a short moment any movement sends you back.', 'Alone it is a time trial with a ghost.'], watch: 'The doll watches you.' },
     range: { place: 'A shooting booth. Monsters pop up behind crates, barrels and windows.', goal: 'The most kills in 2 minutes wins (200 Bagabucks).', how: ['You stand still at your booth.', 'Aim with your right hand and pull the trigger.', 'Hit the monsters before they hide.'], watch: 'Your best score is saved.' },
     hideseek: { place: 'A dark warehouse where everyone has a flashlight.', goal: 'Hide from the seeker for 2 minutes (200 Bagabucks).', how: ['You get 25 seconds to hide.', 'Then the seeker hunts and touches you with a hand.', 'Alone? A mannequin is the seeker.'], watch: 'If you are found, you watch the others.' },
-    monster: { place: 'Seven maps: station, hedge, yard, shop, rooftops, temple, carnival.', goal: 'Survive 2 minutes (200 Bagabucks), or light the 3 totems and escape through the gate (+150).', how: ['A grab tears off a hand (you live); two hands or head = out.', 'Every ~20 s it smells you: warning, then 2.5 s revealed.', 'The last 30 s are the FINAL HUNT: the monster is faster.'], watch: 'Caught out? A friend standing 3 s on your red ring saves you (30 s).' },
+    monster: { place: 'Seven maps (station, hedge, yard, shop, rooftops, temple, carnival). LAB door in the lobby.', goal: 'Survive 2 minutes (200 Bagabucks), or light the 3 totems and escape through the gate (+150).', how: ['A grab tears off a hand (you live); two hands or head = out.', 'Every ~20 s it smells you: warning, then 2.5 s revealed.', 'The last 30 s are the FINAL HUNT: the monster is faster.'], watch: 'Caught out? A friend standing 3 s on your red ring saves you (30 s).' },
     metro: { place: 'A flooded metro tunnel: two dry platforms, a wet track bed between them and three stalled wagons.', goal: 'Take the fuse from each of the 3 wagons, then leave through the EXIT gate at the east end.', how: ['Platforms are dry and quiet, the water is a fast but loud shortcut.', 'Moving slowly in the water makes no noise.', 'Taking a fuse rings the wagon like a bell.'], watch: 'The Conductor hears splashes, running, voices and fuses.' },
     dreamcore: {
         place: 'A sunny meadow with five houses, a friendly man with a star for a head, and one cellar that leads somewhere dark.',
@@ -44,6 +44,12 @@ export const CARDS = {
         watch: 'Fall and you restart at the last corner. Ropes cut corners, but miss and you fall.' },
     workshop: { place: 'A workshop with a build screen on the wall and a model of your course on the table.', goal: 'Build a course from START to FINISH, check it, save it and press TEST.', how: ['Pick BLOCK, set size and level, click the grid.', 'CHECK says if you can get from S to F.', 'The host plays their saved map with everyone.'], watch: 'Gaps over 1.4 m and steps over 1 m cannot be crossed.' },
     custom: { place: 'A course floating over the void, built by a player in the Workshop.', goal: 'Be first to the FINISH gate. Custom maps pay no Bagabucks.', how: ['The host picks the map in the Workshop.', 'Fall and you return to the last block you stood on.', 'Alone: a time trial against the par time.'], watch: 'A broken or missing map falls back to a demo course.' },
+    monsterlab: {
+        place: 'A hidden lab behind the LAB door in the Become the Monster lobby: build table, test chamber and a bestiary wall.',
+        goal: 'Build your own monster from parts and send it hunting in Become the Monster.',
+        how: ['Click < > on the screen to swap parts.', 'Parts cost points: stay in the budget.', 'START in the chamber tests your monster.'],
+        watch: 'Every part has a plus and a minus. Your monster also hunts you when you play alone.'
+    },
     cove: {
         place: "Captain Blackbones' hidden cove at night, behind the COVE door in the lobby (whole pirate map needed).",
         goal: 'Follow the clue on the board, dig up the right mound and open the treasure chest.',

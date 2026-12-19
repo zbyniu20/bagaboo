@@ -136,6 +136,11 @@ LIGHT_PRESETS.biolab = {   // LAB: opuszczone laboratorium, zimny półmrok, cze
     sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.15,
     flashlight: { color: 0xe8f4ff, intensity: 85, distance: 24, angle: 0.5, penumbra: 0.7, decay: 2 }
 };
+LIGHT_PRESETS.monsterlab = {   // Laboratorium potworów: zimny, ale jasny lab bez latarki (lampy nad stołem, komorą i gablotami)
+    background: 0x05080a, fogColor: 0x0a1418, fogDensity: 0.018, exposure: 1.6,
+    hemiSky: 0x9ab8c0, hemiGround: 0x2a3034, hemiIntensity: 2.4,
+    sunColor: 0xffffff, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.2, flashlight: null
+};
 LIGHT_PRESETS.metro = {   // zalany tunel metra: zimny zielonkawy półmrok, wilgotna mgła
     background: 0x030607, fogColor: 0x0a1618, fogDensity: 0.026, exposure: 1.5,
     hemiSky: 0x7a9a96, hemiGround: 0x1a2224, hemiIntensity: 1.4,

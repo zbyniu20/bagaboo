@@ -419,6 +419,11 @@ check('treasure: the captain hat and skull patch are locked with models and are 
     return items && ach('pirate_map').reward.join() === 'glasses,skullpatch' && ach('pirate_gold').reward.join() === 'hat,ghostcaptain' && ach('pirate_weeks').reward[0] === 'bones'
         && r.step === 3 && !r.done && r.wk === -1 && r.best === 0 && w.done && w.wk === 2973 && w.best === 80 && !('junk' in w);
 })());
+check('monster lab: the save is cleaned on read and write, a winning own monster has its achievement', (() => {
+    const keep = E.SAVE.mlab; E.SAVE.mlab = { slots: [{ n: 'A', c: 1, p: [1, 0, 0, 0, 0, 0] }, { n: 'X', c: 0, p: [1, 1, 1, 1, 1, 2] }], cur: 7, r: 3, c: 2, w: 9 }; const r = E.getMlab();
+    const w = E.patchMlab({ slots: [], cur: 2, r: 'x', junk: 1 }); E.SAVE.mlab = keep; const ach = E.ACHIEVEMENTS.find(a => a.id === 'mlab_win');
+    return r.slots[0].n === 'A' && r.slots[1].n === 'Monster 2' && r.cur === 0 && r.w === 3 && w.cur === 2 && w.r === 0 && !('junk' in w) && ach && ach.reward[0] === 'bones';
+})());
 {
     const LD = await import(url('core/leveldata.js')), CS = await import(url('core/covestore.js')), TL = await import(url('core/treasurelogic.js'));
     const keep = E.SAVE.treasure, p1 = LD.payload('cove'); E.SAVE.treasure = { step: 7, done: true }; const p2 = LD.payload('cove'); E.SAVE.treasure = keep;
@@ -1102,7 +1107,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     check('pace: PACE is the lobby movement scale, every level starts from it (clearLevel sets it after the old dispose) and the pure mine module keeps the same value', lobbyScale === 1.15 && /export const PACE = LOBBY_MOVE_SCALE;/.test(cfgSrc) && /L\.moveScale = LOBBY_MOVE_SCALE;/.test(engSrc3) && mineP === lobbyScale);
     const lvSrc = (n) => fs.readFileSync(path.join(ROOT, 'levels/' + n + '.js'), 'utf8');
     check('pace: every level with monsters or noise thresholds scales its speeds by PACE at the definition site', ['catacombs', 'cemetery', 'furas', 'hideseek', 'hospital', 'hotel', 'maze', 'monster', 'room000', 'silence', 'nursery', 'laundry', 'banana', 'well'].every(n => /import \{ PACE \} from '\.\.\/core\/config\.js'/.test(lvSrc(n)) && /\* PACE/.test(lvSrc(n))) && /RUN_SPEED: 3\.8 \* PACE/.test(mnSrc) && /patrol: 1\.7 \* PACE/.test(mnSrc) && /FIGURE = \{ quiet: 1\.3 \* PACE/.test(lvSrc('hotel')) && /GHOST_MAX_CHASE = 4\.2 \* PACE/.test(lvSrc('room000')));
-    check('pace: the capped levels (lava, memory, custom race) get the lobby push but keep their absolute speed caps, gravity and so their monsters are NOT scaled', ['lava', 'memory', 'custom'].every(n => /moveScale: PACE|MOVE_SCALE = PACE/.test(lvSrc(n))) && /MAX_SPEED_XZ = 3\.8/.test(lvSrc('lava')) && /MAX_UP = 4\.0, MAX_SPEED_XZ = 4\.0/.test(lvSrc('memory')) && /maxSpeedXZ: 3\.8/.test(lvSrc('custom')) && !/BEAST_SPEED = 2\.4 \* PACE/.test(lvSrc('memory')) && /\(mon === 'me' \? monsterBoost\(MONSTER_BOOST, S\.t\) : \(mon && !S\.caught\.has\('me'\) \? MSL\.bootsMul\(getShop\(\)\) : 1\)\) \* PACE/.test(lvSrc('monster')));
+    check('pace: the capped levels (lava, memory, custom race) get the lobby push but keep their absolute speed caps, gravity and so their monsters are NOT scaled', ['lava', 'memory', 'custom'].every(n => /moveScale: PACE|MOVE_SCALE = PACE/.test(lvSrc(n))) && /MAX_SPEED_XZ = 3\.8/.test(lvSrc('lava')) && /MAX_UP = 4\.0, MAX_SPEED_XZ = 4\.0/.test(lvSrc('memory')) && /maxSpeedXZ: 3\.8/.test(lvSrc('custom')) && !/BEAST_SPEED = 2\.4 \* PACE/.test(lvSrc('memory')) && /\(mon === 'me' \? monsterBoost\(S\.ab\.move, S\.t\) : \(mon && !S\.caught\.has\('me'\) \? MSL\.bootsMul\(getShop\(\)\) : 1\)\) \* PACE/.test(lvSrc('monster')));
     check('pace: the ghost of Room 000 is still slower than the fastest chase of a player (both scale), the monster bot stays slightly slower than a fast run and the mine speeds keep their order', (() => { const g = 4.2 * lobbyScale; return g < 7.5 * lobbyScale && 5.4 * lobbyScale < 7.5 * lobbyScale && MN.SPEEDS.patrol < MN.SPEEDS.investigate && MN.SPEEDS.investigate < MN.SPEEDS.chase && MN.SENSE.RUN_SPEED > MN.SPEEDS.chase; })());
     // --- Scary GTA, etap 1 (core/citylayout.js, levels/scarygta.js) ---
     const CY = await import(url('core/citylayout.js')), cgSrc = fs.readFileSync(path.join(ROOT, 'levels/scarygta.js'), 'utf8');
@@ -2068,7 +2073,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     })());
     check('monster shop: wired (the round is counted from the phase change and saved at once, the radar only for a living runner and refreshed through radarStep, the early warning shifts only the warning and not the real pulse, the boots touch only the runner, the night light multiplies the round-map ambient, and the store buys with spendBones)', (() => {
         const g = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8').replace(/\/\/.*$/gm, ''), st = fs.readFileSync(path.join(ROOT, 'core/mshopstore.js'), 'utf8').replace(/\/\/.*$/gm, '');
-        return /MSL\.roundStep\(S\.rstep, S\.phase\)/.test(g) && /if \(rs\.count\) \{ const hides = .*useRound\(\{ hasHides: !!hides \}\)/.test(g) && /MSL\.newRound\('lobby'\)/.test(g) && /hasItem\('radar'\)/.test(g) && /MSL\.radarStep\(S\.radar, S\.clock/.test(g) && /pw = lead \? pulseAt\(HUNT\.ROUND - S\.t \+ lead, alive\.length\) : pu/.test(g) && /if \(pw\.warn && S\.pulseWarn !== pw\.n && mon !== 'me'/.test(g) && /if \(pu\.active && S\.pulseN !== pu\.n\)/.test(g)
+        return /MSL\.roundStep\(S\.rstep, S\.phase\)/.test(g) && /if \(rs\.count\) \{ const hides = .*useRound\(\{ hasHides: !!hides \}\)/.test(g) && /MSL\.newRound\('lobby'\)/.test(g) && /hasItem\('radar'\)/.test(g) && /MSL\.radarStep\(S\.radar, S\.clock/.test(g) && /pw = lead \? pulseAt\(HUNT\.ROUND - S\.t \+ lead, alive\.length, S\.ab\) : pu/.test(g) && /if \(pw\.warn && S\.pulseWarn !== pw\.n && mon !== 'me'/.test(g) && /if \(pu\.active && S\.pulseN !== pu\.n\)/.test(g)
             && /\(mon && !S\.caught\.has\('me'\) \? MSL\.bootsMul\(getShop\(\)\) : 1\)/.test(g) && /md\.id === 'lobby' \? 1 : MSL\.nightMul\(getShop\(\)\)/.test(g) && /S\.hemi0 \* ambientMul\(md\)/.test(g) && /S\.hemi0 \* ambientMul\(S\.md\)/.test(g)
             && /spendBones\(r\.price, itemOf\(id\)\.name\)/.test(st) && /canBuy\(s, SAVE\.wallet, id\)/.test(st) && /saveGame\(\)/.test(st) && /normalizeShop\(SAVE\.mshop\)/.test(st);
     })());
@@ -2798,7 +2803,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     {
         const ms = fs.readFileSync(path.join(ROOT, 'levels/monster.js'), 'utf8'), av = fs.readFileSync(path.join(ROOT, 'core/avatar.js'), 'utf8');
         check('catch scare: złapanie (bot i gracz-potwór idą przez S.dm) uruchamia pysk potwora, także w trybie spokojnym', /createJumpscare\(\{[^}]*calmOk: true/.test(ms) && /S\.catchScare\.trigger\(\{ big:/.test(ms) && /S\.catchScare\.update\(dt\)/.test(ms) && /S\.catchScare\.dispose\(\)/.test(ms));
-        check('monster look: gracz-potwór to pełny awatar (look.monster), sprzątany przy wyjściu', /setMonsterLook\(id, !!mon/.test(ms) && /setMonsterLook\(id, false\)/.test(ms) && /look\.monster \? 'M'/.test(av));
+        check('monster look: gracz-potwór to pełny awatar (look.monster), sprzątany przy wyjściu', /const on = !!mon && mon !== 'me' && mon !== 'bot' && id === mon;.*N\.setMonsterLook\(id, on, /.test(ms) && /setMonsterLook\(id, false\)/.test(ms) && /look\.monster \? 'M'/.test(av));
     }
     // --- ciało gracza: wzrost, tułów nad podłogą, nogi (core/bodylogic.js) ---
     {
