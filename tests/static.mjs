@@ -97,13 +97,13 @@ for (const m of modes) {
     if (new RegExp('spawn:\\s*ARRIVAL_FROM_' + up + '\\b').test(src)) check('mode ' + m.target + ': imports ARRIVAL_FROM_' + up + ' from games.js', new RegExp('import\\s*\\{[^}]*\\bARRIVAL_FROM_' + up + '\\b[^}]*\\}\\s*from\\s*[\'"]\\./games\\.js[\'"]').test(src));
 }
 const lvSrc = read('levels/levels.js'), lvBlock = (lvSrc.match(/const LV(?:_ALL)? = \[([\s\S]*?)\n\];/) || ['', ''])[1];
-const lvTargets = [...lvBlock.matchAll(/target:\s*'(\w+)'/g)].map(m => m[1]), levelIds = R.LEVEL_DEFS.filter(d => d.kind === 'level').map(d => d.id);
+const lvTargets = [...lvBlock.matchAll(/target:\s*'(\w+)'/g)].map(m => m[1]), levelIds = R.LEVEL_DEFS.filter(d => d.kind === 'level' && !d.hidden).map(d => d.id);   // ukryte poziomy (hidden, np. Gabinet Hale) nie stoją na liście
 check('levels.js: LV parsed', lvTargets.length > 0);
 check('levels: every level in the registry is on the LV list and vice versa', levelIds.every(i => lvTargets.includes(i)) && lvTargets.every(t => levelIds.includes(t) || t === 'lab'),
     'missing in LV: ' + levelIds.filter(i => !lvTargets.includes(i)) + '; unknown in LV: ' + lvTargets.filter(t => !levelIds.includes(t) && t !== 'lab'));
 
 // ---------- karty ----------
-const isGame = new Set(gameIds), isLevel = new Set(levelIds);
+const isGame = new Set(gameIds), isLevel = new Set(R.LEVEL_DEFS.filter(d => d.kind === 'level').map(d => d.id));   // karta należy też do ukrytego poziomu
 for (const [id, c] of Object.entries(LC.CARDS)) {
     check('card ' + id + ': belongs to a level, a mode or is lab', isGame.has(id) || isLevel.has(id) || id === 'lab');
     for (const k of ['place', 'goal', 'watch']) check('card ' + id + ': ' + k + ' is a non-empty text', typeof c[k] === 'string' && c[k].trim().length > 0);

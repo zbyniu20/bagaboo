@@ -10,6 +10,7 @@ import { toast, markAllDirty } from './terminal.js';
 import { RECORD_DEFS, DIFF_LEVEL_IDS, LEVEL_BY_ID } from './registry.js';
 import { isSeasonal } from './xmaslogic.js';
 import { NY, cleanNy, noteClear, nyNow } from './newyearlogic.js';   // wydarzenie sylwestrowe: 5 różnych poziomów -> czapka 2027
+import { normalizeHale, addGear, copperFor } from './halelogic.js';   // Gabinet Profesora Hale: SAVE.hale i miedziany tryb za przejście poziomu
 const NM_CORE = DIFF_LEVEL_IDS.filter(id => !isSeasonal(id));   // poziomy sezonowe (Krampus' Workshop) nie wchodzą do Nightmare master: po sezonie nie dałoby się go zdobyć
 import { PERSONAL } from './modstate.js';
 import { mutatorActive } from './mutators.js';
@@ -700,10 +701,20 @@ export function levelReward(level, first, repeat, label) {
         const k = dailyKey(level); pruneDaily(SAVE.dailyDone);
         if (!SAVE.dailyDone[k]) { SAVE.dailyDone[k] = 1; SAVE.dailyRuns = (SAVE.dailyRuns || 0) + 1; addBones(Math.round(first * 0.3 * df.reward), 'Daily Run bonus'); }
     }
-    bumpStat('clears'); noteNewYear(level);
+    bumpStat('clears'); noteNewYear(level); noteHaleCopper(level);
     checkCompletionist(); checkCounters();
     saveGame();
     return amount;
+}
+// Gabinet Profesora Hale (core/halelogic.js): stan zawsze przez normalizeHale; miedziany tryb za pierwsze przejście dowolnego poziomu z sali Levels
+// (gra nie liczy śmierci w biegu, więc warunek to samo przejście; mutator kończy levelReward wcześniej, więc bieg z mutatorem trybu nie daje)
+export function getHale() { const st = normalizeHale(SAVE.hale); SAVE.hale = st; return st; }
+export function patchHale(st) { SAVE.hale = normalizeHale(st); saveGame(); markAllDirty(); return SAVE.hale; }
+function noteHaleCopper(level) {
+    if (!copperFor(level, (id) => LEVEL_BY_ID[id] && LEVEL_BY_ID[id].kind)) return;
+    const r = addGear(getHale(), 'copper'); if (!r.isNew) return;
+    SAVE.hale = r.state;
+    toast("You found the professor's copper gear! Gear " + r.count + '/3 (see the poster in the lobby)', '#ffb070');
 }
 // Sylwester (core/newyearlogic.js): każdy RÓŻNY poziom zaliczony od 24 do 31 grudnia (lokalnie) liczy się raz; po NY.GOAL osiągnięcie ny_2027 daje czapkę
 function noteNewYear(level) {

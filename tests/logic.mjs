@@ -841,6 +841,12 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
     E9.levelReward(ids[4], 0, 0, 'test');
     check('sylwester: clearing 5 different levels in the window (repeats and game modes do not count) unlocks Happy New Year and the 2027 party hat, which is not for sale', !had && four && E9.SAVE.owned.includes('hat:ny2027') && !!E9.SAVE.achievements.ny_2027 && E9.CATALOG.some(c => c.slot === 'hat' && c.id === 'ny2027' && c.locked === true && c.price === 0));
     globalThis.location = prevLoc;
+    // Gabinet Profesora Hale: miedziany tryb za przejście poziomu (levelReward w economy.js), nie za sam gabinet ani tryb gry; SAVE.hale zawsze przez normalizeHale
+    E9.SAVE.hale = { gears: ['gold', 'zzz', 'gold'], digits: ['metro', 'metro', 'lava'], open: 7 };
+    const h0 = E9.getHale(); E9.levelReward('hale', 0, 0, 'test'); E9.levelReward('lava', 0, 0, 'test'); const noCopper = !E9.getHale().gears.includes('copper');
+    E9.levelReward('mine', 0, 0, 'test'); const h1 = E9.getHale(); E9.levelReward('maze', 0, 0, 'test');
+    check('hale: SAVE.hale is cleaned; the copper gear comes once for any level from the Levels hall, never for the study itself or a game mode', h0.gears.join() === 'gold' && h0.digits.join() === 'metro' && h0.open === false && noCopper && h1.gears.join() === 'gold,copper' && E9.getHale().gears.length === 2);
+    check('hale: patchHale stores only a normalized state', E9.patchHale({ gears: ['silver', 'x'], open: true, hack: 1 }).gears.join() === 'silver' && !('hack' in E9.SAVE.hale) && E9.SAVE.hale.open === true);
     const nySrc = fs.readFileSync(path.join(ROOT, 'core/newyear.js'), 'utf8'), lobbySrc = fs.readFileSync(path.join(ROOT, 'levels/lobby.js'), 'utf8'), cos = fs.readFileSync(path.join(ROOT, 'core/cosmetics.js'), 'utf8');
     check('sylwester: the lobby builds, updates and disposes it; no lights and no haptics in the fireworks; the hat has a model; nothing goes over the network', /addLobbyNewYear\(\);/.test(lobbySrc) && /updateNewYear\(dt\)/.test(lobbySrc) && /disposeNewYear\(\);/.test(lobbySrc) && !/Light\(/.test(nySrc) && !/N\.send|sendLevelMsg|network/.test(nySrc) && /id === 'ny2027'/.test(cos) && !/hapticAt/.test(fs.readFileSync(path.join(ROOT, 'core/audio.js'), 'utf8').split('export function firework')[1].split('\nexport function')[0]));
 }

@@ -123,7 +123,7 @@ export async function loadLevel(id, spawn) {
     level.build();
     for (const e of extras) e.build();
     buildPet(id);
-    const calmLevel = id === 'games' || cfgKind(id) === 'game';   // GAMES_CALM.on jest ustawiane dopiero niżej, więc dekoracje dostają tryb jawnie (inaczej widziałyby wartość z poprzedniego poziomu)
+    const calmLevel = id === 'games' || cfgKind(id) === 'game' || id === 'hale';   // Gabinet Hale (dla dzieci): bez plam krwi i grozy. GAMES_CALM.on jest ustawiane dopiero niżej, więc dekoracje dostają tryb jawnie (inaczej widziałyby wartość z poprzedniego poziomu)
     addLevelDecals(L.levelId, cfgKind(id), calmLevel);        // plamy na ścianach i podłodze wg rodziny kolorystycznej (core/decals.js): jedna siatka
     addLevelXmas(L.levelId, cfgKind(id));   // wieńce, girlandy, choinki i prezenty (core/xmas.js): dwie scalone siatki, tylko w sezonie
     const kitP = addLevelKit(L.levelId, cfgKind(id), calmLevel).catch(() => {});   // listwy, rury, korytka i kratki przy ścianach wg rodziny kolorystycznej (core/kit.js): instancje, bez kolizji
@@ -183,7 +183,7 @@ function showLoading(name) {
 const frameWaiters = [];
 function nextFrames(n) { return new Promise(r => frameWaiters.push({ n: n, r: r })); }
 // Przejście przez drzwi do innego poziomu. opts: { seed (wspólny układ), noFollow (bez prowadzenia drużyny) }
-const SEEDED = { maze: true, well: true, memory: true };   // poziomy z losowym układem, wspólnym dla drużyny
+const SEEDED = { maze: true, well: true, memory: true, hale: true };   // hale: zagadki pokoi z ziarna (core/halelogic.js)   // poziomy z losowym układem, wspólnym dla drużyny
 async function goToLevel(id, spawn, opts) {
     if (switching) return;
     switching = true;

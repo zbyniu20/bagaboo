@@ -36,9 +36,9 @@
     "semantic_hash": "d5d631eabcc794a6df15b9a02d235980"
   },
   "core/config.js": {
-    "mtime": 1797197347.7546432,
-    "seen": 1797197378.3110187,
-    "ast_hash": "c803e19612aa2a2b7e267ebd3406ef42",
+    "mtime": 1797644208.0251346,
+    "seen": 1797644952.547556,
+    "ast_hash": "b53ff64417ec3959daa949b2a0f4e8a7",
     "semantic_hash": ""
   },
   "core/cosmetics.js": {
@@ -66,9 +66,9 @@
     "semantic_hash": "a5afb8e9bb215279e0fa2227cad1e3ed"
   },
   "core/economy.js": {
-    "mtime": 1797620061.023583,
-    "seen": 1797620967.2799654,
-    "ast_hash": "dd2dbfef4331a3488f93d61f42ea01f8",
+    "mtime": 1797643875.7773883,
+    "seen": 1797644952.5476272,
+    "ast_hash": "13acb28b67f2e42e75ae0c67fa5a62bd",
     "semantic_hash": ""
   },
   "core/emotepanel.js": {
@@ -144,9 +144,9 @@
     "semantic_hash": "b470eeb0c98db5e45c6b7a74131fd80a"
   },
   "core/levelcards.js": {
-    "mtime": 1797622914.2393384,
-    "seen": 1797623180.1031508,
-    "ast_hash": "f4b386bcaa5c0fa417b1fac18cfb946b",
+    "mtime": 1797643901.5530343,
+    "seen": 1797644952.5478363,
+    "ast_hash": "c79289ca20761459eadceb422570474c",
     "semantic_hash": ""
   },
   "core/levelkit.js": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "core/registry.js": {
-    "mtime": 1797197347.798643,
-    "seen": 1797197378.3112626,
-    "ast_hash": "ec20710c414af82c53a6a5e1d0729b47",
+    "mtime": 1797643840.4780655,
+    "seen": 1797644952.5479283,
+    "ast_hash": "ac5ba078dd03c8273715c25d2a71d9ff",
     "semantic_hash": ""
   },
   "core/roundkit.js": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1797197347.838643,
-    "seen": 1797197378.3113492,
-    "ast_hash": "36c757cd833d5d8462f57a68b4ea8227",
+    "mtime": 1797643866.2726398,
+    "seen": 1797644952.5480797,
+    "ast_hash": "ebc3149fe3c9c54a1b7f2afe158d6588",
     "semantic_hash": ""
   },
   "tests/package.json": {
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797622532.3499289,
-    "seen": 1797623180.103757,
-    "ast_hash": "b80b6215e4be7319a198599db73887b3",
+    "mtime": 1797643862.2250178,
+    "seen": 1797644952.5485115,
+    "ast_hash": "7f1ee65488fab0493077232996f06e6f",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797621553.6280909,
-    "seen": 1797622311.60505,
-    "ast_hash": "ce623a8ea1e450c07d6f072e782a19f0",
+    "mtime": 1797643965.3766499,
+    "seen": 1797644952.5481877,
+    "ast_hash": "6aa0c9c2a9498e5bdb6e453b5144ad00",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "tests/static.mjs": {
-    "mtime": 1797197347.8466432,
-    "seen": 1797197378.3114684,
-    "ast_hash": "d8ceb6663956dd74fc3f9acf17cbf949",
+    "mtime": 1797643885.5879455,
+    "seen": 1797644952.5482652,
+    "ast_hash": "686b0cdb87814ad6b4dbd149fcf1d62e",
     "semantic_hash": ""
   },
   "tests/changed.mjs": {
@@ -10032,9 +10032,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1797622534.5742474,
-    "seen": 1797623180.1035488,
-    "ast_hash": "8d57f8e532a004bc6ea1b08a00270df4",
+    "mtime": 1797643862.2253559,
+    "seen": 1797644952.5482726,
+    "ast_hash": "915a08159e8e044b8e9d267f83223968",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10242,9 +10242,9 @@
     "semantic_hash": ""
   },
   "core/artlogic.js": {
-    "mtime": 1797197347.750643,
-    "seen": 1797197378.3109891,
-    "ast_hash": "de9e28de2d52974b14620d544d9c48ce",
+    "mtime": 1797643862.2244341,
+    "seen": 1797644952.5475185,
+    "ast_hash": "156becf2282f283a0b789de7b40ae3da",
     "semantic_hash": ""
   },
   "core/bakelogic.js": {
@@ -12921,6 +12921,36 @@
     "mtime": 1797622804.6143074,
     "seen": 1797623180.1035466,
     "ast_hash": "1efb9a504ea8bbc5da680331ed3a3df6",
+    "semantic_hash": ""
+  },
+  "core/haleclues.js": {
+    "mtime": 1797644649.586318,
+    "seen": 1797644952.547785,
+    "ast_hash": "30e463b86537ae5bfcee409f094549d4",
+    "semantic_hash": ""
+  },
+  "core/halelogic.js": {
+    "mtime": 1797643250.0660825,
+    "seen": 1797644952.5477867,
+    "ast_hash": "0e5ea4ccc3618aca320f3dfeb7d8f225",
+    "semantic_hash": ""
+  },
+  "levels/hale.js": {
+    "mtime": 1797644208.0242302,
+    "seen": 1797644952.5480342,
+    "ast_hash": "215dbcced7d4dc3257948a71eed9fe2d",
+    "semantic_hash": ""
+  },
+  "tests/hale.mjs": {
+    "mtime": 1797644503.7401226,
+    "seen": 1797644952.5481577,
+    "ast_hash": "8b90ef4d407095a5afcdb931eba0fe37",
+    "semantic_hash": ""
+  },
+  "tests/modes/hale.mjs": {
+    "mtime": 1797643309.7024105,
+    "seen": 1797644952.5482013,
+    "ast_hash": "02e8b75bbaee1fa89728f32261ed56b2",
     "semantic_hash": ""
   },
   "package-lock.json": {
