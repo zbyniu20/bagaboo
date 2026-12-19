@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "tests/static.mjs": {
-    "mtime": 1797645144.3849397,
-    "seen": 1797647878.5515,
-    "ast_hash": "41ddf43418de96e431cb0f18868a409d",
+    "mtime": 1797664139.5451546,
+    "seen": 1797664249.7771432,
+    "ast_hash": "ef4d3c151c829a9c2f4bf34bf8e9acce",
     "semantic_hash": ""
   },
   "tests/changed.mjs": {
@@ -10068,9 +10068,9 @@
     "semantic_hash": ""
   },
   "vite.config.js": {
-    "mtime": 1796559362.7935214,
-    "seen": 1797099504.5411518,
-    "ast_hash": "eee12dce9769f067f20f4407de20e9c7",
+    "mtime": 1797663208.071932,
+    "seen": 1797664249.7771971,
+    "ast_hash": "529eaf292e7f2da795b03d2d74291b1e",
     "semantic_hash": ""
   },
   "tools/blender/common.py": {
@@ -12222,9 +12222,9 @@
     "semantic_hash": ""
   },
   "tests/xmas.mjs": {
-    "mtime": 1796604470.7427394,
-    "seen": 1797099504.5411344,
-    "ast_hash": "fa3d2d050da5f658c98bdc2bb79e79ac",
+    "mtime": 1797663208.0724316,
+    "seen": 1797664249.7771666,
+    "ast_hash": "4c9913af420347410a5fe1a11fe0c73f",
     "semantic_hash": ""
   },
   "core/bodylogic.js": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797650561.5007093,
-    "seen": 1797650644.232564,
-    "ast_hash": "8ca49b77cd5cdf64a25337216195e281",
+    "mtime": 1797664139.5842905,
+    "seen": 1797664249.7774155,
+    "ast_hash": "20d81fc8d2100fcdcdc0a984a2a7dfbe",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12894,9 +12894,9 @@
     "semantic_hash": ""
   },
   "tests/newyear.mjs": {
-    "mtime": 1797647244.5148854,
-    "seen": 1797647878.5514655,
-    "ast_hash": "83187a82408bb3c3f567fdb9d48fd8cf",
+    "mtime": 1797663208.0726402,
+    "seen": 1797664249.7770884,
+    "ast_hash": "a013cac3e5a35713df178d90fb262e6b",
     "semantic_hash": ""
   },
   "core/gtaghostcam.js": {
@@ -12951,6 +12951,12 @@
     "mtime": 1797650133.0601578,
     "seen": 1797650644.2321222,
     "ast_hash": "871f2b284e9fc26b856eb4a601b9994c",
+    "semantic_hash": ""
+  },
+  "tests/hubs.mjs": {
+    "mtime": 1797663429.8487155,
+    "seen": 1797664249.7770271,
+    "ast_hash": "86dd15eeb4c1e73fc59a52332dd32029",
     "semantic_hash": ""
   },
   "package-lock.json": {

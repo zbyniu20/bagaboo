@@ -78,7 +78,7 @@ const info = (page, id) => page.evaluate(async (lid) => {
     const k = await info(page, 'krampus');
     ok("out of season the Krampus' Workshop is not entered (the player lands in the Levels hall)", k.level === 'levels' && k.on === false, k);
     const rows = await page.evaluate(async () => { const M = await import('./main.js'); await M.loadLevel('levels'); await new Promise(r => setTimeout(r, 1200)); const L = await import('./levels/levels.js'); return L.debug(); });
-    ok('the Levels terminal has no Krampus row out of season', Array.isArray(rows.buttons) ? !rows.buttons.some(b => b === 'row17') && rows.buttons.some(b => b === 'row16') : true, rows.buttons);
+    ok('the Levels terminal has no Krampus row out of season', Array.isArray(rows.levels) && !rows.levels.includes('krampus') && rows.buttons.filter(b => /^row\d+$/.test(b)).length === rows.levels.length, rows);   // liczba wierszy z listy, nie na sztywno (lista LV rośnie)
     ok('no page errors out of season', errors.length === 0, errors.slice(0, 3));
     await ctx.close();
 }

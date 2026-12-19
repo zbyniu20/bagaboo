@@ -33,7 +33,7 @@ let s = await st(page);
 ok('31 December before midnight: the lobby has the New Year decor and the countdown clock, counting the last minute', s && s.decor >= 8 && s.clock && s.phase === 'count', s);
 if (process.env.SHOTDIR) { await page.evaluate(async () => { const P = await import('./core/player.js'); P.setPlayerPosition(4, 1, 7.5); const D = await import('./core/desktop.js'); D.setDesktopFacing(-Math.PI / 2, 0.35); }); await page.waitForTimeout(1500); await page.screenshot({ path: path.join(process.env.SHOTDIR, 'newyear-clock.png') }); }
 for (let i = 0; i < 80 && (await st(page)).phase !== 'show'; i++) await page.waitForTimeout(500);
-await page.waitForTimeout(4000); s = await st(page);
+for (let i = 0; i < 20; i++) { await page.waitForTimeout(500); s = await st(page); if (i >= 7 && s.fired >= 4) break; }   // fajerwerki w renderowaniu programowym startują wolniej: do 10 s
 ok('after midnight the show starts: phase show and many fireworks fired', s.phase === 'show' && s.fired >= 4 && s.bursts >= 1, s);
 if (process.env.SHOTDIR) { await page.evaluate(async () => { const D = await import('./core/desktop.js'); D.setDesktopFacing(0, 1.0); }); await page.waitForTimeout(1200); await page.screenshot({ path: path.join(process.env.SHOTDIR, 'newyear-fireworks.png') }); }
 const calls = await page.evaluate(async () => { const E = await import('./core/engine.js'), R = E.renderer, sm = R.shadowMap.enabled; R.shadowMap.enabled = false; R.info.reset(); R.render(E.scene, E.camera); R.info.reset(); R.render(E.scene, E.camera); const n = R.info.render.calls; R.shadowMap.enabled = sm; return n; });

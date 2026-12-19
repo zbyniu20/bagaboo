@@ -147,6 +147,12 @@ check('avatar: slim Gorilla Tag arm profile (>= 5 points, thin)', (/const ARM_GE
     check('bundle: extras outside levels/ are listed in import.meta.glob in main.js', missing.length === 0, missing);
 }
 
+// ---------- build Vite: pliki czytane po adresie spoza assets/ (np. obraz Gooby) muszą być w RUNTIME_FILES w vite.config.js ----------
+{
+    const vc = fs.readFileSync(path.join(ROOT, 'vite.config.js'), 'utf8'), gb = fs.readFileSync(path.join(ROOT, 'core/gooby.js'), 'utf8').match(/GOOBY_IMAGE = '([^']+)'/);
+    check('bundle: the Gooby image is copied into dist (RUNTIME_FILES) and exists', !gb || (vc.includes("'" + gb[1] + "'") && fs.existsSync(path.join(ROOT, gb[1]))), gb && gb[1]);
+}
+
 // ---------- składnia wszystkich plików JS (moduły z three.js nie ładują się w czystym Node, więc literówka mogła przejść niezauważona do przeglądarki) ----------
 {
     const { execFile } = await import('node:child_process'), files = [];
