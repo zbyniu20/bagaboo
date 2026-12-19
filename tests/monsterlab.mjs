@@ -70,10 +70,26 @@ ok('solo round: the bot is my build with its abilities', d.mon === 'bot' && JSON
 const pace = await ev(async () => (await import('./core/config.js')).PACE);
 ok('solo round: the bot runs at the build speed (from start speed up to the build cap)', d.speed >= exp.ab.botSpeed * pace - 1e-6 && d.speed <= exp.ab.botMax * pace + 1e-6, { speed: d.speed, pace, ab: exp.ab });
 ok('solo round: the lab model hunts instead of the mannequin', d.lab && !d.mannequin, d);
-// 8. Wygląd gracza-potwora u innych: budowa zmienia klucz wyglądu i dokłada części; bez budowy wraca zwykły potwór
 const m0 = await ev(async () => (await import('./core/economy.js')).getMlab());
 await ev(async () => (await import('./levels/monster.js')).debugCatch('me', 4));
 ok('round end: my monster build gets the round, the catch and the win in the player bestiary', await until(async () => { const m = await ev(async () => (await import('./core/economy.js')).getMlab()); return m.r === m0.r + 1 && m.c === m0.c + 1 && m.w === m0.w + 1; }, 8000), { m0, m: await ev(async () => (await import('./core/economy.js')).getMlab()) });
+// 8. Zasięg łapania gracza-potwora liczy host z budowy: dłoń 0,57 m od głowy łapie przy REACH +3 (0,65 m), a przy domyślnej (0,5 m) nie
+const reachTry = (build) => ev(async (build) => { const M = await import('./levels/monster.js'), N = await import('./core/network.js'), E = await import('./core/engine.js'), v = new E.THREE.Vector3(), q = [0, 0, 0, 1];
+    M.debugGrab('m1'); const ab = M.debugLab(false, build); E.camera.getWorldPosition(v); const h = [v.x + 0.57, v.y, v.z], far = [v.x + 6, v.y, v.z];
+    N.playersState.m1 = { lvl: 'monster', profile: { name: 'M' }, head: { p: [h[0] + 0.6, h[1] + 0.4, h[2]], q }, h1: { p: h, q, g: 0 }, h2: { p: far, q, g: 0 } }; return ab.catchDist; }, build);
+const hitNow = () => ev(async () => { const s = (await import('./levels/monster.js')).debugGrabState(); return s.dm > 0 || s.caught; });
+let cd = await reachTry(null); await page.waitForTimeout(1500); const hit0 = await hitNow();
+ok('host catch reach: the default build (0.5 m) does not catch a hand 0.57 m away', cd === 0.5 && !hit0, { cd, hit0 });
+cd = await reachTry({ n: 'Longarm', c: 0, p: [2, 0, 0, 1, 0, 0] });
+ok('host catch reach: a REACH +3 build (0.65 m) catches the same hand', Math.abs(cd - 0.65) < 1e-9 && await until(hitNow, 4000), cd);
+await ev(async () => { const M = await import('./levels/monster.js'), N = await import('./core/network.js'); delete N.playersState.m1; M.debugEndRound(); });
+// 9. Zapis laboratorium przetrwa przeładowanie strony (budowy i liczniki)
+const saved = await ev(async () => (await import('./core/economy.js')).getMlab());
+await page.reload(); await page.waitForFunction(() => /Ready|Could not/.test(document.getElementById('status').innerText), null, { timeout: 120000 });
+await page.click('#btnSolo', { timeout: 90000 }); await page.waitForTimeout(1500);
+const after = await ev(async () => (await import('./core/economy.js')).getMlab());
+ok('save: the builds and the bestiary counts survive a reload', JSON.stringify(after) === JSON.stringify(saved) && after.r >= 1 && after.slots[0].p.some(v => v > 0), { saved, after });
+// 10. Wygląd gracza-potwora u innych
 const look = (b) => ev(async (b) => { const A = await import('./core/avatar.js'), a = A.createAvatar({ name: 'M1', color: '#3d2314', skin: 'default', monster: true, mlab: b }), r = { key: a.key, extras: !!a.extras, fur: A.furColor({ monster: true, mlab: b }).getHexString() }; if (a.extras) a.extras.dispose(); return r; }, b);
 let r = await look({ n: 'Gnasher', c: 3, p: [2, 1, 0, 0, 0, 1] });
 ok('monster look: the build is part of the look key, adds the parts and colours the fur', /\|M3:210001\|/.test(r.key) && r.extras && r.fur === '4a3a2a', r);

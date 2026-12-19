@@ -704,8 +704,9 @@ export function debugDismember(code) { if (!S) return false; S.dm = code ? Objec
 // Haki dla testu w przeglądarce (tests/hunt.mjs): wymuszają rundę z botem na zadanym czasie i podają stan polowania. Nie są używane w grze.
 export function debugPlay(timeLeft, botDx) { if (!S) return false; S.phase = 'play'; S.mon = 'bot'; S.t = timeLeft; S.caught = new Set(); S.dm = Object.create(null); camera.getWorldPosition(_p); S.bot = { x: _p.x + (botDx === undefined ? 40 : botDx), y: 0, z: _p.z, vy: 0, speed: S.ab.botSpeed * PACE, ground: true, stuck: 0, lastD: 99, side: 0 }; return true; }
 export function debugShop() { return S ? { shop: !!S.shop, visible: S.shop ? S.shop.visible : false, radar: S.radar && S.radar.shown ? Object.assign({}, S.radar.shown) : null, round: S.rstep, phase: S.phase, mon: S.mon, moveScale: L.moveScale, mapSense: S.mapSense ? { t: S.mapSense.t, n: S.mapSense.pts.geometry.attributes.position.count, visible: S.mapSense.pts.visible } : null, hides: S.md && S.md.hides ? S.md.hides.length : 0 } : null; }   // tylko testy (tests/mshop.mjs)
-export function debugLab(startRound) {   // tylko testy (tests/monsterlab.mjs): budowa rundy, zdolności, model bota i drzwi LAB; startRound: koniec odliczania, runda rusza prawdziwą ścieżką think()
+export function debugLab(startRound, build) {   // tylko testy (tests/monsterlab.mjs): budowa rundy, zdolności, model bota i drzwi LAB; startRound: koniec odliczania, runda rusza prawdziwą ścieżką think(); build: budowa rundy (po cleanBuild)
     if (!S) return null;
+    if (build !== undefined) { setBuild(MLB.cleanBuild(build)); return S.ab; }
     if (startRound) { S.phase = 'wait'; S.t = 0.001; return true; }
     return { phase: S.phase, mon: S.mon, mb: S.mb, ab: S.ab, speed: S.bot ? S.bot.speed : null, lab: !!(S.lab && S.lab.m.group.visible), mannequin: S.botMesh.group.visible, moveScale: L.moveScale, labDoor: L.portals.some(q => q.target === 'monsterlab') };
 }
