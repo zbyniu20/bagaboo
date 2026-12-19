@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797649642.2016912,
-    "seen": 1797649847.3605587,
-    "ast_hash": "b5a909e3f0c0ab7af304ba4fcf64240b",
+    "mtime": 1797650561.5007093,
+    "seen": 1797650644.232564,
+    "ast_hash": "8ca49b77cd5cdf64a25337216195e281",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12930,27 +12930,27 @@
     "semantic_hash": ""
   },
   "core/halelogic.js": {
-    "mtime": 1797648200.7479284,
-    "seen": 1797649847.3598988,
-    "ast_hash": "c2eecbbf7f48107b190a502b2b748245",
+    "mtime": 1797650086.1363473,
+    "seen": 1797650644.2317111,
+    "ast_hash": "78af7e9d12cc63ea748c029d2ec029d2",
     "semantic_hash": ""
   },
   "levels/hale.js": {
-    "mtime": 1797649286.474153,
-    "seen": 1797649847.3601444,
-    "ast_hash": "ca1748bdc7b30b28f3283178b4f42505",
+    "mtime": 1797650110.872527,
+    "seen": 1797650644.2319543,
+    "ast_hash": "5617790303012eee5f237838b3b72802",
     "semantic_hash": ""
   },
   "tests/hale.mjs": {
-    "mtime": 1797648541.617466,
-    "seen": 1797649847.3602548,
-    "ast_hash": "7dd01a9cf25cee6d9553219c6199a37a",
+    "mtime": 1797650147.3862154,
+    "seen": 1797650644.2320776,
+    "ast_hash": "23d19b4095f606839ae8c3c82c74fbfb",
     "semantic_hash": ""
   },
   "tests/modes/hale.mjs": {
-    "mtime": 1797648233.205623,
-    "seen": 1797649847.3602896,
-    "ast_hash": "2d7018c9d2ef3549b268bf4ecf14e098",
+    "mtime": 1797650133.0601578,
+    "seen": 1797650644.2321222,
+    "ast_hash": "871f2b284e9fc26b856eb4a601b9994c",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -11,7 +11,7 @@
 // ==========================================
 export const HALE = {
     GEARS: ['gold', 'silver', 'copper'], DIGITS: { metro: 4, hotel: 7, dreamcore: 2 }, CODE: ['metro', 'hotel', 'dreamcore'], CLOCK: { h: 9, m: 30 },
-    TRIES: 3, LOCK: 20, HINT_PEN: 30, HOLD: 5, ROOMS: 6, TARGET: 37, TOP_N: 5, PAR: [120, 150, 180, 150, 150, 180], FAST_T: 1800, PULL_WIN: 3, REWARD_FIRST: 300, REWARD_REPEAT: 60,
+    TRIES: 3, LOCK: 20, HINT_PEN: 30, HOLD: 5, ROOMS: 6, TARGET: 37, TOP_N: 5, FAST_T: 1800, PULL_WIN: 3, FQ_MAX: 19, SAVE_V: 2, REWARD_FIRST: 300, REWARD_REPEAT: 60,
     SIGN_R: 4, CHIME_R: 8, BUZZ_R: 2, GRAB_R: 0.35, DESK_R: 1.3, MAX_T: 36000
 };
 export const POSTER_TITLE = 'PROFESSOR HALE IS MISSING!';
@@ -23,19 +23,20 @@ export const GEAR_INFO = {
 export const CLOCK_RHYME = ['Three gears turning? Then set the clock:', 'HALF PAST NINE, and hear it knock!'];
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const bits = (m) => { let n = 0; for (; m; m &= m - 1) n++; return n; };
+const zeros = () => Array(HALE.ROOMS).fill(0);
 
 // ---------- zapis (SAVE.hale) ----------
 export function normalizeHale(raw) {
-    const out = { gears: [], digits: [], open: false, runs: 0, best: 0, stars: HALE.PAR.map(() => 0), top: [] };
+    const out = { v: HALE.SAVE_V, gears: [], digits: [], open: false, runs: 0, best: 0, stars: zeros(), top: [] };
     if (!raw || typeof raw !== 'object') return out;
     if (Array.isArray(raw.gears)) for (const g of raw.gears) if (HALE.GEARS.includes(g) && !out.gears.includes(g)) out.gears.push(g);
     if (Array.isArray(raw.digits)) for (const d of raw.digits) if (HALE.CODE.includes(d) && !out.digits.includes(d)) out.digits.push(d);
     out.open = raw.open === true;
     if (int(raw.runs, 0, 1e6)) out.runs = raw.runs;
+    if (raw.v !== HALE.SAVE_V) return out;   // zapis z części 1 (3 pokoje): czasy nie pasują do 6 pokoi, zostają tryby, cyfry, wejście i licznik biegów
     if (int(raw.best, 1, HALE.MAX_T)) out.best = raw.best;
     if (Array.isArray(raw.stars) && raw.stars.length === HALE.ROOMS && raw.stars.every(x => int(x, 0, 3))) out.stars = raw.stars.slice();
     if (Array.isArray(raw.top)) out.top = raw.top.filter(x => int(x, 1, HALE.MAX_T)).sort((a, b) => a - b).slice(0, HALE.TOP_N);
-    if (!out.top.length && out.best) out.top = [out.best];   // zapis z części 1: rekord bez listy
     return out;
 }
 const copy = (st) => normalizeHale(st);
@@ -122,11 +123,12 @@ export function genRun(seed) {
     const mw = WORDS[pick(WORDS.length)], pc = THINGS.map(() => pick(PALETTE.length)), rc = pc.slice(), ch = [];
     while (ch.length < 3) { const k = pick(THINGS.length); if (!ch.includes(k)) ch.push(k); }
     for (const k of ch) rc[k] = (pc[k] + 1 + pick(PALETTE.length - 1)) % PALETTE.length;
-    return { seed: seed >>> 0, shift: shift, word: word, enc: enc, w: w, sol: sol, d: d, need: need, mir0: mir0, mw: mw, pc: pc, rc: rc, dm: ch.reduce((m, k) => m | (1 << k), 0) };
+    const fq = 3 + pick(HALE.FQ_MAX - 3);
+    return { seed: seed >>> 0, shift: shift, word: word, enc: enc, w: w, sol: sol, d: d, need: need, mir0: mir0, mw: mw, pc: pc, rc: rc, dm: ch.reduce((m, k) => m | (1 << k), 0), fq: fq };
 }
-// Pokój 4: radio nadaje słowo alfabetem Morse'a (tabela wisi za ścianką), gracze ustawiają trzy litery i wysyłają
+// Pokój 4: radio nadaje słowo alfabetem Morse'a na jednej fali (gałka: szum milknie na fq), tabela wisi za ścianką; gracze ustawiają cztery litery i wysyłają
 export const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
-export const WORDS = ['CAT', 'DOG', 'SUN', 'OWL', 'BEE', 'MAP', 'KEY', 'HAT', 'FOX', 'ICE', 'BUS', 'EGG'];
+export const WORDS = ['FISH', 'BIRD', 'CAKE', 'STAR', 'MOON', 'FROG', 'LAMP', 'BOAT', 'DOOR', 'KITE', 'TREE', 'BELL'];
 export const MORSE_T = { dot: 0.2, dash: 0.6, gap: 0.2, letter: 0.7, word: 2.0 };
 // Sygnał słowa: [{ on, d }] (on = lampka i dźwięk); na końcu przerwa przed powtórką
 export function morseSeq(word) {
@@ -156,32 +158,27 @@ export const HINTS = [
     ['The note is in code. The KEY is on the other side of the wall.', 'Turn the wheel by the key number. Read the inner ring.', 'Open the drawers in the same order as the letters on the note.'],
     ['The board behind the wall says what everything weighs.', 'Start with the cup. A book weighs two cups.', 'Put things on the pan until the scale says BALANCED.'],
     ['The colour the door wants is on the board behind the wall.', 'Two filters mix: red + blue = purple, blue + yellow = green.', 'Turn the mirrors so the beam ends on the crystal in the door.'],
-    ['Press PLAY and watch the lamp: short flash = dot, long = dash.', 'The Morse chart is on the other side of the wall.', 'The word has three letters. Set them on the dials and press SEND.'],
+    ['Turn the TUNE knob until the noise stops, then press PLAY.', 'Short flash = dot, long = dash. The chart is behind the wall.', 'The word has four letters. Set them on the dials and press SEND.'],
     ['The photo behind the wall shows the shelf as the professor left it.', 'Look at the colours, not the shapes. Three things changed.', 'Pick exactly three things, then press CHECK.'],
     ['The blueprint behind the wall says how to set the machine.', 'Dial A is the KEY from room 1. Dial B is the stone from room 2.', 'Levers up: the two colours that made the door light in room 3.']
 ];
 export const ACTS = {
     wheel: [-1, 1], drawer: [0, 15], pan: [0, 4], weigh: [0, 0], mirror: [0, 3], filter: [0, 1], hint: [0, 5],
-    mup: [0, 2], mdn: [0, 2], send: [0, 0], pick: [0, 7], check: [0, 0], lever: [0, 2], dial: [0, 3], pull: [0, 0]
+    mup: [0, 3], mdn: [0, 3], tune: [-1, 1], send: [0, 0], pick: [0, 7], check: [0, 0], lever: [0, 2], dial: [0, 3], pull: [0, 0]
 };
 const ZERO = ['weigh', 'send', 'check', 'pull'];
 export function newState(run) {
     return {
-        room: 0, step: 0, bad: 0, lk: 0, wheel: 0, pan: 0, wres: '', mir: run.mir0.slice(), fil: [0, 0], charge: 0, pen: 0, hints: HALE.PAR.map(() => 0), t: 0, grp: false, np: 1,
-        ml: [0, 0, 0], sel: 0, lev: 0, dial: [0, 0], sp: HALE.PAR.map(() => 0)
+        room: 0, step: 0, bad: 0, lk: 0, wheel: 0, pan: 0, wres: '', mir: run.mir0.slice(), fil: [0, 0], charge: 0, pen: 0, hints: zeros(), t: 0, grp: false, np: 1,
+        ml: [0, 0, 0, 0], sel: 0, lev: 0, dial: [0, 0], sp: zeros(), fq: 0, lks: 0
     };
 }
 const clone = (s) => Object.assign({}, s, { mir: s.mir.slice(), fil: s.fil.slice(), hints: s.hints.slice(), ml: s.ml.slice(), dial: s.dial.slice(), sp: s.sp.slice() });
+export const tuned = (run, st) => st.fq === run.fq;
 const solve = (st) => { st.sp[st.room] = Math.max(0.1, Math.round(st.t * 10) / 10); st.room++; st.bad = 0; st.lk = 0; return { st: st, ev: 'solved' }; };
-const miss = (st) => { st.bad++; if (st.bad < HALE.TRIES) return { st: st, ev: 'bad' }; st.bad = 0; st.lk = HALE.LOCK; return { st: st, ev: 'lock' }; };
-// Gwiazdki pokoi: 3 = w czasie PAR bez podpowiedzi, 2 = do 2 x PAR i najwyżej jedna podpowiedź, 1 = rozwiązany, 0 = jeszcze nie
-export function roomStars(st) {
-    return HALE.PAR.map((par, i) => {
-        if (!(st.sp[i] > 0)) return 0;
-        const d = st.sp[i] - (i ? st.sp[i - 1] : 0), h = st.hints[i];
-        return d <= par && h === 0 ? 3 : (d <= 2 * par && h <= 1 ? 2 : 1);
-    });
-}
+const miss = (st) => { st.bad++; if (st.bad < HALE.TRIES) return { st: st, ev: 'bad' }; st.bad = 0; st.lk = HALE.LOCK; st.lks |= 1 << st.room; return { st: st, ev: 'lock' }; };
+// Gwiazdki pokoi: 3 (złota) = bez podpowiedzi i bez blokady, 2 (srebrna) = najwyżej jedna podpowiedź, 1 (brązowa) = rozwiązany, 0 = jeszcze nie
+export const roomStars = (st) => st.sp.map((t, i) => !(t > 0) ? 0 : (st.hints[i] === 0 && !(st.lks & (1 << i)) ? 3 : (st.hints[i] <= 1 ? 2 : 1)));
 // Akcja gracza: { st, ev }; ev: '' (nic), 'ok', 'bad', 'lock', 'solved', 'heavy', 'light', 'hint', 'turn'
 export function applyAction(run, st0, a) {
     const st = clone(st0), v = a.v;
@@ -200,12 +197,17 @@ export function applyAction(run, st0, a) {
     if (a.k === 'mirror' && st.room === 2) { st.mir[v] = (st.mir[v] + 1) % 3; st.charge = 0; return { st: st, ev: 'turn' }; }
     if (a.k === 'filter' && st.room === 2) { st.fil[v] = (st.fil[v] + 1) % COLORS.length; st.charge = 0; return { st: st, ev: 'turn' }; }
     if ((a.k === 'mup' || a.k === 'mdn') && st.room === 3) { st.ml[v] = (st.ml[v] + (a.k === 'mup' ? 1 : 25)) % 26; return { st: st, ev: 'turn' }; }
+    if (a.k === 'tune' && st.room === 3) { st.fq = Math.max(0, Math.min(HALE.FQ_MAX, st.fq + v)); return { st: st, ev: 'turn' }; }
     if (a.k === 'send' && st.room === 3 && st.lk <= 0) return st.ml.map(letterOf).join('') === run.mw ? solve(st) : miss(st);
     if (a.k === 'pick' && st.room === 4 && st.lk <= 0) { const b = 1 << v; if (!(st.sel & b) && bits(st.sel) >= 3) return { st: st, ev: '' }; st.sel ^= b; return { st: st, ev: 'turn' }; }
     if (a.k === 'check' && st.room === 4 && st.lk <= 0) { if (st.sel === run.dm) return solve(st); st.sel = 0; return miss(st); }
     if (a.k === 'lever' && st.room === 5) { st.lev ^= 1 << v; return { st: st, ev: 'turn' }; }
     if (a.k === 'dial' && st.room === 5) { const k = v >> 1; st.dial[k] = (st.dial[k] + (v & 1 ? 1 : DIAL_MAX) + DIAL_MAX + 1) % (DIAL_MAX + 1); return { st: st, ev: 'turn' }; }
-    if (a.k === 'pull' && st.room === 5 && st.lk <= 0) { const m = machineSol(run); return st.dial[0] === m.a && st.dial[1] === m.b && st.lev === m.lev ? solve(st) : miss(st); }
+    if (a.k === 'pull' && st.room === 5 && st.lk <= 0) {
+        const m = machineSol(run); if (st.dial[0] === m.a && st.dial[1] === m.b && st.lev === m.lev) return solve(st);
+        const k = (run.seed + st.bad) & 1; st.dial[k] = (st.dial[k] + 1 + (run.seed + st.bad) % 3) % (DIAL_MAX + 1);   // maszyna się broni: błąd przestawia jedno pokrętło
+        return miss(st);
+    }
     return { st: st, ev: '' };
 }
 // Krok czasu (host): zegar biegu, blokada szuflad, ładowanie kryształu w pokoju 3
@@ -222,7 +224,7 @@ export const totalTime = (st) => Math.round(st.t + st.pen);
 export function cleanAction(raw) {
     if (!raw || typeof raw !== 'object' || typeof raw.k !== 'string' || !Object.prototype.hasOwnProperty.call(ACTS, raw.k)) return null;
     const [lo, hi] = ACTS[raw.k], v = ZERO.includes(raw.k) ? 0 : raw.v;
-    if (!int(v, lo, hi) || (raw.k === 'wheel' && v === 0)) return null;
+    if (!int(v, lo, hi) || ((raw.k === 'wheel' || raw.k === 'tune') && v === 0)) return null;
     return { k: raw.k, v: v };
 }
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo;
@@ -230,13 +232,13 @@ const intArr = (a, n, hi) => Array.isArray(a) && a.length === n && a.every(x => 
 export function cleanState(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const mir = intArr(raw.mir, MIRRORS.length, 2), fil = intArr(raw.fil, FILTERS.length, COLORS.length - 1), hints = intArr(raw.hints, HALE.ROOMS, 3);
-    const ml = intArr(raw.ml, 3, 25), dial = intArr(raw.dial, 2, DIAL_MAX), sp = Array.isArray(raw.sp) && raw.sp.length === HALE.ROOMS ? raw.sp.map(x => num(x, 0, HALE.MAX_T)) : null;
+    const ml = intArr(raw.ml, 4, 25), dial = intArr(raw.dial, 2, DIAL_MAX), sp = Array.isArray(raw.sp) && raw.sp.length === HALE.ROOMS ? raw.sp.map(x => num(x, 0, HALE.MAX_T)) : null;
     if (!mir || !fil || !hints || !ml || !dial || !sp || !int(raw.room, 0, HALE.ROOMS) || !int(raw.step, 0, 3) || !int(raw.pan, 0, 31) || !int(raw.wheel, 0, 25)) return null;
-    if (!int(raw.sel, 0, 255) || bits(raw.sel) > 3 || !int(raw.lev, 0, 7)) return null;
+    if (!int(raw.sel, 0, 255) || bits(raw.sel) > 3 || !int(raw.lev, 0, 7) || !int(raw.fq, 0, HALE.FQ_MAX) || !int(raw.lks, 0, 63)) return null;
     return {
         room: raw.room, step: raw.step, bad: int(raw.bad, 0, HALE.TRIES) ? raw.bad : 0, lk: num(raw.lk, 0, HALE.LOCK), wheel: raw.wheel, pan: raw.pan,
         wres: ['heavy', 'light', 'ok'].includes(raw.wres) ? raw.wres : '', mir: mir, fil: fil, charge: num(raw.charge, 0, HALE.HOLD), pen: num(raw.pen, 0, 3 * HALE.ROOMS * HALE.HINT_PEN),
         hints: hints, t: num(raw.t, 0, HALE.MAX_T), grp: raw.grp === true,
-        np: int(raw.np, 1, 8) ? raw.np : 1, ml: ml, sel: raw.sel, lev: raw.lev, dial: dial, sp: sp
+        np: int(raw.np, 1, 8) ? raw.np : 1, ml: ml, sel: raw.sel, lev: raw.lev, dial: dial, sp: sp, fq: raw.fq, lks: raw.lks
     };
 }

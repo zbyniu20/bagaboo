@@ -271,20 +271,26 @@ function buildRoom4() {
     S.chart = panel(drawChart, 900, 720, 1.9, 1.52, W - 0.02, 1.75, -28, -Math.PI / 2); frame(W - 0.02, 1.75, -28, 1.9, 1.52, -Math.PI / 2);
     shelf(3.2, -31.75, 0, 3.6);
 }
-function playMorse() { S.morse = { seq: H.morseSeq(S.run.mw), i: -1, t: 0 }; S.tape = ''; }
+function playMorse() {
+    if (!H.tuned(S.run, S.st)) { SFX.beep && SFX.beep(90, 0.05, 0.4); toast('Only noise... Turn TUNE until it goes quiet.', '#c8b890'); return; }
+    S.morse = { seq: H.morseSeq(S.run.mw), i: -1, t: 0 }; S.tape = '';
+}
 function drawRadio(t) {
-    const st = S.st, lk = st.lk > 0, done = st.room > 3, c = t.ctx;
-    t.background(); t.header('THE RADIO', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'MESSAGE SENT!' : 'listen, decode, send'), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
-    t.btn('play', 30, 96, 240, 70, S.morse ? 'PLAYING...' : 'PLAY', playMorse, { size: 30, tone: 'gold', disabled: !!S.morse });
-    c.fillStyle = S.mOn ? '#ffd040' : '#3a2a14'; c.beginPath(); c.arc(330, 131, 28, 0, Math.PI * 2); c.fill();
-    t.text(S.tape || 'Press PLAY and watch the lamp.', 30, 220, S.tape ? 46 : 24, S.tape ? GOLD : AMBER_DIM, 'left', true);
-    for (let i = 0; i < 3; i++) {
-        const x = 40 + i * 150, dis = st.room !== 3 || lk;
-        t.btn('mu' + i, x, 270, 120, 58, '\u25B2', () => act('mup', i), { size: 28, disabled: dis });
-        t.text(done ? S.run.mw[i] : H.letterOf(st.ml[i]), x + 60, 390, 84, done ? OK_COL : GOLD, 'center', true);
-        t.btn('md' + i, x, 450, 120, 58, '\u25BC', () => act('mdn', i), { size: 28, disabled: dis });
+    const st = S.st, lk = st.lk > 0, done = st.room > 3, c = t.ctx, on = H.tuned(S.run, st), dis = st.room !== 3 || lk;
+    t.background(); t.header('THE RADIO', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'MESSAGE SENT!' : 'tune, listen, decode'), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
+    t.btn('play', 30, 96, 200, 70, S.morse ? 'PLAYING' : 'PLAY', playMorse, { size: 28, tone: 'gold', disabled: !!S.morse || st.room !== 3 });
+    c.fillStyle = S.mOn ? '#ffd040' : '#3a2a14'; c.beginPath(); c.arc(270, 131, 26, 0, Math.PI * 2); c.fill();
+    t.btn('tl', 330, 96, 70, 70, '<', () => act('tune', -1), { size: 34, disabled: st.room !== 3 }); t.text('TUNE ' + st.fq, 465, 131, 28, on ? OK_COL : AMBER, 'center', true);
+    t.btn('tr', 530, 96, 70, 70, '>', () => act('tune', 1), { size: 34, disabled: st.room !== 3 });
+    t.text(done || on ? 'Signal clear!' : 'Only noise... ' + '~'.repeat(Math.min(12, 2 + Math.abs(st.fq - S.run.fq))), 30, 196, 26, done || on ? OK_COL : AMBER_DIM, 'left', true);
+    t.text(S.tape || 'Tune in, press PLAY, watch the lamp.', 30, 244, S.tape ? 40 : 22, S.tape ? GOLD : AMBER_DIM, 'left', true);
+    for (let i = 0; i < 4; i++) {
+        const x = 30 + i * 120;
+        t.btn('mu' + i, x, 282, 104, 56, '\u25B2', () => act('mup', i), { size: 26, disabled: dis });
+        t.text(done ? S.run.mw[i] : H.letterOf(st.ml[i]), x + 52, 392, 80, done ? OK_COL : GOLD, 'center', true);
+        t.btn('md' + i, x, 448, 104, 56, '\u25BC', () => act('mdn', i), { size: 26, disabled: dis });
     }
-    t.btn('send', 40, 560, 420, 76, 'SEND', () => act('send', 0), { size: 34, tone: 'ok', disabled: st.room !== 3 || lk });
+    t.btn('send', 30, 560, 464, 76, 'SEND', () => act('send', 0), { size: 34, tone: 'ok', disabled: dis });
     hintArea(t, 3, 530, 300);
     t.scanlines();
 }
@@ -444,7 +450,7 @@ export function update(dt, t) {
     if (!S) return;
     S.clock += dt;
     if (isAuthority()) {
-        if (N.NET.mode === 'host') { S.st.np = playersHere(); S.st.grp = S.st.np > 1; }
+        if (N.NET.mode === 'host') { S.st.np = playersHere(); S.st.grp = S.st.np > 1; } else if (N.NET.mode === 'guest') { S.st.np = 1; S.st.grp = false; }   // gość przejął po ciszy hosta: sam musi dać radę z maszyną
         const r = H.tick(S.run, S.st, dt); S.st = r.st; if (r.ev) { feedback(r.ev); S.lastEv = r.ev; }
         if (N.NET.mode === 'host') { S.netT -= dt; if (S.netT <= 0) { S.netT = 0.2; N.sendLevelMsg({ k: 'st', sd: S.run.seed, s: S.st, ev: S.lastEv }); S.lastEv = ''; } }
     }
@@ -464,7 +470,7 @@ function render(dt, t) {
     dirtyIf('board2', String(S.run.seed)); dirtyIf('board3', String(S.run.seed)); dirtyIf('endSign', H.totalTime(st) + ',' + st.room + ',' + getHale().top.join());
     dirtyIf('desk3', st.mir.join() + st.fil.join() + ',' + st.room + ',' + Math.round(st.charge * 10) + ',' + st.hints[2]);
     runMorse(dt);
-    dirtyIf('radio', st.ml.join() + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[3] + ',' + S.tape + ',' + S.mOn + ',' + !!S.morse);
+    dirtyIf('radio', st.ml.join() + ',' + st.fq + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[3] + ',' + S.tape + ',' + S.mOn + ',' + !!S.morse);
     dirtyIf('chart', String(S.run.seed)); dirtyIf('photo', String(S.run.seed)); dirtyIf('blue', S.run.seed + ',' + (st.np >= 3));
     dirtyIf('diffT', st.sel + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[4]);
     dirtyIf('mach', st.lev + ',' + st.dial.join() + ',' + st.room + ',' + Math.ceil(st.lk) + ',' + st.hints[5] + ',' + (st.np >= 3));

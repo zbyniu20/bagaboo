@@ -108,11 +108,14 @@ for (let i = 0; i < 2; i++) { for (let k = 0; k < 4 && (await hs(page)).st.fil[i
 s = await hs(page);
 ok('the mirror and filter panels set the solution', s.st.mir.join() === L3.sol.join() && s.st.fil.join() === fsol.join(), s.st);
 ok('holding the right light on the crystal for 5 s solves room 3 and opens the third door', await until(page, async () => { const q = await hs(page); return q.st.room === 3 && q.doors[2] && !q.doors[3]; }, 9000));
+await hp(page, 'radio', 'play'); s = await hs(page);
+ok('room 4: off the right frequency the radio gives only noise (no signal)', !s.playing && s.tape === '', s);
+for (let i = 0; i < s.run.fq; i++) await hp(page, 'radio', 'tr');
 await hp(page, 'radio', 'play'); await wait(page, 1500); s = await hs(page);
-ok('room 4: PLAY makes the radio blink and writes dots and dashes on the tape', s.playing && /[.-]/.test(s.tape), { tape: s.tape, playing: s.playing });
+ok('room 4: tuned in, PLAY makes the radio blink and writes dots and dashes on the tape', s.playing && /[.-]/.test(s.tape), { tape: s.tape, playing: s.playing });
 await hp(page, 'radio', 'send'); s = await hs(page);
 ok('room 4: a wrong word counts as a mistake', s.st.bad === 1 && s.st.room === 3, s.st);
-for (let i = 0; i < 3; i++) for (let k = 0; k < s.run.mw.charCodeAt(i) - 65; k++) await hp(page, 'radio', 'mu' + i);
+for (let i = 0; i < 4; i++) for (let k = 0; k < s.run.mw.charCodeAt(i) - 65; k++) await hp(page, 'radio', 'mu' + i);
 await hp(page, 'radio', 'send'); s = await hs(page);
 ok('room 4: the decoded word on the dials solves the radio', s.st.room === 4 && s.st.ml.map(x => String.fromCharCode(65 + x)).join('') === s.run.mw, s.st);
 for (let i = 0; i < 8; i++) if (s.run.dm & (1 << i)) await hp(page, 'diffT', 'p' + i);
@@ -138,7 +141,7 @@ ok('no page errors during the whole run', errs.length === 0, errs);
 await wait(page, 600); await page.close();
 ({ page, errs } = await open(''));
 h = await hale(page); c = await clues(page);
-ok('after reloading the page the gears, the notebook and the open study are still there', h.gears.length === 3 && h.digits.length === 3 && h.open && h.runs === 1 && c.open === true, { h, c });
+ok('after reloading the page the gears, the notebook, the open study, the team time and the stars are still there', h.gears.length === 3 && h.digits.length === 3 && h.open && h.runs === 1 && h.top.length === 1 && h.stars.some(x => x > 0) && c.open === true, { h, c });
 // ---------- sieć: host przyjmuje akcje tylko od gracza w gabinecie, gość tylko czysty stan ----------
 await go(page, 'hale'); await wait(page, 800);
 const net = await ev(page, async () => {
@@ -157,6 +160,9 @@ const net = await ev(page, async () => {
     N.NET.mode = 'host'; N.playersState.peerA = { lvl: 'hale' }; N.playersState.peerB = { lvl: 'hale' };
     Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerA'); Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerA'); out.onePuller = Hl.testState().st.room === 5;
     Hl.debugNet({ k: 'a', a: { k: 'pull', v: 0 } }, 'peerB'); out.twoPullers = Hl.testState().st.room === 6;
+    N.NET.mode = 'guest'; Hl.debugNet({ k: 'st', s: Object.assign({}, Hl.testState().st, { room: 5, dial: [m.a, m.b], lev: m.lev, np: 3 }) }, 'host');
+    await new Promise(r => setTimeout(r, 2500));   // host milczy dłużej niż 1,5 s: gość przejmuje i sam ma dać radę z maszyną
+    const pull = (await import('./levels/hale.js')).debugPress('mach', 'pull'); out.guestAlone = pull && Hl.testState().st.room === 6 && Hl.testState().st.np === 1;
     N.NET.mode = prev; delete N.playersState.peerIn; delete N.playersState.peerOut; delete N.playersState.peerA; delete N.playersState.peerB;
     return out;
 });
@@ -165,6 +171,7 @@ ok('host: junk actions are dropped, a clean action from a player in the study wo
 ok('host: ignores puzzle state sent by others', net.hostIgnoresSt, net);
 ok('guest: refuses a broken state and applies a clean one from the host', net.guestJunk && net.guestGood, net);
 ok('3+ players: the machine needs PULL from two different players, one player pressing twice is not enough', net.onePuller && net.twoPullers, net);
+ok('guest taking over from a silent host solves the machine alone (no stuck two-player PULL)', net.guestAlone, net);
 ok('no page errors after reload', errs.length === 0, errs);
 await browser.close(); server.close();
 console.log(fails ? 'hale: FAILED ' + fails : 'hale: all checks passed'); process.exit(fails ? 1 : 0);
