@@ -344,6 +344,15 @@ export function extraHat(id) {
         g.add(at(new THREE.CylinderGeometry(0.105, 0.11, 0.2, 20), felt, 0, 0.21, 0));
         g.add(at(new THREE.CylinderGeometry(0.112, 0.112, 0.035, 20), band, 0, 0.13, 0));
         const gear = at(new THREE.TorusGeometry(0.022, 0.008, 6, 8), brass, 0, 0.13, -0.115); gear.rotation.y = Math.PI; g.add(gear);
+    } else if (id === 'ghostcaptain') {   // Skarb Upiora-Pirata (pierwsza skrzynia): upiorny trójgraniasty kapelusz kapitana, zielonkawa poświata, złota czaszka i pióro
+        const ghost = mat({ color: 0x2a6a5a, emissive: 0x30c0a0, emissiveIntensity: 0.6, transparent: true, opacity: 0.78, roughness: 0.6 }), gold = mat({ color: 0xd4a640, metalness: 1, roughness: 0.3 });
+        const dome = at(new THREE.SphereGeometry(0.145, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), ghost, 0, 0.05, 0); dome.scale.y = 0.85; g.add(dome);
+        const brim = at(new THREE.CylinderGeometry(0.23, 0.23, 0.012, 26), ghost, 0, 0.055, 0); brim.scale.z = 0.85; g.add(brim);
+        for (const s of [-1, 1]) { const w = at(new THREE.BoxGeometry(0.17, 0.012, 0.21), ghost, s * 0.165, 0.11, 0); w.rotation.z = s * 0.6; g.add(w); }
+        g.add(at(new THREE.TorusGeometry(0.146, 0.008, 6, 28), gold, 0, 0.078, 0).rotateX(Math.PI / 2));
+        g.add(at(new THREE.SphereGeometry(0.026, 12, 10), mat({ color: 0xffd860, emissive: 0x806010, emissiveIntensity: 0.6, metalness: 0.8, roughness: 0.3 }), 0, 0.11, -0.142));
+        for (const s of [-1, 1]) g.add(at(new THREE.SphereGeometry(0.006, 6, 5), new THREE.MeshBasicMaterial({ color: 0x40ffc0 }), s * 0.01, 0.114, -0.166));
+        const plume = at(new THREE.ConeGeometry(0.025, 0.22, 8), mat({ color: 0xe8fff8, emissive: 0x60ffd0, emissiveIntensity: 0.5, transparent: true, opacity: 0.8 }), 0.1, 0.18, 0.04); plume.rotation.z = -0.6; g.add(plume);
     } else if (id === 'racehelmet') {   // Racing League (złoto na każdym torze): biały kask z pomarańczowym pasem i ciemną szybką z przodu
         const shell = mat({ color: 0xf2f2f0, roughness: 0.35, metalness: 0.1 }), stripe = mat({ color: 0xff7a20, roughness: 0.4 }), visor = mat({ color: 0x14181e, roughness: 0.15, metalness: 0.6 });
         g.add(at(new THREE.SphereGeometry(0.15, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), shell, 0, 0.09, 0));
@@ -478,6 +487,11 @@ export function extraGlasses(id) {
         const gold = mat({ color: 0xd4a640, metalness: 1, roughness: 0.25 }), glass = mat({ color: 0xdff0ff, transparent: true, opacity: 0.35, roughness: 0.05, side: THREE.DoubleSide });
         for (const sx of [-1, 1]) { g.add(at(new THREE.TorusGeometry(0.03, 0.0035, 6, 22), gold, sx * 0.045, 0.02, -0.13)); g.add(at(new THREE.CircleGeometry(0.028, 18), glass, sx * 0.045, 0.02, -0.131)); g.add(at(new THREE.BoxGeometry(0.004, 0.004, 0.12), gold, sx * 0.076, 0.025, -0.07)); }
         g.add(at(new THREE.TorusGeometry(0.012, 0.003, 4, 10, Math.PI), gold, 0, 0.026, -0.13));
+    } else if (id === 'skullpatch') {   // Skarb Upiora-Pirata (cała mapa): czarna opaska na lewe oko z paskiem i małą świecącą czaszką
+        const black = mat({ color: 0x0c0a0a, roughness: 0.7 });
+        const patch = at(new THREE.CircleGeometry(0.034, 18), black, -0.045, 0.02, -0.136); patch.scale.y = 0.85; g.add(patch);
+        g.add(at(new THREE.BoxGeometry(0.22, 0.008, 0.006), black, 0, 0.045, -0.13).rotateZ(0.22));
+        g.add(at(new THREE.SphereGeometry(0.011, 10, 8), mat({ color: 0xf0ece0, emissive: 0x40ffc0, emissiveIntensity: 0.5 }), -0.045, 0.022, -0.14));
     } else if (id === 'heart') {
         const pink = mat({ color: 0xff3a7a, emissive: 0x80103a, emissiveIntensity: 0.7, roughness: 0.3 });
         for (const s of [-1, 1]) {

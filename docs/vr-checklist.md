@@ -84,6 +84,7 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 6.11 | Gabinet Hale: radio (lampka i piszczenie Morse'a), półka z ośmioma rzeczami, maszyna z dźwigniami | lampkę widać z 2 m, dźwięk słychać; kolory rzeczy odróżnialne w goglach; dźwignie widać po przełączeniu | |
 | 6.12 | Gabinet Hale: koniec (profesor, tablica z gwiazdkami i top 5), okulary i cylinder profesora na awatarze | tablica czytelna z 2 m; okulary nie zasłaniają widoku w lustrze, cylinder nie wchodzi w twarz | |
 | 6.13 | Gabinet Hale część 3: drzwi pętli w pokoju 5 (przeniesienie na początek pokoju), osiem zmian (obraz, świece, krzesło, książki, zegar, wazon, dywan, lampa), maszyna z 5 tarczami i 5 dźwigniami, POWER od 3 graczy | przeniesienie nie wywołuje mdłości (brak wygaszenia ekranu); każdą zmianę widać bez rozróżniania kolorów; dźwignie opadają widocznie po 4 s; POWER i PULL trafialne laserem | |
+| 6.14 | Skarb Upiora-Pirata: butelka na beczce w lobby, kawałki mapy na podłodze w sześciu poziomach (dzwonek kompasu, wibracja), kopanie dłonią w piasku zatoki, upiór-pirat, zamek skrzyni | kawałek da się podnieść bez wchodzenia w ścianę; dzwonek słychać z 10 m; kopanie rusza po schyleniu dłoni poniżej 0,3 m i kończy się w ok. 2 s; upiór widoczny z 10 m w nocy; tablice czytelne z 2 m; symbole zamka trafialne laserem | |
 
 ## 7. Dwóch prawdziwych klientów (sieć)
 

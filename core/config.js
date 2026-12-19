@@ -63,6 +63,12 @@ LIGHT_PRESETS.lava = {
     hemiSky: 0xffb890, hemiGround: 0x6a3a2a, hemiIntensity: 3.4,
     sunColor: 0xff6a2a, sunIntensity: 0, sunPos: [0, 60, 0], envIntensity: 0.35, flashlight: null
 };
+// Zatoka Upiora (levels/cove.js): noc przy księżycu na otwartej plaży, chłodne niebo, mgła nad wodą, bez latarki (snop zasłaniał widok)
+LIGHT_PRESETS.cove = {
+    background: 0x1a2236, fogColor: 0x24304a, fogDensity: 0.022, exposure: 1.45,
+    hemiSky: 0x9ab4e0, hemiGround: 0x5a4a3a, hemiIntensity: 3.0,
+    sunColor: 0xb8c8ff, sunIntensity: 0.6, sunPos: [-20, 40, -40], envIntensity: 0.35, flashlight: null
+};
 LIGHT_PRESETS.staff = {
     background: 0x0c0806, fogColor: 0x0c0806, fogDensity: 0.006, exposure: 1.15,   // przyciemniony gabinet (meble były białe przez błąd odbić, teraz naprawiony)
     hemiSky: 0xe8c8a8, hemiGround: 0x3a2e24, hemiIntensity: 2.0,
