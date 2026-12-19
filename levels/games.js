@@ -34,6 +34,7 @@ const MODES = [
     { cat: 'race', label: 'LAST TILE', color: '#ffd060', glow: 0xffb020, target: 'lasttile', desc: ['The floor tiles fall away.', 'Be the last one standing', 'for 200 Bagabucks.', 'Solo: survive as long as you can.'] },
     { cat: 'race', label: 'RED LIGHT', color: '#ff5a5a', glow: 0xff2020, target: 'redlight', desc: ['Run on green, freeze on red.', 'Move on red and you go back.', 'First to the line wins.', 'Solo: beat the par time.'] },
     { cat: 'race', label: 'CUSTOM RACE', color: '#7ad0ff', glow: 0x30a0ff, target: 'custom', desc: ['Race on a course built in the', 'Workshop. The host picks the map,', 'everyone runs it together.', 'No Bagabucks on custom maps.'] },
+    { cat: 'race', label: 'RACING LEAGUE', color: '#ffb04a', glow: 0xff9020, target: 'racing', desc: ['Lap races on three tracks', 'over a canyon: boosts, mud,', 'trampolines and rope shortcuts.', 'Medals, Grand Prix, up to 4+.'] },
     { cat: 'race', label: 'SHOOTING RANGE', color: '#60d0ff', glow: 0x30a0ff, target: 'range', desc: ['Shoot the monsters that pop up.', '2 minutes. Most kills wins', '200 Bagabucks.', 'Pull the trigger to shoot.'] },
     { cat: 'party', label: 'HIDE AND SEEK', color: '#7fe8ff', glow: 0x30c0ff, target: 'hideseek', desc: ['One seeker, everyone else hides', 'in a dark warehouse. 25 s to hide,', 'then 2 minutes of hunt. 200 Bagabucks.', 'Alone? A mannequin seeks you.'] },
     { cat: 'party', label: 'WORKSHOP', color: '#ffd86a', glow: 0xffc030, target: 'workshop', desc: ['Build your own parkour course', 'from blocks on a grid. Check it,', 'save it, then test it in a race.', 'Host a friend to run it too.'] },
@@ -71,6 +72,7 @@ export const ARRIVAL_FROM_BANANA = AR.banana;
 export const ARRIVAL_FROM_DODGEBALL = AR.dodgeball;
 export const ARRIVAL_FROM_CUSTOM = AR.custom;
 export const ARRIVAL_FROM_WORKSHOP = AR.workshop;
+export const ARRIVAL_FROM_RACING = AR.racing;
 let S = null;
 
 // ---------- TERMINALE (komputery w kręgu) ----------

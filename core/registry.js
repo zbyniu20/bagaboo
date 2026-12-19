@@ -51,7 +51,8 @@ export const LEVEL_DEFS = [
     { id: 'banana', name: 'Capture the Banana', kind: 'game', light: 'station', theme: 'arcade' },
     { id: 'dodgeball', name: 'Dodgeball', kind: 'game', light: 'station', theme: 'arcade' },
     { id: 'custom', name: 'Custom Race', kind: 'game', light: 'arcade', theme: 'arcade' },
-    { id: 'workshop', name: 'Workshop', kind: 'game', light: 'arcade', theme: 'arcade' }
+    { id: 'workshop', name: 'Workshop', kind: 'game', light: 'arcade', theme: 'arcade' },
+    { id: 'racing', name: 'Racing League', kind: 'game', light: 'dusk', theme: 'arcade', room: { sec: 0.8, wet: 0.05 }, ambience: { loops: [['wind', null]] } }
 ];
 
 export const LEVEL_BY_ID = Object.fromEntries(LEVEL_DEFS.filter(d => d.kind !== 'virtual').map(d => [d.id, d]));

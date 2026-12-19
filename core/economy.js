@@ -11,6 +11,7 @@ import { RECORD_DEFS, DIFF_LEVEL_IDS, LEVEL_BY_ID } from './registry.js';
 import { isSeasonal } from './xmaslogic.js';
 import { NY, cleanNy, noteClear, nyNow } from './newyearlogic.js';   // wydarzenie sylwestrowe: 5 różnych poziomów -> czapka 2027
 import { normalizeHale, addGear, copperFor } from './halelogic.js';   // Gabinet Profesora Hale: SAVE.hale i miedziany tryb za przejście poziomu
+import { normalizeRacing } from './racinglogic.js';   // Racing League: SAVE.racing (rekordy i medale torów)
 const NM_CORE = DIFF_LEVEL_IDS.filter(id => !isSeasonal(id));   // poziomy sezonowe (Krampus' Workshop) nie wchodzą do Nightmare master: po sezonie nie dałoby się go zdobyć
 import { PERSONAL } from './modstate.js';
 import { mutatorActive } from './mutators.js';
@@ -146,6 +147,7 @@ export const CATALOG = [
     { slot: 'hat', id: 'ny2027', name: '2027 party hat', price: 0, locked: true, hint: 'New Year event: clear 5 different levels, 24-31 December' },
     { slot: 'glasses', id: 'halespecs', name: "Professor's glasses", price: 0, locked: true, hint: "Professor Hale's Study: solve all six rooms" },
     { slot: 'hat', id: 'haletophat', name: "Professor's top hat", price: 0, locked: true, hint: "Professor Hale's Study: all six rooms in under 30 minutes" },
+    { slot: 'hat', id: 'racehelmet', name: 'Racing League helmet', price: 0, locked: true, hint: 'Racing League: gold medal on every track' },
     { slot: 'hat', id: 'metrolamp', name: 'Metro lamp helmet', price: 0, locked: true, hint: 'Reward: Metro worker lamp helmet' },
     { slot: 'hat', id: 'skullcrown', name: 'Skull crown', price: 0, locked: true, hint: 'Catacombs on Nightmare' },
     { slot: 'hat', id: 'lanternhat', name: 'Lantern hat', price: 0, locked: true, hint: 'Cemetery on Nightmare' },
@@ -446,6 +448,9 @@ export const ACHIEVEMENTS = [
     { id: 'hale_done', name: 'Found the professor', desc: "Solve all six rooms of Professor Hale's Study", reward: ['glasses', 'halespecs'], rewardName: "Professor's glasses" },
     { id: 'hale_fast', name: 'Clockwork team', desc: "Solve Professor Hale's Study in under 30 minutes", reward: ['hat', 'haletophat'], rewardName: "Professor's top hat" },
     { id: 'hale_gold', name: 'Star pupils', desc: "Three gold stars in every room of Professor Hale's Study in one run", reward: ['bones', 1000], rewardName: '+1000 Bagabucks' },
+    { id: 'race_gold', name: 'Golden lap', desc: 'Racing League: a gold medal on every track', reward: ['hat', 'racehelmet'], rewardName: 'Racing League helmet' },
+    { id: 'race_cup', name: 'Champion', desc: 'Racing League: win a Grand Prix', reward: ['bones', 500], rewardName: '+500 Bagabucks' },
+    { id: 'race_win', name: 'First past the post', desc: 'Racing League: win a race against other players', reward: ['bones', 200], rewardName: '+200 Bagabucks' },
     { id: 'nm_krampus', name: 'Naughty list', desc: "Escape Krampus' Workshop on Nightmare", reward: ['hat', 'krampushorns'], rewardName: 'Krampus horns' },
     { id: 'nm_metro', name: 'Last train', desc: 'Escape the Flooded Metro on Nightmare', reward: ['hat', 'metrolamp'], rewardName: 'Metro lamp helmet' },
     { id: 'nm_biolab', name: 'Specimen zero', desc: 'Escape the LAB on Nightmare', reward: ['glasses', 'labgoggles'], rewardName: 'Lab goggles' },
@@ -715,6 +720,9 @@ export function levelReward(level, first, repeat, label) {
 // (gra nie liczy śmierci w biegu, więc warunek to samo przejście; mutator kończy levelReward wcześniej, więc bieg z mutatorem trybu nie daje)
 export function getHale() { const st = normalizeHale(SAVE.hale); SAVE.hale = st; return st; }
 export function patchHale(st) { SAVE.hale = normalizeHale(st); saveGame(); markAllDirty(); return SAVE.hale; }
+// Racing League (core/racinglogic.js): rekordy i medale torów zawsze przez normalizeRacing
+export function getRacing() { const st = normalizeRacing(SAVE.racing); SAVE.racing = st; return st; }
+export function patchRacing(st) { SAVE.racing = normalizeRacing(st); saveGame(); markAllDirty(); return SAVE.racing; }
 function noteHaleCopper(level) {
     if (!copperFor(level, (id) => LEVEL_BY_ID[id] && LEVEL_BY_ID[id].kind)) return;
     const r = addGear(getHale(), 'copper'); if (!r.isNew) return;
