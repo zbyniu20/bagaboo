@@ -52,6 +52,7 @@ import { addLevelDecals } from './core/decals.js';
 import { addLevelKit } from './core/kit.js';
 import { addLevelXmas } from './core/xmas.js';   // świąteczne dekoracje w każdej sali, poziomie i grze (core/xmaslogic.js: od 1 do 23 grudnia)
 import { levelAvailable } from './core/xmaslogic.js';
+import { newLock, enterLocked, lockLeft } from './core/vehiclelogic.js';   // blokada drzwi powrotnych: ta sama co ponowne wsiadanie do auta w GTA (REENTER.LOCK)
 import { updateSpectate } from './core/spectate.js';
 import { updateTutorial, autoStartTutorial } from './core/tutorial.js';
 import { updateGlbMonsters } from './core/glbmonster.js';
@@ -88,6 +89,9 @@ import { buildPet, updatePet, disposePet } from './core/pet.js';   // Stworek: t
 // light: preset oświetlenia z config.js ('@mode' = tryb lobby), extras: dodatkowe pliki doładowywane razem z poziomem
 const LEVELS = Object.fromEntries(LEVEL_DEFS.filter(d => d.kind !== 'virtual').map(d => [d.id, { path: levelPath(d), light: d.light === '@mode' ? LIGHT_MODE : d.light, extras: d.extras || [] }]));
 let level = null, extras = [], levelId = null, started = false, switching = false;
+// Drzwi z powrotem tam, skąd przyszedłeś: zablokowane przez REENTER.LOCK s po wejściu na poziom (jak wsiadanie do auta w GTA) i dopóki gracz nie wyjdzie
+// z ich strefy (inaczej start tuż przy drzwiach, np. w sali Levels, od razu cofał do lobby). doorLock: { car: id poprzedniego poziomu, until, left }
+let doorLock = null;
 
 const cfgKind = (id) => (LEVEL_DEFS.find(d => d.id === id) || {}).kind;
 // Poziomy ładują się dynamicznie. W buildzie Vite (npm run build, stała __BAGABOO_BUNDLED__) ścieżka ze zmiennej nie przejdzie przez bundler, więc bierzemy mapę ładowarek z import.meta.glob;
@@ -104,6 +108,7 @@ async function warmUp() {
     } catch (e) { warn('warmup', e); }
 }
 export async function loadLevel(id, spawn) {
+    const prevLevel = levelId;   // dla blokady drzwi powrotnych (doorLock)
     if (!levelAvailable(id, ECO.dailyDate(), location.search)) { toast('That level is gone with the holidays. See you next December!', '#9ae8ff'); id = 'levels'; spawn = undefined; }   // poziom sezonowy (Krampus' Workshop) znika 24 grudnia
     const cfg = LEVELS[id];
     diagLevel(id);
@@ -148,6 +153,7 @@ export async function loadLevel(id, spawn) {
     GAMES_CALM.on = id === 'games' || cfgKind(id) === 'game';   // BagaBoo Games: bez nametagów i bez jumpscare'ów
     setLevelMusic(id); setAmbience(id);   // dynamiczna muzyka i ambient 3D dla tego poziomu
     const sp = spawn || L.spawn;
+    doorLock = prevLevel && prevLevel !== id ? Object.assign(newLock(prevLevel, clock.elapsedTime), { left: false }) : null;
     // W multiplayerze każdy gracz pojawia się w trochę innym miejscu (na okręgu 1,2 m wokół punktu startu),
     // żeby nie stać w sobie nawzajem. Gdy to miejsce jest w ścianie, zostaje zwykły punkt startu.
     let sx = sp[0], sz = sp[2];
@@ -155,7 +161,7 @@ export async function loadLevel(id, spawn) {
         const id = NETM.myId() || ''; let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
         const ang = (h % 360) * Math.PI / 180, ox = sp[0] + Math.cos(ang) * 1.2, oz = sp[2] + Math.sin(ang) * 1.2;
         const probe = new THREE.Vector3(ox, sp[1], oz), B = L.bounds;
-        if (ox > B.minX && ox < B.maxX && oz > B.minZ && oz < B.maxZ && !L.obstacles.some(o => o.box3.distanceToPoint(probe) < 0.4)) { sx = ox; sz = oz; }
+        if (ox > B.minX && ox < B.maxX && oz > B.minZ && oz < B.maxZ && !L.obstacles.some(o => o.box3.distanceToPoint(probe) < 0.4) && !L.portals.some(q => q.box3.distanceToPoint(probe) < 0.6)) { sx = ox; sz = oz; }   // nie w strefie drzwi
     }
     setPlayerPosition(sx, sp[1], sz);
     // Sale Levels i Games: gracz patrzy wprost na terminale (-z), a nie w stronę drzwi do lobby; inne poziomy zostają bez zmian
@@ -488,8 +494,10 @@ renderer.setAnimationLoop(() => {
         for (const e of extras) if (e.update) e.update(dt, t, ctx);
         updatePet(dt, t, ctx);
         // Drzwi do innych poziomów
+        if (doorLock && !doorLock.left && !L.portals.some(q => q.target === doorLock.car && q.box3.containsPoint(playerBody.position))) doorLock.left = true;   // gracz wyszedł ze strefy drzwi powrotnych
         if (started) for (const pt of L.portals) {
             if (pt.box3.containsPoint(playerBody.position)) {
+                if (doorLock && pt.target === doorLock.car && (enterLocked(doorLock, pt.target, t) || !doorLock.left)) { if (t - (pt.deniedAt || -9) > 3) { pt.deniedAt = t; toast(enterLocked(doorLock, pt.target, t) ? 'You can go back through this door in ' + lockLeft(doorLock, pt.target, t) + ' s' : 'Step away from the door first', '#ffd27a'); } continue; }   // drzwi powrotne chwilę po wejściu
                 if (pt.cond && !pt.cond()) { if (pt.deny && t - (pt.deniedAt || -9) > 3) { pt.deniedAt = t; toast(pt.deny, '#e0533f'); } continue; }   // drzwi zamknięte dla tego gracza
                 if (pt.onEnter) pt.onEnter(); goToLevel(pt.target, pt.spawn, pt.opts); break;
             }
