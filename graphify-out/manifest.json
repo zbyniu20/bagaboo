@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797665806.5869527,
-    "seen": 1797665863.8810027,
-    "ast_hash": "82c8b07513ea06dc457f2d8d566ae073",
+    "mtime": 1797666151.8783145,
+    "seen": 1797666159.1812158,
+    "ast_hash": "4868ab9b04bbf6d3329c1788885ebfc9",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12936,9 +12936,9 @@
     "semantic_hash": ""
   },
   "levels/hale.js": {
-    "mtime": 1797664999.2429006,
-    "seen": 1797665863.8804739,
-    "ast_hash": "5ed36158e9c421da422660f3dc4b529a",
+    "mtime": 1797666065.9520626,
+    "seen": 1797666159.180738,
+    "ast_hash": "4705518b80f99c33e8c8c3cc57ebe3d4",
     "semantic_hash": ""
   },
   "tests/hale.mjs": {

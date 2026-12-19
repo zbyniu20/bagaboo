@@ -257,7 +257,7 @@ function drawDesk3(t) {
 }
 function drawBoard3(t) {
     const need = H.doorColor(S.run, S.st), bg = H.big(S.st);
-    t.background(); t.header('THE DOOR WANTS', bg ? (S.st.l2 ? 'second colour (big team)' : 'first of two colours (big team)') : '', bg ? OK_COL : AMBER_DIM);
+    t.background(); t.header('THE DOOR WANTS', bg ? (S.st.l2 ? 'second colour (1st was ' + S.run.need.toUpperCase() + ')' : 'first of two colours (big team)') : '', bg ? OK_COL : AMBER_DIM);
     t.text(need.toUpperCase() + ' LIGHT', 400, 140, 64, CSS_COL[need], 'center', true);
     const rows = [['red', 'blue', 'purple'], ['blue', 'yellow', 'green'], ['red', 'yellow', 'orange']], c = t.ctx;
     rows.forEach((r, i) => {
@@ -283,7 +283,7 @@ function playMorse() {
 }
 function drawRadio(t) {
     const st = S.st, lk = st.lk > 0, done = st.room > 3, c = t.ctx, on = H.tuned(S.run, st), dis = st.room !== 3 || lk;
-    t.background(); t.header('THE RADIO', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'MESSAGE SENT!' : (st.m2 ? 'second word (big team)' : 'tune, listen, decode')), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
+    t.background(); t.header('THE RADIO', lk ? 'LOCKED ' + Math.ceil(st.lk) + ' s' : (done ? 'MESSAGE SENT!' : (st.m2 ? 'second word (1st was ' + S.run.mw + ')' : 'tune, listen, decode')), lk ? BAD_COL : (done ? OK_COL : AMBER_DIM));
     t.btn('play', 30, 96, 200, 70, S.morse ? 'PLAYING' : 'PLAY', playMorse, { size: 28, tone: 'gold', disabled: !!S.morse || st.room !== 3 });
     c.fillStyle = S.mOn ? '#ffd040' : '#3a2a14'; c.beginPath(); c.arc(270, 131, 26, 0, Math.PI * 2); c.fill();
     t.btn('tl', 330, 96, 70, 70, '<', () => act('tune', -1), { size: 34, disabled: st.room !== 3 }); t.text('TUNE ' + st.fq, 465, 131, 28, on ? OK_COL : AMBER, 'center', true);
@@ -293,7 +293,7 @@ function drawRadio(t) {
     for (let i = 0; i < 4; i++) {
         const x = 30 + i * 120;
         t.btn('mu' + i, x, 282, 104, 56, '\u25B2', () => act('mup', i), { size: 26, disabled: dis });
-        t.text(done ? (st.m2 ? S.run.mw2 : S.run.mw)[i] : H.letterOf(st.ml[i]), x + 52, 392, 80, done ? OK_COL : GOLD, 'center', true);
+        t.text(done ? S.run.mw[i] : H.letterOf(st.ml[i]), x + 52, 392, 80, done ? OK_COL : GOLD, 'center', true);
         t.btn('md' + i, x, 448, 104, 56, '\u25BC', () => act('mdn', i), { size: 26, disabled: dis });
     }
     t.btn('send', 30, 560, 464, 76, 'SEND', () => act('send', 0), { size: 34, tone: 'ok', disabled: dis });
@@ -389,7 +389,7 @@ function drawMachine(t) {
 function drawBlueprint(t) {
     const st = S.st; t.background(); t.header('BLUEPRINT', 'Prof. Hale', AMBER_DIM);
     H.DIAL_RULES.forEach((r, k) => t.text('DIAL ' + 'ABCDE'[k] + ' = ' + r, 50, 110 + k * 50, 32, GOLD, 'left', true));
-    ['LEVERS UP: RED / BLUE / YELLOW = the two colours', '  of the FIRST door light in room 3,', '  E = the radio word has an E,  ODD = the KEY is odd.', 'Raised levers fall after 4 s: set the dials first!']
+    ['LEVERS UP: RED / BLUE / YELLOW = the two colours', '  of the FIRST door light in room 3,', '  E = the FIRST radio word has an E,  ODD = the KEY is odd.', 'Raised levers fall after 4 s: set the dials first!']
         .forEach((l, i) => t.text(l, 50, 380 + i * 44, 26, AMBER, 'left', i === 3));
     if (st.np >= 2) t.text(H.big(st) ? 'Big team: one holds POWER, all others PULL (3 s).' : 'Together: both of you press PULL (3 s).', 50, 600, 26, OK_COL, 'left', true);
     t.text('KEY: room 1   CUP, LAMP, STONE: room 2   TUNE: room 4', 50, 660, 22, AMBER_DIM, 'left');
@@ -451,7 +451,7 @@ function apply(a, who) {
     if (a.k === 'power' && S.st.room === 5) S.pwWho = who;   // kto trzyma zasilanie (host po id nadawcy)
     if (a.k === 'pull' && S.st.room === 5 && S.st.lk <= 0) {   // w grupie wszyscy w ciągu PULL_WIN s; od 3 graczy oprócz trzymającego POWER
         const p = H.pullCheck(S.pulls, who, S.clock, S.st.np, S.pwWho, S.st.pw > 0); S.pulls = p.pulls;
-        if (!p.ready) { S.need = p.need; ev(p.power ? 'power' : (p.holder ? 'holder' : 'wait')); return; }
+        if (!p.ready) { ev(p.power ? 'power' : (p.holder ? 'holder' : 'wait')); return; }
     }
     const r = H.applyAction(S.run, S.st, a); S.st = r.st; if (r.ev) { feedback(r.ev); S.lastEv = r.ev; } S.netT = 0;
 }
@@ -476,7 +476,7 @@ function feedback(ev, remote) {
     else if (ev === 'loop') { SFX.beep && SFX.beep(300, 0.05, 0.3); }
     else if (ev === 'drop') { SFX.beep && SFX.beep(200, 0.05, 0.15); toast('Clunk! The levers fell down. Dials first, then levers, then PULL.', '#ffb070'); }
     else if (ev === 'power') { SFX.beep && SFX.beep(240, 0.05, 0.2); toast('No power! One player must HOLD POWER first.', '#9fe8ff'); }
-    else if (ev === 'holder') { SFX.beep && SFX.beep(520, 0.05, 0.12); toast('You hold the power: the others must PULL!', '#9fe8ff'); }
+    else if (ev === 'holder') { SFX.beep && SFX.beep(520, 0.05, 0.12); toast('The POWER holder cannot PULL: everyone else, PULL!', '#9fe8ff'); }
     else if (ev === 'turn') SFX.beep && SFX.beep(620, 0.03, 0.04);
     else if (ev === 'bad') { SFX.beep && SFX.beep(180, 0.06, 0.25); toast(BAD_MSG[room] || 'Not quite. Try again!', '#ff9a70'); }
     else if (ev === 'lock') { SFX.beep && SFX.beep(120, 0.08, 0.5); toast('Three mistakes: the ' + (LOCK_NAME[room] || 'machine') + ' locks for ' + HALE.LOCK + ' s.', '#ff7a5a'); }
