@@ -52,6 +52,13 @@ await until(async () => !!(await door('lobby')), 20000); await page.waitForTimeo
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); });
 await until(async () => !!(await door('wardrobe')), 20000); await put(await door('wardrobe'));
 ok('lobby: a door that is not the way back works at once', await until(async () => (await lvl()) === 'wardrobe', 20000), await lvl());
+// 3. Tryb z Games prosto z lobby (jak gość idący za hostem): start tuż przy drzwiach GAMES, które nie są drogą powrotną, też chwilę nie działają
+await ev(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); await M.loadLevel('hideseek'); });
+const t2 = await clk(); d = await door('games'); await put(d);
+await page.waitForTimeout(1500); ok('mode entered from the lobby: the GAMES door next to the start is locked for a moment', (await lvl()) === 'hideseek', await lvl());
+while ((await clk()) - t2 < 6) await page.waitForTimeout(250);
+await put([d[0], d[1], d[2] - 3]); await page.waitForTimeout(400); await put(d);
+ok('mode: after 5 s and a step away the GAMES door works', await until(async () => (await lvl()) === 'games', 20000), await lvl());
 ok('no page errors', errs.length === 0, errs.slice(0, 5));
 await browser.close(); server.close();
 console.log(fails ? 'doorlock: FAILED ' + fails : 'doorlock: all checks passed'); process.exit(fails ? 1 : 0);
