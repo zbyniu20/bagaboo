@@ -35,6 +35,7 @@ import { GAMES_CALM, SETTINGS } from '../core/settings.js';
 import { startSpectate, stopSpectate, isSpectating } from '../core/spectate.js';
 import { forwardFromQuat } from '../core/spectatelogic.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';   // kopia ręki ze SkinnedMesh musi dostać własne kości (core/avatar.js rigidSkin)
 import { TOTEM, placeTotems, newTotems, totemStep, cleanTotems, litCount, isLit } from '../core/totemlogic.js';
 import { RESCUE, newFallen, nearestRescuer, rescueStep, secondsLeft, cleanFallen, canMark, groundBelow } from '../core/rescuelogic.js';
 import { pickDismember, cleanDismember, lostLeft, lostRight, lostHead, dismemberText, catchOutcome, GRACE, DM, GRAB, gripped, grabTarget, tearPart, tearReady, handVelocity, throwVelocity, cleanHold, cleanThrow } from '../core/dismemberlogic.js';
@@ -633,7 +634,7 @@ function startLocalTear(fresh) {
     camera.getWorldDirection(_td); _td.y = 0; if (_td.lengthSq() < 1e-4) _td.set(0, 0, -1); _td.normalize();
     const f = _td.clone(), right = new THREE.Vector3(-f.z, 0, f.x);
     const add = (kind, src, dir) => {
-        const ghost = src.clone(true); ghost.traverse(o => { if (o.isSprite) o.visible = false; }); ghost.visible = true;
+        const ghost = skClone(src); ghost.traverse(o => { if (o.isSprite) o.visible = false; }); ghost.visible = true;
         src.getWorldPosition(ghost.position); src.getWorldQuaternion(ghost.quaternion); src.getWorldScale(ghost.scale); scene.add(ghost);
         const fibers = [0, 1, 2].map(() => { const s = new THREE.Mesh(S.sinewGeo, S.sinewMat); s.frustumCulled = false; scene.add(s); return s; });   // rdzeń i dwie nitki
         const blobs = [0, 1].map(() => { const s = new THREE.Mesh(S.blobGeo, S.sinewMat); s.frustumCulled = false; scene.add(s); return s; });   // strzępy ciała na obu końcach

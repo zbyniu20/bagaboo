@@ -81,6 +81,20 @@ await rem(4); await tick(1.2); r = await rem('status'); ok('remote 4: head hidde
 const debris = await page.evaluate(async () => { const E = await import('./core/engine.js'); let n = 0; E.scene.children.forEach(o => { if (o.type === 'Group' && o.parent === E.scene && o.children.length && o.userData.rig === undefined && o.position.y < 1.2 && o.position.y > -2) n++; }); return n; });
 ok('remote: the severed part lies in the scene after the animation', debris >= 1, debris);
 await rem('clear'); r = await rem('status'); ok('remote: a new round restores the head too', r.hd && r.hl && r.hr && r.stump.every(v => v === false), r);
+// Ręce jako SkinnedMesh (core/avatar.js rigidSkin): mało wywołań rysowania, a urwana kopia ma własne kości i leży tam, gdzie upadła (nie tam, gdzie ręka gracza)
+const hs = await page.evaluate(async () => {
+    const P = await import('./core/player.js'), N = await import('./core/network.js'), E = await import('./core/engine.js');
+    let meshes = 0; [P.hands.L, P.hands.R].forEach(h => h.traverse(o => { if (o.isMesh) meshes++; }));
+    const before = new Set(E.scene.children); N.tearOffLocal(P.hands.R, -100);
+    const ghost = E.scene.children.find(o => !before.has(o)), inside = new Set(); ghost.traverse(o => inside.add(o));
+    P.hands.R.position.x += 5; P.hands.R.updateMatrixWorld(true); ghost.updateMatrixWorld(true);
+    const gp = new E.THREE.Vector3(); ghost.getWorldPosition(gp); let own = true, far = 0;
+    ghost.traverse(o => { if (!o.isSkinnedMesh) return; if (!o.skeleton.bones.every(b => inside.has(b))) own = false; o.skeleton.update(); o.computeBoundingSphere(); far = Math.max(far, o.boundingSphere.center.clone().applyMatrix4(o.matrixWorld).distanceTo(gp)); });
+    P.hands.R.position.x -= 5; N.clearDismember();
+    return { meshes, own, far: +far.toFixed(3) };
+});
+ok('the player hands draw at most 8 meshes together (same-material parts are one skinned mesh)', hs.meshes <= 8, hs);
+ok('a torn-off hand copy has its own bones and is drawn where it lies, not at the player hand', hs.own && hs.far < 0.3, hs);
 ok('no page errors', errors.length === 0, errors.slice(0, 5));
 await browser.close(); server.close();
 console.log(fails ? 'FAILED: ' + fails : 'gore: all checks passed'); process.exit(fails ? 1 : 0);

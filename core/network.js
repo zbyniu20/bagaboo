@@ -14,7 +14,8 @@ import { rankOf, setLocalMod, isStaffName, isOwnerName, isUltimateName, isReserv
 import { MOD } from './modstate.js';
 import * as BL from './bodylogic.js';
 import * as SL from './statelogic.js';
-import { NET_CONFIG, peerOptions, readLocal } from './netconfig.js';
+import { NET_CONFIG, peerOptions, readLocal, hasRelay } from './netconfig.js';
+import { failText, failOfError } from './joinlogic.js';
 const netOpts = () => peerOptions(NET_CONFIG, readLocal(typeof localStorage !== 'undefined' ? localStorage : null));   // własny serwer sygnalizacyjny i TURN (core/netconfig.js)
 import { joinShow, joinStage, joinHide } from './joinui.js';
 import { getAudioContext, stinger } from './audio.js';
@@ -24,6 +25,7 @@ import { lostLeft, lostRight, lostHead } from './dismemberlogic.js';
 import { SPEC } from './spectatelogic.js';
 
 import { warn } from './warn.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';   // kopia ręki ze SkinnedMesh musi dostać własne kości (core/avatar.js rigidSkin)
 /* global Peer */
 export const GAME_PREFIX = 'bagaboo-vr-v3-';
 export const MAX_GUESTS = 9;
@@ -426,7 +428,7 @@ export function bloodBurst(pos, n) { spawnBlood(pos, n, 1.4); }
 // Własna urwana część widziana oczami ofiary (levels/monster.js): kopia ręki albo głowy odlatuje łukiem i leży na ziemi (sprzątana razem z cudzymi przez clearDismember)
 export function tearOffLocal(src, floor) { throwPart(src, 'me', floor); }   // dla własnych rąk ofiary (levels/monster.js)
 function throwPart(src, id, floor) {   // kopia urwanego elementu (ręka, głowa) leci łukiem i leży na ziemi
-    const c = src.clone(true); c.traverse(o => { if (o.isSprite) o.visible = false; });
+    const c = skClone(src); c.traverse(o => { if (o.isSprite) o.visible = false; });
     c.visible = true; c.position.copy(src.position); c.quaternion.copy(src.quaternion); scene.add(c);
     const d = { obj: c, id: id, v: new THREE.Vector3((Math.random() - 0.5) * 2.2, 1.8 + Math.random() * 1.6, (Math.random() - 0.5) * 2.2), spin: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), floor: floor, rest: false };
     debris.push(d); while (debris.length > 14) { const o = debris.shift(); scene.remove(o.obj); }
@@ -629,11 +631,12 @@ export function startJoin(code, cb) {
     resetPeer(); NET.busy = true; NET.code = code; setStatus('Looking for the host of room ' + code + '...');
     joinShow(code);   // ekran ładowania z paskiem postępu (core/joinui.js)
     const failJoin = cb.fail; cb = Object.assign({}, cb, { fail: () => { joinHide(false); if (failJoin) failJoin(); } });
-    const p = new Peer(undefined, netOpts()); peer = p;
-    const to = setTimeout(() => { if (peer === p && NET.busy) { leaveNetwork('No host is online in room ' + code + '. The host has to log in first.'); if (cb.fail) cb.fail(); } }, 9000);
+    const opts = netOpts(), p = new Peer(undefined, opts); peer = p; let reached = false;   // reached: serwer sygnalizacyjny odpowiedział, więc dalej zawodzi już samo połączenie z hostem
+    const joinFail = (why, type) => { leaveNetwork(why === 'other' ? 'Network error (' + type + '). Playing solo.' : failText(why, code, hasRelay(opts))); if (!cb.quiet) toast('Could not join room ' + code, '#e0533f'); if (cb.fail) cb.fail(); };   // quiet: ponowienia przy migracji hosta
+    const to = setTimeout(() => { if (peer === p && NET.busy) joinFail(reached ? 'direct' : 'server'); }, 9000);
     p.on('call', answerCall);   // inni goście dzwonią do nas głosowo
     p.on('open', (id) => {
-        myPeerId = id; joinStage('host');
+        myPeerId = id; reached = true; joinStage('host');
         const conn = p.connect(GAME_PREFIX + code, { reliable: true }); hostConnection = conn;
         // Tożsamość hosta: host podszywający się pod ekipę (nick zastrzeżony) bez dowodu z serwera kont wyrzuca gościa z pokoju
         const hostNonce = randomNonce(); let hostNick = null, hostGraceOver = false;
@@ -698,8 +701,8 @@ export function startJoin(code, cb) {
     p.on('error', (err) => {
         clearTimeout(to); if (peer !== p) return;
         if (NET.mode === 'guest' && err.type !== 'peer-unavailable' && err.type !== 'network') return;
-        leaveNetwork(err.type === 'peer-unavailable' ? 'No host is online in room ' + code + '. The host has to log in first.' : 'Network error (' + err.type + '). Playing solo.');
-        if (cb.fail) cb.fail();
+        if (NET.mode === 'guest') { leaveNetwork(err.type === 'peer-unavailable' ? failText('nohost', code) : 'Network error (' + err.type + '). Playing solo.'); if (cb.fail) cb.fail(); return; }   // już w pokoju: zerwanie, nie nieudane dołączenie
+        joinFail(failOfError(err.type), err.type);
     });
 }
 
@@ -729,7 +732,7 @@ function migrateHost(code) {
         const myTurn = elapsed >= rank * MIGRATE.stepMs;
         const retry = () => setTimeout(attempt, MIGRATE.retryMs);
         // Najpierw sprawdzamy, czy ktoś już został hostem (dołączamy), dopiero potem sami próbujemy nim zostać
-        startJoin(code, { ok: () => finish(false), fail: () => { if (myTurn) startHost(code, { ok: () => finish(true), fail: retry }); else retry(); } });
+        startJoin(code, { quiet: true, ok: () => finish(false), fail: () => { if (myTurn) startHost(code, { ok: () => finish(true), fail: retry }); else retry(); } });
     };
     setTimeout(attempt, 800);   // chwila, żeby serwer zwolnił id zamkniętego hosta
 }

@@ -390,3 +390,24 @@ Głowa, tułów, ramiona i dłonie zwykłego gracza (awatar jest tylko od pasa w
 - **Wynik.** Lobby z miejsca startu: 243 → 207 wywołań rysowania (`LEVELS=lobby node budget.mjs`, jakość medium, budżet 260).
 - **Uwaga.** Połączone stopnie nie przechodzą przez wypalanie światła (`core/lightbake.js` bierze tylko pojedyncze `BoxGeometry`); świecą na czerwono, więc różnicy praktycznie nie widać. Nowy rekwizyt w wielu kopiach: zbieraj geometrie i łącz `mergeGeometries`, chyba że kod zmienia pojedyncze kopie.
 - **Czego nie sprawdzano.** Quest (FPS przed i po).
+
+## Dłonie jako SkinnedMesh (`core/avatar.js` `rigidSkin`)
+
+- **Zasada.** Po zbudowaniu dłoni (z pliku GLB albo proceduralnej) wszystkie jej siatki z tym samym materiałem stają się jedną `SkinnedMesh` ze sztywnym skinningiem: każdy wierzchołek ma wagę 1 dla najbliższego stawu nad swoją dawną siatką (palce, kciuk) albo dla korzenia dłoni. Stawy to nadal te same węzły, więc `poseHand` i `userData.rig` działają bez zmian. Siatki o jednym egzemplarzu materiału (mankiet) zostają.
+- **Wynik.** Dłoń z pliku: 15 → 3 wywołania rysowania, proceduralna dłoń potwora z pazurami: 17 → 4. Para własnych dłoni: 30 → 6 (lobby 202 → 178, hospital 210 → 187 z dłońmi przed kamerą), tyle samo zysku na każdego zdalnego gracza.
+- **Uwaga.** Kopia dłoni musi iść przez `SkeletonUtils.clone` (`throwPart` w `core/network.js`, kopia rozrywana w `levels/monster.js`): zwykłe `clone(true)` zostawia w kopii kości oryginału, więc urwana ręka rysowałaby się przy ręce gracza. Nowy kod, który kopiuje dłonie albo awatara, też musi używać `SkeletonUtils.clone`.
+- **Testy.** `tests/gore.mjs`: dłonie gracza mają razem najwyżej 8 siatek, a urwana kopia ma własne kości i rysuje się tam, gdzie leży.
+- **Czego nie sprawdzano.** Quest (FPS przed i po, wygląd palców z bliska: `docs/vr-checklist.md` 5.5).
+
+## Nieudane dołączenie do pokoju (`core/joinlogic.js` `failText`, `core/network.js` `startJoin`)
+
+- **Zasada.** Komunikat zależy od tego, dokąd doszło dołączanie. Serwer sygnalizacyjny nie odpowiedział (błąd `network`, `server-error`, `socket-*` albo brak `open` przez 9 s): sprawdź internet. Nikt nie trzyma pokoju (`peer-unavailable`): host musi się zalogować. Serwer odpowiedział, ale połączenie z hostem nie powstało w 9 s: host jest online, ale sieci się nie połączyły. Bez serwera TURN (`hasRelay`) komunikat podpowiada inną sieć Wi-Fi albo zamianę hosta, bo LTE i sieci szkolne lub firmowe często blokują połączenia bezpośrednie. Z TURN-em prosi o ponowienie.
+- **Gdzie widać.** `NET.status` (pasek na stronie i terminal sieci, 3 wiersze po 62 znaki, stąd limit `JOIN_FAIL_MAX` 186) oraz czerwony toast „Could not join room X” (widoczny w goglach). Ponowienia przy migracji hosta idą z `quiet: true`, bez toastów. Błąd już po dołączeniu (tryb gościa) to zerwanie, a nie nieudane dołączenie, więc zostaje dawny komunikat.
+- **Testy.** `tests/logic.mjs` blok "join fail" (długość, rozróżnienie przyczyn, podpowiedź bez TURN, mapowanie błędów PeerJS, przewody w `startJoin` i migracji), `tests/twoclients.mjs`: dołączenie do pokoju bez hosta na lokalnym serwerze sygnalizacyjnym. Przypadek „brak serwera” sprawdzony ręcznie w przeglądarce (komunikat po 0,7 s).
+- **Czego nie sprawdzano.** Prawdziwa nieudana para sieci (LTE i sieć szkolna) ani Quest. Serwer TURN nadal nie jest ustawiony (`NET_CONFIG.ice` puste).
+
+## Szybkość testów przeglądarkowych (`tests/catch.mjs`, `tests/racing.mjs`, `tests/glb.mjs`)
+
+- **Zasada.** W kontenerze klatki rysuje programowo SwiftShader, a każde `page.evaluate` czeka na klatkę, więc czas testu rośnie z liczbą pikseli. Testy, które sprawdzają tylko stan gry (bez zrzutów i czytania pikseli), działają w oknie 480×300 zamiast 1000×640. Testy ze zrzutami i pomiarami budżetu (`budget.mjs`, `citybudget.mjs`, zrzuty z `SHOTDIR`) zostają przy dawnym rozmiarze.
+- **Wynik (ten kontener, po jednym teście naraz).** `catch.mjs` 122 → 62 s (3 przebiegi zielone), `racing.mjs` 332 → 262 s, `glb.mjs` 377 → 325 s. Wcześniej: `racing.mjs` pomija ekran wyników (`debugSkipResults`) i sprawdza płyty toru jednym wywołaniem na płytę, `glb.mjs` używa jednej strony dla dwóch sekcji.
+- **Uwaga.** Testów przeglądarkowych nie uruchamiaj równolegle: walka o procesor wydłuża klatki i psuje testy zależne od czasu.
