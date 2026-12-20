@@ -402,3 +402,4 @@ export const testState = () => S ? { tr: S.tr, gp: S.gp, phase: S.phase, t: S.t,
     vt: S.vt.slice(), gpPts: Object.assign({}, S.gpPts), result: S.result, maxSpeed: L.maxSpeedXZ, movers: S.movers.length, ropes: L.ropes.length, tramps: L.trampolines.length } : null;
 export function debugPress(id) { if (!S || !S.term) return false; S.term.redraw(); const b = S.term.buttons.find(q => q.id === id); if (!b) return false; b.action(); S.term.redraw(); return true; }
 export const debugNet = (msg, from) => onNet(msg, from);
+export function debugSkipResults() { if (!S || S.phase !== 'results' || N.NET.mode === 'guest') return false; S.t = 0; return true; }   // dla testów: koniec ekranu wyników od razu (jak upływ RESULTS)

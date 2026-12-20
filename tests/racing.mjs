@@ -45,8 +45,11 @@ const walkInto = (page, target) => ev(page, async (target) => {
     const c = p.box3.getCenter(new E.THREE.Vector3()); P.setPlayerPosition(c.x, p.box3.min.y + 1.0, c.z); return true;
 }, target);
 // Start biegu z terminala i czekanie na fazę wyścigu
+// Ekran wyników (RESULTS = 10 s czasu gry) pomijamy tam, gdzie test go nie sprawdza: w renderowaniu programowym to najdłuższe czekanie
+const skipResults = (page) => ev(page, async () => (await import('./levels/racing.js')).debugSkipResults());
+const toWait = (page, ms) => until(page, async () => { const q = await rs(page); if (q && q.phase === 'results') await skipResults(page); return q && q.phase === 'wait'; }, ms);
 async function startRace(page) {
-    await until(page, async () => (await rs(page)).phase === 'wait', 60000);
+    await toWait(page, 60000);
     await press(page, 'start');
     return until(page, async () => (await rs(page)).phase === 'race', 30000);
 }
@@ -68,10 +71,18 @@ async function landAll(page, tr) {
     const bad = [];
     for (const pc of TR[tr].pieces) {
         if (pc.k === 'mover') continue;
-        const f0 = (await rs(page)).me.falls;
-        await pos(page, pc.x, pc.top + 1.0, pc.z); await wait(page, 700);
-        const y = await ev(page, async () => (await import('./core/player.js')).playerBody.position.y);
-        if (!(y > pc.top - 0.1 && y < pc.top + 1.2) || (await rs(page)).me.falls !== f0) bad.push([pc.k, pc.x, pc.z, pc.top, +y.toFixed(2)]);
+        // Jedno wywołanie na płytę: zrzut i czekanie, aż gracz stoi (prędkość ~0 przez 3 klatki), najwyżej 700 ms
+        const { y, fell } = await ev(page, async ([x, y, z]) => {
+            const P = await import('./core/player.js'), R = await import('./levels/racing.js');
+            const f0 = R.testState().me.falls, t0 = performance.now();
+            P.setPlayerPosition(x, y, z);
+            for (let still = 0; performance.now() - t0 < 700 && still < 3;) {
+                await new Promise(r => requestAnimationFrame(r));
+                still = performance.now() - t0 > 200 && Math.abs(P.playerBody.velocity.y) < 0.05 ? still + 1 : 0;
+            }
+            return { y: P.playerBody.position.y, fell: R.testState().me.falls !== f0 };
+        }, [pc.x, pc.top + 1.0, pc.z]);
+        if (!(y > pc.top - 0.1 && y < pc.top + 1.2) || fell) bad.push([pc.k, pc.x, pc.z, pc.top, +y.toFixed(2)]);
     }
     return bad;
 }
@@ -149,7 +160,7 @@ const mp = TR[1].pieces.find(p => p.k === 'mud');
 // Koniec bieżącego biegu: przebiegnij resztę bramek, żeby wrócić do czekania
 { const T = TR[0]; for (let i = 1; i < tracks.totalGates(T); i++) { const g = T.gates[i % T.gates.length]; await pos(page, g.x - g.dx, g.y + 1, g.z - g.dz); await wait(page, 450); await pos(page, g.x + g.dx, g.y + 1, g.z + g.dz); await until(page, async () => (await rs(page)).me.g > i, 8000); } }
 ok('a second finish is saved as another race', await until(page, async () => (await save(page)).r.races === 2, 15000));
-await until(page, async () => (await rs(page)).phase === 'wait', 60000);
+await toWait(page, 60000);
 await press(page, 'tk1');
 ok('picking Bounce Canyon on the terminal reloads the track', await until(page, async () => { const q = await rs(page); return q && q.tr === 1; }, 30000));
 s = await rs(page);
@@ -159,7 +170,7 @@ ok('Bounce Canyon: the race starts by itself after the solo wait', await until(p
 { const r = await rideMover(page, 1); ok('Bounce Canyon: a moving platform carries the player standing on it (the player covers most of the platform travel)', r.platform > 0.3 && r.moved > 0.7 * r.platform && r.y > r.top - 0.1, r); }
 if (mp) { await pos(page, mp.x, mp.top + 1.0, mp.z); ok('mud slows you down', await until(page, async () => { const q = await rs(page); return q.maxSpeed < 2.5 && q.me.surface === 'mud'; }, 10000)); }
 ok('Bounce Canyon: a full run finishes', await runGates(page, 1) && await until(page, async () => (await rs(page)).phase === 'results', 15000));
-await until(page, async () => (await rs(page)).phase === 'wait', 60000);
+await toWait(page, 60000);
 await press(page, 'tk2');
 ok('picking Jungle Run reloads with its two rope shortcuts', await until(page, async () => { const q = await rs(page); return q && q.tr === 2 && q.ropes === 2; }, 30000));
 ok('Jungle Run: the race starts by itself after the solo wait', await until(page, async () => (await rs(page)).phase === 'race', 60000));
@@ -167,11 +178,11 @@ ok('Jungle Run: the race starts by itself after the solo wait', await until(page
 { const r = await rideMover(page, 2); ok('Jungle Run: a moving platform carries the player standing on it (the player covers most of the platform travel)', r.platform > 0.3 && r.moved > 0.7 * r.platform && r.y > r.top - 0.1, r); }
 ok('Jungle Run: a full run finishes', await runGates(page, 2) && await until(page, async () => (await rs(page)).phase === 'results', 15000));
 // ---------- Grand Prix ----------
-await until(page, async () => (await rs(page)).phase === 'wait', 60000);
+await toWait(page, 60000);
 await press(page, 'gp');
 ok('GRAND PRIX starts on the first track, race 1', await until(page, async () => { const q = await rs(page); return q && q.gp === 0 && q.tr === 0; }, 30000));
 for (let r = 0; r < 3; r++) {
-    await until(page, async () => { const q = await rs(page); return q && q.gp === r && q.tr === r; }, 60000);
+    await until(page, async () => { const q = await rs(page); if (q && q.phase === 'results') await skipResults(page); return q && q.gp === r && q.tr === r; }, 60000);
     ok('GP race ' + (r + 1) + ': starts', await startRace(page));
     ok('GP race ' + (r + 1) + ': every gate counts', await runGates(page, r));
     ok('GP race ' + (r + 1) + ': results with points', await until(page, async () => { const q = await rs(page); return q.phase === 'results' && (q.gpPts.me || 0) >= 10 * (r + 1); }, 20000));
@@ -179,7 +190,7 @@ for (let r = 0; r < 3; r++) {
 sv = await save(page);
 ok('winning all three GP races makes you champion: cup counted, Champion achievement', sv.r.cups === 1 && !!sv.ach.race_cup, { cups: sv.r.cups, ach: Object.keys(sv.ach) });
 ok('gold on every track unlocks the Racing League helmet achievement', !!sv.ach.race_gold && ['sunny', 'canyon', 'jungle'].every(k => sv.r.medal[k] === 3), sv.r.medal);
-ok('after the last GP race the cup ends and the track stays', await until(page, async () => { const q = await rs(page); return q.phase === 'wait' && q.gp === -1; }, 60000));
+ok('after the last GP race the cup ends and the track stays', await until(page, async () => { const q = await rs(page); if (q && q.phase === 'results') await skipResults(page); return q.phase === 'wait' && q.gp === -1; }, 60000));
 // ---------- host z fałszywymi graczami ----------
 const tr0 = (await rs(page)).tr;
 const net1 = await ev(page, async () => {
