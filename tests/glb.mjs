@@ -12,7 +12,7 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const port = server.address().port;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1000, height: 640 } }), errors = [];
+const ctx = await browser.newContext({ viewport: { width: 480, height: 300 } }), errors = [];
 await ctx.route(/unpkg\.com/, (route) => {
     const u = route.request().url().split('?')[0], m = u.match(/three@([\d.]+)\/(.*)$/);
     let f = null;

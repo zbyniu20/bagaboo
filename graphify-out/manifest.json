@@ -10278,9 +10278,9 @@
     "semantic_hash": ""
   },
   "tests/glb.mjs": {
-    "mtime": 1797729218.6783407,
-    "seen": 1797731560.7865229,
-    "ast_hash": "d4db39fc4799923198238516ff148988",
+    "mtime": 1797781212.5866976,
+    "seen": 1797781891.1986523,
+    "ast_hash": "78a3bfeb9dc2e7113c68ac771b5c48ef",
     "semantic_hash": ""
   },
   "assets/monsters/README.md": {
@@ -10344,9 +10344,9 @@
     "semantic_hash": ""
   },
   "tests/catch.mjs": {
-    "mtime": 1797723579.247127,
-    "seen": 1797725695.272597,
-    "ast_hash": "00a54c71437838875699d85440bda9df",
+    "mtime": 1797780751.1667905,
+    "seen": 1797781891.198597,
+    "ast_hash": "6aeb145566cd79097d4c640bef3c12b8",
     "semantic_hash": ""
   },
   "tests/tutorial.mjs": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797780599.1125572,
-    "seen": 1797780609.100211,
-    "ast_hash": "687a8f8ec739fe40bcb66238b338a693",
+    "mtime": 1797781547.7717965,
+    "seen": 1797781891.199294,
+    "ast_hash": "8229dcd39ddcef9c205d9fa0ee79b2be",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12984,9 +12984,9 @@
     "semantic_hash": ""
   },
   "tests/racing.mjs": {
-    "mtime": 1797730380.86025,
-    "seen": 1797731560.7866323,
-    "ast_hash": "d837a40f32c0bda9b3f29064fee5467f",
+    "mtime": 1797780945.8767016,
+    "seen": 1797781891.198818,
+    "ast_hash": "2ab51511bd28b2dcffc8d8c3cafc7b33",
     "semantic_hash": ""
   },
   "core/covestore.js": {

@@ -405,3 +405,9 @@ Głowa, tułów, ramiona i dłonie zwykłego gracza (awatar jest tylko od pasa w
 - **Gdzie widać.** `NET.status` (pasek na stronie i terminal sieci, 3 wiersze po 62 znaki, stąd limit `JOIN_FAIL_MAX` 186) oraz czerwony toast „Could not join room X” (widoczny w goglach). Ponowienia przy migracji hosta idą z `quiet: true`, bez toastów. Błąd już po dołączeniu (tryb gościa) to zerwanie, a nie nieudane dołączenie, więc zostaje dawny komunikat.
 - **Testy.** `tests/logic.mjs` blok "join fail" (długość, rozróżnienie przyczyn, podpowiedź bez TURN, mapowanie błędów PeerJS, przewody w `startJoin` i migracji), `tests/twoclients.mjs`: dołączenie do pokoju bez hosta na lokalnym serwerze sygnalizacyjnym. Przypadek „brak serwera” sprawdzony ręcznie w przeglądarce (komunikat po 0,7 s).
 - **Czego nie sprawdzano.** Prawdziwa nieudana para sieci (LTE i sieć szkolna) ani Quest. Serwer TURN nadal nie jest ustawiony (`NET_CONFIG.ice` puste).
+
+## Szybkość testów przeglądarkowych (`tests/catch.mjs`, `tests/racing.mjs`, `tests/glb.mjs`)
+
+- **Zasada.** W kontenerze klatki rysuje programowo SwiftShader, a każde `page.evaluate` czeka na klatkę, więc czas testu rośnie z liczbą pikseli. Testy, które sprawdzają tylko stan gry (bez zrzutów i czytania pikseli), działają w oknie 480×300 zamiast 1000×640. Testy ze zrzutami i pomiarami budżetu (`budget.mjs`, `citybudget.mjs`, zrzuty z `SHOTDIR`) zostają przy dawnym rozmiarze.
+- **Wynik (ten kontener, po jednym teście naraz).** `catch.mjs` 122 → 62 s (3 przebiegi zielone), `racing.mjs` 332 → 262 s, `glb.mjs` 377 → 325 s. Wcześniej: `racing.mjs` pomija ekran wyników (`debugSkipResults`) i sprawdza płyty toru jednym wywołaniem na płytę, `glb.mjs` używa jednej strony dla dwóch sekcji.
+- **Uwaga.** Testów przeglądarkowych nie uruchamiaj równolegle: walka o procesor wydłuża klatki i psuje testy zależne od czasu.
