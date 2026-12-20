@@ -82,10 +82,14 @@ async function rideMover(page, tr) {
     const cur = at.filter(b => Math.abs(b[1] - mv.top) < 0.05 && Math.hypot(b[0] - mv.x, b[2] - mv.z) <= mv.amp + 0.01).sort((a, b) => Math.hypot(a[0] - mv.x, a[2] - mv.z) - Math.hypot(b[0] - mv.x, b[2] - mv.z))[0];
     if (!cur) return { err: 'no mover box' };
     await pos(page, cur[0], mv.top + 1.0, cur[2]); await wait(page, 500);
-    const a = await ev(page, async () => { const b = (await import('./core/player.js')).playerBody.position; return [b.x, b.y, b.z]; });
-    await wait(page, 1500);
-    const b = await ev(page, async () => { const b = (await import('./core/player.js')).playerBody.position; return [b.x, b.y, b.z]; });
-    return { moved: Math.abs(b[ax] - a[ax]), y: b[1], top: mv.top };
+    // Próbki co 100 ms: platforma jedzie po sinusoidzie, więc dwa odczyty mogą trafić na punkt zwrotny (gracz "stoi", choć jedzie). Liczy się zakres ruchu gracza i platformy.
+    const smp = async () => ev(page, async ([ax, top, cx, cz]) => { const E = await import('./core/engine.js'), b = (await import('./core/player.js')).playerBody.position, k = ax === 0 ? 'x' : 'z';
+        const o = E.L.obstacles.filter(q => q.box3 && Math.abs(q.box3.max.y - top) < 0.05).map(q => q.box3).sort((p, q) => Math.hypot((p.min.x + p.max.x) / 2 - cx, (p.min.z + p.max.z) / 2 - cz) - Math.hypot((q.min.x + q.max.x) / 2 - cx, (q.min.z + q.max.z) / 2 - cz))[0];
+        return [b[k], b.y, o ? (o.min[k] + o.max[k]) / 2 : NaN]; }, [ax, mv.top, mv.x, mv.z]);
+    const pl = [], pf = []; let y = 0;
+    for (let i = 0; i < 60; i++) { const q = await smp(); pl.push(q[0]); pf.push(q[2]); y = q[1]; if (Math.max(...pf) - Math.min(...pf) > 0.6 && i >= 15) break; await wait(page, 100); }
+    const range = (a) => Math.max(...a) - Math.min(...a);
+    return { moved: +range(pl).toFixed(2), platform: +range(pf).toFixed(2), y: y, top: mv.top };
 }
 
 // Kolory bramek (siatka instancji: 3 części na bramkę): [r, g, b] pierwszej części każdej bramki
@@ -152,7 +156,7 @@ s = await rs(page);
 ok('Bounce Canyon has moving platforms and a trampoline', s.movers >= 2 && s.tramps >= 1, s);
 ok('Bounce Canyon: the race starts by itself after the solo wait', await until(page, async () => (await rs(page)).phase === 'race', 60000));
 { const bad = await landAll(page, 1); ok('Bounce Canyon: the player lands and stands on every piece', bad.length === 0, bad); }
-{ const r = await rideMover(page, 1); ok('Bounce Canyon: a moving platform carries the player standing on it', r.moved > 0.3 && r.y > r.top - 0.1, r); }
+{ const r = await rideMover(page, 1); ok('Bounce Canyon: a moving platform carries the player standing on it (the player covers most of the platform travel)', r.platform > 0.3 && r.moved > 0.7 * r.platform && r.y > r.top - 0.1, r); }
 if (mp) { await pos(page, mp.x, mp.top + 1.0, mp.z); ok('mud slows you down', await until(page, async () => { const q = await rs(page); return q.maxSpeed < 2.5 && q.me.surface === 'mud'; }, 10000)); }
 ok('Bounce Canyon: a full run finishes', await runGates(page, 1) && await until(page, async () => (await rs(page)).phase === 'results', 15000));
 await until(page, async () => (await rs(page)).phase === 'wait', 60000);
@@ -160,7 +164,7 @@ await press(page, 'tk2');
 ok('picking Jungle Run reloads with its two rope shortcuts', await until(page, async () => { const q = await rs(page); return q && q.tr === 2 && q.ropes === 2; }, 30000));
 ok('Jungle Run: the race starts by itself after the solo wait', await until(page, async () => (await rs(page)).phase === 'race', 60000));
 { const bad = await landAll(page, 2); ok('Jungle Run: the player lands and stands on every piece', bad.length === 0, bad); }
-{ const r = await rideMover(page, 2); ok('Jungle Run: a moving platform carries the player standing on it', r.moved > 0.3 && r.y > r.top - 0.1, r); }
+{ const r = await rideMover(page, 2); ok('Jungle Run: a moving platform carries the player standing on it (the player covers most of the platform travel)', r.platform > 0.3 && r.moved > 0.7 * r.platform && r.y > r.top - 0.1, r); }
 ok('Jungle Run: a full run finishes', await runGates(page, 2) && await until(page, async () => (await rs(page)).phase === 'results', 15000));
 // ---------- Grand Prix ----------
 await until(page, async () => (await rs(page)).phase === 'wait', 60000);
