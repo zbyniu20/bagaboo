@@ -79,6 +79,10 @@ const ride = await G.ev(async () => {
 ok('the guest request starts a drive at the host and the guest rides with the stop chosen by the host', ride.riding && ride.route === 'north' && ride.stop === rbs.stop && ride.occ === 'me', { ride, expectedStop: rbs.stop });
 const hostFleet = await H.ev(async () => { const G = await import('./levels/scarygta.js'); const f = G.testState().fleet.find(c => c.id === 'motel'); return { occ: f.occ, stop: f.stop, route: f.route }; });
 ok('the host fleet entry names the guest as the rider with the same stop', !!hostFleet.occ && hostFleet.occ !== 'me' && hostFleet.stop === rbs.stop && hostFleet.route === 'north', hostFleet);
+// Gość wysiada (prawdziwe ev dismount): kolejne sprawdzenia aut zakładają, że nikt nie jedzie, a host nie da gościowi drugiego auta, póki ten jedzie pierwszym
+await G.ev(async () => { (await import('./levels/scarygta.js')).debugDismount(); });
+const offRide = await H.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const S = G.testState(); for (let i = 0; i < 40 && S.fleet.some(f => f.occ && f.occ !== 'me'); i++) await w(150); return S.fleet.filter(f => f.occ).map(f => [f.id, f.occ]); });
+ok('the guest gets off the ride and the host frees the car', offRide.length === 0, offRide);
 // ----- znacznik policjanta: rola cop hosta -> czapka nad awatarem hosta u gościa -----
 await H.ev(async (gid) => { const G = await import('./levels/scarygta.js'); const S = G.testState(); S.gm = Object.assign({}, S.gm, { mode: 'cops', phase: 'run', t: 200, roles: { me: 'cop', [gid]: 'robber' }, score: { me: 0, [gid]: 0 }, delivered: 0, winner: '' }); }, gid);
 const mark = await G.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); let d = G.debugCopMarks(); for (let i = 0; i < 40 && d.count < 1; i++) { await w(250); d = G.debugCopMarks(); } return d; });
@@ -97,12 +101,26 @@ await G.ev(async () => { const G = await import('./levels/scarygta.js'); G.debug
 await H.ev(async () => { const G = await import('./levels/scarygta.js'); G.debugDriveExit(true); await new Promise(r => setTimeout(r, 800)); G.debugDriveExit(false); });
 // ----- potrącanie: host jedzie pickupem w stojącego gościa; gość dostaje wiadomość hit i traci zdrowie z migawki -----
 const runo = await (async () => {
-    const gp = await G.ev(async () => { const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'); const S = G.testState(); S.gunS.me.hp = 100; P.setPlayerPosition(-38, 1.2, -45); return true; });
+    // kradzież platformy podnosi alarm: zatrzymany gość siedzi w celi, póki zatrzymanie trwa
+    const gp = await G.ev(async () => {
+        const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const S = G.testState();
+        for (let i = 0; i < 600 && S.busted >= 0; i++) await w(100);
+        S.gunS.me.hp = 100; P.setPlayerPosition(-38, 1.2, -45); await w(1500); return S.busted;
+    });
     return await H.ev(async () => {
         const G = await import('./levels/scarygta.js'), P = await import('./core/player.js'), VL = await import('./core/vehiclelogic.js'), DR = await import('./core/drivelogic.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const S = G.testState();
-        S.mode = 'ffa'; const pp = VL.parkedPose('bank'), door = DR.doorPoint(pp); P.setPlayerPosition(door.x + 0.4, 1.1, door.z); await w(800); await G.debugGtaTouch(() => [[door.x, 1.0, door.z]]); await w(1500); await G.debugGtaTouch(() => []);
+        S.mode = 'ffa'; const N = await import('./core/network.js');
+        let gid = null, prot = 0;
+        for (let i = 0; i < 100; i++) {   // host widzi gościa na miejscu, a ochrona gościa po zatrzymaniu już minęła (inaczej uderzenie jest słusznie ignorowane)
+            const st = Object.entries(N.playersState).find(([k, v]) => !/ZZTEST/.test(k) && v && v.head); gid = st ? st[0] : null;
+            const gs = gid && S.gunS[gid]; prot = gs ? Math.max(gs.protectUntil || 0, gs.deadUntil || 0, S.bustUntil[gid] || 0) : 0;
+            if (st && Math.hypot(st[1].head.p[0] + 38, st[1].head.p[2] + 45) < 2 && S.clock > prot + 0.5) break; await w(150);
+        }
+        // prośba o kradzież jak po sięgnięciu przez wybitą szybę; 1,5 m od drzwi: w zasięgu kradzieży (START_R), a dłonie nie dotykają klamki przejazdu (0,55 m od drzwi)
+        const pp = VL.parkedPose('bank'), door = DR.doorPoint(pp); P.setPlayerPosition(door.x + 1.5, 1.1, door.z); await w(800);
+        G.debugRequestFree('bank'); for (let i = 0; i < 40 && !G.debugDrive().driving; i++) await w(150);
         G.debugCarTo(-38, -60, 0); G.debugDriveInput(1, 0, 0); const t0 = Date.now(); let hit = null; while (Date.now() - t0 < 25000 && !hit) { await w(150); S.sim.reset(); hit = G.debugOutbox().filter(q => q.k === 'hit').pop() || null; } G.debugDriveInput(0, 0, 0);
-        return { driving: G.debugDrive().driving, hit };
+        return { driving: G.debugDrive().driving, hit, gid, prot: +prot.toFixed(1), clock: +S.clock.toFixed(1) };
     });
 })();
 const runG = await G.ev(async () => { const G = await import('./levels/scarygta.js'), w = (ms) => new Promise(r => setTimeout(r, ms)); const S = G.testState(); await w(1200); return { hp: S.gunS.me.hp, hurt: S.hurtT }; });
