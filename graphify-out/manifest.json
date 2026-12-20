@@ -384,15 +384,15 @@
     "semantic_hash": ""
   },
   "levels/lobby-door.js": {
-    "mtime": 1796559362.777565,
-    "seen": 1797099504.540872,
-    "ast_hash": "79bed194e99023179764f05c64088c9e",
+    "mtime": 1797727889.5637934,
+    "seen": 1797728545.1577682,
+    "ast_hash": "0c5f05e041853b773ef04d86636b79df",
     "semantic_hash": ""
   },
   "levels/lobby.js": {
-    "mtime": 1797725326.8897052,
-    "seen": 1797725695.2725291,
-    "ast_hash": "224959f7f05dd5c2a0fc39ecfa547847",
+    "mtime": 1797728011.9933984,
+    "seen": 1797728545.157771,
+    "ast_hash": "0280b78ca52797b1efb22070cf5c4b2d",
     "semantic_hash": ""
   },
   "levels/maze.js": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797726241.2269084,
-    "seen": 1797726765.3552728,
-    "ast_hash": "8ed7aedeb305630fdab401e9070176ff",
+    "mtime": 1797728692.4440718,
+    "seen": 1797731560.7865772,
+    "ast_hash": "bbbe4563cb22c496dd81eb3a9ac63046",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10278,9 +10278,9 @@
     "semantic_hash": ""
   },
   "tests/glb.mjs": {
-    "mtime": 1796559362.7840269,
-    "seen": 1797099504.540992,
-    "ast_hash": "105ee6921f677f4b47e5e0195817741e",
+    "mtime": 1797729218.6783407,
+    "seen": 1797731560.7865229,
+    "ast_hash": "d4db39fc4799923198238516ff148988",
     "semantic_hash": ""
   },
   "assets/monsters/README.md": {
@@ -10638,9 +10638,9 @@
     "semantic_hash": ""
   },
   "tests/lobbyextras.mjs": {
-    "mtime": 1797726006.11833,
-    "seen": 1797726765.3552694,
-    "ast_hash": "6395bccd96e0d8f3f8bc38e2935674ed",
+    "mtime": 1797731146.685494,
+    "seen": 1797731560.7865741,
+    "ast_hash": "ab421efff7ed6dc464b568c5146dfdc5",
     "semantic_hash": ""
   },
   "core/egglogic.js": {
@@ -10656,9 +10656,9 @@
     "semantic_hash": ""
   },
   "core/annex.js": {
-    "mtime": 1796559362.7254663,
-    "seen": 1797099504.540332,
-    "ast_hash": "9d94fe5276dad5d1ae291e672d68db01",
+    "mtime": 1797727899.8069677,
+    "seen": 1797728545.1571956,
+    "ast_hash": "c7250d647dc666116c526da698cd33c9",
     "semantic_hash": ""
   },
   "core/annexlayout.js": {
@@ -10704,9 +10704,9 @@
     "semantic_hash": ""
   },
   "core/annexzip.js": {
-    "mtime": 1796559362.7254663,
-    "seen": 1797099504.5403516,
-    "ast_hash": "c2d72d7f24668dc39a0486ac6ffa5cbd",
+    "mtime": 1797727911.0262997,
+    "seen": 1797728545.1572149,
+    "ast_hash": "bb069481a75ec78ae18a9e80b6d0fb18",
     "semantic_hash": ""
   },
   "core/gallerylogic.js": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797726456.767088,
-    "seen": 1797726765.3555796,
-    "ast_hash": "b26e675042df4559990c4b812d3e2ea4",
+    "mtime": 1797728748.2936127,
+    "seen": 1797731560.7869177,
+    "ast_hash": "a0db5935f87a27374aea5bbadc178dbe",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12972,9 +12972,9 @@
     "semantic_hash": ""
   },
   "levels/racing.js": {
-    "mtime": 1797706775.0043643,
-    "seen": 1797708992.0097737,
-    "ast_hash": "5becd92319fbb4c312012a96a4860b35",
+    "mtime": 1797729240.413678,
+    "seen": 1797731560.7864556,
+    "ast_hash": "4fbea3db8712d0a5ead974edf080cae1",
     "semantic_hash": ""
   },
   "tests/modes/racing.mjs": {
@@ -12984,9 +12984,9 @@
     "semantic_hash": ""
   },
   "tests/racing.mjs": {
-    "mtime": 1797723338.1429293,
-    "seen": 1797725695.2728,
-    "ast_hash": "fde979b55396d542a658311181e1f389",
+    "mtime": 1797730380.86025,
+    "seen": 1797731560.7866323,
+    "ast_hash": "d837a40f32c0bda9b3f29064fee5467f",
     "semantic_hash": ""
   },
   "core/covestore.js": {
@@ -13062,15 +13062,15 @@
     "semantic_hash": ""
   },
   "core/boardlogic.js": {
-    "mtime": 1797723648.6291122,
-    "seen": 1797725695.2719214,
-    "ast_hash": "4bd79d9a36cc3d280fad0e7d8e188cf0",
+    "mtime": 1797728624.2064304,
+    "seen": 1797731560.7859435,
+    "ast_hash": "4b35245ad51b1880eae866ceff915439",
     "semantic_hash": ""
   },
   "core/secretboard.js": {
-    "mtime": 1797726006.1150322,
-    "seen": 1797726765.3550172,
-    "ast_hash": "bcd54a95101cff281e4f9dde18af72e2",
+    "mtime": 1797731337.6330132,
+    "seen": 1797731560.7863328,
+    "ast_hash": "009f8dbd0b5da2a2cea64a558e9f9221",
     "semantic_hash": ""
   },
   "tests/firstrun.mjs": {

@@ -4,6 +4,7 @@
 // ze stałą prędkością 4 m/s (komfortowo poniżej limitu 7 m/s), na końcu puszcza. Lokalne, bez nagród.
 // ==========================================
 import { THREE, CANNON, L, addStaticBody } from './engine.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from './textures.js';
 import { hands, playerBody } from './player.js';
 import * as SFX from './audio.js';
@@ -18,7 +19,8 @@ export function buildAnnexZip(flickers) {
     const geo = (g) => { G.geos.push(g); return g; }, mat = (m) => { G.mats.push(m); return m; };
     const red = mat(new THREE.MeshStandardMaterial({ color: 0xc01010, emissive: 0xff1a0a, emissiveIntensity: 0.5, roughness: 0.4 })), steel = mat(new THREE.MeshStandardMaterial({ color: 0x8a8d92, metalness: 0.9, roughness: 0.3 }));
     const hG = geo(new THREE.BoxGeometry(0.8, 0.25, 0.9));
-    for (const p of Z.zipHolds()) { const m = new THREE.Mesh(hG, red); m.position.set(p[0], p[1], p[2]); m.castShadow = true; root.add(m); addStaticBody(p[0], p[1], p[2], new CANNON.Box(new CANNON.Vec3(0.4, 0.125, 0.45)), m, false); }
+    const zg = Z.zipHolds().map(p => { addStaticBody(p[0], p[1], p[2], new CANNON.Box(new CANNON.Vec3(0.4, 0.125, 0.45)), null, false); return hG.clone().translate(p[0], p[1], p[2]); });   // uchwyty w jednej siatce: jedno wywołanie rysowania
+    if (zg.length) { const zm = new THREE.Mesh(geo(mergeGeometries(zg)), red); zm.castShadow = true; root.add(zm); zg.forEach(g => g.dispose()); }
     const plat = new THREE.Mesh(geo(new THREE.BoxGeometry(P.w, P.h, P.d)), mat(new THREE.MeshStandardMaterial({ color: 0x8a1010, emissive: 0x400000, metalness: 0.4, roughness: 0.4 }))); plat.position.set(P.x, P.y, P.z); plat.castShadow = true; root.add(plat);
     addStaticBody(P.x, P.y, P.z, new CANNON.Box(new CANNON.Vec3(P.w / 2, P.h / 2, P.d / 2)), plat, false);
     // Lina (cienki walec od A do B) i słupki kotwiczące

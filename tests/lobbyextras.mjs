@@ -79,6 +79,14 @@ await shot('chest_open', 1.5, 1.2, 12, 0);
 const bd0 = await ev(async () => (await import('./core/secretboard.js')).debugSecretBoard());
 ok('the secrets board stands in the lobby and starts at zero with a hint in every row', bd0 && bd0.total.found === 0 && bd0.total.total > 50 && bd0.rows.length === 5 && bd0.rows.every(r => r.found === 0 && r.hint.length > 5), bd0);
 await shot('secret_board', -0.6, 1.6, 5.8, Math.PI);
+ok('the secrets board starts every row on its vague line with 3 days left (hidden places only ever have a vague line)', bd0.rows.slice(0, 4).every(r => r.left === 3 && r.shown === r.vague && r.shown !== r.hint) && bd0.rows[4].left === 0, bd0.rows);
+const buy = await ev(async () => {
+    const B = await import('./core/secretboard.js'), E = await import('./core/economy.js'); E.SAVE.wallet = Math.max(E.SAVE.wallet, 100); const w0 = E.SAVE.wallet;
+    const T = B.secretBoardTerm(); T.redraw(); const btn = T.buttons.find(b => b.id === 'clear_gta'); btn.action();
+    const again = B.revealRow('gta'); const d = B.debugSecretBoard(); return { btn: !!btn, w: w0 - E.SAVE.wallet, again, gta: d.rows[3], skulls: d.rows[0], paid: E.SAVE.board.paid };
+});
+ok('pressing CLEAR on the board pays once and shows that row\'s clear hint, the other rows stay vague', buy.btn && buy.w === 30 && buy.again === false && buy.gta.shown === buy.gta.hint && buy.gta.left === 0 && buy.skulls.shown === buy.skulls.vague && buy.paid.length === 1, buy);
+await shot('secret_board_clear', -0.6, 1.6, 5.8, Math.PI);
 // Sekrety: czaszka znika po znalezieniu i płaci raz
 const sec = await ev(async () => {
     const S = await import('./core/secrets.js'), E = await import('./core/economy.js'), w0 = E.SAVE.wallet;

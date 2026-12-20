@@ -98,7 +98,7 @@ export function build() {
         m.position.set(mu[2], mu[3], mu[4]); m.rotation.y = mu[5]; m.receiveShadow = true; root.add(m); fx.muralMats.push(mat);
     }
 
-    for (let i = 0; i < 12; i++) { const a = i * 0.7; addScaryStep(-7 + Math.cos(a) * 5, 1 + i * 1.2, -7 + Math.sin(a) * 5, 1.5, 3 + (i % 5)); }
+    buildScarySteps();
     addCrispBlock(-7, 1 + 12 * 1.2, -7, 4, 0.3, 4, 0x6a3030, 0xff0000);
     addCrispBlock(8, 6, 8, 0.5, 12, 0.5, 0x555555, 0xff0000);
     addCrispBlock(8, 6, -2, 0.5, 12, 0.5, 0x555555, 0xff0000);
@@ -117,33 +117,37 @@ export function build() {
     createEyeball('ball1', 2, 1, -2); createEyeball('ball2', -2, 1, -2);
 }
 
-function addScaryStep(x, y, z, size, sides) {
-    const group = new THREE.Group();
+// Spiralne schody: 12 stopni (dysk z kolcem i czerwone krawędzie) w trzech siatkach zamiast 48 osobnych (wywołania rysowania); kolizje jak dawniej
+function buildScarySteps() {
     const mat = new THREE.MeshStandardMaterial({ map: tex.wall, bumpMap: tex.wall, bumpScale: 1.2, color: 0x8a4040, metalness: 0.3, roughness: 0.55, envMapIntensity: ENV });
-    const geo = new THREE.CylinderGeometry(size, size, 0.3, sides);
-    const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true;
-    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xff0000, transparent: true, opacity: 0.5 })));
-    group.add(mesh);
-    const spikeGeo = new THREE.ConeGeometry(size * 0.6, 1.5, sides), spike = new THREE.Mesh(spikeGeo, mat);
-    spike.castShadow = true; spike.rotation.x = Math.PI; spike.position.y = -0.9;
-    spike.add(new THREE.LineSegments(new THREE.EdgesGeometry(spikeGeo), new THREE.LineBasicMaterial({ color: 0xff0000, transparent: true, opacity: 0.4 })));
-    group.add(spike);
-    group.position.set(x, y, z); L.root.add(group);
-    const half = size * Math.cos(Math.PI / sides) * 0.8;
-    addStaticBody(x, y, z, new CANNON.Box(new CANNON.Vec3(half, 0.15, half)), group, false);
+    const solid = [], rim = [], spikeRim = [];
+    for (let i = 0; i < 12; i++) {
+        const a = i * 0.7, x = -7 + Math.cos(a) * 5, y = 1 + i * 1.2, z = -7 + Math.sin(a) * 5, size = 1.5, sides = 3 + (i % 5);
+        const geo = new THREE.CylinderGeometry(size, size, 0.3, sides), spikeGeo = new THREE.ConeGeometry(size * 0.6, 1.5, sides).rotateX(Math.PI).translate(0, -0.9, 0);
+        rim.push(new THREE.EdgesGeometry(geo).translate(x, y, z)); spikeRim.push(new THREE.EdgesGeometry(spikeGeo).translate(x, y, z));
+        solid.push(geo.translate(x, y, z), spikeGeo.translate(x, y, z));
+        const half = size * Math.cos(Math.PI / sides) * 0.8;
+        addStaticBody(x, y, z, new CANNON.Box(new CANNON.Vec3(half, 0.15, half)), null, false);
+    }
+    const mesh = new THREE.Mesh(mergeGeometries(solid.map(g => g.toNonIndexed())), mat); mesh.castShadow = true; mesh.receiveShadow = true; L.root.add(mesh);
+    L.root.add(new THREE.LineSegments(mergeGeometries(rim), new THREE.LineBasicMaterial({ color: 0xff0000, transparent: true, opacity: 0.5 })));
+    L.root.add(new THREE.LineSegments(mergeGeometries(spikeRim), new THREE.LineBasicMaterial({ color: 0xff0000, transparent: true, opacity: 0.4 })));
+    solid.concat(rim, spikeRim).forEach(g => g.dispose());
 }
 
 function buildBoneGrips() {
     const geo = new THREE.DodecahedronGeometry(0.3);
     const mat = new THREE.MeshStandardMaterial({ color: 0xc8b8a0, emissive: 0x140000, roughness: 0.8, bumpMap: tex.plaster, bumpScale: 0.8, envMapIntensity: ENV });
+    const edges = new THREE.EdgesGeometry(geo), solid = [], rims = [], o = new THREE.Object3D();   // 50 kości w dwóch siatkach (bryły i krawędzie) zamiast 100 osobnych
     const add = (x, y, z) => {
-        const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(0, Math.random() * Math.PI * 2, 0);
-        m.scale.set(0.6 + Math.random(), 0.3 + Math.random() * 0.5, 0.6 + Math.random()); m.castShadow = true; m.receiveShadow = true;
-        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x880000, transparent: true, opacity: 0.5 })));
-        L.root.add(m);
-        addStaticBody(x, y, z, new CANNON.Box(new CANNON.Vec3(0.21 * m.scale.x, 0.21 * m.scale.y, 0.21 * m.scale.z)), m, false);
+        o.position.set(x, y, z); o.rotation.set(0, Math.random() * Math.PI * 2, 0); o.scale.set(0.6 + Math.random(), 0.3 + Math.random() * 0.5, 0.6 + Math.random()); o.updateMatrix();
+        solid.push(geo.clone().applyMatrix4(o.matrix)); rims.push(edges.clone().applyMatrix4(o.matrix));
+        addStaticBody(x, y, z, new CANNON.Box(new CANNON.Vec3(0.21 * o.scale.x, 0.21 * o.scale.y, 0.21 * o.scale.z)), null, false);
     };
     for (let i = 0; i < 25; i++) { add(-14.5, 2 + i * 0.7 + Math.random(), -10 + Math.random() * 5); add(14.5, 2 + i * 0.7 + Math.random(), 10 - Math.random() * 5); }
+    const m = new THREE.Mesh(mergeGeometries(solid), mat); m.castShadow = true; m.receiveShadow = true; L.root.add(m);
+    L.root.add(new THREE.LineSegments(mergeGeometries(rims), new THREE.LineBasicMaterial({ color: 0x880000, transparent: true, opacity: 0.5 })));
+    solid.concat(rims, [geo, edges]).forEach(g => g.dispose());
 }
 
 function floorPoint(R, near) {

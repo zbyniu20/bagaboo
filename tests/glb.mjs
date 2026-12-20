@@ -77,19 +77,20 @@ console.log('generated glb bytes', glb.length);
 { const r = await run('bad', Buffer.from('this is not a glb file at all')); ok('a broken file is ignored and the mannequin stays', r.info && r.info.loaded === false, r.info); ok('broken: no page errors', r.errs.length === 0, r.errs); await r.page.close(); }
 // 5) prawdziwe pliki z assets/monsters w poziomach z manekinami
 const ONLY = process.env.LEVELS ? process.env.LEVELS.split(',') : null;   // np. LEVELS=hospital,laundry: tylko te prawdziwe poziomy (każdy trwa kilka minut w renderowaniu programowym)
+const real = await run('real', null); let firstLvl = true;   // jedna strona na wszystkie poziomy (każdy start gry to minuta w renderowaniu programowym); wyciek modeli między poziomami i tak wyjdzie na bazie lobby
 for (const [lvl, min] of [['cemetery', 1], ['nursery', 1], ['hospital', 2], ['laundry', 1], ['furas', 1], ['room000', 1], ['silence', 1]].filter(([l]) => !ONLY || ONLY.includes(l))) {
-    const r = await run('real', null); await r.page.evaluate(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); }); await r.page.waitForTimeout(6000);
+    const r = real, e0 = r.errs.length; if (firstLvl) { await r.page.evaluate(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); }); await r.page.waitForTimeout(6000); firstLvl = false; }
     const base = await r.page.evaluate(async () => (await import('./core/glbmonster.js')).glbMonstersLive());   // lobby trzyma figurki bestiariusza (modele GLB): to baza, nie wyciek
     await r.page.evaluate(async (l) => { const M = await import('./main.js'); await M.loadLevel(l); }, lvl); await r.page.waitForTimeout(4000);
     const n = await r.page.evaluate(async () => (await import('./core/glbmonster.js')).glbMonstersLive());
     ok(lvl + ': at least ' + min + ' mannequin(s) were replaced by models from files', n >= min, n);
     await r.page.evaluate(async () => { const M = await import('./main.js'); await M.loadLevel('lobby'); }); await r.page.waitForTimeout(1500);
     const n2 = await r.page.evaluate(async () => { await new Promise(res => setTimeout(res, 500)); return (await import('./core/glbmonster.js')).glbMonstersLive(); });
-    ok(lvl + ': leaving the level removes the level models (only the lobby bestiary figurines stay: ' + base + ')', n2 === base, { n2, base }); ok(lvl + ': no page errors', r.errs.length === 0, r.errs); await r.page.close();
+    ok(lvl + ': leaving the level removes the level models (only the lobby bestiary figurines stay: ' + base + ')', n2 === base, { n2, base }); ok(lvl + ': no page errors', r.errs.length === e0, r.errs.slice(e0));
 }
-// 6) głowa i oczy modeli: poświata oczu na kości głowy, obrót głowy z kodu poziomu wokół osi pionowej
+// 6) głowa i oczy modeli: poświata oczu na kości głowy, obrót głowy z kodu poziomu wokół osi pionowej (ta sama strona co poziomy)
 {
-    const r = await run('real', null);
+    const r = real, e0 = r.errs.length;
     const res = await r.page.evaluate(async () => {
         const G = await import('./core/glbmonster.js'), E = await import('./core/engine.js'), T = E.THREE, out = {};
         for (const kind of ['mannequin', 'warden', 'furas', 'ghost', 'threadman', 'lavabeast', 'blind']) {
@@ -101,7 +102,7 @@ for (const [lvl, min] of [['cemetery', 1], ['nursery', 1], ['hospital', 2], ['la
     });
     ok('model eyes glow: a sprite pair on the head bone for every monster with eyes, none for the eyeless Blind', ['mannequin', 'warden', 'furas', 'ghost', 'threadman', 'lavabeast'].every(k => res[k].sprites === 2) && res.blind.sprites === 0, res);
     ok('the head turns by the level code about the vertical axis (0.8 rad asked, 0.6-1.0 measured) for every monster with eyes', ['mannequin', 'warden', 'furas', 'ghost', 'threadman', 'lavabeast'].every(k => res[k].d > 0.6 && res[k].d < 1.0), res);
-    ok('no page errors (head and eyes)', r.errs.length === 0, r.errs); await r.page.close();
+    ok('no page errors (head and eyes)', r.errs.length === e0, r.errs.slice(e0)); await r.page.close();
 }
 await browser.close(); server.close();
 console.log(fails ? 'glb: FAILED ' + fails : 'glb: all checks passed'); process.exit(fails ? 1 : 0);
