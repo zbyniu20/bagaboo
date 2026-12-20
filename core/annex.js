@@ -5,6 +5,7 @@
 // Climb Rush: tor wspinaczkowy po ścianie wschodniej, stoper od dotknięcia pierwszego uchwytu do dzwonu, rekord w SAVE.annex.climbBest.
 // ==========================================
 import { markGate } from './gtastore.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { THREE, CANNON, L, tex, addCrispBlock, addStaticBody } from './engine.js';
 import { LP } from './config.js';
 import * as T from './textures.js';
@@ -64,11 +65,14 @@ export function buildAnnex(flickers) {
     // --- Climb Rush ---
     const holds = A.climbHolds(), red = mat(new THREE.MeshStandardMaterial({ color: 0xc01010, emissive: 0xff1a0a, emissiveIntensity: 0.5, roughness: 0.4 }));
     const hG = geo(new THREE.BoxGeometry(0.8, 0.25, 0.9));
+    const redG = [];   // czerwone uchwyty w jednej siatce (jedno wywołanie rysowania), zielony start osobno
     G.holds = holds.map((p, i) => {
-        const m = new THREE.Mesh(hG, i === 0 ? mat(new THREE.MeshStandardMaterial({ color: 0x20c040, emissive: 0x20c040, emissiveIntensity: 0.8, roughness: 0.4 })) : red); m.position.set(p[0], p[1], p[2]); m.castShadow = true; root.add(m);
+        let m = null;
+        if (i === 0) { m = new THREE.Mesh(hG, mat(new THREE.MeshStandardMaterial({ color: 0x20c040, emissive: 0x20c040, emissiveIntensity: 0.8, roughness: 0.4 }))); m.position.set(p[0], p[1], p[2]); m.castShadow = true; root.add(m); } else redG.push(hG.clone().translate(p[0], p[1], p[2]));
         addStaticBody(p[0], p[1], p[2], new CANNON.Box(new CANNON.Vec3(0.4, 0.125, 0.45)), m, false);
         return p;
     });
+    if (redG.length) { const rm = new THREE.Mesh(geo(mergeGeometries(redG)), red); rm.castShadow = true; root.add(rm); redG.forEach(g => g.dispose()); }
     const bp = A.climbBell(), gold = mat(new THREE.MeshStandardMaterial({ color: 0xe0b030, emissive: 0x805010, emissiveIntensity: 0.9, metalness: 0.8, roughness: 0.3 }));
     const bell = new THREE.Mesh(geo(new THREE.ConeGeometry(0.28, 0.4, 14, 1, true)), gold); bell.material.side = THREE.DoubleSide; bell.position.set(bp[0], bp[1], bp[2]); root.add(bell); G.bell = bell;
     const clap = new THREE.Mesh(geo(new THREE.SphereGeometry(0.07, 10, 8)), gold); clap.position.set(bp[0], bp[1] - 0.2, bp[2]); root.add(clap);

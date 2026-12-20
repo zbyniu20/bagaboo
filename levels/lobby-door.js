@@ -131,18 +131,20 @@ function buildRoute() {
     // Śliskie ściany: bez uchwytów trudno się po nich wspinać
     for (const o of L.obstacles) { const b = o.box3; if ((b.max.z <= -14.9 && b.min.z < -19) || (b.max.x <= -14.9 && b.min.x < -19 && b.min.z < 0)) o.grip = SLIPPERY_WALL; }
     const red = new THREE.MeshStandardMaterial({ color: 0xc01010, emissive: 0xff1a0a, emissiveIntensity: 0.55, roughness: 0.4 });
-    const holds = [], dots = [], ropes = [];
+    const holds = [], dots = [], ropes = [], redG = [];
     ROUTE.forEach((r, i) => {
         const [x, y, z, cp] = r, onX = x <= -14.5, floating = !onX && z > -14;
         // Większe platformy: na ścianie 0.9 x 0.8 m, wiszące 1 x 1 m, punkty kontrolne 1.1 x 1.1 m
         const sx = cp ? 1.1 : (onX ? 0.8 : (floating ? 1.0 : 0.9)), sz = cp ? 1.1 : (onX ? 0.9 : (floating ? 1.0 : 0.8));
         const mat = cp ? new THREE.MeshStandardMaterial({ color: 0xff2a10, emissive: 0xff2a10, emissiveIntensity: 1.0, roughness: 0.3 }) : red;
-        const m = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.25, sz), mat); m.position.set(x, y, z); m.castShadow = true; L.root.add(m);
+        let m = null;   // zwykłe stopnie łączymy w jedną siatkę (jedno wywołanie rysowania); punkty kontrolne zostają osobno, bo zmieniają kolor
+        if (cp) { m = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.25, sz), mat); m.position.set(x, y, z); m.castShadow = true; L.root.add(m); } else redG.push(new THREE.BoxGeometry(sx, 0.25, sz).translate(x, y, z));
         addStaticBody(x, y, z, new CANNON.Box(new CANNON.Vec3(sx / 2, 0.125, sz / 2)), m, false);
         holds.push({ mesh: m, ob: L.obstacles[L.obstacles.length - 1], cp: !!cp, mat: mat });
         if (floating) ropes.push(new THREE.CylinderGeometry(0.008, 0.008, 19.9 - y, 4).translate(x, (19.9 + y) / 2, z));
         if (i > 0) { const p = ROUTE[i - 1]; for (let k = 1; k < 5; k++) { const t = k / 5; dots.push(new THREE.SphereGeometry(0.035, 6, 4).translate(p[0] + (x - p[0]) * t, p[1] + (y - p[1]) * t, p[2] + (z - p[2]) * t)); } }
     });
+    const redM = new THREE.Mesh(mergeGeometries(redG), red); redM.castShadow = true; L.root.add(redM); redG.forEach(g => g.dispose());
     const last = ROUTE[ROUTE.length - 1];
     for (let k = 1; k < 5; k++) { const t = k / 5; dots.push(new THREE.SphereGeometry(0.035, 6, 4).translate(last[0] + (FINAL[0] - last[0]) * t, last[1] + (FINAL[1] - last[1]) * t, last[2] + (FINAL[2] - last[2]) * t)); }
     L.root.add(new THREE.Mesh(mergeGeometries(dots), new THREE.MeshBasicMaterial({ color: 0xff3020 })));

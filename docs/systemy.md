@@ -382,3 +382,10 @@ Głowa, tułów, ramiona i dłonie zwykłego gracza (awatar jest tylko od pasa w
 - **Oprawa.** 2 wywołania rysowania (stojak i rama w jednej geometrii plus ekran). Zapis GTA tylko czytany (`normalizeGta` bez nadpisywania `SAVE.gta`). Ekran odświeża się najwyżej raz na sekundę i tylko po zmianie wierszy. Nic nie idzie przez sieć.
 - **Testy.** `tests/logic.mjs` blok "board:" (pusty i śmieciowy zapis, kolejna podpowiedź, komplet, graffiti i tajemnica, ukryte miejsca, przewody w lobby), przeglądarkowy `tests/lobbyextras.mjs` (start od zera, liczenie znalezionej czaszki i jajek, zrzut `secret_board`).
 - **Czego nie sprawdzano.** Czytelność z wysokości oczu na Queście.
+
+## Połączone siatki w lobby (`levels/lobby.js`, `levels/lobby-door.js`, `core/annex.js`, `core/annexzip.js`)
+
+- **Zasada.** Stałe rekwizyty z wieloma kopiami tego samego materiału są jedną siatką: spiralne schody (12 stopni: bryły i dwa rodzaje czerwonych krawędzi, 3 siatki zamiast 48), kości-uchwyty na ścianach (50 brył z krawędziami, 2 siatki zamiast 100), czerwone stopnie trasy na koronę (punkty kontrolne zostają osobno, bo zmieniają kolor), czerwone uchwyty Climb Rush (zielony start osobno) i uchwyty tyrolki. Kolizje (`addStaticBody`) są jak dawniej, z prostopadłościanów; siatek nikt nie porusza.
+- **Wynik.** Lobby z miejsca startu: 243 → 207 wywołań rysowania (`LEVELS=lobby node budget.mjs`, jakość medium, budżet 260).
+- **Uwaga.** Połączone stopnie nie przechodzą przez wypalanie światła (`core/lightbake.js` bierze tylko pojedyncze `BoxGeometry`); świecą na czerwono, więc różnicy praktycznie nie widać. Nowy rekwizyt w wielu kopiach: zbieraj geometrie i łącz `mergeGeometries`, chyba że kod zmienia pojedyncze kopie.
+- **Czego nie sprawdzano.** Quest (FPS przed i po).
