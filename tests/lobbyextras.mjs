@@ -75,6 +75,10 @@ await shot('egg_hand', 14.3, 0.9, -10.6, 1.57);
 await shot('egg_mouse', -12.0, 0.9, -8.5, 1.57);
 await shot('chest_open', 1.5, 1.2, 12, 0);
 
+// Tablica sekretów: na czystym zapisie same zera z podpowiedziami
+const bd0 = await ev(async () => (await import('./core/secretboard.js')).debugSecretBoard());
+ok('the secrets board stands in the lobby and starts at zero with a hint in every row', bd0 && bd0.total.found === 0 && bd0.total.total > 50 && bd0.rows.length === 5 && bd0.rows.every(r => r.found === 0 && r.hint.length > 5), bd0);
+await shot('secret_board', -0.6, 1.6, 10.2, 0);
 // Sekrety: czaszka znika po znalezieniu i płaci raz
 const sec = await ev(async () => {
     const S = await import('./core/secrets.js'), E = await import('./core/economy.js'), w0 = E.SAVE.wallet;
@@ -90,6 +94,9 @@ const egg = await ev(async () => {
     return { a, b, c, w: E.SAVE.wallet - w0, d: G.debugEggs() };
 });
 ok('an easter egg pays once and is counted', egg.a === true && egg.b === false && egg.c === true && egg.w === 50 && egg.d.count === 2, egg);
+await page.waitForTimeout(1500);   // tablica odświeża się co sekundę
+const bd1 = await ev(async () => (await import('./core/secretboard.js')).debugSecretBoard());
+ok('the secrets board counts the skull and the two eggs just found and moves the skull hint on', bd1.rows[0].found === 1 && bd1.rows[1].found === 2 && bd1.total.found === 3 && bd1.rows[0].hint !== bd0.rows[0].hint, bd1);
 
 // Po ponownym wejściu do lobby: zapis działa (znaleziona czaszka nie wraca, skrzynia zamknięta, potwór odkryty)
 await ev(async () => { const M = await import('./main.js'); await M.loadLevel('levels'); });

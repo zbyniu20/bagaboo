@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "levels/lobby.js": {
-    "mtime": 1797671334.3049262,
-    "seen": 1797674908.9415672,
-    "ast_hash": "cff21c4d2da7d6ef69987376f95db3d9",
+    "mtime": 1797725326.8897052,
+    "seen": 1797725695.2725291,
+    "ast_hash": "224959f7f05dd5c2a0fc39ecfa547847",
     "semantic_hash": ""
   },
   "levels/maze.js": {
@@ -456,8 +456,8 @@
     "semantic_hash": ""
   },
   "main.js": {
-    "mtime": 1797707282.9655588,
-    "seen": 1797708992.009786,
+    "mtime": 1797723176.556322,
+    "seen": 1797725695.2725706,
     "ast_hash": "c8e567ecd3b452995415b688e42b637f",
     "semantic_hash": ""
   },
@@ -486,9 +486,9 @@
     "semantic_hash": "cd9534071bbb01cf8476b67bfb37b406"
   },
   "index.html": {
-    "mtime": 1797706775.0002084,
-    "seen": 1797708992.0102432,
-    "ast_hash": "8109a52c9ec0b31c66d9c170d4f3da81",
+    "mtime": 1797723697.0564835,
+    "seen": 1797725695.2730598,
+    "ast_hash": "a3ab2bd74da48d37dce8e3e50b98c02b",
     "semantic_hash": ""
   },
   "core/gooby.webp": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "tests/logic.mjs": {
-    "mtime": 1797707282.9748073,
-    "seen": 1797708992.0098724,
-    "ast_hash": "a4d175aab17f894ba04c8c55408c215b",
+    "mtime": 1797723716.102818,
+    "seen": 1797725695.2727332,
+    "ast_hash": "945f260c9d2f8285bb89160053d339ef",
     "semantic_hash": ""
   },
   "tests/node-setup.mjs": {
@@ -10032,9 +10032,9 @@
     "semantic_hash": ""
   },
   "tests/tsconfig.json": {
-    "mtime": 1797706775.0153096,
-    "seen": 1797708992.01,
-    "ast_hash": "235070f5ce7848d51175c827e3c994ca",
+    "mtime": 1797723697.0571463,
+    "seen": 1797725695.2728374,
+    "ast_hash": "a3fedc36b1b45ab355854eede6b6a7f9",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
@@ -10344,9 +10344,9 @@
     "semantic_hash": ""
   },
   "tests/catch.mjs": {
-    "mtime": 1797619251.3836899,
-    "seen": 1797620967.2803047,
-    "ast_hash": "e0c0b33c268e252a9983df0ea76ba80e",
+    "mtime": 1797723579.247127,
+    "seen": 1797725695.272597,
+    "ast_hash": "00a54c71437838875699d85440bda9df",
     "semantic_hash": ""
   },
   "tests/tutorial.mjs": {
@@ -10638,9 +10638,9 @@
     "semantic_hash": ""
   },
   "tests/lobbyextras.mjs": {
-    "mtime": 1797085321.1252244,
-    "seen": 1797099504.5410407,
-    "ast_hash": "81d60916bfdfa8979aa0e6166dbe4203",
+    "mtime": 1797723791.2356153,
+    "seen": 1797725695.2727292,
+    "ast_hash": "60b20c5f891c5dabc1c1e42964c7221c",
     "semantic_hash": ""
   },
   "core/egglogic.js": {
@@ -12294,9 +12294,9 @@
     "semantic_hash": ""
   },
   "docs/systemy.md": {
-    "mtime": 1797707487.6174068,
-    "seen": 1797708992.0102386,
-    "ast_hash": "42baea2dfccc49565874907a05cdc7e9",
+    "mtime": 1797723845.6308227,
+    "seen": 1797725695.2730558,
+    "ast_hash": "336166b5e73c2655c7eb554d310255bf",
     "semantic_hash": ""
   },
   "docs/vr-checklist.md": {
@@ -12984,9 +12984,9 @@
     "semantic_hash": ""
   },
   "tests/racing.mjs": {
-    "mtime": 1797706775.0147097,
-    "seen": 1797708992.0099182,
-    "ast_hash": "1550c3a2a94a1c31336536b126f9bd46",
+    "mtime": 1797723338.1429293,
+    "seen": 1797725695.2728,
+    "ast_hash": "fde979b55396d542a658311181e1f389",
     "semantic_hash": ""
   },
   "core/covestore.js": {
@@ -13056,9 +13056,27 @@
     "semantic_hash": ""
   },
   "tests/doorlock.mjs": {
-    "mtime": 1797707002.3723693,
-    "seen": 1797708992.009817,
+    "mtime": 1797723176.5565588,
+    "seen": 1797725695.2726424,
     "ast_hash": "0c3a803ff082cfcb7a141ab916a4ffe3",
+    "semantic_hash": ""
+  },
+  "core/boardlogic.js": {
+    "mtime": 1797723648.6291122,
+    "seen": 1797725695.2719214,
+    "ast_hash": "4bd79d9a36cc3d280fad0e7d8e188cf0",
+    "semantic_hash": ""
+  },
+  "core/secretboard.js": {
+    "mtime": 1797725613.0543256,
+    "seen": 1797725695.2723677,
+    "ast_hash": "917ed9ad5768e67c53b45584fdfe2b99",
+    "semantic_hash": ""
+  },
+  "tests/firstrun.mjs": {
+    "mtime": 1797723833.8348224,
+    "seen": 1797725695.2726562,
+    "ast_hash": "29c1566f6021ba179c99d05b67933d5b",
     "semantic_hash": ""
   },
   "package-lock.json": {
