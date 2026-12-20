@@ -78,7 +78,7 @@ await shot('chest_open', 1.5, 1.2, 12, 0);
 // Tablica sekretów: na czystym zapisie same zera z podpowiedziami
 const bd0 = await ev(async () => (await import('./core/secretboard.js')).debugSecretBoard());
 ok('the secrets board stands in the lobby and starts at zero with a hint in every row', bd0 && bd0.total.found === 0 && bd0.total.total > 50 && bd0.rows.length === 5 && bd0.rows.every(r => r.found === 0 && r.hint.length > 5), bd0);
-await shot('secret_board', -0.6, 1.6, 10.2, 0);
+await shot('secret_board', -0.6, 1.6, 5.8, Math.PI);
 // Sekrety: czaszka znika po znalezieniu i płaci raz
 const sec = await ev(async () => {
     const S = await import('./core/secrets.js'), E = await import('./core/economy.js'), w0 = E.SAVE.wallet;

@@ -1,6 +1,6 @@
 // ==========================================
 // SAMOUCZEK (3D): panel przed twarzą z krokami z core/tutoriallogic.js. Wykrywa ruch, wspinaczkę, skok i otwarcie menu pauzy; spust albo Enter przechodzi dalej.
-// Start sam dla nowego gracza w lobby (autoStartTutorial z main.js), ekipa włącza go w menu pauzy (TUT.start), każdy może go przerwać (TUT.skip).
+// Start sam dla nowego gracza w lobby (autoStartTutorial z main.js), każdy może go włączyć ponownie (TUT.start) albo przerwać (TUT.skip) w menu pauzy.
 // Ukończenie albo pominięcie zapisuje SAVE.tutorialDone. Wszystko lokalne: nic nie idzie przez sieć.
 // ==========================================
 import { camera } from './engine.js';
@@ -8,6 +8,7 @@ import { cameraPanel, panelBg } from './levelkit.js';
 import { playerBody } from './player.js';
 import { SAVE, saveGame } from './economy.js';
 import { toast } from './terminal.js';
+import { PAUSE } from './pause.js';
 import { TUT, STEPS, stepDone, shouldAutoStart, progressText } from './tutoriallogic.js';
 
 const ST = { hud: null, hudT: 0, x0: 0, y0: 0, z0: 0, vy: 0, doneT: -1, tried: false, level: null };
@@ -50,6 +51,7 @@ function wrap(c, text, x, y, maxW, lh) {
 export function updateTutorial(dt) {
     if (!TUT.on) return;
     ST.vy = Math.max(ST.vy, playerBody.velocity.y);
+    if (ST.hud) ST.hud.mesh.visible = !PAUSE.on;   // panel nie zasłania menu pauzy (krok "menu pauzy" każe je otworzyć)
     const step = STEPS[TUT.step];
     if (ST.doneT < 0 && stepDone(step, metrics())) ST.doneT = 1.0;   // chwila na pokazanie, że krok zaliczony
     if (ST.doneT >= 0) { ST.doneT -= dt; if (ST.doneT <= 0) { nextStep(); return; } }
@@ -65,4 +67,4 @@ export function updateTutorial(dt) {
         ST.hud.update();
     }
 }
-export function debugTutorial() { return { on: TUT.on, step: TUT.step, id: STEPS[TUT.step] && STEPS[TUT.step].id, metrics: TUT.on ? metrics() : null, done: !!SAVE.tutorialDone }; }
+export function debugTutorial() { return { on: TUT.on, hud: !!(ST.hud && ST.hud.mesh.visible), step: TUT.step, id: STEPS[TUT.step] && STEPS[TUT.step].id, metrics: TUT.on ? metrics() : null, done: !!SAVE.tutorialDone }; }

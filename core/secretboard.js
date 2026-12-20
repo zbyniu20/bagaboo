@@ -38,7 +38,7 @@ export function buildSecretBoard(x, z) {
     const parts = [new THREE.BoxGeometry(0.14, 1.1, 0.14).translate(0, 0.55, 0), new THREE.BoxGeometry(1.56, 1.1, 0.08).translate(0, 1.6, 0)];
     const stand = mergeGeometries(parts); parts.forEach(p => p.dispose()); G.geos.push(stand);
     const iron = new THREE.MeshStandardMaterial({ color: 0x2a2a30, metalness: 0.8, roughness: 0.4 }); G.mats.push(iron);
-    const g = new THREE.Group(); g.position.set(x, 0, z); root.add(g); G.g = g;
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI; root.add(g); G.g = g;   // ekranem na północ: widać go z miejsca startu lobby
     g.add(new THREE.Mesh(stand, iron));
     const screen = G.term.createMesh(1.47, 0.98); screen.position.set(0, 1.6, 0.045); g.add(screen);
     addCollider(x - 0.07, 0, z - 0.07, x + 0.07, 1.1, z + 0.07);
