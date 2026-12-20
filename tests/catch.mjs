@@ -73,8 +73,9 @@ c = await cam(); await mon(c, 1, lh, 1); await until(async () => ((await gs()).g
 const away = (p, from, d) => { const l = Math.hypot(p[0] - from[0], p[1] - from[1], p[2] - from[2]) || 1; return p.map((v, i) => v + (v - from[i]) / l * d); };
 await mon(c, 1, away(lh, c, 0.7), 1); await until(async () => (await gs()).dm === 1, 3000); g = await gs();
 ok('tear: the other hand grabs your left hand and pulling the hands apart rips it off, you live and stay in its hand', pin === 1 && g.dm === 1 && !g.caught && g.grab && g.grab.id === 'me', { pin, g });
-await mon(c, 1, far, 0.2); await page.waitForTimeout(400); c = await cam(); const hh = await page.evaluate(async () => { const N = await import('./core/network.js'); return N.playersState.m1.h1.p; });
-await mon(hh, 1, [c[0], c[1] + 0.05, c[2]], 1); await until(async () => ((await gs()).grab || {}).pinch, 3000);
+await mon(c, 1, far, 0.2); let pc = await cam(), calm = 0; await until(async () => { const q = await cam(); calm = near(q, pc, 0.01) ? calm + 1 : 0; pc = q; return calm >= 2; }, 3000);   // kamera wisi pod dłonią: czekamy, aż się uspokoi
+const hh = await page.evaluate(async () => { const N = await import('./core/network.js'); return N.playersState.m1.h1.p; });
+await until(async () => { c = await cam(); await mon(hh, 1, [c[0], c[1] + 0.05, c[2]], 1); return ((await gs()).grab || {}).pinch; }, 3000);   // dłoń przy aktualnej głowie przy każdej próbie
 await mon(hh, 1, [c[0], c[1] + 0.8, c[2]], 1); await until(async () => (await gs()).caught, 3000); g = await gs();
 ok('tear: then the head: the player is out (code 5 = left hand and head) and drops out of the hand', g.dm === 5 && g.caught && !g.grab, g);
 await page.evaluate(async () => (await import('./levels/monster.js')).debugGrab('m1', 1.2));   // krótki MAX_HOLD: ofiara wypada sama, choć potwór dalej zaciska dłoń przy niej

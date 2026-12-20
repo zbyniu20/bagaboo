@@ -57,6 +57,8 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 4.5 | Panel zaproszenia i ekran ładowania przy dołączaniu | czytelne, odliczanie widać | |
 | 4.6 | Podpowiedzi interakcji (płaszczyzna −0,7 m) | tekst czytelny, nie zasłania widoku | |
 | 4.7 | Pauza: Y, prawa gałka, dodatkowe przyciski lewego kontrolera | pauza otwiera się zawsze | |
+| 4.8 | Samouczek, krok "menu pauzy": otwórz pauzę | panel samouczka i dymek podpowiedzi znikają, całe menu widać | |
+| 4.9 | Tablica sekretów w lobby (obok skrzyni nocnej) | podpowiedzi czytelne z ok. 1,5 m | |
 
 ## 5. Awatar i ciało
 

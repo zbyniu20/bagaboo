@@ -48,11 +48,9 @@ ok('after the last step the tutorial ends and is remembered in the save', d.on =
 await p.reload(); await p.waitForFunction(() => /Ready|Could not/.test(document.getElementById('status').innerText), null, { timeout: 120000 });
 await p.click('#btnSolo', { timeout: 90000 }); await p.waitForTimeout(3500);
 d = await dbg(p); ok('a finished tutorial does not start again after a reload', d.on === false && d.done === true, d);
-// przycisk w menu pauzy: zwykły gracz go nie widzi, ekipa tak
+// przycisk w menu pauzy: każdy gracz może włączyć samouczek ponownie (przypadkowe Skip nie jest nieodwracalne)
 const btn = (p2) => p2.evaluate(async () => { const P = await import('./core/pause.js'); P.pauseMenu.redraw(); return P.pauseMenu.buttons.map(b => b.id).includes('tut'); });
-ok('an ordinary player has no tutorial button once it is done', (await btn(p)) === false);
-await p.evaluate(async () => { (await import('./core/economy.js')).SAVE.profile.name = 'Luna'; });
-ok('a moderator has a Tutorial button in the pause menu', (await btn(p)) === true);
+ok('an ordinary player still has a Tutorial button in the pause menu once it is done', (await btn(p)) === true);
 await p.evaluate(async () => { const P = await import('./core/pause.js'); P.pauseMenu.redraw(); P.pauseMenu.buttons.find(b => b.id === 'tut').action(); });
 d = await dbg(p); ok('pressing it starts the tutorial again at any moment', d.on === true && d.id === 'welcome', d);
 await p.evaluate(async () => { (await import('./core/economy.js')).SAVE.profile.name = 'Acrobat'; });

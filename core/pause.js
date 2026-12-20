@@ -73,7 +73,7 @@ export const pauseMenu = new Terminal((t) => {
     if (page === 'pet') { petPage(t); return; }
     t.header('Paused', 'BagaBoo VR', AMBER_DIM);
     // Czwarty przycisk: samouczek. Ekipa (moderatorzy i admini) może go włączyć w każdej chwili, każdy może przerwać trwający.
-    const tb = tutorialButton(isStaffName(SAVE.profile.name), TUT.on), w = tb ? 215 : 300;
+    const tb = tutorialButton(TUT.on), w = tb ? 215 : 300;
     t.btn('resume', 60, 92, w, 72, 'Resume', () => closePause(), { tone: 'ok', size: tb ? 26 : undefined });
     t.btn('lobby', 60 + w + 15, 92, w, 72, 'Back to lobby', () => { closePause(); if (PAUSE.onLobby) PAUSE.onLobby(); }, { disabled: PAUSE.inLobby, size: tb ? 24 : undefined });
     t.btn('pet', 60 + 2 * (w + 15), 92, tb ? w : 260, 72, 'Choose pet', () => { page = 'pet'; pauseMenu.dirty = true; }, { tone: 'gold', size: tb ? 26 : undefined });

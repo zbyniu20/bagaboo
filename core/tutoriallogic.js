@@ -1,7 +1,7 @@
 // ==========================================
 // SAMOUCZEK DLA NOWYCH GRACZY: CZYSTA LOGIKA (kroki, wykrywanie ukończenia kroku, rozpoznanie nowego gracza). Bez THREE: testy w tests/logic.mjs.
 // Stan TUT jest współdzielony z player.js (spust kontrolera = dalej) i pause.js (przyciski Tutorial / Skip); rysuje core/tutorial.js.
-// Nowy gracz dostaje samouczek sam przy pierwszym wejściu do lobby; ekipa (moderatorzy i admini) może go włączyć w menu pauzy w każdej chwili.
+// Nowy gracz dostaje samouczek sam przy pierwszym wejściu do lobby; każdy może go włączyć ponownie w menu pauzy (przypadkowe pominięcie nie jest nieodwracalne).
 // ==========================================
 export const TUT = { on: false, step: 0, pauseSeen: false, next: null, start: null, skip: null };
 // kind: next = dalej spustem/Enter; move/climb/jump/pause = wykrywane z gry (metryki), Enter też przeskakuje
@@ -13,7 +13,7 @@ export const STEPS = [
     { id: 'pause', kind: 'pause', title: 'The pause menu', lines: ['Press Y, B or the stick (Esc on a keyboard).', 'Volume, comfort options, your pet and the way out are there.'] },
     { id: 'levels', kind: 'next', title: 'Levels and games', lines: ['The doors in the lobby lead to levels and games.', 'Point at a terminal and pull the trigger to read what each one is about.'] },
     { id: 'danger', kind: 'next', title: 'Stay alive', lines: ['Monsters hunt you: hide, stay quiet, run.', 'In Become the Monster one torn hand = you live; two hands or the head = out.'] },
-    { id: 'done', kind: 'next', title: 'You are ready!', lines: ['Collect Bagabucks, buy cosmetics, play with friends.', 'Staff can restart this tutorial from the pause menu.'] }
+    { id: 'done', kind: 'next', title: 'You are ready!', lines: ['Collect Bagabucks, buy cosmetics, play with friends.', 'You can replay this tutorial from the pause menu.'] }
 ];
 // Metryki z gry: { moved: m poziomo od startu kroku, climbed: m w górę od startu kroku, vy: największa prędkość w górę, paused: czy otwarto menu pauzy }
 export function stepDone(step, m) {
@@ -34,6 +34,6 @@ export function isNewPlayer(save) {
 }
 // Samouczek ma się włączyć sam: tylko w lobby, tylko nowemu graczowi i tylko raz na sesję
 export function shouldAutoStart(save, levelId, alreadyTried) { return levelId === 'lobby' && !alreadyTried && isNewPlayer(save); }
-// Przycisk w menu pauzy: ekipa może włączyć zawsze, każdy może przerwać trwający
-export function tutorialButton(isStaff, on) { return on ? 'skip' : (isStaff ? 'start' : null); }
+// Przycisk w menu pauzy: każdy może włączyć samouczek ponownie albo przerwać trwający
+export function tutorialButton(on) { return on ? 'skip' : 'start'; }
 export const progressText = (i) => Math.min(i + 1, STEPS.length) + '/' + STEPS.length;

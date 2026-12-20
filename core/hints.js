@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { camera, renderer, L, scene } from './engine.js';
 import { SETTINGS } from './settings.js';
+import { PAUSE } from './pause.js';
 import { terminals } from './terminal.js';
 import { LEVEL_BY_ID } from './registry.js';
 import * as HL from './hintlogic.js';
@@ -92,10 +93,11 @@ export function updateHints(dt) {
     // 1) stan (najwyższy priorytet, jeśli jeszcze świeci)
     let key = null, best = null;
     for (const [k, e] of S.states) { if (S.clock - e.t > 0.3) { S.states.delete(k); continue; } if (!best || e.pri >= best.pri) { best = e; key = k; } }
-    const showState = SETTINGS.hints !== false && HL.stateStep(S.state, key, dt) && !!best;
+    const on = SETTINGS.hints !== false && !PAUSE.on;   // przy otwartym menu pauzy nic nie podpowiadamy (menu to też terminal, dymek zasłaniał jego wiersze)
+    const showState = on && HL.stateStep(S.state, key, dt) && !!best;
     let text = '', id = null, group = null;
     if (showState) { text = HL.textFor(best, vr); id = 'state:' + key; }
-    else if (SETTINGS.hints !== false) {
+    else if (on) {
         S.acc += dt;
         if (S.acc >= 1 / HL.HINT.HZ) {
             S.acc = 0;
@@ -127,4 +129,5 @@ export function hintMeshes(id, group, list, text, r, pri) {
 
 // Do testów
 export const hintDebug = () => ({ text: S.id ? S.text : '', id: S.id, visible: mesh.visible, state: S.state.key, tired: Object.assign({}, S.fatigue), count: L.hints.length });
+export const debugHint = () => ({ text: S.text, shown: mesh.visible });   // dla testów
 export function hintsReset() { S.fatigue = HL.newFatigue(); S.state = HL.newState(); S.states.clear(); S.id = null; S.text = ''; S.lastPick = null; }
