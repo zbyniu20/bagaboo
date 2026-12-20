@@ -193,6 +193,35 @@ function claw(joint, r, len, l) {   // zakrzywiony czarny pazur na czubku palca 
     const g = new THREE.ConeGeometry(r * 0.7, l, 6, 1); g.translate(0, l / 2, 0); g.rotateX(-Math.PI / 2 - 0.35);
     const m = new THREE.Mesh(g, CLAW_MAT); m.position.set(0, -r * 0.1, -len + r * 0.4); joint.add(m);
 }
+// Siatki dłoni o tym samym materiale -> jedna SkinnedMesh ze sztywnym skinningiem: każdy wierzchołek należy w całości do najbliższego stawu nad swoją dawną siatką
+// (stawy zostają tymi samymi węzłami, więc poseHand działa bez zmian). Ręka z pliku: 15 wywołań rysowania -> 3, proceduralna z pazurami: 17 -> 4 (na rękę, także u zdalnych graczy).
+// Kopię takiej ręki (urwana ręka) rób przez SkeletonUtils.clone, bo zwykły clone() zostawia kości oryginału.
+function rigidSkin(root, joints, own) {
+    root.updateMatrixWorld(true);
+    const bones = [root].concat(joints), inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), groups = new Map();
+    root.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !Array.isArray(o.material)) { if (!groups.has(o.material)) groups.set(o.material, []); groups.get(o.material).push(o); } });
+    let skel = null;
+    for (const [mat, list] of groups) {
+        if (list.length < 2) continue;
+        const geos = list.map(o => {
+            let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+            g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+            let b = 0; for (let p = o.parent; p && p !== root; p = p.parent) { const i = bones.indexOf(p); if (i > 0) { b = i; break; } }
+            const n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+            for (let v = 0; v < n; v++) { si[v * 4] = b; sw[v * 4] = 1; }
+            g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+            return g;
+        });
+        const names = Object.keys(geos[0].attributes).filter(k => geos.every(g => g.attributes[k]));
+        for (const g of geos) for (const k of Object.keys(g.attributes)) if (!names.includes(k)) g.deleteAttribute(k);
+        const merged = mergeGeometries(geos); for (const g of geos) g.dispose();
+        if (!merged) continue;
+        if (!skel) skel = new THREE.Skeleton(bones);
+        const sm = new THREE.SkinnedMesh(merged, mat); sm.castShadow = list[0].castShadow; sm.receiveShadow = list[0].receiveShadow;
+        root.add(sm); sm.bind(skel, root.matrixWorld);
+        for (const o of list) { o.parent.remove(o); if (own && o.geometry !== NAIL_GEO) o.geometry.dispose(); }
+    }
+}
 function createGlbHand(isLeft, look) {   // dłoń z pliku: ta sama rama co dawna (środek dłoni w zerze, palce w -Z), te same zawiasy co w poseHand
     const side = isLeft ? -1 : 1, outer = new THREE.Group(), model = new THREE.Group();
     model.position.set(0, -0.015, 0.075); model.rotation.set(-0.3, 0, -0.9 * side); outer.add(model);
@@ -201,6 +230,7 @@ function createGlbHand(isLeft, look) {   // dłoń z pliku: ta sama rama co dawn
     const J = (n) => [0, 1, 2].map(i => find(n + '_J' + i));
     outer.userData.rig = { fingers: [J('Finger0'), J('Finger1')], thumb: J('Thumb'), grip: 0.22, target: 0.22 };
     poseHand(outer.userData.rig, 1);
+    rigidSkin(h, [].concat(...outer.userData.rig.fingers, outer.userData.rig.thumb).filter(Boolean), false);
     rimify(outer, 0xffc890, 0.45, 0);
     return outer;
 }
@@ -247,6 +277,7 @@ export function createRealHand(isLeft, look) {
     }
     outer.userData.rig = { fingers: fingers, thumb: thumb, grip: 0.22, target: 0.22 };
     poseHand(outer.userData.rig, 1);
+    rigidSkin(model, [].concat(...fingers, thumb), true);
     rimify(outer, 0xffc890, 0.45, 0);   // ciepła obwódka Fresnela: dłonie widać wyraźnie także w ciemnych poziomach
     return outer;
 }

@@ -390,3 +390,11 @@ Głowa, tułów, ramiona i dłonie zwykłego gracza (awatar jest tylko od pasa w
 - **Wynik.** Lobby z miejsca startu: 243 → 207 wywołań rysowania (`LEVELS=lobby node budget.mjs`, jakość medium, budżet 260).
 - **Uwaga.** Połączone stopnie nie przechodzą przez wypalanie światła (`core/lightbake.js` bierze tylko pojedyncze `BoxGeometry`); świecą na czerwono, więc różnicy praktycznie nie widać. Nowy rekwizyt w wielu kopiach: zbieraj geometrie i łącz `mergeGeometries`, chyba że kod zmienia pojedyncze kopie.
 - **Czego nie sprawdzano.** Quest (FPS przed i po).
+
+## Dłonie jako SkinnedMesh (`core/avatar.js` `rigidSkin`)
+
+- **Zasada.** Po zbudowaniu dłoni (z pliku GLB albo proceduralnej) wszystkie jej siatki z tym samym materiałem stają się jedną `SkinnedMesh` ze sztywnym skinningiem: każdy wierzchołek ma wagę 1 dla najbliższego stawu nad swoją dawną siatką (palce, kciuk) albo dla korzenia dłoni. Stawy to nadal te same węzły, więc `poseHand` i `userData.rig` działają bez zmian. Siatki o jednym egzemplarzu materiału (mankiet) zostają.
+- **Wynik.** Dłoń z pliku: 15 → 3 wywołania rysowania, proceduralna dłoń potwora z pazurami: 17 → 4. Para własnych dłoni: 30 → 6 (lobby 202 → 178, hospital 210 → 187 z dłońmi przed kamerą), tyle samo zysku na każdego zdalnego gracza.
+- **Uwaga.** Kopia dłoni musi iść przez `SkeletonUtils.clone` (`throwPart` w `core/network.js`, kopia rozrywana w `levels/monster.js`): zwykłe `clone(true)` zostawia w kopii kości oryginału, więc urwana ręka rysowałaby się przy ręce gracza. Nowy kod, który kopiuje dłonie albo awatara, też musi używać `SkeletonUtils.clone`.
+- **Testy.** `tests/gore.mjs`: dłonie gracza mają razem najwyżej 8 siatek, a urwana kopia ma własne kości i rysuje się tam, gdzie leży.
+- **Czego nie sprawdzano.** Quest (FPS przed i po, wygląd palców z bliska: `docs/vr-checklist.md` 5.5).

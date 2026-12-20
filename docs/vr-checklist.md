@@ -68,6 +68,7 @@ Po teście: zdejmij gogle (zapis idzie sam), na stronie startowej kliknij "Optio
 | 5.2 | Nogi z IK widziane przez drugiego gracza | kroki z prędkości, bez „ślizgania” | |
 | 5.3 | Potwór-gracz (Become the Monster): ręce, ruchy, skala 1,25 | pełna ruchliwość | |
 | 5.4 | Urwanie ręki i głowy z widoku ofiary (Gore) | nie wywołuje mdłości; da się wyłączyć (Horror: Gentle/Medium) | |
+| 5.5 | Własne dłonie z bliska: chwyt, puszczenie, palce przy spuście i gripie (dłonie jako jedna siatka ze skinningiem) | palce zginają się bez szpar i przeskoków, cień dłoni jest | |
 
 ## 6. Świat i atmosfera
 

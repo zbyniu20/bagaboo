@@ -24,6 +24,7 @@ import { lostLeft, lostRight, lostHead } from './dismemberlogic.js';
 import { SPEC } from './spectatelogic.js';
 
 import { warn } from './warn.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';   // kopia ręki ze SkinnedMesh musi dostać własne kości (core/avatar.js rigidSkin)
 /* global Peer */
 export const GAME_PREFIX = 'bagaboo-vr-v3-';
 export const MAX_GUESTS = 9;
@@ -426,7 +427,7 @@ export function bloodBurst(pos, n) { spawnBlood(pos, n, 1.4); }
 // Własna urwana część widziana oczami ofiary (levels/monster.js): kopia ręki albo głowy odlatuje łukiem i leży na ziemi (sprzątana razem z cudzymi przez clearDismember)
 export function tearOffLocal(src, floor) { throwPart(src, 'me', floor); }   // dla własnych rąk ofiary (levels/monster.js)
 function throwPart(src, id, floor) {   // kopia urwanego elementu (ręka, głowa) leci łukiem i leży na ziemi
-    const c = src.clone(true); c.traverse(o => { if (o.isSprite) o.visible = false; });
+    const c = skClone(src); c.traverse(o => { if (o.isSprite) o.visible = false; });
     c.visible = true; c.position.copy(src.position); c.quaternion.copy(src.quaternion); scene.add(c);
     const d = { obj: c, id: id, v: new THREE.Vector3((Math.random() - 0.5) * 2.2, 1.8 + Math.random() * 1.6, (Math.random() - 0.5) * 2.2), spin: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), floor: floor, rest: false };
     debris.push(d); while (debris.length > 14) { const o = debris.shift(); scene.remove(o.obj); }
