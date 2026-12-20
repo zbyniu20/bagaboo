@@ -2824,6 +2824,13 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('join: dziwny dt nic nie psuje', J.joinStep(J.newJoin(), NaN).value === 0 && J.joinStep(J.newJoin(), -5).value === 0);
         const net = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8');
         check('join: startJoin pokazuje ekran, a leaveNetwork i błąd go chowają', /joinShow\(code\)/.test(net) && /joinStage\('conn'\)/.test(net) && /export function leaveNetwork\(msg\) \{ joinHide\(false\)/.test(net));
+        // Nieudane dołączenie: komunikat mówi, gdzie utknęło, i mieści się w 3 wierszach terminala sieci
+        const fx = ['server', 'nohost', 'direct', 'other'].map(w => [J.failText(w, 'ab12', false), J.failText(w, 'ab12', true)]).flat();
+        check('join fail: każdy komunikat mieści się w terminalu sieci', fx.every(t => typeof t === 'string' && t.length > 10 && t.length <= J.JOIN_FAIL_MAX));
+        check('join fail: brak serwera, brak hosta i nieudane połączenie bezpośrednie mają różne komunikaty', new Set([J.failText('server', 'X'), J.failText('nohost', 'X'), J.failText('direct', 'X')]).size === 3);
+        check('join fail: host online bez przekaźnika TURN podpowiada inną sieć Wi-Fi albo zamianę hosta, z przekaźnikiem nie', /Wi-Fi/.test(J.failText('direct', 'X', false)) && !/Wi-Fi/.test(J.failText('direct', 'X', true)) && /ROOM AB12|room AB12/.test(J.failText('direct', 'ab12')));
+        check('join fail: błędy PeerJS mapują się na przyczynę', J.failOfError('peer-unavailable') === 'nohost' && J.failOfError('network') === 'server' && J.failOfError('socket-error') === 'server' && J.failOfError('webrtc') === 'other' && J.failOfError(undefined) === 'other');
+        check('join fail: startJoin rozróżnia etap (serwer odpowiedział albo nie), pokazuje toast, a migracja hosta ponawia po cichu', /joinFail\(reached \? 'direct' : 'server'\)/.test(net) && /if \(!cb\.quiet\) toast\('Could not join room/.test(net) && /startJoin\(code, \{ quiet: true,/.test(net) && /hasRelay\(opts\)/.test(net));
     }
     // --- Become the Monster: jumpscare złapania i wygląd potwora-gracza ---
     {
@@ -2938,7 +2945,7 @@ check('cosmetics: Furasek has the cat mask and the fluffy tail (catMask and tail
         check('netconfig: śmieci są odrzucane (zły host, schemat javascript:, turn bez hasła, port poza zakresem)', Object.keys(NC.peerOptions({ signal: { host: 'a b', port: 1 }, ice: [{ urls: 'javascript:alert(1)' }, { urls: 'turn:x.example.com:3478' }, { urls: 5 }, null] }, null)).length === 0 && NC.cleanSignal({ host: 'ok.example.com', port: 99999 }).port === 443 && NC.cleanSignal({ host: 'ok.example.com', path: '../x' }).path === '/');
         check('netconfig: lokalna konfiguracja (localStorage) wygrywa z kodem, a uszkodzony zapis jest ignorowany', NC.peerOptions({ signal: { host: 'a.example.com' } }, { signal: { host: 'b.example.com' } }).host === 'b.example.com' && NC.readLocal({ getItem: () => '{zepsute' }) === null && NC.readLocal({ getItem: () => '{"ice":[]}' }).ice.length === 0);
         const nw = fs.readFileSync(path.join(ROOT, 'core/network.js'), 'utf8'), pr = fs.readFileSync(path.join(ROOT, 'core/presence.js'), 'utf8');
-        check('netconfig: host, gość i centrala obecności tworzą Peer z tymi samymi opcjami (bez gołego new Peer())', /new Peer\(GAME_PREFIX \+ code, netOpts\(\)\)/.test(nw) && /new Peer\(undefined, netOpts\(\)\)/.test(nw) && /new Peer\(HUB_ID, netOpts\(\)\)/.test(pr) && /new Peer\(undefined, netOpts\(\)\)/.test(pr));
+        check('netconfig: host, gość i centrala obecności tworzą Peer z tymi samymi opcjami (bez gołego new Peer())', /new Peer\(GAME_PREFIX \+ code, netOpts\(\)\)/.test(nw) && /const opts = netOpts\(\), p = new Peer\(undefined, opts\)/.test(nw) && /new Peer\(HUB_ID, netOpts\(\)\)/.test(pr) && /new Peer\(undefined, netOpts\(\)\)/.test(pr));
     }
     // --- odzyskiwanie po utknięciu (core/recoverlogic.js) ---
     {

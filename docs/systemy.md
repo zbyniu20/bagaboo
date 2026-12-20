@@ -398,3 +398,10 @@ Głowa, tułów, ramiona i dłonie zwykłego gracza (awatar jest tylko od pasa w
 - **Uwaga.** Kopia dłoni musi iść przez `SkeletonUtils.clone` (`throwPart` w `core/network.js`, kopia rozrywana w `levels/monster.js`): zwykłe `clone(true)` zostawia w kopii kości oryginału, więc urwana ręka rysowałaby się przy ręce gracza. Nowy kod, który kopiuje dłonie albo awatara, też musi używać `SkeletonUtils.clone`.
 - **Testy.** `tests/gore.mjs`: dłonie gracza mają razem najwyżej 8 siatek, a urwana kopia ma własne kości i rysuje się tam, gdzie leży.
 - **Czego nie sprawdzano.** Quest (FPS przed i po, wygląd palców z bliska: `docs/vr-checklist.md` 5.5).
+
+## Nieudane dołączenie do pokoju (`core/joinlogic.js` `failText`, `core/network.js` `startJoin`)
+
+- **Zasada.** Komunikat zależy od tego, dokąd doszło dołączanie. Serwer sygnalizacyjny nie odpowiedział (błąd `network`, `server-error`, `socket-*` albo brak `open` przez 9 s): sprawdź internet. Nikt nie trzyma pokoju (`peer-unavailable`): host musi się zalogować. Serwer odpowiedział, ale połączenie z hostem nie powstało w 9 s: host jest online, ale sieci się nie połączyły. Bez serwera TURN (`hasRelay`) komunikat podpowiada inną sieć Wi-Fi albo zamianę hosta, bo LTE i sieci szkolne lub firmowe często blokują połączenia bezpośrednie. Z TURN-em prosi o ponowienie.
+- **Gdzie widać.** `NET.status` (pasek na stronie i terminal sieci, 3 wiersze po 62 znaki, stąd limit `JOIN_FAIL_MAX` 186) oraz czerwony toast „Could not join room X” (widoczny w goglach). Ponowienia przy migracji hosta idą z `quiet: true`, bez toastów. Błąd już po dołączeniu (tryb gościa) to zerwanie, a nie nieudane dołączenie, więc zostaje dawny komunikat.
+- **Testy.** `tests/logic.mjs` blok "join fail" (długość, rozróżnienie przyczyn, podpowiedź bez TURN, mapowanie błędów PeerJS, przewody w `startJoin` i migracji), `tests/twoclients.mjs`: dołączenie do pokoju bez hosta na lokalnym serwerze sygnalizacyjnym. Przypadek „brak serwera” sprawdzony ręcznie w przeglądarce (komunikat po 0,7 s).
+- **Czego nie sprawdzano.** Prawdziwa nieudana para sieci (LTE i sieć szkolna) ani Quest. Serwer TURN nadal nie jest ustawiony (`NET_CONFIG.ice` puste).

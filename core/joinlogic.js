@@ -22,3 +22,17 @@ export function joinStep(st, dt) {
     const value = Math.max(st.value, st.value + (target - st.value) * Math.min(1, d * JOIN.RATE));
     return Object.assign({}, st, { value: Math.min(1, value), shown: Math.max(st.shown, Math.round(Math.min(1, value) * 100)) });
 }
+
+// Dlaczego dołączenie się nie udało, po tym, dokąd doszło: 'server' (serwer sygnalizacyjny nie odpowiedział), 'nohost' (nikt nie trzyma pokoju),
+// 'direct' (host jest, ale sieci obu graczy nie zestawiły połączenia: bez serwera TURN typowe na LTE i w sieciach szkolnych i firmowych). Mieści się w 3 wierszach terminala sieci (62 znaki).
+export const JOIN_FAIL_MAX = 186;
+export function failText(why, code, relay) {
+    const room = 'room ' + String(code || '').toUpperCase();
+    if (why === 'nohost') return 'No host is online in ' + room + '. The host has to log in first.';
+    if (why === 'server') return 'Could not reach the game server. Check your internet connection and try again.';
+    if (why === 'direct') return relay ? 'The host of ' + room + ' is online, but the connection failed even through the relay. Try again in a moment.'
+        : 'The host of ' + room + ' is online, but your networks could not connect. Some mobile, school and work networks block this: try another Wi-Fi or let the other player host.';
+    return 'Network error. Playing solo.';
+}
+// Błąd PeerJS przed połączeniem z hostem: brak hosta, brak serwera albo coś innego
+export const failOfError = (type) => type === 'peer-unavailable' ? 'nohost' : (['network', 'server-error', 'socket-error', 'socket-closed'].includes(type) ? 'server' : 'other');
