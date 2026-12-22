@@ -631,12 +631,13 @@ export function startJoin(code, cb) {
     resetPeer(); NET.busy = true; NET.code = code; setStatus('Looking for the host of room ' + code + '...');
     joinShow(code);   // ekran ładowania z paskiem postępu (core/joinui.js)
     const failJoin = cb.fail; cb = Object.assign({}, cb, { fail: () => { joinHide(false); if (failJoin) failJoin(); } });
-    const opts = netOpts(), p = new Peer(undefined, opts); peer = p; let reached = false;   // reached: serwer sygnalizacyjny odpowiedział, więc dalej zawodzi już samo połączenie z hostem
+    const opts = netOpts(), p = new Peer(undefined, opts); peer = p;
     const joinFail = (why, type) => { leaveNetwork(why === 'other' ? 'Network error (' + type + '). Playing solo.' : failText(why, code, hasRelay(opts))); if (!cb.quiet) toast('Could not join room ' + code, '#e0533f'); if (cb.fail) cb.fail(); };   // quiet: ponowienia przy migracji hosta
-    const to = setTimeout(() => { if (peer === p && NET.busy) joinFail(reached ? 'direct' : 'server'); }, 9000);
+    // Dwa okna po 9 s: najpierw na odpowiedź serwera sygnalizacyjnego, potem osobne na połączenie z hostem (serwer zgłasza brak hosta dopiero po ok. 5-6 s, więc wspólne okno przy wolnym starcie myliło "nie ma hosta" z "sieci się nie połączyły")
+    let to = setTimeout(() => { if (peer === p && NET.busy) joinFail('server'); }, 9000);
     p.on('call', answerCall);   // inni goście dzwonią do nas głosowo
     p.on('open', (id) => {
-        myPeerId = id; reached = true; joinStage('host');
+        myPeerId = id; joinStage('host'); clearTimeout(to); to = setTimeout(() => { if (peer === p && NET.busy) joinFail('direct'); }, 9000);
         const conn = p.connect(GAME_PREFIX + code, { reliable: true }); hostConnection = conn;
         // Tożsamość hosta: host podszywający się pod ekipę (nick zastrzeżony) bez dowodu z serwera kont wyrzuca gościa z pokoju
         const hostNonce = randomNonce(); let hostNick = null, hostGraceOver = false;

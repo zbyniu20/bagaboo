@@ -1,17 +1,17 @@
 # Graph Report - bagaboo  (2026-12-20)
 
 ## Corpus Check
-- 876 files · ~1,979,190 words
+- 876 files · ~1,979,553 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 207 file(s) not represented in the graph (top: .glb 202, (none) 5)
 
 ## Summary
-- 11080 nodes · 31713 edges · 332 communities (306 shown, 26 thin omitted)
+- 11080 nodes · 31714 edges · 331 communities (305 shown, 26 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 2859 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ca03c2f5`
+- Built from commit: `d74e65cc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -153,7 +153,7 @@
 - mlabmodel.js
 - .build
 - halftone-screen/effect.js
-- mapshot.mjs
+- gtahomenet.mjs
 - Motion
 - god-rays/effect.js
 - .pause
@@ -328,7 +328,6 @@
 - annextunnel.js
 - props.mjs
 - glblogic.js
-- tests/bake.mjs
 - _scenes/lint-glsl.mjs
 - runoverlogic.js
 - gtacopcarfx.js
@@ -367,7 +366,7 @@
 - **Identity verification chain** — claude_bagaboo_api, claude_reserved_nicks, claude_host_proof [EXTRACTED 1.00]
 - **Page boot: importmap loader, libs, and lobby UI start the game** — index_files, index_libs, index_auth_screen, index_menu_stage [INFERRED 0.75]
 
-## Communities (332 total, 26 thin omitted)
+## Communities (331 total, 26 thin omitted)
 
 ### Community 0 - "network.js"
 Cohesion: 0.04
@@ -518,8 +517,8 @@ Cohesion: 0.06
 Nodes (33): DEPS, errors, ev(), HERE, info(), MIME, ROOT, server (+25 more)
 
 ### Community 37 - "./core/engine.js"
-Cohesion: 0.02
-Nodes (114): d, DEPS, errors, HERE, MIME, ROOT, server, st() (+106 more)
+Cohesion: 0.01
+Nodes (142): d, DEPS, errors, HERE, MIME, ROOT, server, st() (+134 more)
 
 ### Community 38 - "starmanmodel.js"
 Cohesion: 0.26
@@ -567,7 +566,7 @@ Nodes (43): FLAT, inks(), mount(), params, analyse(), analyses, BASE, bestSrc() 
 
 ### Community 49 - "./levels/scarygta.js"
 Cohesion: 0.02
-Nodes (98): DEPS, errors, HERE, MIME, ROOT, server, DEPS, errors (+90 more)
+Nodes (108): DEPS, errors, HERE, MIME, ROOT, server, DEPS, errors (+100 more)
 
 ### Community 51 - "Docs: Accounts & Rules"
 Cohesion: 0.11
@@ -579,7 +578,7 @@ Nodes (17): appById(), APPS, clamp(), contactRows(), fin(), goHome(), keyAction(
 
 ### Community 53 - "copcars.mjs"
 Cohesion: 0.02
-Nodes (83): DEPS, errors, HERE, MIME, ROOT, server, T0, ./core/drivelogic.js (+75 more)
+Nodes (65): DEPS, errors, HERE, MIME, ROOT, server, T0, ./core/drivelogic.js (+57 more)
 
 ### Community 54 - "dreamcore.js"
 Cohesion: 0.04
@@ -913,9 +912,9 @@ Nodes (5): axesOf(), geo(), kindOf(), Program(), s()
 Cohesion: 0.38
 Nodes (10): clamp(), f1(), fallback(), inks(), layout(), lin(), mount(), params (+2 more)
 
-### Community 137 - "mapshot.mjs"
-Cohesion: 0.09
-Nodes (19): ./core/monstermaps.js, ./core/mshoplogic.js, ./core/mshopstore.js, DEPS, errors, errs, HERE, ids (+11 more)
+### Community 137 - "gtahomenet.mjs"
+Cohesion: 0.20
+Nodes (7): ./core/gtahome.js, DEPS, errors, HERE, MIME, ROOT, server
 
 ### Community 138 - "Motion"
 Cohesion: 0.18
@@ -1202,8 +1201,8 @@ Cohesion: 0.27
 Nodes (13): baseLevelId(), mulberry(), pickKind(), placeProps(), PROP_SETS, propCount(), PROPS, propsEnabled() (+5 more)
 
 ### Community 228 - "./core/player.js"
-Cohesion: 0.01
-Nodes (139): DEPS, errors, ev(), HERE, info(), MIME, ROOT, server (+131 more)
+Cohesion: 0.02
+Nodes (131): DEPS, errors, ev(), HERE, info(), MIME, ROOT, server (+123 more)
 
 ### Community 229 - "monster.js"
 Cohesion: 0.02
@@ -1342,8 +1341,8 @@ Cohesion: 0.17
 Nodes (9): cdn, DIST, errors, failures, HERE, LEVELS, MIME, ROOT (+1 more)
 
 ### Community 264 - "phone.mjs"
-Cohesion: 0.06
-Nodes (28): ./core/invite.js, ./core/invitelogic.js, ./core/terminal.js, DEPS, errors, HERE, MIME, ROOT (+20 more)
+Cohesion: 0.04
+Nodes (37): ./core/invite.js, ./core/invitelogic.js, ./core/monstermaps.js, ./core/mshoplogic.js, ./core/mshopstore.js, ./core/terminal.js, DEPS, errors (+29 more)
 
 ### Community 265 - "bodylogic.js"
 Cohesion: 0.24
@@ -1569,10 +1568,6 @@ Nodes (10): ./core/props.js, DEPS, e2, errors, HERE, LEVELS, MIME, probe() (+2 m
 Cohesion: 0.10
 Nodes (23): Manekin (`mannequin.glb`), Modele potworów (GLB), BOT_KINDS, candidateUrls(), clipFor(), FALLBACK, fitScale(), hasClip() (+15 more)
 
-### Community 332 - "tests/bake.mjs"
-Cohesion: 0.20
-Nodes (9): DEPS, errors, HERE, LEVELS, MIME, ROOT, run(), server (+1 more)
-
 ### Community 334 - "_scenes/lint-glsl.mjs"
 Cohesion: 0.20
 Nodes (6): GLSL_PRINT, files, here, MUST_CATCH, MUST_PASS, OBJECTS
@@ -1594,7 +1589,7 @@ Cohesion: 0.60
 Nodes (5): clamp(), fin(), GRIP, gripFor(), wetSpec()
 
 ## Knowledge Gaps
-- **78 isolated node(s):** `./core/glblogic.js`, `./core/glbmonster.js`, `./core/botkit.js`, `./core/levelkit.js`, `./core/gtaheists.js` (+73 more)
+- **78 isolated node(s):** `./core/botkit.js`, `./core/levelkit.js`, `./core/mshoplogic.js`, `./core/mshopstore.js`, `./core/gtaheists.js` (+73 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3754 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1602,15 +1597,15 @@ Nodes (5): clamp(), fin(), GRIP, gripFor(), wetSpec()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Opisy systemów gry` connect `Opisy systemów gry` to `network.js`, `economy.js`, `makeCanvas`, `silence.js`, `hotel.js`, `gtastore.js`, `hints.js`, `cleanHp`, `Monster`, `audio.js`, `krampuslogic.js`, `addCrispBlock`, `auth.js`, `gtaeggs.js`, `drivelogic.js`, `annexplay.js`, `monsterlab.js`, `lobby.js`, `vehiclelogic.js`, `well.js`, `racinglogic.js`, `room000.js`, `gtagangs.js`, `gtaextras.js`, `dreamcore.js`, `Terminal`, `lobby-door.js`, `vehicles.js`, `gtajobs.js`, `secretboard.js`, `Terminal`, `levels.js`, `halelogic.js`, `pet.js`, `homelogic.js`, `monstermaps.js`, `gtahome.js`, `core_engine_cannon`, `sleep`, `ref_node_fs`, `saveGame`, `engine.js`, `petlogic.js`, `citylayout.js`, `config.js`, `room000map.js`, `annexlayout.js`, `hauntlogic.js`, `bestiary.js`, `gtamonsters.js`, `setPlayerPosition`, `main.js`, `lobbygames.js`, `racing.js`, `annexstatues.js`, `treasurelogic.js`, `workshop.js`, `damagelogic.js`, `annexroom.js`, `scarygta.js`, `gtaspikes.js`, `eggs.js`, `config.js`, `invite.js`, `annexgallery.js`, `gtabounty.js`, `P`, `gtadaylogic.js`, `auth.js`, `createGtaHome`, `range.js`, `monsterskins.js`, `gtaheistplan.js`, `props.js`, `monster.js`, `pause.js`, `gtafuel.js`, `gtanet.js`, `xmaslogic.js`, `avatar.js`, `humanoid_clips`, `gtashops.js`, `gtadj.js`, `core/kit.js`, `tutorial.js`, `puzzlelogic.js`, `petmodel.js`, `toast`, `diag.js`, `annexgate.js`, `snow.js`, `onGraffitiMsg`, `bodylogic.js`, `statelogic.js`, `dailyDate`, `whisper`, `cosmeticmodel.js`, `stationmap.js`, `gtagate.mjs`, `createHeli`, `decals.js`, `draw`, `mtex.js`, `xrperf.js`, `shape.mjs`, `acoustics.js`, `settings.js`, `graffiti.js`, `lightbake.js`, `spectate.js`, `musiclogic.js`, `music.js`, `glblogic.js`, `runoverlogic.js`, `gtacopcarfx.js`, `gtagrip.js`?**
-  _High betweenness centrality (0.203) - this node is a cross-community bridge._
+  _High betweenness centrality (0.208) - this node is a cross-community bridge._
 - **Are the 1020 inferred relationships involving `Opisy systemów gry` (e.g. with `hiddenNow()` and `blendRoom()`) actually correct?**
   _`Opisy systemów gry` has 1020 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `./core/glblogic.js`, `./core/glbmonster.js`, `./core/botkit.js` to the rest of the system?**
+- **What connects `./core/botkit.js`, `./core/levelkit.js`, `./core/mshoplogic.js` to the rest of the system?**
   _78 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `network.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0372234935163997 - nodes in this community are weakly interconnected._
 - **Why does `Zasady pracy w tym repozytorium` connect `Opisy systemów gry` to `network.js`, `economy.js`, `makeCanvas`, `silence.js`, `hotel.js`, `gtastore.js`, `cleanHp`, `Monster`, `audio.js`, `addCrispBlock`, `auth.js`, `gtaeggs.js`, `drivelogic.js`, `annexplay.js`, `lobby.js`, `vehiclelogic.js`, `well.js`, `room000.js`, `gtagangs.js`, `gtaextras.js`, `dreamcore.js`, `Terminal`, `lobby-door.js`, `vehicles.js`, `Terminal`, `levels.js`, `pet.js`, `homelogic.js`, `monstermaps.js`, `gtahome.js`, `core_engine_cannon`, `sleep`, `saveGame`, `engine.js`, `petlogic.js`, `citylayout.js`, `config.js`, `room000map.js`, `annexlayout.js`, `hauntlogic.js`, `bestiary.js`, `gtamonsters.js`, `setPlayerPosition`, `lobbygames.js`, `annexstatues.js`, `workshop.js`, `damagelogic.js`, `annexroom.js`, `scarygta.js`, `eggs.js`, `config.js`, `invite.js`, `props.py`, `annexgallery.js`, `gtabounty.js`, `auth.js`, `createGtaHome`, `range.js`, `monsterskins.js`, `gtaheistplan.js`, `props.js`, `monster.js`, `gtanet.js`, `xmaslogic.js`, `avatar.js`, `humanoid_clips`, `gtashops.js`, `gtadj.js`, `core/kit.js`, `tutorial.js`, `puzzlelogic.js`, `petmodel.js`, `toast`, `annexgate.js`, `onGraffitiMsg`, `dailyDate`, `whisper`, `stationmap.js`, `gtagate.mjs`, `createHeli`, `decals.js`, `draw`, `xrperf.js`, `acoustics.js`, `settings.js`, `graffiti.js`, `lightbake.js`, `spectate.js`, `musiclogic.js`, `glblogic.js`, `runoverlogic.js`, `gtacopcarfx.js`?**
-  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+  _High betweenness centrality (0.138) - this node is a cross-community bridge._
 - **Are the 854 inferred relationships involving `Zasady pracy w tym repozytorium` (e.g. with `hiddenNow()` and `blendRoom()`) actually correct?**
   _`Zasady pracy w tym repozytorium` has 854 INFERRED edges - model-reasoned connections that need verification._
 - **Should `economy.js` be split into smaller, more focused modules?**
