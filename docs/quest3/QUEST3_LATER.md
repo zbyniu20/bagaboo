@@ -10,3 +10,4 @@ Nic z tej listy nie zostało sprawdzone. Pozycje nie blokują budowania.
 6. Komfort: obrót skokowy i płynny, winieta, tryb siedzący.
 7. Dźwięk przestrzenny i mikrofon.
 8. Uśpienie i wybudzenie gogli, utrata śledzenia kontrolera, zmiana granicy.
+9. The Maze: czas wejścia (układ i światło liczą się na goglach), płynność w korytarzach, odczucie scenki z klatką i siła straszenia.

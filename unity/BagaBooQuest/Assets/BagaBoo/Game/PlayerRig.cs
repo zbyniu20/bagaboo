@@ -11,7 +11,7 @@ namespace BagaBoo.Game
         public Camera Eyes { get; private set; }
         public GorillaView Body { get; private set; }
         public RigSample Sample { get; private set; }
-        public IRigInput Input; public bool TorchOn, Frozen;
+        public IRigInput Input; public bool TorchOn, Frozen; public float TorchPower = 1;
         static readonly int TorchPos = Shader.PropertyToID("_BagaTorchPos"), TorchDir = Shader.PropertyToID("_BagaTorchDir"), TorchColor = Shader.PropertyToID("_BagaTorchColor"), Ambient = Shader.PropertyToID("_BagaAmbient");
         Sounds sounds; Color ambient = Color.white, ambientTarget = Color.white;
 
@@ -26,6 +26,7 @@ namespace BagaBoo.Game
         {
             Motor.Level = level; level.Generation++; Motor.ResetYaw(); Motor.Teleport(spawn); Motor.FaceWorldYaw(0); ambientTarget = ambient = light; Step(0.0001f);
         }
+        public void Teleport(Vec3d to) { Motor.Teleport(to); Step(0.0001f); }
         public void SetAmbient(Color c) => ambientTarget = c;
         void OnEnable() => Application.onBeforeRender += Late;
         void OnDisable() => Application.onBeforeRender -= Late;
@@ -46,7 +47,7 @@ namespace BagaBoo.Game
         public Ray Laser(int i) { var h = Sample.Hand(i); return new Ray(Hand(i).Position, transform.rotation * h.Rotation * Quaternion.Euler(20, 0, 0) * Vector3.forward); }
         void Torch()
         {
-            var t = Eyes.transform; Shader.SetGlobalVector(TorchPos, new Vector4(t.position.x, t.position.y - .05f, t.position.z, 16)); var d = t.forward; Shader.SetGlobalVector(TorchDir, new Vector4(d.x, d.y, d.z, .80f)); Shader.SetGlobalVector(TorchColor, TorchOn ? new Vector4(1f, .93f, .80f, 1.5f) : Vector4.zero);
+            var t = Eyes.transform; Shader.SetGlobalVector(TorchPos, new Vector4(t.position.x, t.position.y - .05f, t.position.z, 16)); var d = t.forward; Shader.SetGlobalVector(TorchDir, new Vector4(d.x, d.y, d.z, .80f)); Shader.SetGlobalVector(TorchColor, TorchOn ? new Vector4(1f, .93f, .80f, 1.5f * TorchPower) : Vector4.zero);
         }
         void Late() { if (Input == null || !Sample.Presenting) return; var s = Input.Read(); Eyes.transform.localPosition = s.Head; Eyes.transform.localRotation = s.HeadRotation; }   // świeższa głowa tuż przed rysowaniem
 

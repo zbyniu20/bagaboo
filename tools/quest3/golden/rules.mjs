@@ -16,6 +16,19 @@ out.maze = [1, 7, 99999, 123456789, 999999999].map(seed => {
     const m = maze.generate(seed), b = maze.bfs(m, 625), path = []; for (let n = 626; n >= 0; n = b.prev[n]) path.push(n);
     return { seed, h: m.hW.map(r => r.map(Number).join('')).join('/'), v: m.vW.map(r => r.map(Number).join('')).join('/'), path: path.reverse(), far: Math.max(...b.dist) };
 });
+// Pościg z levels/maze.js: prawdziwa funkcja chase, gracz idzie drogą do wyjścia wolniej niż manekin, potem stoi
+const cf = mz.indexOf('function chase('), ce = mz.indexOf('// Bliźniak (tylko Nightmare)'), NODES = 'START_NODE = 625, END_NODE = 626', PC = (await core('config')).PACE;
+out.mazeChase = [[7, 1], [99999, 1.25], [123456789, .8]].map(([seed, df]) => {
+    const M0 = maze.generate(seed), S0 = { M: M0, df: { speed: df }, playerNode: -1, dist: null }, q = { x: 0, z: 52.6, yaw: Math.PI / 2, target: null, group: { position: { set() {} }, rotation: { set() {} } }, head: { rotation: { y: 0 } }, aura: {} };
+    const chase = new Function('S', 'N', 'CELL', 'HALF', 'START_I', 'SPEED_START', 'SPEED_MAX', 'SPEED_RAMP', 'T', 'const ' + NODES + ';' + mz.slice(from, to) + mz.slice(cf, ce) + '; return { chase, nodeCenter };')(S0, 25, 4, 50, 12, 3 * PC, 5 * PC, 90, T);
+    const b = maze.bfs(M0, 625), path = []; for (let n = 626; n >= 0; n = b.prev[n]) path.push(n); path.reverse();
+    const way = path.slice(0, 40).map(chase.nodeCenter), p = { x: way[0][0], z: way[0][1] }, at = []; let k = 1, ct = 0;
+    for (let f = 0; f < 2400; f++) {
+        const dt = f % 7 ? 1 / 72 : 1 / 45; ct += dt; let go = 2.4 * dt; while (go > 0 && k < way.length) { const dx = way[k][0] - p.x, dz = way[k][1] - p.z, d = Math.hypot(dx, dz); if (d <= go) { p.x = way[k][0]; p.z = way[k][1]; go -= d; k++; } else { p.x += dx / d * go; p.z += dz / d * go; go = 0; } }
+        chase.chase(dt, ct, p, q, S0, ct); if (f % 60 === 0) at.push([q.x, q.z, q.yaw]);
+    }
+    return { seed, df, at };
+});
 out.grid = [[9, 4, 11, 6], [11, 3.5, 777, 10], [7, 5, 42, 0]].map(([N, P, seed, loops]) => {
     const g = G.createGridMaze({ N, P, WT: 0.4, H: 4, seed, loops }), dm = g.distMap([0, 0]), links = [];
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) links.push((g.link(i, j, 1, 0) ? 1 : 0) + (g.link(i, j, 0, 1) ? 2 : 0));

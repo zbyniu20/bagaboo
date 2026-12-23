@@ -457,8 +457,8 @@ function chase(dt, t, p, q, st, ct) {
             let best = -1;
             for (const m of neighbors(S.M, qn)) if (st.dist[m] >= 0 && (best < 0 || st.dist[m] < st.dist[best])) best = m;
             if (best < 0) return;
-            if ((qn === START_NODE && best < N * N) || (best === START_NODE)) q.target = [2, best === START_NODE ? 50.5 : 49.6];
-            else if ((qn === END_NODE && best < N * N) || (best === END_NODE)) q.target = [2, best === END_NODE ? -50.5 : -49.6];
+            if ((qn === START_NODE && best < N * N) || (best === START_NODE)) q.target = [0, best === START_NODE ? 50.5 : 49.6];
+            else if ((qn === END_NODE && best < N * N) || (best === END_NODE)) q.target = [0, best === END_NODE ? -50.5 : -49.6];
             else q.target = nodeCenter(best);
         }
         tx = q.target[0]; tz = q.target[1];

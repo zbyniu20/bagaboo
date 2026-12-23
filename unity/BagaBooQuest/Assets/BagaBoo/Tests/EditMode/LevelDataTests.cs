@@ -14,6 +14,10 @@ namespace BagaBoo.Core.Tests
         static IEnumerable<string> Ids() => Data().Playable.Select(l => l.Id);
         static LevelLayout Layout(string id) => LevelLayout.Read(File.ReadAllText(Path.Combine(Resources(), "Levels", id + ".json")));
 
+        /// <summary>Mały plik z tools/quest3/levels/pack.mjs: C# musi odtworzyć te same bajty.</summary>
+        [Test]
+        public void PackedMeshMatchesTheTool() => Assert.That(System.Convert.ToBase64String(LevelPack.Unpack(System.Convert.FromBase64String("QkdaMdYAAAALYGBgcHL3MWJigIMGBoaG/QwMDAcYGBwcGBgaHBgYFjiwMjAwsDEwMKTiUcPMwMAAwhwMDAyhG5Mybn8o+ghi+3PKe9gldM4BsS87neO9LHDIH8Rmdww8do1h1g0QW+f5ej+109/NQOw3Uc2mKdf6kkHsNfuPz/zp91gdxM4J3q3KesdwNlh9+PyDikLL/4PVL5PQ5b217QeI7SF0ua+TqW4GiH1j1fWyD1zLdoDYh5O6FxsUee4FsfOa9dO5d4mKcDIwMDAy//v/n5GBkZET7K////+DKBZoUAAA"))), Is.EqualTo("QkdMMgIAAAAAAAAAAAAAgAAAgL8AAADAAABAQAAAgEAAAKBABQAAAAYAAABVT9MHLOysbCzsSNjDbgZZFUkTR2u/g5JagiXxaHjjmsLKMnoiqi1ZsCDQwPBgEADLn+PXu89Th6v/wzc2ZMSkBOREv4OSAQAEAAIAAQAAAAEAZQAAAAAAAIAAAIC/AAAAwAAAQEAAAIBAAACgQAMAAAADAAAA8GAQAMvWTtwS2gIKcrpi6tKawmUxDbmQgLC7z1OHIXP4yFiouIgYaHjjAAABAAIAAAAAAA=="));
+
         [TestCaseSource(nameof(Ids))]
         public void LevelLoads(string id)
         {

@@ -14,10 +14,11 @@ namespace BagaBoo.Game
         Material signs, sky;
 
         public static bool Exists(string id) => Resources.Load<TextAsset>("Levels/" + id) != null;
-        public static LevelView Load(string id, Materials mats)
+        /// <param name="prepare">Zmiana danych przed budową siatek, np. nowy układ labiryntu.</param>
+        public static LevelView Load(string id, Materials mats, System.Action<LevelLayout, LevelGeometry> prepare = null)
         {
             var json = Resources.Load<TextAsset>("Levels/" + id); var bytes = Resources.Load<TextAsset>("Levels/" + id + "_mesh");
-            var go = new GameObject("Level " + id); var view = go.AddComponent<LevelView>(); view.Layout = LevelLayout.Read(json.text); view.Build(LevelGeometry.Read(bytes.bytes), mats);
+            var go = new GameObject("Level " + id); var view = go.AddComponent<LevelView>(); view.Layout = LevelLayout.Read(json.text); var g = LevelGeometry.Read(bytes.bytes); prepare?.Invoke(view.Layout, g); view.Build(g, mats);
             Resources.UnloadAsset(json); Resources.UnloadAsset(bytes); return view;
         }
         void Build(LevelGeometry g, Materials mats)

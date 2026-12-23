@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using BagaBoo.Core;
+using BagaBoo.Core.Rules;
 using BagaBoo.Core.Save;
 using BagaBoo.Core.World;
 using Newtonsoft.Json.Linq;
@@ -19,6 +20,7 @@ namespace BagaBoo.Game
         public JObject Save { get; private set; }
         public string LevelId => Level != null ? Level.Layout.Id : null;
         public bool Busy { get; private set; }
+        public Materials Mats => mats; public Sounds Audio => sounds; LevelScript script; float scareUntil; Doll scareDoll; readonly System.Collections.Generic.Queue<(string text, float seconds)> toasts = new System.Collections.Generic.Queue<(string, float)>();
         Materials mats; Sounds sounds; SaveStore store; DoorLock doors; Portal[] portals; Panel panel; LineRenderer[] lasers; TextMesh hint; float hintUntil, fade = 1; MeshRenderer fadeQuad; string previous, loadNote; bool[] wasTrigger = new bool[2]; float titleGuard;
         static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -33,23 +35,43 @@ namespace BagaBoo.Game
         }
         Color Fur() { var c = (string)Save.SelectToken("game.look.color"); return ColorUtility.TryParseHtmlString(c ?? "", out var q) ? q : new Color(.19f, .185f, .20f); }
         LineRenderer Laser() { var l = new GameObject("laser").AddComponent<LineRenderer>(); l.sharedMaterial = mats.Ui; l.widthMultiplier = .004f; l.positionCount = 2; l.enabled = false; return l; }
-        public void Toast(string text, float seconds = 3) { hint.text = text; hintUntil = Time.time + seconds; }
+        /// <summary>Komunikat przed oczami. Kolejne czekają na swoją kolej, ale kolejka jest krótka, żeby nie pokazywać starych wiadomości.</summary>
+        public void Toast(string text, float seconds = 2.6f) { if (text == hint.text && Time.time < hintUntil + .1f) { hintUntil = Mathf.Max(hintUntil, Time.time + seconds); return; } if (toasts.Count > 0 && toasts.Last().text == text) return; if (toasts.Count >= 4) toasts.Dequeue(); toasts.Enqueue((text, seconds)); }
+        void ShowToast() { if (Time.time >= hintUntil && toasts.Count > 0) { var t = toasts.Dequeue(); hint.text = t.text; hintUntil = Time.time + t.seconds; } hint.gameObject.SetActive(Time.time < hintUntil); }
+        public void Travel(string id) => StartCoroutine(Go(id));
+        public void Blink() => fade = 1;
+        public void AddPortal(string target, Box box, Vec3d? spawn) { Level.Layout.Portals.Add(new LevelLayout.Portal { Target = target, Box = box, Spawn = spawn }); portals = Level.Layout.Portals.Select(p => new Portal(p.Target, p.Box)).ToArray(); }
+        /// <summary>Nagroda za przejście i rekord czasu, z komunikatami jak w oryginale.</summary>
+        public void Reward(string level, int first, int repeat, string label, double seconds)
+        {
+            var now = System.DateTime.Now; var df = Difficulty.For(Save, level); var r = LevelReward.Give(Save, level, first, repeat, now.Year + "-" + now.Month + "-" + now.Day, System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            Toast(r.LimitReached ? "Daily reward limit for this level reached. Come back tomorrow!" : $"+{r.Amount} Bones: {(r.First ? "first " : "")}{label}{(df == Difficulty.Normal ? "" : " [" + df.Name + "]")}"); if (r.NightmareBonus > 0) Toast($"+{r.NightmareBonus} Bones: first Nightmare clear!");
+            if (df == Difficulty.Easy) Toast("Easy runs do not count for records"); else if (LevelReward.Record(Save, level, seconds)) { int s = (int)seconds; Toast($"New record: {s / 60}:{s % 60:00}"); }
+        }
+        public void Unlock(string id) { var t = Achievements.Unlock(Save, Data, id, System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); if (t != null) Toast(t); }
+        /// <summary>Twarz potwora tuż przed oczami i krzyk; bez błysków, żeby nie szkodzić osobom wrażliwym na światło.</summary>
+        public void Scare() { sounds.Play("scream", Player.Eyes.transform.position, 1, 1.15f); Player.Buzz(2, 1, 350); scareUntil = Time.time + .75f; if (scareDoll == null) { scareDoll = Doll.Create("Mannequin", mats, transform); scareDoll.Eyes(true); scareDoll.Hunting = true; } }
+        void ShowScare(float dt)
+        {
+            if (scareDoll == null) return; bool on = Time.time < scareUntil; scareDoll.gameObject.SetActive(on); if (!on) return; var e = Player.Eyes.transform; var f = e.forward; f.y = 0; f = f.sqrMagnitude < .01f ? Vector3.forward : f.normalized; float k = Mathf.Clamp01(1 - (scareUntil - Time.time) / .75f); var at = e.position + f * Mathf.Lerp(1.1f, .5f, Mathf.Min(1, k * 4)); at.y = e.position.y - 1.72f; scareDoll.Move(at, -f, dt);
+        }
 
         public IEnumerator Go(string id, Vec3d? spawn = null, bool first = false)
         {
             if (Busy) yield break; Busy = true; Close(); if (!first) { sounds.Play("door", Player.Eyes.transform.position, .7f); for (; fade < 1; fade = Mathf.Min(1, fade + Time.unscaledDeltaTime * 4)) yield return null; }
             if (!LevelView.Exists(id)) { Toast("This place is not in the preview yet"); Busy = false; yield break; }
-            if (Level != null) { previous = Level.Layout.Id; Destroy(Level.gameObject); Level = null; yield return Resources.UnloadUnusedAssets(); }
-            Level = LevelView.Load(id, mats); var info = Data.Levels.First(l => l.Id == id); var at = spawn ?? Level.Layout.Spawn; Player.Eyes.backgroundColor = Level.Background; Player.TorchOn = info.Kind == "level"; Player.Enter(Level.Layout.Motor, at, info.Kind == "level" ? new Color(.62f, .62f, .68f) : new Color(.95f, .92f, .90f));
-            portals = Level.Layout.Portals.Select(p => new Portal(p.Target, p.Box)).ToArray(); doors = new DoorLock(id, previous, at, portals); sounds.Ambient(info.Theme ?? "calm"); yield return null; Busy = false; Toast(info.Name, 2.5f);
+            if (Level != null) { previous = Level.Layout.Id; script = null; Destroy(Level.gameObject); Level = null; toasts.Clear(); yield return Resources.UnloadUnusedAssets(); }
+            Level = LevelView.Load(id, mats, id == "maze" ? MazeLevel.Prepare : (System.Action<LevelLayout, LevelGeometry>)null); var info = Data.Levels.First(l => l.Id == id); var at = spawn ?? Level.Layout.Spawn; Player.Eyes.backgroundColor = Level.Background; Player.TorchOn = info.Kind == "level"; Player.Enter(Level.Layout.Motor, at, info.Kind == "level" ? new Color(.62f, .62f, .68f) : new Color(.95f, .92f, .90f));
+            script = LevelScript.For(id, Level, this); portals = Level.Layout.Portals.Select(p => new Portal(p.Target, p.Box)).ToArray(); doors = new DoorLock(id, previous, at, portals); sounds.Ambient(info.Theme ?? "calm"); yield return null; Busy = false; Toast(info.Name, 1.8f);
             if (first) Title(); if (first && loadNote != null) Toast(loadNote, 6);
         }
         void Update()
         {
-            float dt = Mathf.Min(Time.deltaTime, .1f); Player.Step(dt); fade = Mathf.MoveTowards(fade, Busy ? 1 : 0, dt * 3); fadeQuad.enabled = fade > .001f; fadeQuad.sharedMaterial.SetColor(ColorId, new Color(0, 0, 0, fade)); hint.gameObject.SetActive(Time.time < hintUntil);
+            float dt = Mathf.Min(Time.deltaTime, .1f); Player.Step(dt); fade = Mathf.MoveTowards(fade, Busy ? 1 : 0, dt * 3); fadeQuad.enabled = fade > .001f; fadeQuad.sharedMaterial.SetColor(ColorId, new Color(0, 0, 0, fade)); ShowToast(); ShowScare(dt);
+            if (!Busy && Level != null && panel == null && script != null) script.Step(dt);   // panel zatrzymuje przebieg poziomu w grze solo
             Point(); if (Player.Sample.Left.MenuDown || Player.Sample.Left.SecondaryDown) { if (panel != null) Close(); else Pause(); }
             if (Player.Sample.Right.PrimaryDown) Player.TorchOn = !Player.TorchOn;
-            if (!Busy && Level != null && panel == null) CheckDoors();
+            if (!Busy && Level != null && panel == null && !Player.Frozen) CheckDoors();
         }
         void CheckDoors()
         {
@@ -82,7 +104,7 @@ namespace BagaBoo.Game
             for (int i = 0; i < per && page * per + i < all.Length; i++) { var l = all[page * per + i]; p.AddButton(l.Name, -.47f + (i % 3) * .47f, .32f - i / 3 * .16f, .45f, .13f, () => StartCoroutine(Go(l.Id))); }
             p.AddButton("<", -.5f, -.44f, .2f, .12f, () => Places(page - 1), page > 0); p.AddButton("Close", 0, -.44f, .4f, .12f, Close); p.AddButton(">", .5f, -.44f, .2f, .12f, () => Places(page + 1), (page + 1) * per < all.Length);
         }
-        void Persist() { try { store.Save(Save); } catch (System.IO.IOException e) { Toast("Saving failed: " + e.GetType().Name); } }
+        public void Persist() { try { store.Save(Save); } catch (System.IO.IOException e) { Toast("Saving failed: " + e.GetType().Name); } }
         void OnApplicationPause(bool paused) { if (paused && Save != null) Persist(); }
     }
 }

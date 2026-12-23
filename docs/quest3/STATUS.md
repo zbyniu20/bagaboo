@@ -3,7 +3,7 @@
 - Baza: `170e5d5f450a77b800a180521e5cdbd8daed9e9d` (origin/main)
 - Gałąź: `feature/bagaboo-unity-quest3`
 - Ostatni commit: `git log -1` na tej gałęzi (SHA etapu wpisuje następny etap)
-- **APK: jeszcze nie istnieje.** Nie ma też projektu otwartego w Unity: edytor nie jest zainstalowany w tym środowisku.
+- **APK: jeszcze nie istnieje.** Unity 6000.3.31f1 z modułem Android jest zainstalowane, ale bez licencji nie otwiera projektu (kod 198, „No valid Unity Editor license found”).
 - Miejsca przebudowane w całości: **0 z 38**
 
 ## Etap 1: rdzeń zasad w C# (bez Unity)
@@ -39,6 +39,27 @@ Siatki poziomów są na razie sceną i kolizjami. Potwory, zagadki, przedmioty d
 - `levels/maze.js`, `levels/well.js`: NaN w Daily Run.
 - `levels/cove.js`: poziom nie ustawiał `L.spawn`, więc odbicia i rekwizyty liczyły się od startu poprzedniego poziomu.
 
+## Etap 3: The Maze jako pierwszy grywalny poziom, kontrola bez licencji, skrypt budowania
+
+- Ostatni SHA poprzedniego etapu: `06bcdfae11ed037338cb699a0eacae890bc89967`
+
+| Zakres | Wynik | Dowód |
+| --- | --- | --- |
+| Pościg zgodny z oryginałem klatka po klatce (3 ziarna, 3 trudności, 2400 klatek, różnica do 1e-9 m) | PASS | `MazeRunTests.ChaseIsIdentical` |
+| Przebieg: klatka, ucieczka, złapanie, trzy powroty, bliźniak, nagroda, rekord, osiągnięcie | PASS w rdzeniu | `MazeRunTests` |
+| Nowy układ przy każdej wizycie: ściany, lampy z cieniami i światłem odbitym, strzałki, klatka, zapadnia | PASS: do 162 tys. trójkątów, 87 sektorów, dojście do obu drzwi | `MazeBuildTests` |
+| Cały kod C# (gra, edytor, testy) na bibliotekach Unity 6000.3.31f1 | PASS, sama kontrola typów | `tools/quest3/typecheck.py` |
+| 7 shaderów: Vulkan, zwykły i stereo multiview (28 wariantów) | PASS, kompilacja DXC z instalacji Unity | `tools/quest3/shadercheck.py` |
+| Skrypt budowania: klucz, podpis, suma, instrukcja | PASS na atrapie edytora; z prawdziwym Unity zatrzymuje się na licencji | `tools/quest3/build.ps1` |
+| Import zasobów, testy i uruchomienie w Unity, IL2CPP, APK | BLOCKED: licencja Unity | log edytora |
+| Manekin low-poly z 16 części na stawach | wygenerowany w Blenderze | `art/quest3/mannequin.py`, `art/quest3/previews/` |
+
+W The Maze brakuje jeszcze: wyboru trudności w terminalu Levels, Daily Run, ducha rekordu, zdarzeń losowych, mutatora, gry wieloosobowej. Podgląd labiryntu pochodzi z przeglądarki Three.js, nie z Unity.
+
+Poprawka w obu wersjach gry: manekin wychodził z pokoju startowego linią x = 2, czyli przez róg ściany; teraz idzie środkiem przejścia (`levels/maze.js`).
+
+Siatki poziomów są teraz w repozytorium w formacie BGZ1 (13 MB zamiast 65 MB), więc projekt jest kompletny od razu po pobraniu.
+
 ## Odtworzenie testów
 
 ```
@@ -49,8 +70,10 @@ node tools/quest3/export-data.mjs --check
 node tools/quest3/parity.mjs --check
 (cd tests && npm ci) && (cd tools/quest3 && npm ci) && CHROMIUM_PATH=<przeglądarka> tools/quest3/levels/build.sh
 cd tools/quest3/dotnet/Tests && dotnet test
+python3 tools/quest3/typecheck.py <katalog Editor z Unity> <katalog roboczy>
+python3 tools/quest3/shadercheck.py <katalog Editor z Unity>
 ```
 
 ## Następny krok
 
-Edytor Unity 6 LTS z modułem Android, kompilacja warstwy Unity i pierwszy `BagaBoo-Quest3-Preview.apk`.
+Aktywna licencja Unity Personal, a potem `tools/quest3/Buduj-APK.cmd`: pierwsze prawdziwe uruchomienie warstwy Unity, poprawki i `BagaBoo-Quest3-Preview.apk`.

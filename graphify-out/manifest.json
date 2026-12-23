@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "levels/maze.js": {
-    "mtime": 1798004690.273751,
-    "seen": 1798004946.9829168,
-    "ast_hash": "3f3c06367c667825cd8d26c4936d1cf0",
+    "mtime": 1798008387.3588986,
+    "seen": 1798008816.2480412,
+    "ast_hash": "1f69ff4cf7588a6034220dfd9309d0c3",
     "semantic_hash": ""
   },
   "levels/memory.js": {
@@ -13080,9 +13080,9 @@
     "semantic_hash": ""
   },
   "docs/quest3/parity-status.json": {
-    "mtime": 1798005062.8381221,
-    "seen": 1798005140.1513505,
-    "ast_hash": "7f23c85935fe6fb23fb29f0c93df0521",
+    "mtime": 1798008808.8279629,
+    "seen": 1798008816.2480066,
+    "ast_hash": "1fafcc6fa6d2316d59347de794f94d0e",
     "semantic_hash": ""
   },
   "tools/quest3/dotnet/Core/BagaBoo.Core.csproj": {
@@ -13110,9 +13110,9 @@
     "semantic_hash": ""
   },
   "tools/quest3/golden/rules.mjs": {
-    "mtime": 1798004988.7380035,
-    "seen": 1798005140.15162,
-    "ast_hash": "391d93bfe90099b48e90cba6b7e5b03f",
+    "mtime": 1798007863.367416,
+    "seen": 1798008816.2482986,
+    "ast_hash": "21ed951bef3bc6df11bbea157aaabd21",
     "semantic_hash": ""
   },
   "tools/quest3/golden/stub-hooks.mjs": {
@@ -13230,15 +13230,15 @@
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/Golden/rules.json": {
-    "mtime": 1798004988.7417488,
-    "seen": 1798005140.1516395,
-    "ast_hash": "edac8b7b011cb029b33d7584c88235f2",
+    "mtime": 1798008387.559863,
+    "seen": 1798008816.2484455,
+    "ast_hash": "1fc9c9e606f7cb414a3a15ea54360b59",
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/GoldenFile.cs": {
-    "mtime": 1798004988.7417488,
-    "seen": 1798005140.1516407,
-    "ast_hash": "0904835ae5f0e01460e1cc1d0eeba026",
+    "mtime": 1798008280.9802978,
+    "seen": 1798008816.2484472,
+    "ast_hash": "68337b3ddce7ea43416ab296ef498182",
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/PlayerMotorGoldenTests.cs": {
@@ -13260,15 +13260,15 @@
     "semantic_hash": ""
   },
   "docs/quest3/QUEST3_LATER.md": {
-    "mtime": 1798005134.4506981,
-    "seen": 1798005140.1517994,
-    "ast_hash": "3c31f0d9e351b261de1d5e5dad94aa87",
+    "mtime": 1798008808.8279629,
+    "seen": 1798008816.2488072,
+    "ast_hash": "61b9afef0c0b608c0b489a4d704ecb9e",
     "semantic_hash": ""
   },
   "docs/quest3/STATUS.md": {
-    "mtime": 1798007420.7491012,
-    "seen": 1798007440.4447074,
-    "ast_hash": "6b6e5a23fd31a0f5fc83843e3807441e",
+    "mtime": 1798008799.7399337,
+    "seen": 1798008816.2488089,
+    "ast_hash": "b7696a787719f716985a41f8306d3faf",
     "semantic_hash": ""
   },
   "art/quest3/detail.py": {
@@ -13290,9 +13290,9 @@
     "semantic_hash": ""
   },
   "tools/quest3/levels/bake.mjs": {
-    "mtime": 1798007335.2997823,
-    "seen": 1798007440.4444604,
-    "ast_hash": "a1508205fac755095f86fffac56e7b9a",
+    "mtime": 1798008728.5255325,
+    "seen": 1798008816.2483041,
+    "ast_hash": "85a0653ba2d2145baec7981c32ec169d",
     "semantic_hash": ""
   },
   "tools/quest3/levels/build.sh": {
@@ -13314,9 +13314,9 @@
     "semantic_hash": ""
   },
   "tools/quest3/levels/view.mjs": {
-    "mtime": 1798006964.3302376,
-    "seen": 1798007440.444465,
-    "ast_hash": "2434c3819db3aab1ecf4c0c7e7530126",
+    "mtime": 1798008728.5258448,
+    "seen": 1798008816.2483125,
+    "ast_hash": "d5f2b7cb6b124dd684908ab8c40b9b79",
     "semantic_hash": ""
   },
   "tools/quest3/package.json": {
@@ -13326,9 +13326,9 @@
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Core/World/LevelGeometry.cs": {
-    "mtime": 1798006901.722627,
-    "seen": 1798007440.444483,
-    "ast_hash": "a1f032fb1c88f0842270d2ea5a14dba0",
+    "mtime": 1798008694.5925138,
+    "seen": 1798008816.2483404,
+    "ast_hash": "69e556655dcd71f47ff2be906996e5ad",
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Editor/BuildTool.cs": {
@@ -13344,9 +13344,9 @@
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Game/GameRoot.cs": {
-    "mtime": 1798007166.9085171,
-    "seen": 1798007440.444488,
-    "ast_hash": "3dadd99122b3e6e20d75f01e60d61928",
+    "mtime": 1798008494.2390513,
+    "seen": 1798008816.2483535,
+    "ast_hash": "44daf2913a920b111c226e37c6af701a",
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Game/GorillaView.cs": {
@@ -13356,9 +13356,9 @@
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Game/LevelView.cs": {
-    "mtime": 1798006901.722912,
-    "seen": 1798007440.4444897,
-    "ast_hash": "e2e184da91ee2d92aaaf6f331886d9da",
+    "mtime": 1798008494.2388012,
+    "seen": 1798008816.2483592,
+    "ast_hash": "b7e25c43ff333658c5aed7411e2d0967",
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Game/Panel.cs": {
@@ -13368,15 +13368,15 @@
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Game/PlayerRig.cs": {
-    "mtime": 1798006705.9421127,
-    "seen": 1798007440.4444919,
-    "ast_hash": "6ea233e90b7c16fa798df6b01f29a8fa",
+    "mtime": 1798008494.2385533,
+    "seen": 1798008816.248363,
+    "ast_hash": "9899266eb45afb988caa08fe6d6a2d40",
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Game/Sounds.cs": {
-    "mtime": 1798006705.944123,
-    "seen": 1798007440.444493,
-    "ast_hash": "f42eea14328cf8c6be73b2bb2d867bb4",
+    "mtime": 1798008494.25683,
+    "seen": 1798008816.2483644,
+    "ast_hash": "3e883f817bf57242432bd869c18aa579",
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Game/XrInput.cs": {
@@ -13614,15 +13614,15 @@
     "semantic_hash": ""
   },
   "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/LevelDataTests.cs": {
-    "mtime": 1798007268.654418,
-    "seen": 1798007440.4445376,
-    "ast_hash": "a2d71a14b8286f5f57b140e9bb108d19",
+    "mtime": 1798008728.5780234,
+    "seen": 1798008816.2484496,
+    "ast_hash": "8f78f33135a6363be0290afdc9cbebd2",
     "semantic_hash": ""
   },
   "art/quest3/README.md": {
-    "mtime": 1798005754.3778868,
-    "seen": 1798007440.4446979,
-    "ast_hash": "e89bab6d75c2727dfc5ccbda05602051",
+    "mtime": 1798008799.740199,
+    "seen": 1798008816.248793,
+    "ast_hash": "f9af7f44277cccaafe1647b052c1fd8d",
     "semantic_hash": ""
   },
   "art/quest3/previews/gorilla.jpg": {
@@ -13641,6 +13641,354 @@
     "mtime": 1798007008.2398136,
     "seen": 1798007440.445915,
     "ast_hash": "c819610b7ec60561e0caf54e1fb69ba1",
+    "semantic_hash": ""
+  },
+  "art/quest3/mannequin.py": {
+    "mtime": 1798008387.582864,
+    "seen": 1798008816.2474763,
+    "ast_hash": "04d1cdd7a55b468f1fab241022cdeec4",
+    "semantic_hash": ""
+  },
+  "tools/quest3/build.ps1": {
+    "mtime": 1798008728.5263789,
+    "seen": 1798008816.2482896,
+    "ast_hash": "6328e874f283777001d0e4a3e2e88ce5",
+    "semantic_hash": ""
+  },
+  "tools/quest3/levels/pack.mjs": {
+    "mtime": 1798008694.57634,
+    "seen": 1798008816.2483108,
+    "ast_hash": "b833ec9c573ebca8ec41df2e106ad3f6",
+    "semantic_hash": ""
+  },
+  "tools/quest3/shadercheck.py": {
+    "mtime": 1798008532.288814,
+    "seen": 1798008816.2483168,
+    "ast_hash": "dd2938c6d8dd674fddf19b81ea4d459c",
+    "semantic_hash": ""
+  },
+  "tools/quest3/typecheck.py": {
+    "mtime": 1798008603.4131184,
+    "seen": 1798008816.248318,
+    "ast_hash": "dfbde60b571f205abb7897130a79cfbc",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Rules/Achievements.cs": {
+    "mtime": 1798008494.2118907,
+    "seen": 1798008816.2483253,
+    "ast_hash": "65cfaf1b641c459d94ca87b53664002e",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Rules/Difficulty.cs": {
+    "mtime": 1798008494.2136045,
+    "seen": 1798008816.248326,
+    "ast_hash": "4f46114160ce33140c73648a60f5b5e4",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Rules/MazeRun.cs": {
+    "mtime": 1798008387.3610456,
+    "seen": 1798008816.2483294,
+    "ast_hash": "32d78eb2452d570a690b98378ee14d9d",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/World/LevelPack.cs": {
+    "mtime": 1798008694.5779834,
+    "seen": 1798008816.2483416,
+    "ast_hash": "4b086f83056e3fa7585e3eb565dd84dd",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/World/MazeBuild.cs": {
+    "mtime": 1798008326.037938,
+    "seen": 1798008816.2483447,
+    "ast_hash": "495efff8c12331cc125c00576bb7aca0",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/World/MeshSink.cs": {
+    "mtime": 1798008276.0212624,
+    "seen": 1798008816.2483459,
+    "ast_hash": "be3bc146dbb184cfe669c7602cfcf498",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Game/Doll.cs": {
+    "mtime": 1798008494.2156816,
+    "seen": 1798008816.2483518,
+    "ast_hash": "f099dab66a535094048e536e39e0d425",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Game/LevelScript.cs": {
+    "mtime": 1798008494.217202,
+    "seen": 1798008816.2483568,
+    "ast_hash": "c60ce3e6fa72653a96a5d2c6518b4464",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Game/MazeLevel.cs": {
+    "mtime": 1798008494.2208219,
+    "seen": 1798008816.2483604,
+    "ast_hash": "455bfb2720993a06a456dc00b0deab88",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/MazeBuildTests.cs": {
+    "mtime": 1798008276.024218,
+    "seen": 1798008816.2484512,
+    "ast_hash": "377131cfae5a65dfca31d164796d2f18",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/MazeRunTests.cs": {
+    "mtime": 1798008554.8544736,
+    "seen": 1798008816.2484531,
+    "ast_hash": "8aec057d36995288e818b55bc9746543",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Packages/manifest.json": {
+    "mtime": 1798007977.804507,
+    "seen": 1798008816.2484608,
+    "ast_hash": "43a560b499486b61dc04a96e3b0d217b",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/ProjectSettings/ProjectVersion.txt": {
+    "mtime": 1798007559.9329271,
+    "seen": 1798008816.2488222,
+    "ast_hash": "612e279263d1b69389fb4a3efcb36767",
+    "semantic_hash": ""
+  },
+  "art/quest3/previews/preview_mannequin_body.png": {
+    "mtime": 1798008494.2096016,
+    "seen": 1798008816.2507167,
+    "ast_hash": "11d14de2d4d140f572f56ccb8dea4e95",
+    "semantic_hash": ""
+  },
+  "art/quest3/previews/preview_mannequin_face.png": {
+    "mtime": 1798008494.2098274,
+    "seen": 1798008816.2507179,
+    "ast_hash": "1e93d91a848daad7d3e64c0c74691f27",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/banana_signs.png": {
+    "mtime": 1798007338.2398255,
+    "seen": 1798008816.250831,
+    "ast_hash": "8bd7dbc7f591d28a94318a6225405266",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/biolab_signs.png": {
+    "mtime": 1798007340.0478256,
+    "seen": 1798008816.2508318,
+    "ast_hash": "733ba11cef872d0a81fe0823cb302693",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/catacombs_signs.png": {
+    "mtime": 1798007342.0558255,
+    "seen": 1798008816.2508326,
+    "ast_hash": "fea5bfd38013098bf72831f3746010a9",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/cemetery_signs.png": {
+    "mtime": 1798007344.2998257,
+    "seen": 1798008816.2508337,
+    "ast_hash": "db91bdd4854c9ee5b74b5aa7f3361713",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/cove_signs.png": {
+    "mtime": 1798007338.3878255,
+    "seen": 1798008816.2508347,
+    "ast_hash": "16fea6461da70b3896e6a1c009fc3d14",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/custom_signs.png": {
+    "mtime": 1798007338.1078255,
+    "seen": 1798008816.2508354,
+    "ast_hash": "373472f8104b24de6070f28ce9c956a3",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/dodgeball_signs.png": {
+    "mtime": 1798007341.1838255,
+    "seen": 1798008816.2508364,
+    "ast_hash": "8bd7dbc7f591d28a94318a6225405266",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/dreamcore_signs.png": {
+    "mtime": 1798007343.0598257,
+    "seen": 1798008816.2508373,
+    "ast_hash": "5a58d5b7087ca03f58cd1f5241677265",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/furas_signs.png": {
+    "mtime": 1798007346.8078258,
+    "seen": 1798008816.2508383,
+    "ast_hash": "3c66841ac0546e730a7e8fea843f8046",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/games_signs.png": {
+    "mtime": 1798007343.6838257,
+    "seen": 1798008816.250839,
+    "ast_hash": "a2e6ceeb2893199cf6a9d36b56d3e06d",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/hale_signs.png": {
+    "mtime": 1798007350.4918258,
+    "seen": 1798008816.2508397,
+    "ast_hash": "2e18165635db84e6415b1d5fcc681e36",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/hideseek_signs.png": {
+    "mtime": 1798007347.707826,
+    "seen": 1798008816.250841,
+    "ast_hash": "8bd7dbc7f591d28a94318a6225405266",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/home_signs.png": {
+    "mtime": 1798007348.3478258,
+    "seen": 1798008816.2508419,
+    "ast_hash": "f49d2d882edbf5f90d75ed1acb1c77e6",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/hospital_signs.png": {
+    "mtime": 1798007346.8278258,
+    "seen": 1798008816.2508428,
+    "ast_hash": "d7124b16b8068baf18ee4e6e1e2b8293",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/hotel_signs.png": {
+    "mtime": 1798007348.595826,
+    "seen": 1798008816.2508438,
+    "ast_hash": "d72b2c838b21cba8a47705f74a7d459d",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/krampus_signs.png": {
+    "mtime": 1798007347.2998257,
+    "seen": 1798008816.2508445,
+    "ast_hash": "7dbd5966fe39c89f8b38bfa89ab01eb9",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/lasttile_signs.png": {
+    "mtime": 1798007353.247826,
+    "seen": 1798008816.2508454,
+    "ast_hash": "8bd7dbc7f591d28a94318a6225405266",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/laundry_signs.png": {
+    "mtime": 1798007358.6278262,
+    "seen": 1798008816.2508461,
+    "ast_hash": "04022bc8c9c01e6007dc686a92e444d9",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/lava_signs.png": {
+    "mtime": 1798007351.819826,
+    "seen": 1798008816.2508476,
+    "ast_hash": "6e403316b90f89b419892d48b702cf92",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/levels_signs.png": {
+    "mtime": 1798007360.5278263,
+    "seen": 1798008816.2508485,
+    "ast_hash": "a8b4075afcbdfee666853e7d3d0439f7",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/lobby_signs.png": {
+    "mtime": 1798007363.2518263,
+    "seen": 1798008816.2508492,
+    "ast_hash": "8175027f50b073cf56bf9161739b2b6f",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/maze_signs.png": {
+    "mtime": 1798007366.9878266,
+    "seen": 1798008816.2508507,
+    "ast_hash": "bfc5270e08a56e09de5384bf88f623bd",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/memory_signs.png": {
+    "mtime": 1798007350.551826,
+    "seen": 1798008816.2508514,
+    "ast_hash": "fe858bcd64599f3b2017548b9546f574",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/metro_signs.png": {
+    "mtime": 1798007370.8078265,
+    "seen": 1798008816.2508519,
+    "ast_hash": "7fd88eed9566c326acdfb9362d39b24c",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/mine_signs.png": {
+    "mtime": 1798007352.127826,
+    "seen": 1798008816.2508528,
+    "ast_hash": "95b90dac1573165d45b8ebab3bc962d4",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/monster_signs.png": {
+    "mtime": 1798007354.447826,
+    "seen": 1798008816.2508533,
+    "ast_hash": "c58dc850b8ff10be13ac856491d73e3b",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/monsterlab_signs.png": {
+    "mtime": 1798007356.0558262,
+    "seen": 1798008816.2508545,
+    "ast_hash": "78d7e0ad21e4ac9d51cc6451bbfd3b7e",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/nursery_signs.png": {
+    "mtime": 1798007354.511826,
+    "seen": 1798008816.2508552,
+    "ast_hash": "c55eadae298ade694c5850eed5554af8",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/racing_signs.png": {
+    "mtime": 1798007373.5758266,
+    "seen": 1798008816.250856,
+    "ast_hash": "a6ea8ced5a1fabee0773ad2da20510ae",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/range_signs.png": {
+    "mtime": 1798007356.311826,
+    "seen": 1798008816.2508566,
+    "ast_hash": "65b36fa860f0f81cdb29f0ff34f616ec",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/redlight_signs.png": {
+    "mtime": 1798007365.1718264,
+    "seen": 1798008816.250857,
+    "ast_hash": "c1f1178fc5dede5942e14fcea0067f78",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/room000_signs.png": {
+    "mtime": 1798007363.1558263,
+    "seen": 1798008816.250858,
+    "ast_hash": "813d1a6619b4c116de02f81f3b0debcb",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/scarygta_signs.png": {
+    "mtime": 1798007371.3958266,
+    "seen": 1798008816.2508593,
+    "ast_hash": "f9ddd3dcd78b94127ef0a8e0ef074cd3",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/silence_signs.png": {
+    "mtime": 1798007365.4558265,
+    "seen": 1798008816.25086,
+    "ast_hash": "12f9f108904067eb1b8ca89099eecba3",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/staff_signs.png": {
+    "mtime": 1798007357.8198261,
+    "seen": 1798008816.2508607,
+    "ast_hash": "573673a4ff4ab8f6824fde4e906edb63",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/wardrobe_signs.png": {
+    "mtime": 1798007372.4558268,
+    "seen": 1798008816.2508621,
+    "ast_hash": "c7584642ebd0f6533aab3ed778ef0a40",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/well_signs.png": {
+    "mtime": 1798007359.4478261,
+    "seen": 1798008816.2508626,
+    "ast_hash": "b4e31a48c2e8b66c6e6f5ebced3cf6eb",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/Levels/workshop_signs.png": {
+    "mtime": 1798007373.0998266,
+    "seen": 1798008816.2508636,
+    "ast_hash": "c2972869854a0dfc00a3d43a14f13aee",
     "semantic_hash": ""
   },
   "package-lock.json": {

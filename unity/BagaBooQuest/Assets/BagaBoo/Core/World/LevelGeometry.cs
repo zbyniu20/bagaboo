@@ -23,7 +23,7 @@ namespace BagaBoo.Core.World
 
         public static LevelGeometry Read(byte[] data)
         {
-            var g = new LevelGeometry();
+            data = LevelPack.Unpack(data); var g = new LevelGeometry();
             using (var r = new BinaryReader(new MemoryStream(data)))
             {
                 if (new string(r.ReadChars(4)) != "BGL2") throw new InvalidDataException("Nieznany format poziomu");

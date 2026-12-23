@@ -20,5 +20,10 @@
   "system:doorlock": { "cs": "Core/World/DoorLock.cs", "test": "RulesGoldenTests.DoorsLockForFiveSecondsAndUntilThePlayerLeaves", "result": "PASS", "gap": "" },
   "system:save": { "cs": "Core/Save/SaveStore.cs", "test": "SaveTests.InterruptedSaveNeverLosesProgress", "result": "PASS", "gap": "" },
   "system:webimport": { "cs": "Core/Save/WebSave.cs", "test": "SaveTests.ImportTakesTheBetterValueAndNeverPaysTwice", "result": "NOT RUN", "gap": "Łączenie zapisu gotowe; import ustawień, duchów, graffiti i warsztatu oraz ekran podglądu nieprzeniesione" },
-  "levels/maze.js": { "cs": "Core/World/Maze.cs", "test": "RulesGoldenTests.MazeLayoutIsIdentical", "result": "NOT RUN", "gap": "Układ i trasa zgodne; pościg, właz, zjawy, scena i nagrody nieprzeniesione" }
+  "levels/maze.js": { "cs": "Core/World/Maze.cs", "test": "RulesGoldenTests.MazeLayoutIsIdentical", "result": "NOT RUN", "gap": "Układ i trasa zgodne; pościg, właz, zjawy, scena i nagrody nieprzeniesione" },
+  "place:maze:fail": { "cs": "Core/Rules/MazeRun.cs", "test": "MazeRunTests.SlowPlayerIsCaughtAndRunsOutOfRespawns", "result": "NOT RUN", "gap": "Zasady pościgu, bliźniaka i powrotów przetestowane w rdzeniu; warstwa Unity ma tylko kontrolę typów" },
+  "place:maze:goal": { "cs": "Core/Rules/MazeRun.cs", "test": "MazeRunTests.FastPlayerEscapesOnEveryDifficulty", "result": "NOT RUN", "gap": "Ucieczka, nagroda i zapadnia przetestowane w rdzeniu; nie uruchomione w Unity" },
+  "place:maze:record": { "cs": "Core/Rules/Difficulty.cs", "test": "MazeRunTests.RecordsKeepTheFiveBestTimes", "result": "NOT RUN", "gap": "Zapis rekordu i pięciu czasów przetestowany; restart gry i duch rekordu nie" },
+  "place:maze:difficulty": { "cs": "Core/Rules/Difficulty.cs", "test": "MazeRunTests.TwinAppearsOnlyAfterItsDelay", "result": "NOT RUN", "gap": "Mnożniki, punkty kontrolne i osobne rekordy działają w rdzeniu; brak wyboru trudności w terminalu Levels" },
+  "achievement:maze_runner": { "cs": "Core/Rules/Achievements.cs", "test": "MazeRunTests.AchievementGivesItsRewardOnce", "result": "PASS", "gap": "" }
 }
