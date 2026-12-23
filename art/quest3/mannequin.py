@@ -75,7 +75,7 @@ for s, sx in (('R', 1), ('L', -1)):
     sh = Part('Shin_' + s, P(.101, .004, .510), th); sh.ball(P(.101, .004, .510), .046); sh.limb(P(.102, .004, .480), P(.104, -.012, .115), [(0, .040), (.28, .050), (.75, .032), (1, .025)], SKIN); sh.make()
     fo = Part('Foot_' + s, P(.104, -.014, .095), sh); fo.ball(P(.104, -.014, .095), .032); fo.loft([(P(.104, -.055, .035), .026, .034, X, (0, 0, 1)), (P(.104, .000, .042), .036, .042, X, (0, 0, 1)), (P(.106, .080, .030), .044, .028, X, (0, 0, 1)), (P(.107, .150, .018), .030, .016, X, (0, 0, 1))], SKIN, 7); fo.make()
 tris = sum(len(p.vertices) - 2 for o in OBJ.values() for p in o.data.polygons); print('części', len(OBJ), 'trójkąty', tris)
-bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, 'Mannequin.fbx'), object_types={'MESH'}, bake_anim=False, mesh_smooth_type='FACE', colors_type='LINEAR', path_mode='STRIP')
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'mannequin.glb'), export_format='GLB', export_animations=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_image_format='NONE', export_cameras=False, export_lights=False)
 # ---- Podgląd: poza marszu i zbliżenie twarzy ----
 R = lambda n, x=0, y=0, z=0: setattr(OBJ[n], 'rotation_euler', tuple(math.radians(v) for v in (x, y, z)))
 R('Torso', -14); R('Head', 10, 8, 14); R('UpperArm_R', 62, 0, -8); R('Forearm_R', 38); R('Hand_R', -20); R('UpperArm_L', 34, 0, 12); R('Forearm_L', 62); R('Hand_L', -12); R('Thigh_R', 26); R('Shin_R', -20); R('Thigh_L', -20); R('Shin_L', -26); R('Foot_L', -14)

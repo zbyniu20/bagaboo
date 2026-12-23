@@ -17,10 +17,10 @@ place:wardrobe:net,levels/wardrobe.js,wardrobe,Zachowanie w pokoju wieloosobowym
 place:maze:enter,levels/maze.js,maze,"Wejście i start: światło night, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
 place:maze:return,levels/maze.js,maze,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
 place:maze:net,levels/maze.js,maze,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
-place:maze:goal,levels/maze.js,maze,Find the EXIT door at the far end of the maze and leave.,Core/Rules/MazeRun.cs,Pełne przejście,Zaliczenie celu,MazeRunTests.FastPlayerEscapesOnEveryDifficulty,NOT RUN,,"Ucieczka, nagroda i zapadnia przetestowane w rdzeniu; nie uruchomione w Unity"
-place:maze:fail,levels/maze.js,maze,"A mannequin breaks out after 15 s and hunts you. It speeds up from 3 to 5 m/s over 90 s and a second one joins after 2 minutes. If one catches you, a new maze awaits.",Core/Rules/MazeRun.cs,Celowa porażka i powtórzenie,Porażka i czysty restart,MazeRunTests.SlowPlayerIsCaughtAndRunsOutOfRespawns,NOT RUN,,"Zasady pościgu, bliźniaka i powrotów przetestowane w rdzeniu; warstwa Unity ma tylko kontrolę typów"
-place:maze:record,levels/maze.js,maze,"Rekord ""The Maze"" (czas)",Core/Rules/Difficulty.cs,Dwa przejścia i restart gry,Zostaje lepsza wartość,MazeRunTests.RecordsKeepTheFiveBestTimes,NOT RUN,,Zapis rekordu i pięciu czasów przetestowany; restart gry i duch rekordu nie
-place:maze:difficulty,levels/maze.js,maze,"Easy, Normal, Nightmare",Core/Rules/Difficulty.cs,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",MazeRunTests.TwinAppearsOnlyAfterItsDelay,NOT RUN,,"Mnożniki, punkty kontrolne i osobne rekordy działają w rdzeniu; brak wyboru trudności w terminalu Levels"
+place:maze:goal,levels/maze.js,maze,Find the EXIT door at the far end of the maze and leave.,core/Rules/MazeRun.cs,Pełne przejście,Zaliczenie celu,MazeRunTests.FastPlayerEscapesOnEveryDifficulty,NOT RUN,,"Ucieczka, nagroda i zapadnia przetestowane w rdzeniu; nie uruchomione w Unity"
+place:maze:fail,levels/maze.js,maze,"A mannequin breaks out after 15 s and hunts you. It speeds up from 3 to 5 m/s over 90 s and a second one joins after 2 minutes. If one catches you, a new maze awaits.",core/Rules/MazeRun.cs,Celowa porażka i powtórzenie,Porażka i czysty restart,MazeRunTests.SlowPlayerIsCaughtAndRunsOutOfRespawns,NOT RUN,,"Zasady pościgu, bliźniaka i powrotów przetestowane w rdzeniu; warstwa Unity ma tylko kontrolę typów"
+place:maze:record,levels/maze.js,maze,"Rekord ""The Maze"" (czas)",core/Rules/Difficulty.cs,Dwa przejścia i restart gry,Zostaje lepsza wartość,MazeRunTests.RecordsKeepTheFiveBestTimes,NOT RUN,,Zapis rekordu i pięciu czasów przetestowany; restart gry i duch rekordu nie
+place:maze:difficulty,levels/maze.js,maze,"Easy, Normal, Nightmare",core/Rules/Difficulty.cs,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",MazeRunTests.TwinAppearsOnlyAfterItsDelay,NOT RUN,,"Mnożniki, punkty kontrolne i osobne rekordy działają w rdzeniu; brak wyboru trudności w terminalu Levels"
 place:silence:enter,levels/silence.js,silence,"Wejście i start: światło night, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
 place:silence:return,levels/silence.js,silence,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
 place:silence:net,levels/silence.js,silence,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
@@ -520,7 +520,7 @@ item:emote:dab,core/economy.js,CATALOG,"Dab, 800",,"Zdobycie, założenie, resta
 item:emote:think,core/economy.js,CATALOG,"Thinking, 400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
 item:emote:victory,core/economy.js,CATALOG,"Victory, 600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
 item:emote:robot,core/economy.js,CATALOG,"Robot dance, 1000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
-achievement:maze_runner,core/economy.js,ACHIEVEMENTS,Maze runner: Escape the maze without a single jumpscare,Core/Rules/Achievements.cs,Spełnienie warunku dwa razy,Nagroda gloves:neon raz,MazeRunTests.AchievementGivesItsRewardOnce,PASS,dotnet test (Linux x64),
+achievement:maze_runner,core/economy.js,ACHIEVEMENTS,Maze runner: Escape the maze without a single jumpscare,core/Rules/Achievements.cs,Spełnienie warunku dwa razy,Nagroda gloves:neon raz,MazeRunTests.AchievementGivesItsRewardOnce,PASS,dotnet test (Linux x64),
 achievement:silent_ghost,core/economy.js,ACHIEVEMENTS,Silent ghost: Survive Absolute Silence without throwing a ball or being caught,,Spełnienie warunku dwa razy,Nagroda sleeve:ghostcloth raz,,NOT RUN,,Nieprzeniesione
 achievement:well_climber,core/economy.js,ACHIEVEMENTS,Well climber: Climb out of the well in under 4:30,,Spełnienie warunku dwa razy,Nagroda hat:miner raz,,NOT RUN,,Nieprzeniesione
 achievement:route_rush,core/economy.js,ACHIEVEMENTS,Route rush: Finish the red route in under 1:30,,Spełnienie warunku dwa razy,Nagroda glasses:goldshades raz,,NOT RUN,,Nieprzeniesione
@@ -646,9 +646,9 @@ monsterpart:back:wings,core/mlablogic.js,PARTS,"Bat wings, koszt 3",,Budowa w li
 monsterpart:back:tail,core/mlablogic.js,PARTS,"Tail, koszt 2",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
 mutator:dark,core/mutators.js,MUTATORS,"Pitch black: Darker rooms, thicker fog.",,Wizyta z mutatorem,Bez nagród i rekordów,,NOT RUN,,Nieprzeniesione
 mutator:loud,core/mutators.js,MUTATORS,"Restless: More events and whispers, sharper ears.",,Wizyta z mutatorem,Bez nagród i rekordów,,NOT RUN,,Nieprzeniesione
-system:doorlock,main.js,doorLock,Blokada drzwi powrotnych i bliskich (2 m) przez 5 s i do wyjścia ze strefy,Core/World/DoorLock.cs,Wejście tuż przy drzwiach,Reszta drzwi działa od razu,RulesGoldenTests.DoorsLockForFiveSecondsAndUntilThePlayerLeaves,PASS,dotnet test (Linux x64),
-system:save,core/economy.js,saveGame,Trwały zapis z kopią,Core/Save/SaveStore.cs,Przerwanie zapisu w każdym kroku,Postęp nie znika,SaveTests.InterruptedSaveNeverLosesProgress,PASS,dotnet test (Linux x64),
-system:webimport,core/economy.js,load,Import postępu z przeglądarki,Core/Save/WebSave.cs,"Zapis poprawny, zmieniony, uszkodzony, stary",Bez podwójnych nagród i uprawnień,SaveTests.ImportTakesTheBetterValueAndNeverPaysTwice,NOT RUN,,"Łączenie zapisu gotowe; import ustawień, duchów, graffiti i warsztatu oraz ekran podglądu nieprzeniesione"
+system:doorlock,main.js,doorLock,Blokada drzwi powrotnych i bliskich (2 m) przez 5 s i do wyjścia ze strefy,core/World/DoorLock.cs,Wejście tuż przy drzwiach,Reszta drzwi działa od razu,RulesGoldenTests.DoorsLockForFiveSecondsAndUntilThePlayerLeaves,PASS,dotnet test (Linux x64),
+system:save,core/economy.js,saveGame,Trwały zapis z kopią,core/Save/SaveStore.cs,Przerwanie zapisu w każdym kroku,Postęp nie znika,SaveTests.InterruptedSaveNeverLosesProgress,PASS,dotnet test (Linux x64),
+system:webimport,core/economy.js,load,Import postępu z przeglądarki,core/Save/WebSave.cs,"Zapis poprawny, zmieniony, uszkodzony, stary",Bez podwójnych nagród i uprawnień,SaveTests.ImportTakesTheBetterValueAndNeverPaysTwice,NOT RUN,,"Łączenie zapisu gotowe; import ustawień, duchów, graffiti i warsztatu oraz ekran podglądu nieprzeniesione"
 system:lab-secret,core/levelcards.js,lab,"Ukryta interakcja lab, osobna od biolab i monsterlab",,Pukanie do drzwi spoza listy,Zachowanie jak w oryginale,,NOT RUN,,Nieprzeniesione
 core/acousticlogic.js,core/acousticlogic.js,AC DIRS rayBox freeDistances roomFromRays blendRoom +5,AKUSTYKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/acoustics.js,core/acoustics.js,updateAcoustics debugAcoustics,AKUSTYKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -677,7 +677,7 @@ core/bestiary.js,core/bestiary.js,getBestiary discoverBeast bestiaryTick slotOf 
 core/bestiarylogic.js,core/bestiarylogic.js,UNLOCK_SECONDS REWARD LEGACY_COUNT BEASTS GTA_BEAST beastById +11,BESTIARIUSZ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/biolablogic.js,core/biolablogic.js,PACE GEOM STAIR LADDER HOLES slabRects +33,LAB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/boardlogic.js,core/boardlogic.js,HIDDEN CLEAR VAGUE hiddenFound boardRows boardTotal +7,TABLICA SEKRETÓW W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/bodylogic.js,core/bodylogic.js,BODY liftFor cleanHy torsoY TILT newTilt +4,Ciało gracza,Core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.TorsoTiltIsIdentical,PASS,dotnet test (Linux x64),
+core/bodylogic.js,core/bodylogic.js,BODY liftFor cleanHy torsoY TILT newTilt +4,Ciało gracza,core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.TorsoTiltIsIdentical,PASS,dotnet test (Linux x64),
 core/botkit.js,core/botkit.js,createBot stepBot,WSPÓLNY RUCH BOTA-MANEKINA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/cardamage.js,core/cardamage.js,CD HP cleanHp impactDamage takeDamage speedMul +7,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/chestlogic.js,core/chestlogic.js,CHEST yesterdayOf normalizeChest canOpen streakAfter daysToRare +3,SKRZYNIA NOCNA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -685,7 +685,7 @@ core/cityai.js,core/cityai.js,AI NOISE_R STREET_V STREET_H streetGraph nearestNo
 core/citylayout.js,core/citylayout.js,CITY ROLES ROLE_H OPEN_ROLES isOpenRole isOldBlock +36,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/citysim.js,core/citysim.js,createCitySim updateRails ridingAny cancelRails,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/cityweatherlogic.js,core/cityweatherlogic.js,WX newWeather nextState weatherStep flashLevel,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/climblogic.js,core/climblogic.js,CLIMB_T newClimb normalizeAnnex climbStep formatTime,CLIMB RUSH,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,Stoper zgodny; normalizeAnnex i formatTime nieprzeniesione
+core/climblogic.js,core/climblogic.js,CLIMB_T newClimb normalizeAnnex climbStep formatTime,CLIMB RUSH,core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,Stoper zgodny; normalizeAnnex i formatTime nieprzeniesione
 core/computerdesk.js,core/computerdesk.js,buildComputerDesk buildMachineTerminal,KOMPUTER NA BIURKU,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/config.js,core/config.js,GFX LIGHT_PRESETS ULTIMATE_NAMES ADMIN_NAMES COADMIN_NAMES OWNER_NAMES +29,USTAWIENIA GRAFIKI I PRESETY OŚWIETLENIA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/copcarlogic.js,core/copcarlogic.js,CC wantCars newFleet newCar carStep fleetStep +5,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -706,12 +706,12 @@ core/device.js,core/device.js,IS_QUEST,URZĄDZENIE,,Testy modułu,Zgodność z o
 core/diag.js,core/diag.js,installDiag diagNote diagLevel diagFrame diagMark diagCount +2,Raport sesji,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/diaglogic.js,core/diaglogic.js,DIAG newDiag addEvent enterLevel closeSession addMark +5,Raport sesji,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/dismemberlogic.js,core/dismemberlogic.js,DM DM_CODES MAX_ENTRIES validCode pickDismember GRACE +15,BECOME THE MONSTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/divelogic.js,core/divelogic.js,DIVE newDive diveStep slideSpeed slideVy,RZUT NA BRZUCH,Core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,PASS,dotnet test (Linux x64),
+core/divelogic.js,core/divelogic.js,DIVE newDive diveStep slideSpeed slideVy,RZUT NA BRZUCH,core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,PASS,dotnet test (Linux x64),
 core/dreamlogic.js,core/dreamlogic.js,PACE MOVE TIMES SURFACE HOUSE HOUSES +54,DREAM CORE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/drivelogic.js,core/drivelogic.js,CAR DRIVE SPECS specOf newCar cleanInput +28,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/dust.js,core/dust.js,disposeDust updateDust,Pyłki w powietrzu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/dustlogic.js,core/dustlogic.js,DUST dustCount wrap driftStep advance,Pyłki w powietrzu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/economy.js,core/economy.js,LOGIN_INTERVAL QUEST_ALL_BONUS START_BONES STAFF_BONUS CURRENCY REPEAT_LIMIT +92,EKONOMIA I ZAPIS GRY,Core/Save/WebSave.cs,Testy modułu,Zgodność z oryginałem,SaveTests.ReadsTheWebFormat,NOT RUN,,"Tylko odczyt formatu zapisu i import; sklep, zadania, osiągnięcia i nagrody nieprzeniesione"
+core/economy.js,core/economy.js,LOGIN_INTERVAL QUEST_ALL_BONUS START_BONES STAFF_BONUS CURRENCY REPEAT_LIMIT +92,EKONOMIA I ZAPIS GRY,core/Save/WebSave.cs,Testy modułu,Zgodność z oryginałem,SaveTests.ReadsTheWebFormat,NOT RUN,,"Tylko odczyt formatu zapisu i import; sklep, zadania, osiągnięcia i nagrody nieprzeniesione"
 core/egglogic.js,core/egglogic.js,EGG_BONES EGGS eggById isEgg normalizeEggs isFound +10,EASTER EGGI W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/eggs.js,core/eggs.js,getEggs findEgg buildEggs updateEggs disposeEggs debugEggs +1,EASTER EGGI W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/emotepanel.js,core/emotepanel.js,owned quickEmote pollEmoteButtons closeEmotePanel,PANEL EMOTEK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -724,13 +724,13 @@ core/gallerylogic.js,core/gallerylogic.js,GAL newGallery hitsTarget galleryStep 
 core/gfxlogic.js,core/gfxlogic.js,AO aoFor,GRAFIKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/glblogic.js,core/glblogic.js,MONSTERS BOT_KINDS MAX_BYTES MAX_TRIS pickClip SHOTS +9,MODELE POTWORÓW Z PLIKÓW GLB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/glbmonster.js,core/glbmonster.js,skinBump loadGlbMonster swapRoot swapModel updateGlbMonsters glbMonstersLive,MODELE POTWORÓW Z PLIKÓW GLB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/glidelogic.js,core/glidelogic.js,GLIDE glideK isUpright glideStep glideRun,POŚLIZG GRACZA,Core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,PASS,dotnet test (Linux x64),
+core/glidelogic.js,core/glidelogic.js,GLIDE glideK isUpright glideStep glideRun,POŚLIZG GRACZA,core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,PASS,dotnet test (Linux x64),
 core/gooby.js,core/gooby.js,GOOBY_IMAGE goobyTexture,GOOBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/gorillamachine.js,core/gorillamachine.js,CATS itemsFor M machineLook resetTry machine +3,MASZYNA GORYLA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/graffiti.js,core/graffiti.js,buildGraffiti debugGrafHaunt disposeGraffiti onGraffitiMsg updateGraffiti debugGraffiti,ŚCIANA GRAFFITI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/graffitilogic.js,core/graffitilogic.js,WALL emptyWall dayKey cleanCells brushCells paintCells +8,ŚCIANA GRAFFITI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/graffitiround.js,core/graffitiround.js,ROUND POSTER_LEN WIDE_LEN nextContestIn pickTheme contestStep +12,KONKURS NA ŚCIANIE GRAFFITI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/gridmaze.js,core/gridmaze.js,createGridMaze,LABIRYNT NA SIATCE,Core/World/GridMaze.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.GridMazeIsIdentical,NOT RUN,,Układ i trasy zgodne; bryły ścian nieprzeniesione
+core/gridmaze.js,core/gridmaze.js,createGridMaze,LABIRYNT NA SIATCE,core/World/GridMaze.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.GridMazeIsIdentical,NOT RUN,,Układ i trasy zgodne; bryły ścian nieprzeniesione
 core/gtabillboardfx.js,core/gtabillboardfx.js,createGtaBillboards,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/gtabillboards.js,core/gtabillboards.js,BB ADS billboardSpots billboardProblems,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/gtabounty.js,core/gtabounty.js,BOUNTY newBounty amtOf addBounty bountyStep clearBounty +12,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -828,10 +828,10 @@ core/lobbygames.js,core/lobbygames.js,buildLobbyGames disposeLobbyGames lobbyGam
 core/lobbylogic.js,core/lobbylogic.js,GATE padOf countVotes winnerOf gateStep,LOGIKA LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/lobbyplay.js,core/lobbyplay.js,buildLobbyPlay disposeLobbyPlay updateLobbyPlay,LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/mannequin.js,core/mannequin.js,buildMannequin addMonsterFace,MANEKIN,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/memorylogic.js,core/memorylogic.js,MEMORY newMemory hideStep favorite checkTick,"Potwór, który uczy się kryjówek",Core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.MonsterMemoryIsIdentical,PASS,dotnet test (Linux x64),
+core/memorylogic.js,core/memorylogic.js,MEMORY newMemory hideStep favorite checkTick,"Potwór, który uczy się kryjówek",core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.MonsterMemoryIsIdentical,PASS,dotnet test (Linux x64),
 core/metrologic.js,core/metrologic.js,PACE GEOM WAGONS wagonCenter FUSES START +21,FLOODED METRO,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/minelogic.js,core/minelogic.js,GEOM NODES IDX EDGES neighbours edgeKind +15,THE MINE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/minigames.js,core/minigames.js,HOOP TARGET STREAK_WINDOW BALL_COOLDOWN MAX_SCORE hoopScored +7,KĄCIK GIER W LOBBY,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.LobbyGamesScoreIdentically,NOT RUN,,Punktacja zgodna; walidacja migawki sieciowej (cleanMinigames) nieprzeniesiona
+core/minigames.js,core/minigames.js,HOOP TARGET STREAK_WINDOW BALL_COOLDOWN MAX_SCORE hoopScored +7,KĄCIK GIER W LOBBY,core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.LobbyGamesScoreIdentically,NOT RUN,,Punktacja zgodna; walidacja migawki sieciowej (cleanMinigames) nieprzeniesiona
 core/mlablogic.js,core/mlablogic.js,MLAB STATS STAT_NAMES COLORS PARTS SLOTS +22,LABORATORIUM POTWORÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/mlabmodel.js,core/mlabmodel.js,buildMonsterModel avatarExtras,LABORATORIUM POTWORÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/modmenu.js,core/modmenu.js,updateModMenu,BagaBooModMenu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -844,7 +844,7 @@ core/mtex.js,core/mtex.js,loadSet loadDecalAtlas prefetchMap applySurfaces,MATER
 core/murals.js,core/murals.js,glowEye bloodText monsterScream monsterTall monsterSpider monsterEldritch +3,Wektorowe potwory na muralach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/music.js,core/music.js,THEMES setMusicMute setLevelMusic LOBBY_TRACK DREAM_TRACK,DYNAMICZNA MUZYKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/musiclogic.js,core/musiclogic.js,TENSION tensionSmooth tensionParams hushMul,Muzyka napięcia,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/mutators.js,core/mutators.js,MUTATORS MUT_ORDER MUT_LEVELS MOODS rollMood mutatorAllowed +9,Zmienność wizyt w poziomach,Core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.VisitMoodsAndMutatorsAreIdentical,PASS,dotnet test (Linux x64),
+core/mutators.js,core/mutators.js,MUTATORS MUT_ORDER MUT_LEVELS MOODS rollMood mutatorAllowed +9,Zmienność wizyt w poziomach,core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.VisitMoodsAndMutatorsAreIdentical,PASS,dotnet test (Linux x64),
 core/netconfig.js,core/netconfig.js,NET_CONFIG STORE_KEY DEFAULT_ICE cleanIce cleanSignal peerOptions +2,Konfiguracja połączeń PeerJS,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/netguard.js,core/netguard.js,TOL validHead pastFinishLine nearTarget validIndex clampScore +2,STRAŻNIK HOSTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/network.js,core/network.js,GAME_PREFIX MAX_GUESTS NET voice playersState remoteAvatars +58,SIEĆ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -861,7 +861,7 @@ core/petlogic.js,core/petlogic.js,PET normalizePet pickColor hatch canHatch sati
 core/petmodel.js,core/petmodel.js,createPetModel,STWOREK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/petnest.js,core/petnest.js,buildPetNest disposePetNest updatePetNest debugPetNest,GNIAZDO STWORKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/petstore.js,core/petstore.js,clearsNow getPet hatchPet feedPet patPet WEAR_SLOT +11,MAGAZYN STWORKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/player.js,core/player.js,playerBody controllers hands buildHands seatBodyY setPlayerPosition +13,GRACZ,Core/Player/PlayerMotor.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,NOT RUN,,"Ruch, wspinaczka, ślizg, trampoliny i limity zgodne z oryginałem; brak lin, chwytania i rzucania piłek, obserwatora i raportu skoków"
+core/player.js,core/player.js,playerBody controllers hands buildHands seatBodyY setPlayerPosition +13,GRACZ,core/Player/PlayerMotor.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,NOT RUN,,"Ruch, wspinaczka, ślizg, trampoliny i limity zgodne z oryginałem; brak lin, chwytania i rzucania piłek, obserwatora i raportu skoków"
 core/presence.js,core/presence.js,PRESENCE startPresence,LICZNIK GRACZY ONLINE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/proplogic.js,core/proplogic.js,PROPS PROP_SETS baseLevelId propSetFor propsEnabled propCount +1,Rekwizyty w poziomach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/props.js,core/props.js,propInfo levelGeometries addLevelProps,Rekwizyty w poziomach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -872,21 +872,21 @@ core/racemode.js,core/racemode.js,createRaceMode,FABRYKA TRYBÓW WYŚCIGOWYCH,,T
 core/racinglogic.js,core/racinglogic.js,RL KINDS GP_POINTS RIVALS MEDAL_NAMES medalsOf +29,WYŚCIGI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/racingstore.js,core/racingstore.js,RS chooseTrack startGrandPrix nextRound endGrandPrix ownData,WYBÓR TORU I GRAND PRIX,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/radiologic.js,core/radiologic.js,RADIO LINES newRadio radioStep newFleetEvents fleetEvents +2,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/recoverlogic.js,core/recoverlogic.js,RECOVER newSafe invalidate step JUMP newJump +2,Odzyskiwanie po utknięciu,Core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,NOT RUN,,Powrót po zaklinowaniu zgodny; wykrywacz skoków do raportu sesji nieprzeniesiony
-core/registry.js,core/registry.js,LEVEL_DEFS LEVEL_BY_ID levelPath DIFF_LEVEL_IDS RECORD_DEFS,REJESTR POZIOMÓW,Core/GameData.cs,Testy modułu,Zgodność z oryginałem,GameDataTests.RegistryIsComplete,PASS,dotnet test (Linux x64),
+core/recoverlogic.js,core/recoverlogic.js,RECOVER newSafe invalidate step JUMP newJump +2,Odzyskiwanie po utknięciu,core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,NOT RUN,,Powrót po zaklinowaniu zgodny; wykrywacz skoków do raportu sesji nieprzeniesiony
+core/registry.js,core/registry.js,LEVEL_DEFS LEVEL_BY_ID levelPath DIFF_LEVEL_IDS RECORD_DEFS,REJESTR POZIOMÓW,core/GameData.cs,Testy modułu,Zgodność z oryginałem,GameDataTests.RegistryIsComplete,PASS,dotnet test (Linux x64),
 core/rescuelogic.js,core/rescuelogic.js,RESCUE newFallen nearestRescuer rescueStep secondsLeft cleanFallen +2,RATOWANIE ZŁAPANYCH w Become the Monster,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/room000map.js,core/room000map.js,GEO ITEM_KINDS ZONE rng corners buildPlan +27,ROOM 000,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/roundkit.js,core/roundkit.js,toNet fromNet participants isAuthority handsOf headOf +1,WSPÓLNE POMOCNIKI TRYBÓW RUND,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/runkit.js,core/runkit.js,createGhost,DUCH NAJLEPSZEGO PRZEJŚCIA I WSPÓLNE POMOCNIKI TRUDNOŚCI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/runoverlogic.js,core/runoverlogic.js,RUN runDamage sweepPoses sweepHit runOverStep,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/secretboard.js,core/secretboard.js,currentRows getBoard revealRow buildSecretBoard updateSecretBoard disposeSecretBoard +2,TABLICA SEKRETÓW W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/secretlogic.js,core/secretlogic.js,SECRET_BONES MILESTONES SECRETS secretById normalizeSecrets foundCount +4,SEKRETY W LOBBY,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,PASS,dotnet test (Linux x64),
+core/secretlogic.js,core/secretlogic.js,SECRET_BONES MILESTONES SECRETS secretById normalizeSecrets foundCount +4,SEKRETY W LOBBY,core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,PASS,dotnet test (Linux x64),
 core/secrets.js,core/secrets.js,getSecrets collectSecret buildSecrets updateSecrets disposeSecrets debugSecrets +1,SEKRETY W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/settings.js,core/settings.js,SETTINGS_VER GRAPHICS_DEFAULTS SETTINGS GAMES_CALM saveSettings,USTAWIENIA GRACZA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/shaftlogic.js,core/shaftlogic.js,SHAFT shaftsEnabled pickShafts,Snopy światła pod lampami,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/shafts.js,core/shafts.js,shaftInfo buildShafts,Snopy światła pod stałymi lampami,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/silencelogic.js,core/silencelogic.js,SILENCE silenceAllowed newSilence silenceStep,Celowa cisza,Core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SilenceWindowsAreIdentical,PASS,dotnet test (Linux x64),
-core/slidelogic.js,core/slidelogic.js,SLIDE PLAT_S LEVER LANDING SECRET_HOLDS CEIL_SKULL +2,ZJEŻDŻALNIA,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,"Jazda zgodna; platforma, dźwignia i ukryte uchwyty nieprzeniesione"
+core/silencelogic.js,core/silencelogic.js,SILENCE silenceAllowed newSilence silenceStep,Celowa cisza,core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SilenceWindowsAreIdentical,PASS,dotnet test (Linux x64),
+core/slidelogic.js,core/slidelogic.js,SLIDE PLAT_S LEVER LANDING SECRET_HOLDS CEIL_SKULL +2,ZJEŻDŻALNIA,core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,"Jazda zgodna; platforma, dźwignia i ukryte uchwyty nieprzeniesione"
 core/smokefx.js,core/smokefx.js,createSmoke,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/snow.js,core/snow.js,disposeSnow updateSnow,Śnieg w salach w sezonie zimowym,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/spectate.js,core/spectate.js,isSpectating startSpectate stopSpectate spectateNext updateSpectate debugSpectate,TRYB OBSERWATORA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -919,12 +919,12 @@ core/wantedlogic.js,core/wantedlogic.js,HEAT CRIME_CAP PASSIVE_FLOOR newHeat cla
 core/warn.js,core/warn.js,WARNS warn warnSummary,Wspólne logowanie połkniętych błędów,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/weather.js,core/weather.js,rainCount createWeather,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/winterlogic.js,core/winterlogic.js,WINTER isWinter isGiftDay snowCount wrap snowStep,Zimowe sale,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/workshoplogic.js,core/workshoplogic.js,LIM demoMap emptyMap safeMapName blockError topOf +12,WARSZTAT,Core/Rules/WorkshopMap.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.WorkshopCodesAndRoutesAreIdentical,NOT RUN,,"Edycja, walidacja, trasa i kod mapy zgodne; levelOf i atFinish nieprzeniesione"
+core/workshoplogic.js,core/workshoplogic.js,LIM demoMap emptyMap safeMapName blockError topOf +12,WARSZTAT,core/Rules/WorkshopMap.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.WorkshopCodesAndRoutesAreIdentical,NOT RUN,,"Edycja, walidacja, trasa i kod mapy zgodne; levelOf i atFinish nieprzeniesione"
 core/workshopstore.js,core/workshopstore.js,SLOTS WS currentCode mapIn currentMap selectSlot +1,MAGAZYN MAP WARSZTATU,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/xmas.js,core/xmas.js,xmasInfo addLevelXmas,Dekoracje świąteczne,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/xmaslogic.js,core/xmaslogic.js,XMAS SEASONAL xmasActive xmasOverride xmasOn baseId +10,Święta,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/xrperf.js,core/xrperf.js,xrPerfInfo startXrPerf stopXrPerf updateXrPerf,REGULATOR WYDAJNOŚCI W VR,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/ziplogic.js,core/ziplogic.js,ZIP ZIP_HOLDS PLATFORM zipHolds railLength railPoint +8,TYROLKA,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,Jazda zgodna; uchwyty i platforma nieprzeniesione
+core/ziplogic.js,core/ziplogic.js,ZIP ZIP_HOLDS PLATFORM zipHolds railLength railPoint +8,TYROLKA,core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,Jazda zgodna; uchwyty i platforma nieprzeniesione
 levels/banana.js,levels/banana.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/biolab.js,levels/biolab.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/catacombs.js,levels/catacombs.js,info build update testState dispose,POZIOM 8,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -947,7 +947,7 @@ levels/lava.js,levels/lava.js,info build update dispose,GAME MODE,,Testy modułu
 levels/levels.js,levels/levels.js,info ARRIVAL_FROM_MAZE BEST_AT build update dispose +2,"POKÓJ ""LEVELS""",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/lobby-door.js,levels/lobby-door.js,ARRIVAL ARRIVAL_SILENCE ARRIVAL_WELL ARRIVAL_GAMES ARRIVAL_STAFF ARRIVAL_LEVELS +7,DODATEK DO LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/lobby.js,levels/lobby.js,info build debugHauntMannequin update dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-levels/maze.js,levels/maze.js,info build update testState dispose,POZIOM,Core/World/Maze.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.MazeLayoutIsIdentical,NOT RUN,,"Układ i trasa zgodne; pościg, właz, zjawy, scena i nagrody nieprzeniesione"
+levels/maze.js,levels/maze.js,info build update testState dispose,POZIOM,core/World/Maze.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.MazeLayoutIsIdentical,NOT RUN,,"Układ i trasa zgodne; pościg, właz, zjawy, scena i nagrody nieprzeniesione"
 levels/memory.js,levels/memory.js,info build update testState dispose,POZIOM 5,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/metro.js,levels/metro.js,info build update testState debugSpeed dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/mine.js,levels/mine.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione

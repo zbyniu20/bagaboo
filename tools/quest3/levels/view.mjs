@@ -1,4 +1,4 @@
-// Podgląd wypalonych poziomów (te same dane i ten sam wzór koloru co shader BagaBoo/World w Unity).
+// Podgląd wypalonych poziomów (te same dane i ten sam wzór koloru co shaders/world.gdshader).
 // Użycie: node tools/quest3/levels/view.mjs <katalog poziomów> <plik.png> id[:x,y,z,obrót] ...   (bez pozycji: z miejsca startu)
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url'; import { unpack } from './pack.mjs';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), { chromium } = createRequire(path.join(ROOT, 'tests/x.js'))('playwright'), [DIR, OUT, ...views] = process.argv.slice(2);

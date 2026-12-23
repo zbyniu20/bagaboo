@@ -1,4 +1,4 @@
-// Eksport danych gry z modułów JS do JSON-a czytanego przez wersję Unity (rejestr, karty, katalog, osiągnięcia, światło).
+// Eksport danych gry z modułów JS do JSON-a czytanego przez wersję na Questa (rejestr, karty, katalog, osiągnięcia, światło).
 // Użycie: node tools/quest3/export-data.mjs [--check]   (--check: tylko sprawdza, czy plik jest aktualny)
 import '../../tests/node-setup.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -15,7 +15,7 @@ export const DATA = plain({
     reservedNicks: [...C.RESERVED_NICKS], light: C.LIGHT_PRESETS, monsterMaps: M.MAPS, phoneApps: P.APPS, cityModes: G.MODES, furniture: H.FURNITURE, secrets: S.SECRETS, mutators: MU.MUTATORS,
     monsterParts: ML.PARTS, raceTracks: (RL.TRACKS || []).map(t => ({ id: t.id, name: t.name })), pet: { hats: PL.PET.HATS, necks: PL.PET.NECKS }
 });
-export const FILE = fileURLToPath(new URL('../../unity/BagaBooQuest/Assets/BagaBoo/Resources/game-data.json', import.meta.url));
+export const FILE = fileURLToPath(new URL('../../godot/BagaBooQuest/game-data.json', import.meta.url));
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const text = JSON.stringify(DATA, null, 1) + '\n';
     if (process.argv.includes('--check')) { if (!existsSync(FILE) || readFileSync(FILE, 'utf8') !== text) { console.error('game-data.json jest nieaktualny: uruchom node tools/quest3/export-data.mjs'); process.exit(1); } }

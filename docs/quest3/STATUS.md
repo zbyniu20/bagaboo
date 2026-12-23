@@ -3,7 +3,8 @@
 - Baza: `170e5d5f450a77b800a180521e5cdbd8daed9e9d` (origin/main)
 - Gałąź: `feature/bagaboo-unity-quest3`
 - Ostatni commit: `git log -1` na tej gałęzi (SHA etapu wpisuje następny etap)
-- **APK: jeszcze nie istnieje.** Unity 6000.3.31f1 z modułem Android jest zainstalowane, ale bez licencji nie otwiera projektu (kod 198, „No valid Unity Editor license found”).
+- **Silnik: Godot 4.8 (MIT, C#)** od etapu 4, decyzja właściciela: silnik bez licencji i konta. Etapy 1–3 opisują wcześniejszą wersję w Unity; rdzeń zasad, poziomy i modele przeszły bez zmian.
+- **APK: `BagaBoo-Quest3-Preview.apk` powstaje i jest podpisany** (`tools/quest3/build-apk.py`), ale nikt nie uruchomił go jeszcze na goglach.
 - Miejsca przebudowane w całości: **0 z 38**
 
 ## Etap 1: rdzeń zasad w C# (bez Unity)
@@ -60,20 +61,49 @@ Poprawka w obu wersjach gry: manekin wychodził z pokoju startowego linią x = 2
 
 Siatki poziomów są teraz w repozytorium w formacie BGZ1 (13 MB zamiast 65 MB), więc projekt jest kompletny od razu po pobraniu.
 
-## Odtworzenie testów
+## Etap 4: przejście z Unity na Godot, pierwszy podpisany APK
+
+- Ostatni SHA poprzedniego etapu: `170c7ad1e23c9cf9f6ddd281e4904afda981acd2`
+- Powód: Unity bez aktywnej licencji nie otwiera projektu, a właściciel nie chce silnika z licencją. Godot buduje APK z gotowego szablonu, więc niepotrzebne jest też SDK Google i jego umowa.
+
+| Zakres | Wynik | Dowód |
+| --- | --- | --- |
+| Rdzeń zasad po przeniesieniu do projektu Godot | PASS: 188, pominięty 1 | `tools/quest3/dotnet/Tests` |
+| Lobby i The Maze w prawdziwym silniku (Vulkan, renderer Mobile) | PASS, obejrzane; 22 i 93 wywołania rysowania, 68 i 156 tys. trójkątów | `game/DevTools.cs` |
+| Spakowana gra na Linuksie | PASS | preset `Linux` |
+| Sesja OpenXR: dwa widoki, hełm i dwa kontrolery, obraz stereo | PASS w symulatorze Monado | `-- xrtest=1` |
+| APK: podpis v2 i v3, manifest VR, arm64, biblioteki, kod gry | PASS, kontrola pliku | `tools/quest3/build-apk.py` |
+| Uruchomienie i płynność na Queście 3 i 3S | PENDING_DEVICE | `QUEST3_LATER.md` |
+
+Poprawki znalezione w prawdziwym silniku:
+
+- goryl miał ściany odwrócone do środka (`art/quest3/gorilla.py` teraz to sprawdza),
+- domyślna mapa akcji OpenXR podawała ścieżkę, przez którą środowisko mogło odrzucić cały profil kontrolerów Touch,
+- menu startowe zostawało nad głową, gdy gracz opadał na podłogę,
+- wczytywanie poziomu liczy się teraz w tle, żeby obraz w goglach nie stawał.
+
+Godot opisuje C# na Androidzie jako funkcję eksperymentalną. To ryzyko, które rozstrzygnie dopiero próba na goglach.
+
+## Odtworzenie
+
+```
+tools/quest3/setup.sh                 # Godot, szablony, WebRTC, OpenXR z sumami kontrolnymi
+python3 tools/quest3/build-apk.py     # podpisany APK w ../BagaBoo-Builds/Quest3
+cd tools/quest3/dotnet/Tests && dotnet test
+```
+
+Dane z gry WWW (po zmianie poziomów lub zasad):
 
 ```
 npm ci
-node tools/quest3/golden/locomotion.mjs unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/Golden/locomotion.json
-node tools/quest3/golden/rules.mjs unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/Golden/rules.json
+T=tools/quest3/dotnet/Tests/Golden
+node tools/quest3/golden/locomotion.mjs $T/locomotion.json
+node tools/quest3/golden/rules.mjs $T/rules.json
 node tools/quest3/export-data.mjs --check
 node tools/quest3/parity.mjs --check
 (cd tests && npm ci) && (cd tools/quest3 && npm ci) && CHROMIUM_PATH=<przeglądarka> tools/quest3/levels/build.sh
-cd tools/quest3/dotnet/Tests && dotnet test
-python3 tools/quest3/typecheck.py <katalog Editor z Unity> <katalog roboczy>
-python3 tools/quest3/shadercheck.py <katalog Editor z Unity>
 ```
 
 ## Następny krok
 
-Aktywna licencja Unity Personal, a potem `tools/quest3/Buduj-APK.cmd`: pierwsze prawdziwe uruchomienie warstwy Unity, poprawki i `BagaBoo-Quest3-Preview.apk`.
+Gra wieloosobowa (pokoje z kodem, gospodarz decyduje, głos), a potem kolejne poziomy.

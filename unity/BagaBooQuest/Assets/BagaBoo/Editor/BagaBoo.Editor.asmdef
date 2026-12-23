@@ -1,1 +1,0 @@
-{ "name": "BagaBoo.Editor", "rootNamespace": "BagaBoo.EditorTools", "references": ["BagaBoo.Core", "BagaBoo.Game", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime", "Unity.XR.Management", "Unity.XR.Management.Editor", "Unity.XR.OpenXR", "Unity.XR.OpenXR.Editor"], "includePlatforms": ["Editor"], "autoReferenced": true }

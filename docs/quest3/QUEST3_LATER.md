@@ -11,3 +11,5 @@ Nic z tej listy nie zostało sprawdzone. Pozycje nie blokują budowania.
 7. Dźwięk przestrzenny i mikrofon.
 8. Uśpienie i wybudzenie gogli, utrata śledzenia kontrolera, zmiana granicy.
 9. The Maze: czas wejścia (układ i światło liczą się na goglach), płynność w korytarzach, odczucie scenki z klatką i siła straszenia.
+10. C# na Androidzie (Godot oznacza to jako eksperymentalne): start, wczytanie poziomu, długa sesja bez zacięć przy zwalnianiu pamięci.
+11. Przyciski kontrolerów Touch Plus: spust, chwyt, gałki, A/B/X/Y, Menu.

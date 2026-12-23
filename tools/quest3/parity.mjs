@@ -4,7 +4,7 @@
 import { DATA } from './export-data.mjs';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-const root = fileURLToPath(new URL('../../', import.meta.url)), at = (p) => root + p, UNITY = 'unity/BagaBooQuest/Assets/BagaBoo/';
+const root = fileURLToPath(new URL('../../', import.meta.url)), at = (p) => root + p, GAME = 'godot/BagaBooQuest/', TESTS = 'tools/quest3/dotnet/Tests/';
 const status = JSON.parse(readFileSync(at('docs/quest3/parity-status.json'), 'utf8')); delete status._opis;
 const rows = [], add = (id, src, symbol, behavior, scenario, expected) => rows.push({ id, src, symbol, behavior, scenario, expected });
 
@@ -50,17 +50,17 @@ const out = at('docs/quest3/PARITY.csv'), count = (f) => rows.filter(f).length;
 console.log('PARITY: ' + rows.length + ' pozycji, PASS ' + count(r => (status[r.id] || {}).result === 'PASS') + ', częściowo ' + count(r => status[r.id] && status[r.id].result !== 'PASS') + ', nieprzeniesione ' + count(r => !status[r.id]));
 if (!process.argv.includes('--check')) writeFileSync(out, csv);
 else {
-    const bad = [], ids = new Set(), tests = readdirSync(at(UNITY + 'Tests/EditMode')).filter(f => f.endsWith('.cs')).map(f => readFileSync(at(UNITY + 'Tests/EditMode/' + f), 'utf8')).join('\n');
+    const bad = [], ids = new Set(), tests = readdirSync(at(TESTS)).filter(f => f.endsWith('.cs')).map(f => readFileSync(at(TESTS + f), 'utf8')).join('\n');
     for (const r of rows) { if (ids.has(r.id)) bad.push('duplikat ' + r.id); ids.add(r.id); if (!existsSync(at(r.src))) bad.push('brak źródła ' + r.src); }
     for (const [id, s] of Object.entries(status)) {
         if (!ids.has(id)) bad.push('stan nieznanej funkcji ' + id);
         if (!['PASS', 'FAIL', 'BLOCKED', 'NOT RUN', 'PENDING_DEVICE'].includes(s.result)) bad.push(id + ': zły wynik ' + s.result);
-        if (!s.cs || !existsSync(at(UNITY + s.cs))) bad.push(id + ': brak pliku C# ' + s.cs);
+        if (!s.cs || !existsSync(at(GAME + s.cs))) bad.push(id + ': brak pliku C# ' + s.cs);
         const m = /^(\w+)\.(\w+)$/.exec(s.test || ''); if (!m || !new RegExp('class ' + m[1] + '\\b').test(tests) || !new RegExp('public void ' + m[2] + '\\(').test(tests)) bad.push(id + ': brak testu ' + s.test);
         if (s.result === 'PASS' ? s.gap !== '' : !s.gap) bad.push(id + ': PASS wymaga pustego "gap", inny wynik wymaga opisu');
     }
     const scan = (dir) => readdirSync(at(dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? scan(dir + '/' + e.name) : e.name.endsWith('.cs') ? [dir + '/' + e.name] : []);
-    for (const f of scan(UNITY + 'Core')) if (/NotImplementedException|\bTODO\b/.test(readFileSync(at(f), 'utf8'))) bad.push('pusta implementacja: ' + f);
+    for (const f of scan(GAME + 'core')) if (/NotImplementedException|\bTODO\b/.test(readFileSync(at(f), 'utf8'))) bad.push('pusta implementacja: ' + f);
     if (!existsSync(out) || readFileSync(out, 'utf8') !== csv) bad.push('PARITY.csv jest nieaktualny: uruchom node tools/quest3/parity.mjs');
     if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
     console.log('PARITY: kontrola OK');

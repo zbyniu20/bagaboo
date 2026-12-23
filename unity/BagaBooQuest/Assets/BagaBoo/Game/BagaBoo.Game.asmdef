@@ -1,1 +1,0 @@
-{ "name": "BagaBoo.Game", "rootNamespace": "BagaBoo.Game", "references": ["BagaBoo.Core", "Unity.InputSystem"], "autoReferenced": true }

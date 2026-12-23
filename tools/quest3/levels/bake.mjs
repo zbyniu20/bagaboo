@@ -1,10 +1,10 @@
-// Zamienia surowe dane z capture.mjs na poziomy dla Unity: uproszczone kanciaste bryły, wypalone światło i cień, sektory, atlas napisów.
+// Zamienia surowe dane z capture.mjs na poziomy dla gry na Questa: uproszczone kanciaste bryły, wypalone światło i cień, sektory, atlas napisów.
 // Użycie: node tools/quest3/levels/bake.mjs <katalog surowych danych> <katalog wyjściowy> [id,id...]
 // Wynik: <id>.json (kolizje, drzwi, światła, granice) i <id>_mesh.bytes (siatki; opis formatu w Core/World/LevelGeometry.cs), <id>_signs.png (napisy i obrazy)
 import fs from 'node:fs'; import path from 'node:path'; import { MeshoptSimplifier } from 'meshoptimizer'; import { PNG } from 'pngjs'; import { pack } from './pack.mjs';
 await MeshoptSimplifier.ready;
 const [RAW, OUT, only] = process.argv.slice(2); fs.mkdirSync(OUT, { recursive: true });
-const CELL = 14, MAX_TRIS = 165000, BRIGHTER = { custom: 2.2 }, GATES = JSON.parse(fs.readFileSync(new URL('./gates.json', import.meta.url))), KIND = Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../../../unity/BagaBooQuest/Assets/BagaBoo/Resources/game-data.json', import.meta.url))).levels.map(l => [l.id, l.kind])), MATS = { wall: 1, floor: 2, floorWet: 2, plaster: 3, wood: 4, skin: 6, bandage: 6, camo: 6, wallRust: 7 }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const CELL = 14, MAX_TRIS = 165000, BRIGHTER = { custom: 2.2 }, GATES = JSON.parse(fs.readFileSync(new URL('./gates.json', import.meta.url))), KIND = Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../../../godot/BagaBooQuest/game-data.json', import.meta.url))).levels.map(l => [l.id, l.kind])), MATS = { wall: 1, floor: 2, floorWet: 2, plaster: 3, wood: 4, skin: 6, bandage: 6, camo: 6, wallRust: 7 }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const srgb = (c) => Math.round(255 * Math.min(1, Math.max(0, c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055)));
 
 // Drzewo pudełek kolizji: szybkie promienie cienia

@@ -282,5 +282,10 @@ for l in LODS.values():
     for o in l: o.hide_render = False
 for o in list(bpy.data.objects):
     if o.type in ('CAMERA', 'LIGHT'): bpy.data.objects.remove(o)
-bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, 'Gorilla.fbx'), object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False, mesh_smooth_type='FACE', colors_type='LINEAR', path_mode='STRIP', use_tspace=False, primary_bone_axis='Y', secondary_bone_axis='X')
-img.pack(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'Gorilla.blend'), compress=True)   # po eksporcie: FBX nie zapisuje wtedy ścieżki pliku roboczego
+def volume(me): me.calc_loop_triangles(); v = [x.co for x in me.vertices]; return sum(v[t.vertices[0]].dot(v[t.vertices[1]].cross(v[t.vertices[2]])) for t in me.loop_triangles)
+for l in LODS.values():
+    for o in l:
+        if volume(o.data) < 0: o.data.flip_normals()   # ściany na zewnątrz: silnik rysuje tylko przednią stronę
+        assert volume(o.data) > 0, o.name
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'gorilla.glb'), export_format='GLB', use_selection=False, export_animations=False, export_morph=True, export_morph_normal=False, export_skins=True, export_def_bones=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_image_format='NONE', export_cameras=False, export_lights=False, export_apply=False)
+img.pack(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'Gorilla.blend'), compress=True)   # po eksporcie, żeby model nie zapisał ścieżki pliku roboczego

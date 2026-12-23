@@ -1,0 +1,73 @@
+config_version=5
+
+[application]
+
+config/name="BagaBoo"
+config/version="0.1.0"
+config/icon="res://icon.png"
+config/features=PackedStringArray("4.8", "C#", "Mobile")
+config/quit_on_go_back=false
+run/main_scene="res://main.tscn"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+
+[audio]
+
+driver/enable_input=true
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=960
+
+[dotnet]
+
+project/assembly_name="BagaBoo"
+
+[physics]
+
+3d/physics_engine="Dummy"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+textures/default_filters/anisotropic_filtering_level=2
+lights_and_shadows/directional_shadow/size.mobile=256
+lights_and_shadows/positional_shadow/atlas_size.mobile=0
+
+[shader_globals]
+
+baga_fog={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+baga_torch_pos={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 16)
+}
+baga_torch_dir={
+"type": "vec4",
+"value": Vector4(0, 0, -1, 0.8)
+}
+baga_torch_color={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+baga_ambient={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 1)
+}
+
+[xr]
+
+openxr/enabled=true
+openxr/form_factor=0
+openxr/view_configuration=1
+openxr/reference_space=2
+openxr/environment_blend_mode=0
+openxr/foveation_level=3
+openxr/foveation_dynamic=true
+openxr/startup_alert=false
+shaders/enabled=true

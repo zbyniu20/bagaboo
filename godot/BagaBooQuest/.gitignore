@@ -1,0 +1,8 @@
+.godot/
+bin/
+obj/
+android/
+*.apk
+*.keystore
+export_credentials.cfg
+addons/webrtc_native/

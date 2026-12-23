@@ -4,7 +4,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), DEPS = path.join(ROOT, 'tests/node_modules'), OUT = process.argv[2];
 const { chromium } = createRequire(path.join(ROOT, 'tests/x.js'))('playwright');
-const { LEVELS } = JSON.parse('{"LEVELS":' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'unity/BagaBooQuest/Assets/BagaBoo/Resources/game-data.json'), 'utf8')).levels) + '}');
+const { LEVELS } = JSON.parse('{"LEVELS":' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'godot/BagaBooQuest/game-data.json'), 'utf8')).levels) + '}');
 const ids = process.argv[3] ? process.argv[3].split(',') : LEVELS.filter(l => l.kind !== 'virtual').map(l => l.id), V = JSON.parse(fs.readFileSync(path.join(DEPS, 'three/package.json'), 'utf8')).version;
 fs.mkdirSync(OUT, { recursive: true });
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.json': 'application/json' };

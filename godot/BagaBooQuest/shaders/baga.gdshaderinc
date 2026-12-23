@@ -1,0 +1,17 @@
+// Wspólne dla wszystkich shaderów: mgła, latarka czołowa i mapowanie tonów liczone w materiale, bez przebiegów ekranowych.
+global uniform vec4 baga_fog;        // kolor liniowy, w = gęstość
+global uniform vec4 baga_torch_pos;  // pozycja, w = zasięg
+global uniform vec4 baga_torch_dir;  // kierunek, w = cosinus kąta stożka
+global uniform vec4 baga_torch_color;
+global uniform vec4 baga_ambient;    // światło otoczenia przy graczu (dla postaci)
+
+vec3 to_linear(vec3 c) { return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }
+vec3 torch(vec3 w, vec3 n) {
+	vec3 d = baga_torch_pos.xyz - w; float l = length(d); d /= max(l, 0.01);
+	float c = dot(-d, baga_torch_dir.xyz), spot = smoothstep(baga_torch_dir.w, baga_torch_dir.w + 0.16, c), f = clamp(1.0 - l / max(baga_torch_pos.w, 0.01), 0.0, 1.0);
+	return baga_torch_color.rgb * (clamp(dot(n, d), 0.0, 1.0) * spot * f * f * baga_torch_color.a);
+}
+vec3 finish(vec3 c, float dist) {
+	c *= 1.15; c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
+	return mix(baga_fog.rgb, c, exp(-dist * baga_fog.a));
+}
