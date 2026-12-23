@@ -1,0 +1,6072 @@
+{
+ "levels": [
+  {
+   "id": "lobby",
+   "name": "Lobby",
+   "kind": "hub",
+   "light": "@mode",
+   "extras": [
+    "./levels/lobby-door.js",
+    "./core/haleclues.js",
+    "./core/treasureclues.js"
+   ],
+   "theme": "calm",
+   "room": {
+    "sec": 1.5,
+    "wet": 0.12
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "pa",
+      "e": [
+       150,
+       300
+      ],
+      "d": [
+       8,
+       15
+      ],
+      "v": 0.22
+     },
+     {
+      "t": "laugh",
+      "e": [
+       210,
+       420
+      ],
+      "d": [
+       10,
+       18
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "creak",
+      "e": [
+       25,
+       50
+      ],
+      "d": [
+       4,
+       10
+      ],
+      "v": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "levels",
+   "name": "Levels",
+   "kind": "hub",
+   "extras": [
+    "./core/haleclues.js"
+   ],
+   "light": "levels",
+   "theme": "dread",
+   "room": {
+    "sec": 1.6,
+    "wet": 0.16
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       12,
+       24
+      ],
+      "d": [
+       5,
+       12
+      ],
+      "v": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "id": "games",
+   "name": "BagaBoo Games",
+   "kind": "hub",
+   "light": "arcade",
+   "theme": "arcade",
+   "room": {
+    "sec": 1.8,
+    "wet": 0.13
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "blip",
+      "e": [
+       0.5,
+       1.8
+      ],
+      "d": [
+       4,
+       22
+      ],
+      "v": 0.16
+     }
+    ]
+   }
+  },
+  {
+   "id": "staff",
+   "name": "Staff room",
+   "kind": "hub",
+   "light": "staff",
+   "theme": "dread",
+   "room": {
+    "sec": 2.4,
+    "wet": 0.2
+   },
+   "ambience": {
+    "loops": [
+     [
+      "hum",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "whisper",
+      "e": [
+       9,
+       18
+      ],
+      "d": [
+       2,
+       6
+      ],
+      "v": 0.5
+     },
+     {
+      "t": "creak",
+      "e": [
+       8,
+       16
+      ],
+      "d": [
+       3,
+       8
+      ],
+      "v": 0.18
+     },
+     {
+      "t": "drip",
+      "e": [
+       5,
+       10
+      ],
+      "d": [
+       3,
+       7
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "thud",
+      "e": [
+       14,
+       28
+      ],
+      "d": [
+       5,
+       9
+      ],
+      "v": 0.25
+     },
+     {
+      "t": "bang",
+      "e": [
+       40,
+       80
+      ],
+      "d": [
+       6,
+       10
+      ],
+      "v": 0.5
+     },
+     {
+      "t": "laugh",
+      "e": [
+       60,
+       120
+      ],
+      "d": [
+       6,
+       12
+      ],
+      "v": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "wardrobe",
+   "name": "Wardrobe",
+   "kind": "hub",
+   "light": "staff",
+   "theme": "calm",
+   "room": {
+    "sec": 0.6,
+    "wet": 0.06
+   }
+  },
+  {
+   "id": "maze",
+   "name": "The Maze",
+   "kind": "level",
+   "light": "night",
+   "rec": "The Maze",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 2,
+    "wet": 0.2
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       7,
+       15
+      ],
+      "d": [
+       15,
+       32
+      ],
+      "v": 0.18
+     },
+     {
+      "t": "whisper",
+      "e": [
+       28,
+       55
+      ],
+      "d": [
+       8,
+       20
+      ],
+      "v": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "silence",
+   "name": "Absolute Silence",
+   "kind": "level",
+   "light": "night",
+   "rec": "Absolute Silence",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 3.2,
+    "wet": 0.26
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       9,
+       18
+      ],
+      "d": [
+       10,
+       22
+      ],
+      "v": 0.14
+     }
+    ]
+   }
+  },
+  {
+   "id": "well",
+   "name": "The Well",
+   "kind": "level",
+   "light": "night",
+   "rec": "The Well",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 3.6,
+    "wet": 0.32
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "drip",
+      "e": [
+       2,
+       5
+      ],
+      "d": [
+       2,
+       6
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "creak",
+      "e": [
+       10,
+       20
+      ],
+      "d": [
+       6,
+       14
+      ],
+      "v": 0.18
+     }
+    ]
+   }
+  },
+  {
+   "id": "lava",
+   "name": "Floor is Lava",
+   "kind": "game",
+   "light": "lava",
+   "rec": "Floor is Lava",
+   "theme": "lava",
+   "room": {
+    "sec": 2.2,
+    "wet": 0.16
+   },
+   "ambience": {
+    "loops": [
+     [
+      "crackle",
+      [
+       [
+        0,
+        1,
+        -8
+       ],
+       [
+        0,
+        1,
+        -24
+       ],
+       [
+        0,
+        1,
+        -40
+       ],
+       [
+        0,
+        1,
+        -56
+       ]
+      ]
+     ]
+    ],
+    "rand": [
+     {
+      "t": "thud",
+      "e": [
+       9,
+       18
+      ],
+      "d": [
+       10,
+       25
+      ],
+      "v": 0.28
+     }
+    ]
+   }
+  },
+  {
+   "id": "laundry",
+   "name": "The Industrial Laundromat",
+   "kind": "level",
+   "extras": [
+    "./core/treasureclues.js"
+   ],
+   "light": "laundry",
+   "rec": "Laundromat",
+   "diff": true,
+   "theme": "industrial",
+   "room": {
+    "sec": 2.8,
+    "wet": 0.26
+   },
+   "ambience": {
+    "loops": [
+     [
+      "machine",
+      [
+       [
+        -10,
+        2,
+        -10
+       ],
+       [
+        10,
+        2,
+        -22
+       ],
+       [
+        -10,
+        2,
+        -36
+       ],
+       [
+        10,
+        2,
+        -46
+       ]
+      ]
+     ]
+    ],
+    "rand": [
+     {
+      "t": "thud",
+      "e": [
+       4,
+       9
+      ],
+      "d": [
+       8,
+       26
+      ],
+      "v": 0.35
+     },
+     {
+      "t": "drip",
+      "e": [
+       3,
+       7
+      ],
+      "d": [
+       3,
+       12
+      ],
+      "v": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "memory",
+   "name": "Burning Memory",
+   "kind": "level",
+   "light": "lava",
+   "rec": "Burning Memory",
+   "diff": true,
+   "theme": "lava",
+   "room": {
+    "sec": 2.4,
+    "wet": 0.2
+   },
+   "ambience": {
+    "loops": [
+     [
+      "crackle",
+      [
+       [
+        -7,
+        1,
+        -5
+       ],
+       [
+        7,
+        1,
+        -20
+       ],
+       [
+        -7,
+        1,
+        -35
+       ],
+       [
+        7,
+        1,
+        -50
+       ]
+      ]
+     ]
+    ],
+    "rand": [
+     {
+      "t": "thud",
+      "e": [
+       8,
+       16
+      ],
+      "d": [
+       10,
+       25
+      ],
+      "v": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "hospital",
+   "name": "The Hospital",
+   "kind": "level",
+   "extras": [
+    "./core/treasureclues.js"
+   ],
+   "light": "hospital",
+   "rec": "The Hospital",
+   "diff": true,
+   "theme": "hospital",
+   "room": {
+    "sec": 2.6,
+    "wet": 0.24
+   },
+   "ambience": {
+    "loops": [
+     [
+      "hum",
+      [
+       [
+        0,
+        3.2,
+        -4
+       ],
+       [
+        0,
+        3.2,
+        -13
+       ],
+       [
+        0,
+        3.2,
+        -22
+       ],
+       [
+        0,
+        3.2,
+        -31
+       ],
+       [
+        0,
+        3.2,
+        -40
+       ]
+      ]
+     ]
+    ],
+    "rand": [
+     {
+      "t": "drip",
+      "e": [
+       3,
+       8
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.25
+     },
+     {
+      "t": "bang",
+      "e": [
+       18,
+       40
+      ],
+      "d": [
+       18,
+       30
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "creak",
+      "e": [
+       10,
+       22
+      ],
+      "d": [
+       6,
+       16
+      ],
+      "v": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "id": "cemetery",
+   "name": "The Cemetery",
+   "kind": "level",
+   "extras": [
+    "./core/treasureclues.js"
+   ],
+   "light": "cemetery",
+   "rec": "The Cemetery",
+   "diff": true,
+   "theme": "cemetery",
+   "room": {
+    "sec": 1,
+    "wet": 0.07
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "owl",
+      "e": [
+       12,
+       25
+      ],
+      "d": [
+       18,
+       34
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "bell",
+      "e": [
+       30,
+       55
+      ],
+      "d": [
+       25,
+       40
+      ],
+      "v": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "id": "catacombs",
+   "name": "The Catacombs",
+   "kind": "level",
+   "extras": [
+    "./core/treasureclues.js"
+   ],
+   "light": "catacombs",
+   "rec": "The Catacombs",
+   "diff": true,
+   "theme": "catacombs",
+   "room": {
+    "sec": 3.2,
+    "wet": 0.3
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "drip",
+      "e": [
+       2,
+       5
+      ],
+      "d": [
+       3,
+       12
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "creak",
+      "e": [
+       6,
+       13
+      ],
+      "d": [
+       8,
+       20
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "whisper",
+      "e": [
+       18,
+       40
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.45
+     },
+     {
+      "t": "thud",
+      "e": [
+       14,
+       30
+      ],
+      "d": [
+       12,
+       28
+      ],
+      "v": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "nursery",
+   "name": "The Nursery",
+   "kind": "level",
+   "extras": [
+    "./core/treasureclues.js"
+   ],
+   "light": "nursery",
+   "rec": "The Nursery",
+   "diff": true,
+   "theme": "nursery",
+   "room": {
+    "sec": 1.8,
+    "wet": 0.16
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       6,
+       14
+      ],
+      "d": [
+       6,
+       18
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "whisper",
+      "e": [
+       20,
+       45
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.4
+     },
+     {
+      "t": "thud",
+      "e": [
+       14,
+       30
+      ],
+      "d": [
+       10,
+       24
+      ],
+      "v": 0.28
+     },
+     {
+      "t": "drip",
+      "e": [
+       4,
+       9
+      ],
+      "d": [
+       4,
+       14
+      ],
+      "v": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "hotel",
+   "name": "The Hotel",
+   "kind": "level",
+   "extras": [
+    "./core/haleclues.js"
+   ],
+   "light": "hotel",
+   "rec": "The Hotel",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 2.2,
+    "wet": 0.2
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       5,
+       12
+      ],
+      "d": [
+       6,
+       20
+      ],
+      "v": 0.22
+     },
+     {
+      "t": "thud",
+      "e": [
+       10,
+       24
+      ],
+      "d": [
+       10,
+       26
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "whisper",
+      "e": [
+       16,
+       38
+      ],
+      "d": [
+       3,
+       10
+      ],
+      "v": 0.45
+     },
+     {
+      "t": "bang",
+      "e": [
+       24,
+       50
+      ],
+      "d": [
+       14,
+       30
+      ],
+      "v": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "id": "home",
+   "name": "My Room",
+   "kind": "hub",
+   "light": "staff",
+   "theme": "calm"
+  },
+  {
+   "id": "furas",
+   "name": "The Fur Den",
+   "kind": "level",
+   "light": "nursery",
+   "rec": "The Fur Den",
+   "diff": true,
+   "theme": "chase",
+   "room": {
+    "sec": 2.2,
+    "wet": 0.2
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       7,
+       15
+      ],
+      "d": [
+       8,
+       22
+      ],
+      "v": 0.16
+     },
+     {
+      "t": "whisper",
+      "e": [
+       18,
+       40
+      ],
+      "d": [
+       3,
+       8
+      ],
+      "v": 0.35
+     },
+     {
+      "t": "thud",
+      "e": [
+       12,
+       26
+      ],
+      "d": [
+       10,
+       24
+      ],
+      "v": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "id": "room000",
+   "name": "Room 000",
+   "kind": "level",
+   "light": "room000",
+   "rec": "Room 000",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 3.4,
+    "wet": 0.3
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       5,
+       12
+      ],
+      "d": [
+       6,
+       18
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "drip",
+      "e": [
+       3,
+       7
+      ],
+      "d": [
+       4,
+       14
+      ],
+      "v": 0.28
+     },
+     {
+      "t": "whisper",
+      "e": [
+       14,
+       34
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.5
+     },
+     {
+      "t": "thud",
+      "e": [
+       10,
+       24
+      ],
+      "d": [
+       10,
+       26
+      ],
+      "v": 0.32
+     },
+     {
+      "t": "bang",
+      "e": [
+       26,
+       55
+      ],
+      "d": [
+       12,
+       28
+      ],
+      "v": 0.28
+     }
+    ]
+   }
+  },
+  {
+   "id": "mine",
+   "name": "The Mine",
+   "kind": "level",
+   "extras": [
+    "./core/treasureclues.js"
+   ],
+   "light": "mine",
+   "rec": "The Mine",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 3,
+    "wet": 0.28
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "drip",
+      "e": [
+       2,
+       5
+      ],
+      "d": [
+       3,
+       12
+      ],
+      "v": 0.28
+     },
+     {
+      "t": "creak",
+      "e": [
+       6,
+       14
+      ],
+      "d": [
+       8,
+       20
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "thud",
+      "e": [
+       16,
+       34
+      ],
+      "d": [
+       12,
+       30
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "whisper",
+      "e": [
+       24,
+       50
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "id": "biolab",
+   "name": "LAB",
+   "kind": "level",
+   "light": "biolab",
+   "rec": "LAB",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 3,
+    "wet": 0.26
+   },
+   "ambience": {
+    "loops": [
+     [
+      "hum",
+      [
+       [
+        0,
+        3.5,
+        -6
+       ],
+       [
+        0,
+        8.5,
+        0
+       ],
+       [
+        0,
+        13,
+        -7
+       ],
+       [
+        -6,
+        3.5,
+        7
+       ]
+      ]
+     ]
+    ],
+    "rand": [
+     {
+      "t": "drip",
+      "e": [
+       3,
+       7
+      ],
+      "d": [
+       3,
+       12
+      ],
+      "v": 0.22
+     },
+     {
+      "t": "creak",
+      "e": [
+       7,
+       15
+      ],
+      "d": [
+       8,
+       20
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "thud",
+      "e": [
+       14,
+       30
+      ],
+      "d": [
+       10,
+       26
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "whisper",
+      "e": [
+       22,
+       48
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "bang",
+      "e": [
+       30,
+       60
+      ],
+      "d": [
+       10,
+       24
+      ],
+      "v": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "id": "metro",
+   "name": "Flooded Metro",
+   "kind": "level",
+   "extras": [
+    "./core/haleclues.js"
+   ],
+   "light": "metro",
+   "rec": "Flooded Metro",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 3.4,
+    "wet": 0.3
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "drip",
+      "e": [
+       1.5,
+       4
+      ],
+      "d": [
+       2,
+       10
+      ],
+      "v": 0.32
+     },
+     {
+      "t": "creak",
+      "e": [
+       7,
+       15
+      ],
+      "d": [
+       8,
+       22
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "thud",
+      "e": [
+       16,
+       34
+      ],
+      "d": [
+       12,
+       30
+      ],
+      "v": 0.28
+     },
+     {
+      "t": "whisper",
+      "e": [
+       26,
+       52
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.32
+     }
+    ]
+   }
+  },
+  {
+   "id": "krampus",
+   "name": "Krampus' Workshop",
+   "kind": "level",
+   "light": "krampus",
+   "rec": "Krampus' Workshop",
+   "diff": true,
+   "theme": "dread",
+   "room": {
+    "sec": 2.6,
+    "wet": 0.2
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       6,
+       14
+      ],
+      "d": [
+       8,
+       20
+      ],
+      "v": 0.2
+     },
+     {
+      "t": "thud",
+      "e": [
+       16,
+       34
+      ],
+      "d": [
+       12,
+       30
+      ],
+      "v": 0.28
+     },
+     {
+      "t": "whisper",
+      "e": [
+       26,
+       52
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.3
+     },
+     {
+      "t": "drip",
+      "e": [
+       3,
+       8
+      ],
+      "d": [
+       3,
+       12
+      ],
+      "v": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "dreamcore",
+   "name": "Dream Core",
+   "kind": "level",
+   "extras": [
+    "./core/haleclues.js"
+   ],
+   "light": "dreamcore",
+   "rec": "Dream Core",
+   "theme": "calm",
+   "room": {
+    "sec": 1,
+    "wet": 0.05
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       20,
+       40
+      ],
+      "d": [
+       10,
+       22
+      ],
+      "v": 0.08
+     },
+     {
+      "t": "whisper",
+      "e": [
+       45,
+       90
+      ],
+      "d": [
+       3,
+       7
+      ],
+      "v": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "id": "scarygta",
+   "name": "Scary GTA",
+   "kind": "level",
+   "light": "night",
+   "rec": "Scary GTA",
+   "diff": true,
+   "theme": "chase",
+   "room": {
+    "sec": 1.4,
+    "wet": 0.1
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       12,
+       26
+      ],
+      "d": [
+       10,
+       24
+      ],
+      "v": 0.1
+     },
+     {
+      "t": "whisper",
+      "e": [
+       30,
+       60
+      ],
+      "d": [
+       3,
+       8
+      ],
+      "v": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "hale",
+   "name": "Professor Hale's Study",
+   "kind": "level",
+   "hidden": true,
+   "light": "study",
+   "theme": "calm",
+   "room": {
+    "sec": 1.2,
+    "wet": 0.08
+   },
+   "ambience": {
+    "rand": [
+     {
+      "t": "creak",
+      "e": [
+       30,
+       60
+      ],
+      "d": [
+       6,
+       14
+      ],
+      "v": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "id": "cove",
+   "name": "Blackbones' Cove",
+   "kind": "level",
+   "hidden": true,
+   "light": "cove",
+   "theme": "dread",
+   "room": {
+    "sec": 0.6,
+    "wet": 0.04
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "whisper",
+      "e": [
+       30,
+       60
+      ],
+      "d": [
+       4,
+       10
+      ],
+      "v": 0.12
+     },
+     {
+      "t": "creak",
+      "e": [
+       20,
+       40
+      ],
+      "d": [
+       8,
+       16
+      ],
+      "v": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "monsterlab",
+   "name": "Monster Lab",
+   "kind": "level",
+   "hidden": true,
+   "light": "monsterlab",
+   "theme": "dread",
+   "room": {
+    "sec": 1.4,
+    "wet": 0.12
+   },
+   "ambience": {
+    "loops": [
+     [
+      "hum",
+      null
+     ]
+    ],
+    "rand": [
+     {
+      "t": "drip",
+      "e": [
+       6,
+       12
+      ],
+      "d": [
+       3,
+       9
+      ],
+      "v": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "id": "route",
+   "kind": "virtual",
+   "rec": "Red route"
+  },
+  {
+   "id": "redlight",
+   "name": "Red Light, Green Light",
+   "kind": "game",
+   "light": "station",
+   "rec": "Red Light, Green Light",
+   "theme": "chase"
+  },
+  {
+   "id": "lasttile",
+   "name": "Last Tile",
+   "kind": "game",
+   "light": "arcade",
+   "rec": "Last Tile (seconds)",
+   "score": true,
+   "theme": "arcade"
+  },
+  {
+   "id": "range",
+   "name": "Shooting Range",
+   "kind": "game",
+   "light": "night",
+   "rec": "Shooting range (kills)",
+   "score": true,
+   "theme": "arcade"
+  },
+  {
+   "id": "monster",
+   "name": "Become the Monster",
+   "kind": "game",
+   "light": "station",
+   "theme": "chase"
+  },
+  {
+   "id": "hideseek",
+   "name": "Hide and Seek",
+   "kind": "game",
+   "light": "hideseek",
+   "theme": "dread"
+  },
+  {
+   "id": "banana",
+   "name": "Capture the Banana",
+   "kind": "game",
+   "light": "station",
+   "theme": "arcade"
+  },
+  {
+   "id": "dodgeball",
+   "name": "Dodgeball",
+   "kind": "game",
+   "light": "station",
+   "theme": "arcade"
+  },
+  {
+   "id": "custom",
+   "name": "Custom Race",
+   "kind": "game",
+   "light": "arcade",
+   "theme": "arcade"
+  },
+  {
+   "id": "workshop",
+   "name": "Workshop",
+   "kind": "game",
+   "light": "arcade",
+   "theme": "arcade"
+  },
+  {
+   "id": "racing",
+   "name": "Racing League",
+   "kind": "game",
+   "light": "dusk",
+   "theme": "arcade",
+   "room": {
+    "sec": 0.8,
+    "wet": 0.05
+   },
+   "ambience": {
+    "loops": [
+     [
+      "wind",
+      null
+     ]
+    ]
+   }
+  }
+ ],
+ "cards": {
+  "maze": {
+   "place": "A huge maze, new every time. Daily Run gives everyone the same layout for one day.",
+   "goal": "Find the EXIT door at the far end of the maze and leave.",
+   "how": [
+    "Explore the corridors and remember the dead ends.",
+    "A hatch in the floor can open a second way out.",
+    "Nightmare: faster hunters, no checkpoints."
+   ],
+   "watch": "A mannequin breaks out after 15 s and hunts you. It speeds up from 3 to 5 m/s over 90 s and a second one joins after 2 minutes. If one catches you, a new maze awaits."
+  },
+  "silence": {
+   "place": "A silent hall with a blind creature in its nest. It cannot see, it only hears.",
+   "goal": "Survive until the clock hits zero (3 minutes), then leave through the EXIT under the clock.",
+   "how": [
+    "Move slowly, stroke the floor instead of hitting it.",
+    "Throw the black ball far away to draw it off.",
+    "Find 4 glowing fuses: each cuts 15 s off the clock."
+   ],
+   "watch": "If it roars, it is charging. Climb a hanging rope: it cannot reach above 4 m. Standing still for 20 s makes it smell you and come to check."
+  },
+  "well": {
+   "place": "A 64 m deep well. Black ooze rises from below.",
+   "goal": "Climb to the hatch at the top and get out before the ooze reaches you.",
+   "how": [
+    "Use bones, pipes and ledges: slimy walls do not grip.",
+    "Grates block the way: pull the green lever under each.",
+    "The hatch is jammed for a while: keep climbing."
+   ],
+   "watch": "Cracked bones crumble. The ooze rises fast and has surges: it is near the top when the hatch opens, so do not dawdle. Do not look down: something is down there."
+  },
+  "laundry": {
+   "place": "A huge flooded laundry basement full of washers, dryers and pipes.",
+   "goal": "Close the 4 red steam valves, then run to the EXIT gate.",
+   "how": [
+    "Grab the valve wheel rim and turn your hand around it.",
+    "Valves hide between machines, in the dryer, on pipes.",
+    "Hide in open washer drums or climb above 3 m."
+   ],
+   "watch": "The Threadman screams and sprints when he sees you. Soap squeaks and calls him, steam blinds you."
+  },
+  "memory": {
+   "place": "A pool of lava with 20 lines of stones and a lava beast.",
+   "goal": "Cross all 20 lines of stones and reach the EXIT door.",
+   "how": [
+    "Memorise the green safe stones in the 6 s preview. Each fall shows fewer lines, after 3 falls none.",
+    "Each line: 1 stone stays, 2 sink slowly, 3 drop at once (Easy: 2, 2, 2).",
+    "Jump one stone at a time, also diagonally or sideways."
+   ],
+   "watch": "The beast starts 8 s after your first jump and speeds up to 4 m/s. Touch the lava and it is on you in a second."
+  },
+  "hospital": {
+   "place": "A cold abandoned hospital. The patients are not dead.",
+   "goal": "Find 3 keycards in the side rooms. The red gate opens, then reach the EXIT.",
+   "how": [
+    "Shine your flashlight on a patient: it freezes.",
+    "Look away and they creep closer: keep the beam on them.",
+    "Each keycard saves a checkpoint (not on Nightmare)."
+   ],
+   "watch": "A touch from a patient and you are caught. Scraping sounds mean they are moving. Each keycard makes them faster, the first two wake another patient behind you, and in the dark they lunge when close."
+  },
+  "cemetery": {
+   "place": "A foggy graveyard at night, with crypts and hedges.",
+   "goal": "Steal 5 green relics. Then the gate at the back opens: run to the EXIT.",
+   "how": [
+    "Watch the lantern glow: it shows where the gravedigger is.",
+    "Walk to stay quiet: he hears running from 7 m.",
+    "Hide in crypts and behind hedges when he comes."
+   ],
+   "watch": "He sees up to 16 m in front of him (not through walls, hedges or crypts), hears running from 9 m and smells you for a few seconds after losing sight. He is faster than a walk, each relic speeds him up by 7%, and a second gravedigger wakes after the third relic (Nightmare: a third)."
+  },
+  "catacombs": {
+   "place": "A dark maze of bones and skulls with almost no light.",
+   "goal": "Take 4 screaming skull keys from the dead ends, then run to the EXIT gate.",
+   "how": [
+    "Walk around bone piles: cracks are heard from 22 m.",
+    "Never sprint: the Warden hears running from 10 m.",
+    "Each key screams and calls him. Each saves a checkpoint."
+   ],
+   "watch": "The Warden has no light, only red eyes. Red eyes in the walls are only illusions. Each key makes him 8% faster, he smells you for a few seconds after losing sight, and a second Warden wakes after the third key (Nightmare: a third)."
+  },
+  "nursery": {
+   "place": "An abandoned house full of toys. You carry a music box.",
+   "goal": "Find 4 teddy bears in the dead ends, then run to the EXIT gate.",
+   "how": [
+    "While the music plays, the Doll stands frozen.",
+    "Wind the box at the golden keys (each rests a while).",
+    "Each teddy hums and eats part of the music."
+   ],
+   "watch": "Below 30% the Doll creeps. At 0 she runs (faster than before) and she knows where you are. The music is short, stations rest long, and a second Doll joins after the second teddy (Nightmare: a third after the third)."
+  },
+  "hotel": {
+   "place": "A hotel of 100 numbered rooms behind closed doors, in the style of Doors.",
+   "goal": "Open door after door up to door 100. Door 100 needs 3 keys; opening it ends the level.",
+   "how": [
+    "The 3 keys lie in key halls (doors 25, 67, 86): each hall has 2 side rooms, the key is in one of them.",
+    "RUSH: the lights flicker for 5 s, then it rushes through. Open a wardrobe, step in, press the inner latch.",
+    "Door 50 opens into a huge room with a blind monster: it hears every noise, so move slowly."
+   ],
+   "watch": "A blind butler patrols the key halls and runs at you when he hears you. PSST: turn around and look at the face within 2 s. Two hearts only (three on Easy); every 10th door saves a checkpoint and heals 1 heart."
+  },
+  "furas": {
+   "place": "The Fur Den: a gloomy house full of cardboard walls, yarn balls and cat trees, lined with matted fur.",
+   "goal": "Collect 4 golden fish. Then the gate at the back opens: run to the EXIT.",
+   "how": [
+    "Listen for the purring: the louder it gets, the closer FURAS is.",
+    "Break the line of sight behind boxes and walls: he loses you after a while.",
+    "When he crouches and his tail quivers, he is about to POUNCE: sidestep or jump aside at the last moment."
+   ],
+   "watch": "FURAS runs faster than you and jumps over low things. He sees up to 18 m, hears running from 10 m and smells you for a few seconds after losing sight. Every fish makes him faster, a second FURAS wakes after 2 fish (Nightmare: two from the start, a third after 3), and with all 4 fish he goes into a rage."
+  },
+  "room000": {
+   "place": "An abandoned prison in near darkness: five long corridors in a pentagon with a cell wall.",
+   "goal": "Find 3 books, a pistol and a knife in the cells, then run to the EXIT gate.",
+   "how": [
+    "One item on each side of the pentagon, random every run.",
+    "The sides and the diagonals link every corner to every corner.",
+    "The ghost hears running (13 m) and every item you take."
+   ],
+   "watch": "The White Ghost sees far and glows in the dark. Each item makes it 6% faster. Lights flicker and go out."
+  },
+  "lab": {
+   "place": "A door that was never on the list.",
+   "goal": "There is no goal. Nobody has finished it.",
+   "how": [
+    "No one has opened this door.",
+    "It opens from the other side.",
+    "Do not knock twice."
+   ],
+   "watch": "It already knows you are here."
+  },
+  "lava": {
+   "place": "A hall with a floor of lava: stone pillars, moving platforms and ropes.",
+   "goal": "Reach the EXIT door at the far end without touching the lava.",
+   "how": [
+    "Cracked orange platforms sink: keep moving.",
+    "Green platforms are checkpoints.",
+    "You are heavier here: one jump at a time."
+   ],
+   "watch": "Every now and then the lava rises. Stay high."
+  },
+  "lasttile": {
+   "place": "A floor of tiles over a bottomless pit.",
+   "goal": "Be the last one standing (200 Bagabucks). Solo: survive 60 s or more.",
+   "how": [
+    "Every few seconds a tile turns red and falls.",
+    "Move to a safe tile before yours drops.",
+    "The pace gets faster and faster."
+   ],
+   "watch": "Fall and you end up on the balcony."
+  },
+  "redlight": {
+   "place": "A long hall with a doll that watches from the far end.",
+   "goal": "Be first across the finish line. Solo: beat the par time.",
+   "how": [
+    "GREEN: run. RED: freeze at once.",
+    "After a short moment any movement sends you back.",
+    "Alone it is a time trial with a ghost."
+   ],
+   "watch": "The doll watches you."
+  },
+  "range": {
+   "place": "A shooting booth. Monsters pop up behind crates, barrels and windows.",
+   "goal": "The most kills in 2 minutes wins (200 Bagabucks).",
+   "how": [
+    "You stand still at your booth.",
+    "Aim with your right hand and pull the trigger.",
+    "Hit the monsters before they hide."
+   ],
+   "watch": "Your best score is saved."
+  },
+  "hideseek": {
+   "place": "A dark warehouse where everyone has a flashlight.",
+   "goal": "Hide from the seeker for 2 minutes (200 Bagabucks).",
+   "how": [
+    "You get 25 seconds to hide.",
+    "Then the seeker hunts and touches you with a hand.",
+    "Alone? A mannequin is the seeker."
+   ],
+   "watch": "If you are found, you watch the others."
+  },
+  "monster": {
+   "place": "Seven maps (station, hedge, yard, shop, rooftops, temple, carnival). LAB door in the lobby.",
+   "goal": "Survive 2 minutes (200 Bagabucks), or light the 3 totems and escape through the gate (+150).",
+   "how": [
+    "A grab tears off a hand (you live); two hands or head = out.",
+    "Every ~20 s it smells you: warning, then 2.5 s revealed.",
+    "The last 30 s are the FINAL HUNT: the monster is faster."
+   ],
+   "watch": "Caught out? A friend standing 3 s on your red ring saves you (30 s)."
+  },
+  "metro": {
+   "place": "A flooded metro tunnel: two dry platforms, a wet track bed between them and three stalled wagons.",
+   "goal": "Take the fuse from each of the 3 wagons, then leave through the EXIT gate at the east end.",
+   "how": [
+    "Platforms are dry and quiet, the water is a fast but loud shortcut.",
+    "Moving slowly in the water makes no noise.",
+    "Taking a fuse rings the wagon like a bell."
+   ],
+   "watch": "The Conductor hears splashes, running, voices and fuses."
+  },
+  "dreamcore": {
+   "place": "A sunny meadow with five houses, a friendly man with a star for a head, and one cellar that leads somewhere dark.",
+   "goal": "Find the house with the cellar, fall into the dark, survive the monster for 20 seconds and climb the platforms back to the meadow. Then the EXIT opens.",
+   "how": [
+    "Doors open when you walk up to them. Only one house has stairs down, and it changes every round.",
+    "In the dark use your head lamp. The monster is faster than you, but turns slowly: run around the pillars.",
+    "After 20 seconds a track of 10 platforms grows upward. The last one takes you home."
+   ],
+   "watch": "Do not poke, bump or shout at the friendly Starman: he gets angry. Hide in a house and he calms down."
+  },
+  "krampus": {
+   "place": "Santa's frozen workshop: a tree in the middle, belts, crates and shelves. Only until 23 December.",
+   "goal": "Find 5 broken gifts, then leave through the EXIT gate at the east end.",
+   "how": [
+    "Gifts lie in all three zones of the hall.",
+    "Krampus wears bells: loud bells mean close, silent bells mean he listens.",
+    "Taking a gift rings out and calls him."
+   ],
+   "watch": "He hears running, your voice and lifted gifts. Walk and hide behind crates."
+  },
+  "biolab": {
+   "place": "An abandoned server lab on 3 floors: server hall, glass tanks and control rooms.",
+   "goal": "Find 3 access cards (one per floor), then leave through the EXIT gate on the ground floor.",
+   "how": [
+    "Stairs on the west wall, ladders in the east shaft.",
+    "G or the right trigger switches your lamp off.",
+    "Each card sets off the alarm and calls the Specimen."
+   ],
+   "watch": "The Specimen sees lamp light and hears running, falling and your voice. It is slower than you, also on ladders."
+  },
+  "scarygta": {
+   "place": "A huge neon city at night: downtown, casino strip, old town, a swampy marina and a beach with a pier.",
+   "goal": "Steal bags of loot, then leave through the EXIT door at the end of the pier.",
+   "how": [
+    "Six bags: jewelry, bank, casino roof, gas station, radio tower, yacht.",
+    "Left stick (P on PC) takes out your phone: map, missions, contacts, messages, stats. Pay n Spray clears stars, safe houses disguise you.",
+    "Trigger fires the pistol (hold grip to hold fire). Easy is co-op, harder is PvP."
+   ],
+   "watch": "Cops cannot climb, but at 3+ stars a helicopter spotlight finds you in the open. At midnight the dead cops come. Find 13 neon tags, the bank vault code (fuel receipt) and the crane."
+  },
+  "mine": {
+   "place": "A 25 m deep cave: four wooden galleries joined by ladders.",
+   "goal": "Take 3 power cells from the side chambers, then climb to the exit at the top.",
+   "how": [
+    "Cells lie in chambers on floors 1, 2 and 3.",
+    "G or the right trigger switches your lamp off.",
+    "Battery packs on the floors recharge the lamp."
+   ],
+   "watch": "The Digger sees light and hears running, falling and your voice."
+  },
+  "banana": {
+   "place": "Two bases, red and blue, each guarding a banana.",
+   "goal": "First to 3 captures wins (200 Bagabucks). After 3 minutes the higher score wins.",
+   "how": [
+    "Touch the enemy banana with your hand to steal it.",
+    "Run it to your own base circle.",
+    "If an enemy touches you, the banana returns home."
+   ],
+   "watch": "Alone: you are red and a mannequin guards the blue banana."
+  },
+  "racing": {
+   "place": "Three lap tracks of floating platforms over a canyon, with a start pad and a terminal.",
+   "goal": "Cross every gate in order, finish all laps, beat the medal times or the other racers.",
+   "how": [
+    "Green gate = next, gold gate = finish. Blue pads boost.",
+    "Terminal: pick a track or a 3-track GRAND PRIX.",
+    "Alone you race gold, silver and bronze rivals."
+   ],
+   "watch": "Fall and you restart at the last corner. Ropes cut corners, but miss and you fall."
+  },
+  "workshop": {
+   "place": "A workshop with a build screen on the wall and a model of your course on the table.",
+   "goal": "Build a course from START to FINISH, check it, save it and press TEST.",
+   "how": [
+    "Pick BLOCK, set size and level, click the grid.",
+    "CHECK says if you can get from S to F.",
+    "The host plays their saved map with everyone."
+   ],
+   "watch": "Gaps over 1.4 m and steps over 1 m cannot be crossed."
+  },
+  "custom": {
+   "place": "A course floating over the void, built by a player in the Workshop.",
+   "goal": "Be first to the FINISH gate. Custom maps pay no Bagabucks.",
+   "how": [
+    "The host picks the map in the Workshop.",
+    "Fall and you return to the last block you stood on.",
+    "Alone: a time trial against the par time."
+   ],
+   "watch": "A broken or missing map falls back to a demo course."
+  },
+  "monsterlab": {
+   "place": "A hidden lab behind the LAB door in the Become the Monster lobby: build table, test chamber and a bestiary wall.",
+   "goal": "Build your own monster from parts and send it hunting in Become the Monster.",
+   "how": [
+    "Click < > on the screen to swap parts.",
+    "Parts cost points: stay in the budget.",
+    "START in the chamber tests your monster."
+   ],
+   "watch": "Every part has a plus and a minus. Your monster also hunts you when you play alone."
+  },
+  "cove": {
+   "place": "Captain Blackbones' hidden cove at night, behind the COVE door in the lobby (whole pirate map needed).",
+   "goal": "Follow the clue on the board, dig up the right mound and open the treasure chest.",
+   "how": [
+    "Count paces from a landmark, as the board says.",
+    "Dig: hand in the sand, or hold E next to the mound.",
+    "First chest: press the six map symbols in order."
+   ],
+   "watch": "Digging is loud and the ghost captain comes for you: if he catches you, you go back to the boat. A new treasure every Monday."
+  },
+  "hale": {
+   "place": "Professor Hale's hidden study behind the lobby bookshelf: a hall and six locked puzzle rooms.",
+   "goal": "Cipher, scale, light, radio, loop room, machine: open six doors and find the professor.",
+   "how": [
+    "Clue on one side of each wall, machine on the other. Click the panels (laser in VR); the parrot gives hints (+30 s).",
+    "Loop room: walk through the LOOP door and say what changed. DAILY RUN on the letter = same rooms for all today.",
+    "Stars per room for speed, best team times on the lobby poster. Under 30 min = top hat."
+   ],
+   "watch": "No monsters. Three mistakes lock a puzzle for 20 s. With 3+ players every room has an extra task and one holds POWER."
+  },
+  "dodgeball": {
+   "place": "A court split into two halves by a center line.",
+   "goal": "Eliminate the other team (200 Bagabucks).",
+   "how": [
+    "Grab a ball (E on desktop, grip in VR) and throw it hard.",
+    "You cannot cross the center line.",
+    "A fast enemy ball sends you to the balcony."
+   ],
+   "watch": "After 2.5 minutes the team with more players left wins."
+  }
+ },
+ "records": [
+  {
+   "id": "maze",
+   "name": "The Maze"
+  },
+  {
+   "id": "silence",
+   "name": "Absolute Silence"
+  },
+  {
+   "id": "well",
+   "name": "The Well"
+  },
+  {
+   "id": "lava",
+   "name": "Floor is Lava"
+  },
+  {
+   "id": "laundry",
+   "name": "Laundromat"
+  },
+  {
+   "id": "memory",
+   "name": "Burning Memory"
+  },
+  {
+   "id": "hospital",
+   "name": "The Hospital"
+  },
+  {
+   "id": "cemetery",
+   "name": "The Cemetery"
+  },
+  {
+   "id": "catacombs",
+   "name": "The Catacombs"
+  },
+  {
+   "id": "nursery",
+   "name": "The Nursery"
+  },
+  {
+   "id": "hotel",
+   "name": "The Hotel"
+  },
+  {
+   "id": "furas",
+   "name": "The Fur Den"
+  },
+  {
+   "id": "room000",
+   "name": "Room 000"
+  },
+  {
+   "id": "mine",
+   "name": "The Mine"
+  },
+  {
+   "id": "biolab",
+   "name": "LAB"
+  },
+  {
+   "id": "metro",
+   "name": "Flooded Metro"
+  },
+  {
+   "id": "krampus",
+   "name": "Krampus' Workshop"
+  },
+  {
+   "id": "dreamcore",
+   "name": "Dream Core"
+  },
+  {
+   "id": "scarygta",
+   "name": "Scary GTA"
+  },
+  {
+   "id": "route",
+   "name": "Red route"
+  },
+  {
+   "id": "redlight",
+   "name": "Red Light, Green Light"
+  },
+  {
+   "id": "lasttile",
+   "name": "Last Tile (seconds)",
+   "score": true
+  },
+  {
+   "id": "range",
+   "name": "Shooting range (kills)",
+   "score": true
+  },
+  {
+   "id": "maze_nm",
+   "name": "Maze (Nightmare)"
+  },
+  {
+   "id": "silence_nm",
+   "name": "Silence (Nightmare)"
+  },
+  {
+   "id": "well_nm",
+   "name": "Well (Nightmare)"
+  },
+  {
+   "id": "laundry_nm",
+   "name": "Laundromat (Nightmare)"
+  },
+  {
+   "id": "memory_nm",
+   "name": "Memory (Nightmare)"
+  },
+  {
+   "id": "hospital_nm",
+   "name": "Hospital (Nightmare)"
+  },
+  {
+   "id": "cemetery_nm",
+   "name": "Cemetery (Nightmare)"
+  },
+  {
+   "id": "catacombs_nm",
+   "name": "Catacombs (Nightmare)"
+  },
+  {
+   "id": "nursery_nm",
+   "name": "Nursery (Nightmare)"
+  },
+  {
+   "id": "hotel_nm",
+   "name": "Hotel (Nightmare)"
+  },
+  {
+   "id": "furas_nm",
+   "name": "Fur Den (Nightmare)"
+  },
+  {
+   "id": "room000_nm",
+   "name": "Room 000 (Nightmare)"
+  },
+  {
+   "id": "mine_nm",
+   "name": "Mine (Nightmare)"
+  },
+  {
+   "id": "biolab_nm",
+   "name": "LAB (Nightmare)"
+  },
+  {
+   "id": "metro_nm",
+   "name": "Flooded Metro (Nightmare)"
+  },
+  {
+   "id": "krampus_nm",
+   "name": "Krampus' Workshop (Nightmare)"
+  },
+  {
+   "id": "scarygta_nm",
+   "name": "Scary GTA (Nightmare)"
+  }
+ ],
+ "catalog": [
+  {
+   "slot": "hat",
+   "id": "none",
+   "name": "No hat",
+   "price": 0
+  },
+  {
+   "slot": "hat",
+   "id": "cap",
+   "name": "Rusty cap",
+   "price": 0
+  },
+  {
+   "slot": "hat",
+   "id": "beanie",
+   "name": "Knitted beanie",
+   "price": 300
+  },
+  {
+   "slot": "hat",
+   "id": "tophat",
+   "name": "Undertaker top hat",
+   "price": 800
+  },
+  {
+   "slot": "hat",
+   "id": "cowboy",
+   "name": "Dusty cowboy hat",
+   "price": 1000
+  },
+  {
+   "slot": "hat",
+   "id": "horns",
+   "name": "Demon horns",
+   "price": 2500
+  },
+  {
+   "slot": "hat",
+   "id": "crown",
+   "name": "Rotten crown",
+   "price": 3000
+  },
+  {
+   "slot": "hat",
+   "id": "ushanka",
+   "name": "Ushanka (earflap hat)",
+   "price": 1000
+  },
+  {
+   "slot": "hat",
+   "id": "halo",
+   "name": "Broken halo",
+   "price": 4500
+  },
+  {
+   "slot": "hat",
+   "id": "eyeball",
+   "name": "Eyeball cap",
+   "price": 2000
+  },
+  {
+   "slot": "hat",
+   "id": "miner",
+   "name": "Miner's helmet",
+   "price": 0,
+   "locked": true,
+   "hint": "Achievement"
+  },
+  {
+   "slot": "glasses",
+   "id": "none",
+   "name": "No glasses",
+   "price": 0
+  },
+  {
+   "slot": "glasses",
+   "id": "round",
+   "name": "Round spectacles",
+   "price": 400
+  },
+  {
+   "slot": "glasses",
+   "id": "sunglasses",
+   "name": "Sunglasses",
+   "price": 500
+  },
+  {
+   "slot": "glasses",
+   "id": "eyepatch",
+   "name": "Eye patch",
+   "price": 600
+  },
+  {
+   "slot": "glasses",
+   "id": "weld",
+   "name": "Welding goggles",
+   "price": 700
+  },
+  {
+   "slot": "glasses",
+   "id": "visor",
+   "name": "Red glowing visor",
+   "price": 2200
+  },
+  {
+   "slot": "glasses",
+   "id": "thirdeye",
+   "name": "Third eye",
+   "price": 2600
+  },
+  {
+   "slot": "glasses",
+   "id": "goldshades",
+   "name": "Gold shades",
+   "price": 0,
+   "locked": true,
+   "hint": "Achievement"
+  },
+  {
+   "slot": "sleeve",
+   "id": "cloth",
+   "name": "Cloth sleeve",
+   "price": 0
+  },
+  {
+   "slot": "sleeve",
+   "id": "leather",
+   "name": "Leather sleeve",
+   "price": 250
+  },
+  {
+   "slot": "sleeve",
+   "id": "camo",
+   "name": "Camo sleeve",
+   "price": 350
+  },
+  {
+   "slot": "sleeve",
+   "id": "straitjacket",
+   "name": "Straitjacket",
+   "price": 450
+  },
+  {
+   "slot": "sleeve",
+   "id": "bandage",
+   "name": "Bloody bandages",
+   "price": 700
+  },
+  {
+   "slot": "sleeve",
+   "id": "gold",
+   "name": "Gold sleeve",
+   "price": 3500
+  },
+  {
+   "slot": "sleeve",
+   "id": "ghostcloth",
+   "name": "Ghost cloth",
+   "price": 0,
+   "locked": true,
+   "hint": "Achievement"
+  },
+  {
+   "slot": "gloves",
+   "id": "none",
+   "name": "Bare hands",
+   "price": 0
+  },
+  {
+   "slot": "gloves",
+   "id": "black",
+   "name": "Black gloves",
+   "price": 900
+  },
+  {
+   "slot": "gloves",
+   "id": "mannequin",
+   "name": "Mannequin hands",
+   "price": 1200
+  },
+  {
+   "slot": "gloves",
+   "id": "burnt",
+   "name": "Burnt hands",
+   "price": 1600
+  },
+  {
+   "slot": "gloves",
+   "id": "bone",
+   "name": "Bone gloves",
+   "price": 2800
+  },
+  {
+   "slot": "gloves",
+   "id": "ghost",
+   "name": "Ghost hands",
+   "price": 6000
+  },
+  {
+   "slot": "gloves",
+   "id": "neon",
+   "name": "Neon hands",
+   "price": 0,
+   "locked": true,
+   "hint": "Achievement"
+  },
+  {
+   "slot": "skin",
+   "id": "none",
+   "name": "Your own color",
+   "price": 0
+  },
+  {
+   "slot": "skin",
+   "id": "silverback",
+   "name": "Silverback",
+   "price": 1500
+  },
+  {
+   "slot": "skin",
+   "id": "albino",
+   "name": "Albino gorilla",
+   "price": 2200
+  },
+  {
+   "slot": "skin",
+   "id": "shadow",
+   "name": "Shadow (glowing eyes)",
+   "price": 3800
+  },
+  {
+   "slot": "skin",
+   "id": "king",
+   "name": "Parkour King",
+   "price": 0,
+   "locked": true,
+   "hint": "Red route"
+  },
+  {
+   "slot": "skin",
+   "id": "bloodmoon",
+   "name": "Bloodmoon",
+   "price": 0,
+   "locked": true,
+   "hint": "Achievement"
+  },
+  {
+   "slot": "skin",
+   "id": "therian",
+   "name": "Therian (bunny + carrot)",
+   "price": 0,
+   "locked": true,
+   "hint": "Therian",
+   "staff": true
+  },
+  {
+   "slot": "skin",
+   "id": "furas",
+   "name": "Furas (cat mask + fluffy tail)",
+   "price": 0,
+   "locked": true,
+   "hint": "Furas",
+   "staff": true
+  },
+  {
+   "slot": "skin",
+   "id": "cheater",
+   "name": "CHEATER",
+   "price": 0,
+   "locked": true,
+   "hint": "For hackers",
+   "staff": true
+  },
+  {
+   "slot": "mskin",
+   "id": "none",
+   "name": "Classic monster",
+   "price": 0
+  },
+  {
+   "slot": "mskin",
+   "id": "mannequin",
+   "name": "Mannequin (The Maze)",
+   "price": 1500
+  },
+  {
+   "slot": "mskin",
+   "id": "blind",
+   "name": "The Blind One (Silence)",
+   "price": 2000
+  },
+  {
+   "slot": "mskin",
+   "id": "ooze",
+   "name": "Tar Crawler (The Well)",
+   "price": 2500
+  },
+  {
+   "slot": "mskin",
+   "id": "thread",
+   "name": "Threadman (Laundromat)",
+   "price": 3000
+  },
+  {
+   "slot": "mskin",
+   "id": "lava",
+   "name": "Lava Beast (Burning Memory)",
+   "price": 3500
+  },
+  {
+   "slot": "pethat",
+   "id": "none",
+   "name": "No pet hat",
+   "price": 0
+  },
+  {
+   "slot": "pethat",
+   "id": "party",
+   "name": "Party hat",
+   "price": 300
+  },
+  {
+   "slot": "pethat",
+   "id": "flower",
+   "name": "Spring flower",
+   "price": 400
+  },
+  {
+   "slot": "pethat",
+   "id": "cowboy",
+   "name": "Cowboy hat",
+   "price": 800
+  },
+  {
+   "slot": "pethat",
+   "id": "wizard",
+   "name": "Wizard hat",
+   "price": 1200
+  },
+  {
+   "slot": "pethat",
+   "id": "crown",
+   "name": "Tiny crown",
+   "price": 2200
+  },
+  {
+   "slot": "petneck",
+   "id": "none",
+   "name": "No pet wear",
+   "price": 0
+  },
+  {
+   "slot": "petneck",
+   "id": "bow",
+   "name": "Bow tie",
+   "price": 300
+  },
+  {
+   "slot": "petneck",
+   "id": "bandana",
+   "name": "Bandana",
+   "price": 450
+  },
+  {
+   "slot": "petneck",
+   "id": "scarf",
+   "name": "Cozy scarf",
+   "price": 600
+  },
+  {
+   "slot": "petneck",
+   "id": "bell",
+   "name": "Bell collar",
+   "price": 900
+  },
+  {
+   "slot": "petneck",
+   "id": "cape",
+   "name": "Hero cape",
+   "price": 1800
+  },
+  {
+   "slot": "badge",
+   "id": "none",
+   "name": "No badge",
+   "price": 0
+  },
+  {
+   "slot": "badge",
+   "id": "early",
+   "name": "Early player",
+   "price": 0
+  },
+  {
+   "slot": "badge",
+   "id": "skull",
+   "name": "Skull pin",
+   "price": 500
+  },
+  {
+   "slot": "badge",
+   "id": "bone",
+   "name": "Bone collector",
+   "price": 900
+  },
+  {
+   "slot": "badge",
+   "id": "eye",
+   "name": "Watching eye",
+   "price": 1200
+  },
+  {
+   "slot": "badge",
+   "id": "moon",
+   "name": "Blood moon",
+   "price": 1800
+  },
+  {
+   "slot": "badge",
+   "id": "flame",
+   "name": "Lava walker",
+   "price": 0,
+   "locked": true,
+   "hint": "Achievement"
+  },
+  {
+   "slot": "badge",
+   "id": "crown",
+   "name": "Parkour King",
+   "price": 0,
+   "locked": true,
+   "hint": "Red route"
+  },
+  {
+   "slot": "badge",
+   "id": "owner",
+   "name": "Owner",
+   "price": 0,
+   "locked": true,
+   "hint": "Owner",
+   "staff": true
+  },
+  {
+   "slot": "badge",
+   "id": "ultimate",
+   "name": "Ultimate Admin",
+   "price": 0,
+   "locked": true,
+   "hint": "Ultimate Admin",
+   "staff": true
+  },
+  {
+   "slot": "badge",
+   "id": "coadmin",
+   "name": "Co-admin",
+   "price": 0,
+   "locked": true,
+   "hint": "Co-admin",
+   "staff": true
+  },
+  {
+   "slot": "badge",
+   "id": "admin",
+   "name": "Admin",
+   "price": 0,
+   "locked": true,
+   "hint": "Admin",
+   "staff": true
+  },
+  {
+   "slot": "badge",
+   "id": "mod",
+   "name": "Moderator",
+   "price": 0,
+   "locked": true,
+   "hint": "Moderator",
+   "staff": true
+  },
+  {
+   "slot": "badge",
+   "id": "goldfish",
+   "name": "Golden fish pin",
+   "price": 0,
+   "locked": true,
+   "hint": "Fur Den on Nightmare"
+  },
+  {
+   "slot": "badge",
+   "id": "furas",
+   "name": "Furas (kitty)",
+   "price": 0,
+   "locked": true,
+   "hint": "Furas",
+   "staff": true
+  },
+  {
+   "slot": "tool",
+   "id": "none",
+   "name": "No hammer",
+   "price": 0
+  },
+  {
+   "slot": "tool",
+   "id": "kick",
+   "name": "Kick hammer",
+   "price": 0,
+   "locked": true,
+   "hint": "Staff",
+   "staff": true
+  },
+  {
+   "slot": "tool",
+   "id": "ban",
+   "name": "Ban hammer",
+   "price": 1000
+  },
+  {
+   "slot": "tool",
+   "id": "gooby",
+   "name": "Nothing Hammer",
+   "price": 0,
+   "locked": true,
+   "hint": "Staff",
+   "staff": true
+  },
+  {
+   "slot": "mask",
+   "id": "none",
+   "name": "No mask",
+   "price": 0
+  },
+  {
+   "slot": "mask",
+   "id": "hockey",
+   "name": "Hockey mask",
+   "price": 900
+  },
+  {
+   "slot": "mask",
+   "id": "gas",
+   "name": "Gas mask",
+   "price": 1300
+  },
+  {
+   "slot": "mask",
+   "id": "doll",
+   "name": "Porcelain doll face",
+   "price": 1800
+  },
+  {
+   "slot": "mask",
+   "id": "plague",
+   "name": "Plague doctor",
+   "price": 2400
+  },
+  {
+   "slot": "mask",
+   "id": "skull",
+   "name": "Skull mask",
+   "price": 3200
+  },
+  {
+   "slot": "mask",
+   "id": "blind",
+   "name": "Face of the Blind One",
+   "price": 5000
+  },
+  {
+   "slot": "hat",
+   "id": "santa",
+   "name": "Santa hat",
+   "price": 900,
+   "season": "winter"
+  },
+  {
+   "slot": "hat",
+   "id": "pumpkin",
+   "name": "Pumpkin head",
+   "price": 1500,
+   "season": "halloween"
+  },
+  {
+   "slot": "hat",
+   "id": "witch",
+   "name": "Witch hat",
+   "price": 1200,
+   "season": "halloween"
+  },
+  {
+   "slot": "hat",
+   "id": "bunny",
+   "name": "Bunny ears",
+   "price": 800,
+   "season": "spring"
+  },
+  {
+   "slot": "hat",
+   "id": "party",
+   "name": "Party hat",
+   "price": 500,
+   "weekly": true
+  },
+  {
+   "slot": "hat",
+   "id": "wizard",
+   "name": "Wizard hat",
+   "price": 1400,
+   "weekly": true
+  },
+  {
+   "slot": "hat",
+   "id": "cone",
+   "name": "Traffic cone",
+   "price": 700,
+   "weekly": true
+  },
+  {
+   "slot": "hat",
+   "id": "headphones",
+   "name": "Headphones",
+   "price": 0,
+   "locked": true,
+   "hint": "Daily quests x5"
+  },
+  {
+   "slot": "hat",
+   "id": "laurel",
+   "name": "Golden laurel",
+   "price": 0,
+   "locked": true,
+   "hint": "All 3 quests, 7 days"
+  },
+  {
+   "slot": "hat",
+   "id": "nursecap",
+   "name": "Nurse cap",
+   "price": 0,
+   "locked": true,
+   "hint": "Hospital on Nightmare"
+  },
+  {
+   "slot": "hat",
+   "id": "bellhop",
+   "name": "Bellhop cap",
+   "price": 0,
+   "locked": true,
+   "hint": "Hotel on Nightmare"
+  },
+  {
+   "slot": "hat",
+   "id": "teddyears",
+   "name": "Teddy ears",
+   "price": 0,
+   "locked": true,
+   "hint": "Nursery on Nightmare"
+  },
+  {
+   "slot": "hat",
+   "id": "prisoncap",
+   "name": "Prisoner cap",
+   "price": 0,
+   "locked": true,
+   "hint": "Room 000 on Nightmare"
+  },
+  {
+   "slot": "glasses",
+   "id": "neonshades",
+   "name": "Neon shades",
+   "price": 0,
+   "locked": true,
+   "hint": "Scary GTA on Nightmare"
+  },
+  {
+   "slot": "glasses",
+   "id": "labgoggles",
+   "name": "Lab goggles",
+   "price": 0,
+   "locked": true,
+   "hint": "LAB on Nightmare"
+  },
+  {
+   "slot": "hat",
+   "id": "palmhat",
+   "name": "Palm hat",
+   "price": 0,
+   "locked": true,
+   "hint": "Scary GTA: leave with all 6 bags"
+  },
+  {
+   "slot": "hat",
+   "id": "bosscrown",
+   "name": "Collector crown",
+   "price": 0,
+   "locked": true,
+   "hint": "Scary GTA: defeat The Collector"
+  },
+  {
+   "slot": "mskin",
+   "id": "zombiecop",
+   "name": "Zombie cop (Scary GTA)",
+   "price": 0,
+   "locked": true,
+   "hint": "Scary GTA: escape after 5 stars"
+  },
+  {
+   "slot": "hat",
+   "id": "detectivehat",
+   "name": "Detective hat",
+   "price": 0,
+   "locked": true,
+   "hint": "Scary GTA: solve the missing detective case"
+  },
+  {
+   "slot": "glasses",
+   "id": "stuntgoggles",
+   "name": "Stunt goggles",
+   "price": 0,
+   "locked": true,
+   "hint": "Scary GTA: land every stunt jump"
+  },
+  {
+   "slot": "hat",
+   "id": "campaignhat",
+   "name": "Radio Hollow cap",
+   "price": 0,
+   "locked": true,
+   "hint": "Scary GTA: finish the Radio Hollow campaign"
+  },
+  {
+   "slot": "hat",
+   "id": "minerhelmet",
+   "name": "Miner helmet",
+   "price": 0,
+   "locked": true,
+   "hint": "The Mine on Nightmare"
+  },
+  {
+   "slot": "hat",
+   "id": "krampushorns",
+   "name": "Krampus horns",
+   "price": 0,
+   "locked": true,
+   "hint": "Reward: Krampus' Workshop on Nightmare (limited event)"
+  },
+  {
+   "slot": "hat",
+   "id": "ny2027",
+   "name": "2027 party hat",
+   "price": 0,
+   "locked": true,
+   "hint": "New Year event: clear 5 different levels, 24-31 December"
+  },
+  {
+   "slot": "glasses",
+   "id": "halespecs",
+   "name": "Professor's glasses",
+   "price": 0,
+   "locked": true,
+   "hint": "Professor Hale's Study: solve all six rooms"
+  },
+  {
+   "slot": "hat",
+   "id": "haletophat",
+   "name": "Professor's top hat",
+   "price": 0,
+   "locked": true,
+   "hint": "Professor Hale's Study: all six rooms in under 30 minutes"
+  },
+  {
+   "slot": "hat",
+   "id": "racehelmet",
+   "name": "Racing League helmet",
+   "price": 0,
+   "locked": true,
+   "hint": "Racing League: gold medal on every track"
+  },
+  {
+   "slot": "glasses",
+   "id": "skullpatch",
+   "name": "Captain's skull patch",
+   "price": 0,
+   "locked": true,
+   "hint": "Find all six pieces of the pirate map"
+  },
+  {
+   "slot": "hat",
+   "id": "ghostcaptain",
+   "name": "Ghost captain's hat",
+   "price": 0,
+   "locked": true,
+   "hint": "Open Captain Blackbones' treasure chest"
+  },
+  {
+   "slot": "hat",
+   "id": "metrolamp",
+   "name": "Metro lamp helmet",
+   "price": 0,
+   "locked": true,
+   "hint": "Reward: Metro worker lamp helmet"
+  },
+  {
+   "slot": "hat",
+   "id": "skullcrown",
+   "name": "Skull crown",
+   "price": 0,
+   "locked": true,
+   "hint": "Catacombs on Nightmare"
+  },
+  {
+   "slot": "hat",
+   "id": "lanternhat",
+   "name": "Lantern hat",
+   "price": 0,
+   "locked": true,
+   "hint": "Cemetery on Nightmare"
+  },
+  {
+   "slot": "glasses",
+   "id": "monocle",
+   "name": "Gold monocle",
+   "price": 600,
+   "weekly": true
+  },
+  {
+   "slot": "glasses",
+   "id": "heart",
+   "name": "Heart glasses",
+   "price": 700,
+   "season": "spring"
+  },
+  {
+   "slot": "glasses",
+   "id": "shutter",
+   "name": "Shutter shades",
+   "price": 800,
+   "weekly": true
+  },
+  {
+   "slot": "glasses",
+   "id": "night",
+   "name": "Night vision",
+   "price": 0,
+   "locked": true,
+   "hint": "Silence on Nightmare"
+  },
+  {
+   "slot": "glasses",
+   "id": "3d",
+   "name": "3D glasses",
+   "price": 0,
+   "locked": true,
+   "hint": "Daily quests x20"
+  },
+  {
+   "slot": "sleeve",
+   "id": "sweater",
+   "name": "Ugly sweater",
+   "price": 800,
+   "season": "winter"
+  },
+  {
+   "slot": "sleeve",
+   "id": "hawaii",
+   "name": "Hawaiian shirt",
+   "price": 800,
+   "season": "summer"
+  },
+  {
+   "slot": "sleeve",
+   "id": "plaid",
+   "name": "Plaid flannel",
+   "price": 500,
+   "weekly": true
+  },
+  {
+   "slot": "sleeve",
+   "id": "ember",
+   "name": "Ember cloth",
+   "price": 0,
+   "locked": true,
+   "hint": "Memory on Nightmare"
+  },
+  {
+   "slot": "sleeve",
+   "id": "woven",
+   "name": "Woven threads",
+   "price": 0,
+   "locked": true,
+   "hint": "Laundry on Nightmare"
+  },
+  {
+   "slot": "gloves",
+   "id": "mittens",
+   "name": "Knit mittens",
+   "price": 600,
+   "season": "winter"
+  },
+  {
+   "slot": "gloves",
+   "id": "boxing",
+   "name": "Boxing gloves",
+   "price": 1000,
+   "weekly": true
+  },
+  {
+   "slot": "gloves",
+   "id": "rubber",
+   "name": "Rubber gloves",
+   "price": 600,
+   "weekly": true
+  },
+  {
+   "slot": "gloves",
+   "id": "tar",
+   "name": "Tar hands",
+   "price": 0,
+   "locked": true,
+   "hint": "Well on Nightmare"
+  },
+  {
+   "slot": "gloves",
+   "id": "golden",
+   "name": "Golden gloves",
+   "price": 0,
+   "locked": true,
+   "hint": "Login streak of 7"
+  },
+  {
+   "slot": "skin",
+   "id": "snowape",
+   "name": "Snow ape",
+   "price": 2600,
+   "season": "winter"
+  },
+  {
+   "slot": "skin",
+   "id": "pumpkinape",
+   "name": "Pumpkin ape",
+   "price": 2400,
+   "season": "halloween"
+  },
+  {
+   "slot": "skin",
+   "id": "zombie",
+   "name": "Zombie ape",
+   "price": 2800,
+   "season": "halloween"
+  },
+  {
+   "slot": "skin",
+   "id": "jungle",
+   "name": "Jungle ape",
+   "price": 1800,
+   "weekly": true
+  },
+  {
+   "slot": "skin",
+   "id": "nightmare",
+   "name": "Nightmare ape",
+   "price": 0,
+   "locked": true,
+   "hint": "All 7 on Nightmare"
+  },
+  {
+   "slot": "mask",
+   "id": "jack",
+   "name": "Jack-o-lantern",
+   "price": 2000,
+   "season": "halloween"
+  },
+  {
+   "slot": "mask",
+   "id": "snowman",
+   "name": "Snowman mask",
+   "price": 1800,
+   "season": "winter"
+  },
+  {
+   "slot": "mask",
+   "id": "clown",
+   "name": "Clown mask",
+   "price": 1500,
+   "weekly": true
+  },
+  {
+   "slot": "mask",
+   "id": "oni",
+   "name": "Oni mask",
+   "price": 2200,
+   "weekly": true
+  },
+  {
+   "slot": "mask",
+   "id": "stitched",
+   "name": "Stitched face",
+   "price": 0,
+   "locked": true,
+   "hint": "Maze on Nightmare"
+  },
+  {
+   "slot": "badge",
+   "id": "pumpkin",
+   "name": "Pumpkin pin",
+   "price": 400,
+   "season": "halloween"
+  },
+  {
+   "slot": "badge",
+   "id": "snow",
+   "name": "Snowflake pin",
+   "price": 400,
+   "season": "winter"
+  },
+  {
+   "slot": "badge",
+   "id": "sun",
+   "name": "Sun pin",
+   "price": 400,
+   "season": "summer"
+  },
+  {
+   "slot": "badge",
+   "id": "nm",
+   "name": "Nightmare pin",
+   "price": 0,
+   "locked": true,
+   "hint": "1st Nightmare clear"
+  },
+  {
+   "slot": "badge",
+   "id": "ghost",
+   "name": "Ghost badge",
+   "price": 0,
+   "locked": true,
+   "hint": "10 Hide&Seek wins"
+  },
+  {
+   "slot": "badge",
+   "id": "banana",
+   "name": "Banana badge",
+   "price": 0,
+   "locked": true,
+   "hint": "5 Banana wins"
+  },
+  {
+   "slot": "badge",
+   "id": "flag",
+   "name": "Race flag",
+   "price": 0,
+   "locked": true,
+   "hint": "5 Race wins"
+  },
+  {
+   "slot": "badge",
+   "id": "daily",
+   "name": "Calendar badge",
+   "price": 0,
+   "locked": true,
+   "hint": "5 Daily Runs"
+  },
+  {
+   "slot": "badge",
+   "id": "present",
+   "name": "Present badge",
+   "price": 0,
+   "locked": true,
+   "hint": "Gift 3 items"
+  },
+  {
+   "slot": "emote",
+   "id": "wave",
+   "name": "Wave",
+   "price": 0
+  },
+  {
+   "slot": "emote",
+   "id": "cheer",
+   "name": "Cheer",
+   "price": 0
+  },
+  {
+   "slot": "emote",
+   "id": "clap",
+   "name": "Clap",
+   "price": 400
+  },
+  {
+   "slot": "emote",
+   "id": "bow",
+   "name": "Bow",
+   "price": 500
+  },
+  {
+   "slot": "emote",
+   "id": "flex",
+   "name": "Flex",
+   "price": 900
+  },
+  {
+   "slot": "emote",
+   "id": "dance",
+   "name": "Dance",
+   "price": 1200
+  },
+  {
+   "slot": "emote",
+   "id": "highfive",
+   "name": "High five",
+   "price": 0
+  },
+  {
+   "slot": "emote",
+   "id": "salute",
+   "name": "Salute",
+   "price": 0,
+   "locked": true,
+   "hint": "Clear 25 levels"
+  },
+  {
+   "slot": "emote",
+   "id": "shrug",
+   "name": "Shrug",
+   "price": 0,
+   "locked": true,
+   "hint": "25 jumpscares"
+  },
+  {
+   "slot": "emote",
+   "id": "heart",
+   "name": "Heart",
+   "price": 0,
+   "locked": true,
+   "hint": "5 high fives"
+  },
+  {
+   "slot": "hat",
+   "id": "viking",
+   "name": "Viking helmet",
+   "price": 1300,
+   "weekly": true
+  },
+  {
+   "slot": "hat",
+   "id": "chef",
+   "name": "Chef hat",
+   "price": 600,
+   "weekly": true
+  },
+  {
+   "slot": "hat",
+   "id": "pirate",
+   "name": "Pirate tricorn",
+   "price": 1600
+  },
+  {
+   "slot": "hat",
+   "id": "sprout",
+   "name": "Little sprout",
+   "price": 500,
+   "weekly": true
+  },
+  {
+   "slot": "hat",
+   "id": "ufo",
+   "name": "UFO",
+   "price": 2800
+  },
+  {
+   "slot": "hat",
+   "id": "foil",
+   "name": "Tinfoil hat",
+   "price": 400,
+   "weekly": true
+  },
+  {
+   "slot": "hat",
+   "id": "earmuffs",
+   "name": "Frosty earmuffs",
+   "price": 900,
+   "season": "winter"
+  },
+  {
+   "slot": "hat",
+   "id": "batcap",
+   "name": "Bat cap",
+   "price": 1100,
+   "season": "halloween"
+  },
+  {
+   "slot": "glasses",
+   "id": "aviator",
+   "name": "Gold aviators",
+   "price": 650,
+   "weekly": true
+  },
+  {
+   "slot": "glasses",
+   "id": "hippie",
+   "name": "Hippie specs",
+   "price": 800
+  },
+  {
+   "slot": "glasses",
+   "id": "steampunk",
+   "name": "Steampunk goggles",
+   "price": 1800
+  },
+  {
+   "slot": "glasses",
+   "id": "catseye",
+   "name": "Cat-eye glasses",
+   "price": 700,
+   "weekly": true
+  },
+  {
+   "slot": "glasses",
+   "id": "pixel",
+   "name": "Pixel shades",
+   "price": 900
+  },
+  {
+   "slot": "mask",
+   "id": "luchador",
+   "name": "Luchador mask",
+   "price": 2200
+  },
+  {
+   "slot": "mask",
+   "id": "ninja",
+   "name": "Ninja mask",
+   "price": 1900
+  },
+  {
+   "slot": "mask",
+   "id": "robot",
+   "name": "Robot faceplate",
+   "price": 2400
+  },
+  {
+   "slot": "mask",
+   "id": "cat",
+   "name": "Black cat mask",
+   "price": 1800,
+   "season": "halloween"
+  },
+  {
+   "slot": "sleeve",
+   "id": "denim",
+   "name": "Denim jacket",
+   "price": 500,
+   "weekly": true
+  },
+  {
+   "slot": "sleeve",
+   "id": "galaxy",
+   "name": "Galaxy sleeve",
+   "price": 3200
+  },
+  {
+   "slot": "sleeve",
+   "id": "chain",
+   "name": "Chainmail",
+   "price": 2000
+  },
+  {
+   "slot": "gloves",
+   "id": "chrome",
+   "name": "Chrome hands",
+   "price": 3000
+  },
+  {
+   "slot": "gloves",
+   "id": "lavaglove",
+   "name": "Lava hands",
+   "price": 2200
+  },
+  {
+   "slot": "gloves",
+   "id": "candy",
+   "name": "Candy hands",
+   "price": 600,
+   "weekly": true
+  },
+  {
+   "slot": "gloves",
+   "id": "rainbow",
+   "name": "Rainbow hands",
+   "price": 1800
+  },
+  {
+   "slot": "skin",
+   "id": "sakura",
+   "name": "Sakura ape",
+   "price": 2200,
+   "season": "spring"
+  },
+  {
+   "slot": "skin",
+   "id": "demonape",
+   "name": "Demon ape",
+   "price": 4200
+  },
+  {
+   "slot": "skin",
+   "id": "skeletape",
+   "name": "Skeleton ape",
+   "price": 3800
+  },
+  {
+   "slot": "skin",
+   "id": "plagueape",
+   "name": "Plague ape",
+   "price": 3400
+  },
+  {
+   "slot": "hat",
+   "id": "bolts",
+   "name": "Frankenstein bolts",
+   "price": 3600
+  },
+  {
+   "slot": "hat",
+   "id": "spiderhat",
+   "name": "Spider on head",
+   "price": 4200
+  },
+  {
+   "slot": "hat",
+   "id": "crowhat",
+   "name": "Crow on head",
+   "price": 3800
+  },
+  {
+   "slot": "hat",
+   "id": "wormhead",
+   "name": "Tentacle head",
+   "price": 4800
+  },
+  {
+   "slot": "hat",
+   "id": "candlecrown",
+   "name": "Candle crown",
+   "price": 3900
+  },
+  {
+   "slot": "hat",
+   "id": "eyestalks",
+   "name": "Eyes on stalks",
+   "price": 5000
+  },
+  {
+   "slot": "hat",
+   "id": "knifehalo",
+   "name": "Ring of knives",
+   "price": 5200
+  },
+  {
+   "slot": "mask",
+   "id": "screamer",
+   "name": "Screaming ghost",
+   "price": 4000
+  },
+  {
+   "slot": "mask",
+   "id": "zipperface",
+   "name": "Zipper mouth",
+   "price": 3800
+  },
+  {
+   "slot": "mask",
+   "id": "grin",
+   "name": "Endless grin",
+   "price": 4500
+  },
+  {
+   "slot": "mask",
+   "id": "burned",
+   "name": "Burned face",
+   "price": 4200
+  },
+  {
+   "slot": "glasses",
+   "id": "stitchedeyes",
+   "name": "Sewn-shut eyes",
+   "price": 3000
+  },
+  {
+   "slot": "glasses",
+   "id": "manyeyes",
+   "name": "Many red eyes",
+   "price": 3600
+  },
+  {
+   "slot": "glasses",
+   "id": "bloodshot",
+   "name": "Bulging eyes",
+   "price": 3400
+  },
+  {
+   "slot": "sleeve",
+   "id": "rotting",
+   "name": "Rotting flesh sleeve",
+   "price": 2400
+  },
+  {
+   "slot": "gloves",
+   "id": "rotten",
+   "name": "Rotting hands",
+   "price": 2600
+  },
+  {
+   "slot": "skin",
+   "id": "voidape",
+   "name": "Void ape",
+   "price": 4600
+  },
+  {
+   "slot": "skin",
+   "id": "rustape",
+   "name": "Rusty ape",
+   "price": 3800
+  },
+  {
+   "slot": "skin",
+   "id": "frozenape",
+   "name": "Frozen corpse ape",
+   "price": 3600
+  },
+  {
+   "slot": "hat",
+   "id": "noosehat",
+   "name": "Hangman noose",
+   "price": 3400
+  },
+  {
+   "slot": "hat",
+   "id": "rodhead",
+   "name": "Rod through the head",
+   "price": 4400
+  },
+  {
+   "slot": "hat",
+   "id": "maggothat",
+   "name": "Maggot hat",
+   "price": 3600
+  },
+  {
+   "slot": "hat",
+   "id": "ribcrown",
+   "name": "Rib cage crown",
+   "price": 4800
+  },
+  {
+   "slot": "hat",
+   "id": "bleedhalo",
+   "name": "Dripping blood halo",
+   "price": 5200
+  },
+  {
+   "slot": "hat",
+   "id": "reaperhood",
+   "name": "Reaper hood",
+   "price": 5500
+  },
+  {
+   "slot": "mask",
+   "id": "pigmask",
+   "name": "Bloody pig mask",
+   "price": 4000
+  },
+  {
+   "slot": "mask",
+   "id": "melted",
+   "name": "Melted face",
+   "price": 4300
+  },
+  {
+   "slot": "mask",
+   "id": "crackeddoll",
+   "name": "Cracked doll face",
+   "price": 4600
+  },
+  {
+   "slot": "glasses",
+   "id": "wormeyes",
+   "name": "Worm eyes",
+   "price": 3200
+  },
+  {
+   "slot": "glasses",
+   "id": "nailedeyes",
+   "name": "Nails in the eyes",
+   "price": 3800
+  },
+  {
+   "slot": "glasses",
+   "id": "cyclops",
+   "name": "Cyclops eye",
+   "price": 3500
+  },
+  {
+   "slot": "sleeve",
+   "id": "barbed",
+   "name": "Barbed wire sleeve",
+   "price": 2800
+  },
+  {
+   "slot": "gloves",
+   "id": "veined",
+   "name": "Veiny dead hands",
+   "price": 3000
+  },
+  {
+   "slot": "hat",
+   "id": "sirenhat",
+   "name": "Siren roof light",
+   "price": 3400
+  },
+  {
+   "slot": "hat",
+   "id": "lootbag",
+   "name": "Loot bag hat",
+   "price": 2800
+  },
+  {
+   "slot": "hat",
+   "id": "rotorhat",
+   "name": "Eye chopper rotor",
+   "price": 3600
+  },
+  {
+   "slot": "hat",
+   "id": "wantedhat",
+   "name": "Five wanted stars",
+   "price": 4800
+  },
+  {
+   "slot": "glasses",
+   "id": "nightvision",
+   "name": "Night vision",
+   "price": 3200
+  },
+  {
+   "slot": "glasses",
+   "id": "laserscope",
+   "name": "Laser scope eye",
+   "price": 3600
+  },
+  {
+   "slot": "mask",
+   "id": "heistmask",
+   "name": "Heist ski mask",
+   "price": 3000
+  },
+  {
+   "slot": "mask",
+   "id": "bandit",
+   "name": "Skull bandana",
+   "price": 2600
+  },
+  {
+   "slot": "mask",
+   "id": "copzombie",
+   "name": "Zombie cop face",
+   "price": 4400
+  },
+  {
+   "slot": "sleeve",
+   "id": "copuniform",
+   "name": "Bloody cop sleeve",
+   "price": 2600
+  },
+  {
+   "slot": "gloves",
+   "id": "cashgloves",
+   "name": "Cash gloves",
+   "price": 2800
+  },
+  {
+   "slot": "skin",
+   "id": "prisonape",
+   "name": "Prisoner ape",
+   "price": 2800
+  },
+  {
+   "slot": "skin",
+   "id": "swatape",
+   "name": "SWAT ape",
+   "price": 3600
+  },
+  {
+   "slot": "skin",
+   "id": "neonape",
+   "name": "Neon city ape",
+   "price": 4200
+  },
+  {
+   "slot": "skin",
+   "id": "vaultape",
+   "name": "Vault gold ape",
+   "price": 5400
+  },
+  {
+   "slot": "hat",
+   "id": "conductor",
+   "name": "Conductor cap",
+   "price": 2200
+  },
+  {
+   "slot": "hat",
+   "id": "workhelmet",
+   "name": "Tunnel worker helmet",
+   "price": 1800
+  },
+  {
+   "slot": "hat",
+   "id": "streetlamp",
+   "name": "Streetlamp hat",
+   "price": 3000
+  },
+  {
+   "slot": "hat",
+   "id": "metrosign",
+   "name": "Neon metro sign",
+   "price": 4200
+  },
+  {
+   "slot": "glasses",
+   "id": "neongoggles",
+   "name": "Neon night goggles",
+   "price": 3400
+  },
+  {
+   "slot": "glasses",
+   "id": "tunnelvisor",
+   "name": "Tunnel visor",
+   "price": 2800
+  },
+  {
+   "slot": "mask",
+   "id": "gasmask",
+   "name": "Gas mask",
+   "price": 3600
+  },
+  {
+   "slot": "mask",
+   "id": "ticketmask",
+   "name": "Punched ticket mask",
+   "price": 2000
+  },
+  {
+   "slot": "sleeve",
+   "id": "hivis",
+   "name": "Hi-vis jacket sleeve",
+   "price": 2200
+  },
+  {
+   "slot": "gloves",
+   "id": "workgloves",
+   "name": "Greasy work gloves",
+   "price": 2400
+  },
+  {
+   "slot": "skin",
+   "id": "metroape",
+   "name": "Metro tunnel ape",
+   "price": 3600
+  },
+  {
+   "slot": "skin",
+   "id": "neonnoirape",
+   "name": "Neon noir ape",
+   "price": 4600
+  },
+  {
+   "slot": "hat",
+   "id": "elfhat",
+   "name": "Elf hat",
+   "price": 1600
+  },
+  {
+   "slot": "hat",
+   "id": "reindeer",
+   "name": "Reindeer antlers",
+   "price": 2400
+  },
+  {
+   "slot": "hat",
+   "id": "hollywreath",
+   "name": "Holly wreath",
+   "price": 2000
+  },
+  {
+   "slot": "hat",
+   "id": "snowflakehat",
+   "name": "Floating snowflake",
+   "price": 3200
+  },
+  {
+   "slot": "hat",
+   "id": "nicholasmitre",
+   "name": "St. Nicholas mitre",
+   "price": 3800
+  },
+  {
+   "slot": "glasses",
+   "id": "gingerglasses",
+   "name": "Gingerbread glasses",
+   "price": 1900
+  },
+  {
+   "slot": "mask",
+   "id": "santabeard",
+   "name": "Santa beard",
+   "price": 2200
+  },
+  {
+   "slot": "mask",
+   "id": "krampus",
+   "name": "Krampus mask",
+   "price": 4800
+  },
+  {
+   "slot": "hat",
+   "id": "dreamhouse",
+   "name": "Dream house",
+   "price": 3600,
+   "win": "dreamcore"
+  },
+  {
+   "slot": "mask",
+   "id": "starface",
+   "name": "Starman face",
+   "price": 4200,
+   "win": "dreamcore"
+  },
+  {
+   "slot": "sleeve",
+   "id": "santasleeve",
+   "name": "Santa fur sleeve",
+   "price": 2000
+  },
+  {
+   "slot": "gloves",
+   "id": "belgloves",
+   "name": "Jingle bell gloves",
+   "price": 2100
+  },
+  {
+   "slot": "skin",
+   "id": "santaape",
+   "name": "Santa ape",
+   "price": 3400
+  },
+  {
+   "slot": "skin",
+   "id": "elfape",
+   "name": "Elf ape",
+   "price": 2800
+  },
+  {
+   "slot": "skin",
+   "id": "gingerape",
+   "name": "Gingerbread ape",
+   "price": 3000
+  },
+  {
+   "slot": "skin",
+   "id": "furasek",
+   "name": "Furasek (kitty ape)",
+   "price": 3200
+  },
+  {
+   "slot": "skin",
+   "id": "bubblegum",
+   "name": "Bubblegum ape",
+   "price": 2000
+  },
+  {
+   "slot": "skin",
+   "id": "cottoncandy",
+   "name": "Cotton candy ape",
+   "price": 2000
+  },
+  {
+   "slot": "skin",
+   "id": "honeyape",
+   "name": "Honey bear ape",
+   "price": 2200
+  },
+  {
+   "slot": "skin",
+   "id": "mintape",
+   "name": "Mint choc ape",
+   "price": 2200
+  },
+  {
+   "slot": "skin",
+   "id": "cadaver",
+   "name": "Cadaver ape",
+   "price": 3000
+  },
+  {
+   "slot": "hat",
+   "id": "catears",
+   "name": "Kitty ears",
+   "price": 1800
+  },
+  {
+   "slot": "hat",
+   "id": "flowercrown",
+   "name": "Flower crown",
+   "price": 1200
+  },
+  {
+   "slot": "hat",
+   "id": "donut",
+   "name": "Donut hat",
+   "price": 1500
+  },
+  {
+   "slot": "hat",
+   "id": "unicorn",
+   "name": "Unicorn horn",
+   "price": 2500
+  },
+  {
+   "slot": "hat",
+   "id": "knifehead",
+   "name": "Knife in the head",
+   "price": 3500
+  },
+  {
+   "slot": "hat",
+   "id": "axehead",
+   "name": "Axe in the skull",
+   "price": 4000
+  },
+  {
+   "slot": "hat",
+   "id": "brainhat",
+   "name": "Exposed brain",
+   "price": 4500
+  },
+  {
+   "slot": "hat",
+   "id": "nailcrown",
+   "name": "Crown of nails",
+   "price": 3800
+  },
+  {
+   "slot": "hat",
+   "id": "antlers",
+   "name": "Bloody antlers",
+   "price": 3500
+  },
+  {
+   "slot": "glasses",
+   "id": "starglasses",
+   "name": "Star glasses",
+   "price": 900
+  },
+  {
+   "slot": "glasses",
+   "id": "buttoneyes",
+   "name": "Button eyes",
+   "price": 2800
+  },
+  {
+   "slot": "glasses",
+   "id": "bleedingeyes",
+   "name": "Bleeding red eyes",
+   "price": 3200
+  },
+  {
+   "slot": "mask",
+   "id": "flayed",
+   "name": "Flayed face",
+   "price": 4200
+  },
+  {
+   "slot": "mask",
+   "id": "sewn",
+   "name": "Sewn mouth",
+   "price": 3600
+  },
+  {
+   "slot": "mask",
+   "id": "faceless",
+   "name": "Faceless",
+   "price": 3000
+  },
+  {
+   "slot": "sleeve",
+   "id": "bloodstained",
+   "name": "Butcher apron",
+   "price": 1500
+  },
+  {
+   "slot": "gloves",
+   "id": "blooded",
+   "name": "Blood-soaked hands",
+   "price": 2000
+  },
+  {
+   "slot": "skin",
+   "id": "lavaape",
+   "name": "Lava ape",
+   "price": 3800
+  },
+  {
+   "slot": "skin",
+   "id": "panda",
+   "name": "Panda ape",
+   "price": 2400
+  },
+  {
+   "slot": "skin",
+   "id": "midnight",
+   "name": "Midnight ape",
+   "price": 1800,
+   "weekly": true
+  },
+  {
+   "slot": "badge",
+   "id": "heart",
+   "name": "Heart pin",
+   "price": 400
+  },
+  {
+   "slot": "badge",
+   "id": "bolt",
+   "name": "Lightning pin",
+   "price": 500
+  },
+  {
+   "slot": "badge",
+   "id": "clover",
+   "name": "Clover pin",
+   "price": 500
+  },
+  {
+   "slot": "badge",
+   "id": "paw",
+   "name": "Paw print pin",
+   "price": 600
+  },
+  {
+   "slot": "emote",
+   "id": "chestpound",
+   "name": "Chest pound",
+   "price": 1500
+  },
+  {
+   "slot": "emote",
+   "id": "thumbsup",
+   "name": "Thumbs up",
+   "price": 400
+  },
+  {
+   "slot": "emote",
+   "id": "facepalm",
+   "name": "Facepalm",
+   "price": 500
+  },
+  {
+   "slot": "emote",
+   "id": "laugh",
+   "name": "Laugh",
+   "price": 700
+  },
+  {
+   "slot": "emote",
+   "id": "dab",
+   "name": "Dab",
+   "price": 800
+  },
+  {
+   "slot": "emote",
+   "id": "think",
+   "name": "Thinking",
+   "price": 400
+  },
+  {
+   "slot": "emote",
+   "id": "victory",
+   "name": "Victory",
+   "price": 600
+  },
+  {
+   "slot": "emote",
+   "id": "robot",
+   "name": "Robot dance",
+   "price": 1000
+  }
+ ],
+ "achievements": [
+  {
+   "id": "maze_runner",
+   "name": "Maze runner",
+   "desc": "Escape the maze without a single jumpscare",
+   "reward": [
+    "gloves",
+    "neon"
+   ],
+   "rewardName": "Neon hands"
+  },
+  {
+   "id": "silent_ghost",
+   "name": "Silent ghost",
+   "desc": "Survive Absolute Silence without throwing a ball or being caught",
+   "reward": [
+    "sleeve",
+    "ghostcloth"
+   ],
+   "rewardName": "Ghost cloth"
+  },
+  {
+   "id": "well_climber",
+   "name": "Well climber",
+   "desc": "Climb out of the well in under 4:30",
+   "reward": [
+    "hat",
+    "miner"
+   ],
+   "rewardName": "Miner's helmet"
+  },
+  {
+   "id": "route_rush",
+   "name": "Route rush",
+   "desc": "Finish the red route in under 1:30",
+   "reward": [
+    "glasses",
+    "goldshades"
+   ],
+   "rewardName": "Gold shades"
+  },
+  {
+   "id": "lava_walker",
+   "name": "Lava walker",
+   "desc": "Finish Floor is Lava without burning even once",
+   "reward": [
+    "badge",
+    "flame"
+   ],
+   "rewardName": "Lava walker badge"
+  },
+  {
+   "id": "completionist",
+   "name": "Completionist",
+   "desc": "Beat all three levels and become Parkour King",
+   "reward": [
+    "skin",
+    "bloodmoon"
+   ],
+   "rewardName": "Bloodmoon skin"
+  },
+  {
+   "id": "quest_5",
+   "name": "Errand runner",
+   "desc": "Finish 5 daily quests",
+   "reward": [
+    "hat",
+    "headphones"
+   ],
+   "rewardName": "Headphones",
+   "goal": 5
+  },
+  {
+   "id": "quest_20",
+   "name": "Quest veteran",
+   "desc": "Finish 20 daily quests",
+   "reward": [
+    "glasses",
+    "3d"
+   ],
+   "rewardName": "3D glasses",
+   "goal": 20
+  },
+  {
+   "id": "quest_days7",
+   "name": "Perfect week",
+   "desc": "Finish all 3 quests on 7 different days",
+   "reward": [
+    "hat",
+    "laurel"
+   ],
+   "rewardName": "Golden laurel",
+   "goal": 7
+  },
+  {
+   "id": "streak_7",
+   "name": "Regular",
+   "desc": "Reach a login streak of 7",
+   "reward": [
+    "gloves",
+    "golden"
+   ],
+   "rewardName": "Golden gloves",
+   "goal": 7
+  },
+  {
+   "id": "nm_first",
+   "name": "Into the dark",
+   "desc": "Clear any level on Nightmare",
+   "reward": [
+    "badge",
+    "nm"
+   ],
+   "rewardName": "Nightmare pin"
+  },
+  {
+   "id": "nm_maze",
+   "name": "Lost for real",
+   "desc": "Escape The Maze on Nightmare",
+   "reward": [
+    "mask",
+    "stitched"
+   ],
+   "rewardName": "Stitched face"
+  },
+  {
+   "id": "nm_silence",
+   "name": "Deaf to fear",
+   "desc": "Survive Silence on Nightmare",
+   "reward": [
+    "glasses",
+    "night"
+   ],
+   "rewardName": "Night vision"
+  },
+  {
+   "id": "nm_well",
+   "name": "Tar-proof",
+   "desc": "Climb out of The Well on Nightmare",
+   "reward": [
+    "gloves",
+    "tar"
+   ],
+   "rewardName": "Tar hands"
+  },
+  {
+   "id": "nm_laundry",
+   "name": "Clean getaway",
+   "desc": "Escape the Laundromat on Nightmare",
+   "reward": [
+    "sleeve",
+    "woven"
+   ],
+   "rewardName": "Woven threads"
+  },
+  {
+   "id": "nm_memory",
+   "name": "Burning brain",
+   "desc": "Cross Burning Memory on Nightmare",
+   "reward": [
+    "sleeve",
+    "ember"
+   ],
+   "rewardName": "Ember cloth"
+  },
+  {
+   "id": "nm_hospital",
+   "name": "Do not blink",
+   "desc": "Escape The Hospital on Nightmare",
+   "reward": [
+    "hat",
+    "nursecap"
+   ],
+   "rewardName": "Nurse cap"
+  },
+  {
+   "id": "nm_cemetery",
+   "name": "Rest in peace",
+   "desc": "Escape The Cemetery on Nightmare",
+   "reward": [
+    "hat",
+    "lanternhat"
+   ],
+   "rewardName": "Lantern hat"
+  },
+  {
+   "id": "nm_hotel",
+   "name": "Checked out",
+   "desc": "Escape The Hotel on Nightmare",
+   "reward": [
+    "hat",
+    "bellhop"
+   ],
+   "rewardName": "Bellhop cap"
+  },
+  {
+   "id": "nm_nursery",
+   "name": "Lullaby",
+   "desc": "Escape The Nursery on Nightmare",
+   "reward": [
+    "hat",
+    "teddyears"
+   ],
+   "rewardName": "Teddy ears"
+  },
+  {
+   "id": "nm_catacombs",
+   "name": "Bone collector",
+   "desc": "Escape The Catacombs on Nightmare",
+   "reward": [
+    "hat",
+    "skullcrown"
+   ],
+   "rewardName": "Skull crown"
+  },
+  {
+   "id": "nm_room000",
+   "name": "Inmate 000",
+   "desc": "Escape Room 000 on Nightmare",
+   "reward": [
+    "hat",
+    "prisoncap"
+   ],
+   "rewardName": "Prisoner cap"
+  },
+  {
+   "id": "nm_mine",
+   "name": "Deep digger",
+   "desc": "Escape The Mine on Nightmare",
+   "reward": [
+    "hat",
+    "minerhelmet"
+   ],
+   "rewardName": "Miner helmet"
+  },
+  {
+   "id": "ny_2027",
+   "name": "Happy New Year",
+   "desc": "Clear 5 different levels between 24 and 31 December 2026",
+   "reward": [
+    "hat",
+    "ny2027"
+   ],
+   "rewardName": "2027 party hat",
+   "goal": 5
+  },
+  {
+   "id": "hale_done",
+   "name": "Found the professor",
+   "desc": "Solve all six rooms of Professor Hale's Study",
+   "reward": [
+    "glasses",
+    "halespecs"
+   ],
+   "rewardName": "Professor's glasses"
+  },
+  {
+   "id": "hale_fast",
+   "name": "Clockwork team",
+   "desc": "Solve Professor Hale's Study in under 30 minutes",
+   "reward": [
+    "hat",
+    "haletophat"
+   ],
+   "rewardName": "Professor's top hat"
+  },
+  {
+   "id": "hale_gold",
+   "name": "Star pupils",
+   "desc": "Three gold stars in every room of Professor Hale's Study in one run",
+   "reward": [
+    "bones",
+    1000
+   ],
+   "rewardName": "+1000 Bagabucks"
+  },
+  {
+   "id": "race_gold",
+   "name": "Golden lap",
+   "desc": "Racing League: a gold medal on every track",
+   "reward": [
+    "hat",
+    "racehelmet"
+   ],
+   "rewardName": "Racing League helmet"
+  },
+  {
+   "id": "pirate_map",
+   "name": "Map maker",
+   "desc": "Find all six pieces of the pirate map",
+   "reward": [
+    "glasses",
+    "skullpatch"
+   ],
+   "rewardName": "Captain's skull patch"
+  },
+  {
+   "id": "pirate_gold",
+   "name": "Blackbones' gold",
+   "desc": "Open Captain Blackbones' treasure chest",
+   "reward": [
+    "hat",
+    "ghostcaptain"
+   ],
+   "rewardName": "Ghost captain's hat"
+  },
+  {
+   "id": "pirate_weeks",
+   "name": "Treasure hunter",
+   "desc": "Dig up 5 weekly treasures in the cove",
+   "reward": [
+    "bones",
+    1000
+   ],
+   "rewardName": "+1000 Bagabucks"
+  },
+  {
+   "id": "mlab_win",
+   "name": "Mad scientist",
+   "desc": "Catch everyone with a monster you built in the Monster Lab",
+   "reward": [
+    "bones",
+    500
+   ],
+   "rewardName": "+500 Bagabucks"
+  },
+  {
+   "id": "race_cup",
+   "name": "Champion",
+   "desc": "Racing League: win a Grand Prix",
+   "reward": [
+    "bones",
+    500
+   ],
+   "rewardName": "+500 Bagabucks"
+  },
+  {
+   "id": "race_win",
+   "name": "First past the post",
+   "desc": "Racing League: win a race against other players",
+   "reward": [
+    "bones",
+    200
+   ],
+   "rewardName": "+200 Bagabucks"
+  },
+  {
+   "id": "nm_krampus",
+   "name": "Naughty list",
+   "desc": "Escape Krampus' Workshop on Nightmare",
+   "reward": [
+    "hat",
+    "krampushorns"
+   ],
+   "rewardName": "Krampus horns"
+  },
+  {
+   "id": "nm_metro",
+   "name": "Last train",
+   "desc": "Escape the Flooded Metro on Nightmare",
+   "reward": [
+    "hat",
+    "metrolamp"
+   ],
+   "rewardName": "Metro lamp helmet"
+  },
+  {
+   "id": "nm_biolab",
+   "name": "Specimen zero",
+   "desc": "Escape the LAB on Nightmare",
+   "reward": [
+    "glasses",
+    "labgoggles"
+   ],
+   "rewardName": "Lab goggles"
+  },
+  {
+   "id": "nm_scarygta",
+   "name": "Ghost in the city",
+   "desc": "Leave Scary GTA with a bag on Nightmare",
+   "reward": [
+    "glasses",
+    "neonshades"
+   ],
+   "rewardName": "Neon shades"
+  },
+  {
+   "id": "gta_boss",
+   "name": "Night collector",
+   "desc": "Defeat The Collector, the boss of the Scary GTA night",
+   "reward": [
+    "hat",
+    "bosscrown"
+   ],
+   "rewardName": "Collector crown"
+  },
+  {
+   "id": "gta_heist",
+   "name": "Heist legend",
+   "desc": "Leave Scary GTA with all 6 bags in one run",
+   "reward": [
+    "hat",
+    "palmhat"
+   ],
+   "rewardName": "Palm hat"
+  },
+  {
+   "id": "gta_ghost",
+   "name": "Burn it down",
+   "desc": "Leave Scary GTA with a bag after reaching 5 stars",
+   "reward": [
+    "mskin",
+    "zombiecop"
+   ],
+   "rewardName": "Zombie cop skin"
+  },
+  {
+   "id": "gta_detective",
+   "name": "Case closed",
+   "desc": "Solve the missing detective case in Scary GTA",
+   "reward": [
+    "hat",
+    "detectivehat"
+   ],
+   "rewardName": "Detective hat"
+  },
+  {
+   "id": "gta_campaign",
+   "name": "Radio Hollow signs off",
+   "desc": "Finish all six dispatcher missions in Scary GTA",
+   "reward": [
+    "hat",
+    "campaignhat"
+   ],
+   "rewardName": "Radio Hollow cap"
+  },
+  {
+   "id": "gta_stunts",
+   "name": "Stunt legend",
+   "desc": "Land all five stunt jumps in Scary GTA",
+   "reward": [
+    "glasses",
+    "stuntgoggles"
+   ],
+   "rewardName": "Stunt goggles"
+  },
+  {
+   "id": "nm_furas",
+   "name": "Fluffy nightmare",
+   "desc": "Escape The Fur Den on Nightmare",
+   "reward": [
+    "badge",
+    "goldfish"
+   ],
+   "rewardName": "Golden fish pin"
+  },
+  {
+   "id": "nm_all",
+   "name": "Nightmare master",
+   "desc": "Clear all 16 levels on Nightmare",
+   "reward": [
+    "skin",
+    "nightmare"
+   ],
+   "rewardName": "Nightmare ape",
+   "goal": 16
+  },
+  {
+   "id": "hs_10",
+   "name": "Ghost of the warehouse",
+   "desc": "Win 10 rounds of Hide and Seek",
+   "reward": [
+    "badge",
+    "ghost"
+   ],
+   "rewardName": "Ghost badge",
+   "goal": 10
+  },
+  {
+   "id": "banana_5",
+   "name": "Top banana",
+   "desc": "Win 5 rounds of Capture the Banana",
+   "reward": [
+    "badge",
+    "banana"
+   ],
+   "rewardName": "Banana badge",
+   "goal": 5
+  },
+  {
+   "id": "race_5",
+   "name": "Fast lane",
+   "desc": "Win 5 races",
+   "reward": [
+    "badge",
+    "flag"
+   ],
+   "rewardName": "Race flag",
+   "goal": 5
+  },
+  {
+   "id": "gift_3",
+   "name": "Generous",
+   "desc": "Give 3 gifts to other players",
+   "reward": [
+    "badge",
+    "present"
+   ],
+   "rewardName": "Present badge",
+   "goal": 3
+  },
+  {
+   "id": "hf_5",
+   "name": "High fiver",
+   "desc": "Give 5 high fives to other players",
+   "reward": [
+    "emote",
+    "heart"
+   ],
+   "rewardName": "Heart emote",
+   "goal": 5
+  },
+  {
+   "id": "scared_25",
+   "name": "Easily spooked",
+   "desc": "Get jumpscared 25 times",
+   "reward": [
+    "emote",
+    "shrug"
+   ],
+   "rewardName": "Shrug emote",
+   "goal": 25
+  },
+  {
+   "id": "clears_25",
+   "name": "Seasoned survivor",
+   "desc": "Clear levels 25 times",
+   "reward": [
+    "emote",
+    "salute"
+   ],
+   "rewardName": "Salute emote",
+   "goal": 25
+  },
+  {
+   "id": "play_5h",
+   "name": "Basement dweller",
+   "desc": "Play for 5 hours in total",
+   "reward": [
+    "bones",
+    1000
+   ],
+   "rewardName": "+1000 Bagabucks",
+   "goal": 5
+  },
+  {
+   "id": "walk_10k",
+   "name": "Marathon",
+   "desc": "Walk 10 km in total",
+   "reward": [
+    "bones",
+    800
+   ],
+   "rewardName": "+800 Bagabucks",
+   "goal": 10
+  },
+  {
+   "id": "emote_50",
+   "name": "Show-off",
+   "desc": "Use emotes 50 times",
+   "reward": [
+    "bones",
+    500
+   ],
+   "rewardName": "+500 Bagabucks",
+   "goal": 50
+  },
+  {
+   "id": "daily_5",
+   "name": "Daily habit",
+   "desc": "Finish 5 Daily Runs (Maze, Well or Memory)",
+   "reward": [
+    "badge",
+    "daily"
+   ],
+   "rewardName": "Calendar badge",
+   "goal": 5
+  }
+ ],
+ "quests": [
+  {
+   "id": "height",
+   "text": "Climb 12 m above the floor",
+   "target": 12,
+   "reward": 100
+  },
+  {
+   "id": "rope",
+   "text": "Grab the guts ropes 5 times",
+   "target": 5,
+   "reward": 60
+  },
+  {
+   "id": "throw",
+   "text": "Throw an eyeball 8 times",
+   "target": 8,
+   "reward": 50
+  },
+  {
+   "id": "play",
+   "text": "Play for 15 minutes",
+   "target": 15,
+   "reward": 70
+  },
+  {
+   "id": "social",
+   "text": "Spend 10 minutes with other players",
+   "target": 10,
+   "reward": 120
+  },
+  {
+   "id": "top",
+   "text": "Stand on top of the spiral stairs",
+   "target": 1,
+   "reward": 90
+  },
+  {
+   "id": "shop",
+   "text": "Buy or wear an item in the shop",
+   "target": 1,
+   "reward": 40
+  }
+ ],
+ "activity": {
+  "tramp": {
+   "each": 2,
+   "cap": 40,
+   "label": "Trampoline bounce"
+  },
+  "rope": {
+   "each": 3,
+   "cap": 30,
+   "label": "Rope grab"
+  },
+  "throw": {
+   "each": 1,
+   "cap": 20,
+   "label": "Eyeball throw"
+  },
+  "play": {
+   "each": 10,
+   "every": 300,
+   "cap": 120,
+   "label": "Every 5 min played"
+  },
+  "social": {
+   "each": 15,
+   "every": 300,
+   "cap": 150,
+   "label": "Every 5 min with others"
+  },
+  "fuse": {
+   "each": 40,
+   "cap": 160,
+   "label": "Fuse found"
+  }
+ },
+ "difficulties": {
+  "easy": {
+   "id": "easy",
+   "name": "Easy",
+   "color": "#7fc47f",
+   "speed": 0.8,
+   "grace": 1.5,
+   "checkpoints": true,
+   "reward": 0.5,
+   "info": "Slower monsters, more time. Reward x0.5, no records."
+  },
+  "normal": {
+   "id": "normal",
+   "name": "Normal",
+   "color": "#ffd27a",
+   "speed": 1,
+   "grace": 1,
+   "checkpoints": true,
+   "respawns": 3,
+   "reward": 1,
+   "info": "The original experience. 3 checkpoint respawns per run."
+  },
+  "nightmare": {
+   "id": "nightmare",
+   "name": "Nightmare",
+   "color": "#ff4a3a",
+   "speed": 1.25,
+   "grace": 0.6,
+   "checkpoints": false,
+   "reward": 1.5,
+   "info": "Faster monsters, no checkpoints. Reward x1.5, own records, first-clear bonus."
+  }
+ },
+ "dailyLevels": [
+  "maze",
+  "well",
+  "memory"
+ ],
+ "reservedNicks": [
+  "zbyniu",
+  "boyisgamer",
+  "spikyvr",
+  "lincolnvr",
+  "luna"
+ ],
+ "light": {
+  "dusk": {
+   "background": 3816524,
+   "fogColor": 5919846,
+   "fogDensity": 0.02,
+   "exposure": 0.95,
+   "hemiSky": 8358832,
+   "hemiGround": 3811878,
+   "hemiIntensity": 1.6,
+   "sunColor": 16749904,
+   "sunIntensity": 3.2,
+   "sunPos": [
+    -48,
+    31,
+    -17
+   ],
+   "envIntensity": 0.35,
+   "bounce": 25,
+   "flashlight": null,
+   "flickers": [],
+   "bulbs": [
+    [
+     -11,
+     13,
+     4,
+     16754784,
+     26,
+     15
+    ],
+    [
+     10,
+     12.5,
+     -9,
+     16754784,
+     24,
+     15
+    ],
+    [
+     -2,
+     13.5,
+     11,
+     16751184,
+     22,
+     14
+    ]
+   ],
+   "muralBase": 0.35,
+   "muralPulse": 0.1,
+   "trampBase": 0.45,
+   "trampPulse": 0.25,
+   "edgeOpacity": 0.16,
+   "dustColor": 16762010,
+   "dustOpacity": 0.55,
+   "mist": {
+    "color": 11049128,
+    "opacity": 0.22
+   },
+   "wallTint": 14736864,
+   "floorTint": 14210776,
+   "ceiling": "sky",
+   "sky": {
+    "base": [
+     [
+      0,
+      "#e08a52"
+     ],
+     [
+      0.18,
+      "#c46e5a"
+     ],
+     [
+      0.45,
+      "#7a5f7e"
+     ],
+     [
+      0.75,
+      "#4a4f6e"
+     ],
+     [
+      1,
+      "#2f3550"
+     ]
+    ],
+    "sunGlow": true,
+    "clouds": [
+     [
+      "40,32,48",
+      80,
+      90,
+      260,
+      0.22,
+      0.36
+     ],
+     [
+      "255,160,110",
+      70,
+      50,
+      170,
+      0.16,
+      0.3
+     ],
+     [
+      "120,90,120",
+      60,
+      30,
+      110,
+      0.1,
+      0.18
+     ]
+    ]
+   },
+   "shafts": true,
+   "shaftColor": 16752752,
+   "shaftOpacity": 0.12
+  },
+  "overcast": {
+   "background": 11450559,
+   "fogColor": 11450559,
+   "fogDensity": 0.012,
+   "exposure": 1.1,
+   "hemiSky": 14936814,
+   "hemiGround": 7433060,
+   "hemiIntensity": 3,
+   "sunColor": 16185594,
+   "sunIntensity": 2.4,
+   "sunPos": [
+    3,
+    60,
+    2
+   ],
+   "envIntensity": 1,
+   "bounce": 0,
+   "flashlight": null,
+   "flickers": [],
+   "bulbs": [],
+   "muralBase": 0.22,
+   "muralPulse": 0.05,
+   "trampBase": 0.4,
+   "trampPulse": 0.2,
+   "edgeOpacity": 0.12,
+   "dustColor": 14209736,
+   "dustOpacity": 0.6,
+   "mist": {
+    "color": 13686490,
+    "opacity": 0.15
+   },
+   "wallTint": 16777215,
+   "floorTint": 16777215,
+   "ceiling": "sky",
+   "sky": {
+    "base": [
+     [
+      0,
+      "#c3ccd2"
+     ],
+     [
+      0.5,
+      "#d5dbdf"
+     ],
+     [
+      1,
+      "#bcc6cc"
+     ]
+    ],
+    "sunGlow": false,
+    "clouds": [
+     [
+      "96,106,116",
+      70,
+      90,
+      310,
+      0.16,
+      0.28
+     ],
+     [
+      "250,252,255",
+      110,
+      60,
+      250,
+      0.2,
+      0.4
+     ],
+     [
+      "70,78,88",
+      60,
+      30,
+      120,
+      0.08,
+      0.16
+     ]
+    ]
+   },
+   "shafts": true,
+   "shaftColor": 14674158,
+   "shaftOpacity": 0.17
+  },
+  "night": {
+   "background": 2763320,
+   "fogColor": 3814468,
+   "fogDensity": 0.02,
+   "exposure": 1.5,
+   "hemiSky": 10135244,
+   "hemiGround": 4864566,
+   "hemiIntensity": 3.4,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    3,
+    60,
+    2
+   ],
+   "envIntensity": 0.35,
+   "bounce": 0,
+   "flashlight": {
+    "color": 16773336,
+    "intensity": 90,
+    "distance": 34,
+    "angle": 0.52,
+    "penumbra": 0.65,
+    "decay": 2
+   },
+   "flickers": [
+    [
+     -10,
+     16,
+     -10,
+     16718362,
+     70,
+     24
+    ],
+    [
+     10,
+     16,
+     -10,
+     16723984,
+     60,
+     24
+    ],
+    [
+     -10,
+     14,
+     10,
+     6955263,
+     55,
+     22
+    ],
+    [
+     10,
+     16,
+     10,
+     16718362,
+     65,
+     24
+    ],
+    [
+     -12,
+     2.5,
+     -12,
+     3211120,
+     22,
+     12
+    ]
+   ],
+   "bulbs": [],
+   "muralBase": 0.7,
+   "muralPulse": 0.25,
+   "trampBase": 0.6,
+   "trampPulse": 0.3,
+   "edgeOpacity": 0.35,
+   "dustColor": 8023652,
+   "dustOpacity": 0.5,
+   "mist": {
+    "color": 2099728,
+    "opacity": 0.25
+   },
+   "wallTint": 13158600,
+   "floorTint": 13158600,
+   "ceiling": "concrete",
+   "shafts": false
+  },
+  "lava": {
+   "background": 3807760,
+   "fogColor": 5909018,
+   "fogDensity": 0.009,
+   "exposure": 1.55,
+   "hemiSky": 16758928,
+   "hemiGround": 6961706,
+   "hemiIntensity": 3.4,
+   "sunColor": 16738858,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.35,
+   "flashlight": null
+  },
+  "cove": {
+   "background": 1712694,
+   "fogColor": 2371658,
+   "fogDensity": 0.022,
+   "exposure": 1.45,
+   "hemiSky": 10138848,
+   "hemiGround": 5917242,
+   "hemiIntensity": 3,
+   "sunColor": 12110079,
+   "sunIntensity": 0.6,
+   "sunPos": [
+    -20,
+    40,
+    -40
+   ],
+   "envIntensity": 0.35,
+   "flashlight": null
+  },
+  "staff": {
+   "background": 788486,
+   "fogColor": 788486,
+   "fogDensity": 0.006,
+   "exposure": 1.15,
+   "hemiSky": 15255720,
+   "hemiGround": 3812900,
+   "hemiIntensity": 2,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.4,
+   "flashlight": null
+  },
+  "laundry": {
+   "background": 6975594,
+   "fogColor": 6975594,
+   "fogDensity": 0.085,
+   "exposure": 1.2,
+   "hemiSky": 13688024,
+   "hemiGround": 4867652,
+   "hemiIntensity": 1.9,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.4,
+   "flashlight": {
+    "color": 16774368,
+    "intensity": 70,
+    "distance": 22,
+    "angle": 0.5,
+    "penumbra": 0.7,
+    "decay": 2
+   }
+  },
+  "station": {
+   "background": 2106926,
+   "fogColor": 2764856,
+   "fogDensity": 0.01,
+   "exposure": 1.5,
+   "hemiSky": 11584736,
+   "hemiGround": 5919304,
+   "hemiIntensity": 3.4,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.3,
+   "flashlight": null
+  },
+  "levels": {
+   "background": 2758164,
+   "fogColor": 3809824,
+   "fogDensity": 0.012,
+   "exposure": 1.5,
+   "hemiSky": 16760992,
+   "hemiGround": 6964288,
+   "hemiIntensity": 3.6,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.5,
+   "flashlight": null
+  },
+  "arcade": {
+   "background": 1840680,
+   "fogColor": 2366516,
+   "fogDensity": 0.008,
+   "exposure": 1.5,
+   "hemiSky": 10520831,
+   "hemiGround": 5913178,
+   "hemiIntensity": 3.6,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.5,
+   "flashlight": null
+  },
+  "hideseek": {
+   "background": 2106926,
+   "fogColor": 2764856,
+   "fogDensity": 0.012,
+   "exposure": 1.5,
+   "hemiSky": 10532048,
+   "hemiGround": 5261376,
+   "hemiIntensity": 3.6,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.4,
+   "flashlight": {
+    "color": 16773336,
+    "intensity": 75,
+    "distance": 30,
+    "angle": 0.55,
+    "penumbra": 0.6,
+    "decay": 2
+   }
+  },
+  "hospital": {
+   "background": 922644,
+   "fogColor": 1581088,
+   "fogDensity": 0.016,
+   "exposure": 1.4,
+   "hemiSky": 11587792,
+   "hemiGround": 3687492,
+   "hemiIntensity": 2.6,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.3,
+   "flashlight": {
+    "color": 16056312,
+    "intensity": 90,
+    "distance": 30,
+    "angle": 0.6,
+    "penumbra": 0.5,
+    "decay": 2
+   }
+  },
+  "hotel": {
+   "background": 328450,
+   "fogColor": 788486,
+   "fogDensity": 0.04,
+   "exposure": 1.3,
+   "hemiSky": 11569256,
+   "hemiGround": 2759700,
+   "hemiIntensity": 1,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.15,
+   "flashlight": {
+    "color": 16773328,
+    "intensity": 80,
+    "distance": 18,
+    "angle": 0.5,
+    "penumbra": 0.7,
+    "decay": 2
+   }
+  },
+  "nursery": {
+   "background": 1313288,
+   "fogColor": 2102286,
+   "fogDensity": 0.03,
+   "exposure": 1.35,
+   "hemiSky": 13674632,
+   "hemiGround": 4861992,
+   "hemiIntensity": 1.5,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.2,
+   "flashlight": {
+    "color": 16773336,
+    "intensity": 85,
+    "distance": 22,
+    "angle": 0.55,
+    "penumbra": 0.65,
+    "decay": 2
+   }
+  },
+  "catacombs": {
+   "background": 197379,
+   "fogColor": 394500,
+   "fogDensity": 0.05,
+   "exposure": 1.3,
+   "hemiSky": 8413264,
+   "hemiGround": 2103316,
+   "hemiIntensity": 0.9,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.15,
+   "flashlight": {
+    "color": 16773328,
+    "intensity": 80,
+    "distance": 20,
+    "angle": 0.5,
+    "penumbra": 0.7,
+    "decay": 2
+   }
+  },
+  "mine": {
+   "background": 460036,
+   "fogColor": 1708297,
+   "fogDensity": 0.022,
+   "exposure": 1.5,
+   "hemiSky": 10125928,
+   "hemiGround": 3812382,
+   "hemiIntensity": 1.25,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.15,
+   "flashlight": {
+    "color": 16773328,
+    "intensity": 85,
+    "distance": 26,
+    "angle": 0.5,
+    "penumbra": 0.7,
+    "decay": 2
+   }
+  },
+  "biolab": {
+   "background": 132101,
+   "fogColor": 397332,
+   "fogDensity": 0.03,
+   "exposure": 1.5,
+   "hemiSky": 8034984,
+   "hemiGround": 1844264,
+   "hemiIntensity": 1.5,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.15,
+   "flashlight": {
+    "color": 15267071,
+    "intensity": 85,
+    "distance": 24,
+    "angle": 0.5,
+    "penumbra": 0.7,
+    "decay": 2
+   }
+  },
+  "monsterlab": {
+   "background": 329738,
+   "fogColor": 660504,
+   "fogDensity": 0.018,
+   "exposure": 1.6,
+   "hemiSky": 10139840,
+   "hemiGround": 2764852,
+   "hemiIntensity": 2.4,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.2,
+   "flashlight": null
+  },
+  "metro": {
+   "background": 198151,
+   "fogColor": 661016,
+   "fogDensity": 0.026,
+   "exposure": 1.5,
+   "hemiSky": 8034966,
+   "hemiGround": 1712676,
+   "hemiIntensity": 1.4,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.15,
+   "flashlight": {
+    "color": 14745588,
+    "intensity": 85,
+    "distance": 24,
+    "angle": 0.5,
+    "penumbra": 0.7,
+    "decay": 2
+   }
+  },
+  "krampus": {
+   "background": 656646,
+   "fogColor": 1838608,
+   "fogDensity": 0.02,
+   "exposure": 1.6,
+   "hemiSky": 14199450,
+   "hemiGround": 3810340,
+   "hemiIntensity": 1.9,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.15,
+   "flashlight": {
+    "color": 16773336,
+    "intensity": 85,
+    "distance": 24,
+    "angle": 0.5,
+    "penumbra": 0.7,
+    "decay": 2
+   }
+  },
+  "dreamcore": {
+   "background": 6994175,
+   "fogColor": 11064575,
+   "fogDensity": 0.0035,
+   "exposure": 1.15,
+   "hemiSky": 13625087,
+   "hemiGround": 5933626,
+   "hemiIntensity": 2.2,
+   "sunColor": 16773844,
+   "sunIntensity": 3.4,
+   "sunPos": [
+    38,
+    70,
+    24
+   ],
+   "envIntensity": 0.45,
+   "flashlight": null
+  },
+  "study": {
+   "background": 1708556,
+   "fogColor": 1708556,
+   "fogDensity": 0.003,
+   "exposure": 1.5,
+   "hemiSky": 16769208,
+   "hemiGround": 5915696,
+   "hemiIntensity": 3.8,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.45,
+   "flashlight": null
+  },
+  "dreamdark": {
+   "background": 0,
+   "fogColor": 131586,
+   "fogDensity": 0.03,
+   "exposure": 1.4,
+   "hemiSky": 4872810,
+   "hemiGround": 328965,
+   "hemiIntensity": 0.35,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.05,
+   "flashlight": {
+    "color": 16773336,
+    "intensity": 90,
+    "distance": 26,
+    "angle": 0.5,
+    "penumbra": 0.7,
+    "decay": 2
+   }
+  },
+  "room000": {
+   "background": 65793,
+   "fogColor": 197380,
+   "fogDensity": 0.07,
+   "exposure": 1.15,
+   "hemiSky": 5261408,
+   "hemiGround": 1315352,
+   "hemiIntensity": 0.45,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.1,
+   "flashlight": {
+    "color": 15265023,
+    "intensity": 65,
+    "distance": 15,
+    "angle": 0.45,
+    "penumbra": 0.75,
+    "decay": 2
+   }
+  },
+  "cemetery": {
+   "background": 791064,
+   "fogColor": 1844784,
+   "fogDensity": 0.022,
+   "exposure": 1.45,
+   "hemiSky": 9480400,
+   "hemiGround": 3162170,
+   "hemiIntensity": 2.8,
+   "sunColor": 16777215,
+   "sunIntensity": 0,
+   "sunPos": [
+    0,
+    60,
+    0
+   ],
+   "envIntensity": 0.3,
+   "flashlight": {
+    "color": 16773336,
+    "intensity": 90,
+    "distance": 30,
+    "angle": 0.6,
+    "penumbra": 0.6,
+    "decay": 2
+   }
+  }
+ },
+ "monsterMaps": [
+  {
+   "id": "station",
+   "name": "Train Station",
+   "blurb": "Five platforms, three trains, a footbridge, vents and hidden tunnels.",
+   "A": 40,
+   "H": 12
+  },
+  {
+   "id": "hedge",
+   "name": "Hedge Maze",
+   "blurb": "A new maze every round. Tall hedges, loops to run in circles, no climbing.",
+   "A": 18.9,
+   "H": 6
+  },
+  {
+   "id": "yard",
+   "name": "Container Yard",
+   "blurb": "Stacks of shipping containers with steps up to the roofs and planks between them.",
+   "A": 28,
+   "H": 14
+  },
+  {
+   "id": "aisles",
+   "name": "Night Supermarket",
+   "blurb": "Long shelf aisles, checkout counters and shelves you can jump over.",
+   "A": 24,
+   "H": 7
+  },
+  {
+   "id": "rooftops",
+   "name": "City Rooftops",
+   "blurb": "Nine buildings, fire escapes and plank bridges. The monster can leap up walls.",
+   "A": 24,
+   "H": 26
+  },
+  {
+   "id": "temple",
+   "name": "Ruined Temple",
+   "blurb": "Rings of tall pillars, broken walls and a stepped dais in the middle.",
+   "A": 26,
+   "H": 18
+  },
+  {
+   "id": "carnival",
+   "name": "Abandoned Carnival",
+   "blurb": "A carousel, ferris wheel legs, stalls and tents. Crate steps lead to a rickety walkway.",
+   "A": 26,
+   "H": 14
+  }
+ ],
+ "phoneApps": [
+  {
+   "id": "map",
+   "name": "Map",
+   "col": "#20c0ff",
+   "icon": "M"
+  },
+  {
+   "id": "missions",
+   "name": "Missions",
+   "col": "#ff9a30",
+   "icon": "!"
+  },
+  {
+   "id": "contacts",
+   "name": "Contacts",
+   "col": "#7fff90",
+   "icon": "C"
+  },
+  {
+   "id": "messages",
+   "name": "Messages",
+   "col": "#ffd27a",
+   "icon": "@"
+  },
+  {
+   "id": "stats",
+   "name": "Stats",
+   "col": "#d09aff",
+   "icon": "#"
+  },
+  {
+   "id": "ghostcam",
+   "name": "Ghost Cam",
+   "col": "#9affd8",
+   "icon": "G"
+  }
+ ],
+ "cityModes": [
+  "free",
+  "cops",
+  "race",
+  "coop",
+  "heist",
+  "street"
+ ],
+ "furniture": [
+  {
+   "id": "plant",
+   "name": "Plant",
+   "price": 200
+  },
+  {
+   "id": "lamp",
+   "name": "Lamp",
+   "price": 250
+  },
+  {
+   "id": "rug",
+   "name": "Rug",
+   "price": 300
+  },
+  {
+   "id": "shelf",
+   "name": "Bookshelf",
+   "price": 450
+  },
+  {
+   "id": "neon",
+   "name": "Neon sign",
+   "price": 500
+  },
+  {
+   "id": "couch",
+   "name": "Couch",
+   "price": 600
+  },
+  {
+   "id": "jukebox",
+   "name": "Jukebox",
+   "price": 900
+  },
+  {
+   "id": "statue",
+   "name": "Statue",
+   "price": 1200
+  }
+ ],
+ "secrets": [
+  {
+   "id": "plush",
+   "name": "Behind the shop",
+   "hint": "Something small glints in the gap between a machine and the wall.",
+   "pos": [
+    -14.8,
+    0.25,
+    -2.55
+   ]
+  },
+  {
+   "id": "stairs",
+   "name": "Top of the stairs",
+   "hint": "Climb the spiral to the very top.",
+   "pos": [
+    -7.8,
+    15.85,
+    -6.4
+   ]
+  },
+  {
+   "id": "beam",
+   "name": "On the bar",
+   "hint": "The high crossbar between the two steel posts.",
+   "pos": [
+    8,
+    12.45,
+    6.5
+   ]
+  },
+  {
+   "id": "crates",
+   "name": "Behind the crates",
+   "hint": "Crates stand in the north-east corner. Look behind them.",
+   "pos": [
+    14.65,
+    0.2,
+    -12.3
+   ]
+  },
+  {
+   "id": "barrels",
+   "name": "Behind the barrels",
+   "hint": "The south-east corner hides what the barrels guard.",
+   "pos": [
+    14.55,
+    0.15,
+    14.5
+   ]
+  },
+  {
+   "id": "rope",
+   "name": "High on the rope",
+   "hint": "A hanging rope of guts goes all the way up. Climb it.",
+   "pos": [
+    4.3,
+    17.5,
+    -4
+   ]
+  },
+  {
+   "id": "nest",
+   "name": "Behind the nest",
+   "hint": "Behind the creature nest, close to the north wall.",
+   "pos": [
+    1.9,
+    0.2,
+    -14.7
+   ]
+  }
+ ],
+ "mutators": {
+  "off": null,
+  "dark": {
+   "id": "dark",
+   "name": "Pitch black",
+   "color": "#7a7aff",
+   "hemi": 0.6,
+   "fog": 1.25,
+   "info": "Darker rooms, thicker fog."
+  },
+  "loud": {
+   "id": "loud",
+   "name": "Restless",
+   "color": "#ff8a4a",
+   "events": 2.2,
+   "hear": 1.5,
+   "whisper": 1.7,
+   "info": "More events and whispers, sharper ears."
+  }
+ },
+ "monsterParts": {
+  "head": [
+   [
+    "skull",
+    "Bare skull",
+    0,
+    {}
+   ],
+   [
+    "snout",
+    "Long snout",
+    3,
+    {
+     "sniff": 2,
+     "stealth": -1
+    }
+   ],
+   [
+    "horns",
+    "Ram horns",
+    2,
+    {
+     "reach": 1,
+     "speed": 1,
+     "stealth": -1
+    }
+   ],
+   [
+    "hood",
+    "Shadow hood",
+    3,
+    {
+     "stealth": 2,
+     "sniff": -1
+    }
+   ]
+  ],
+  "eyes": [
+   [
+    "two",
+    "Glowing eyes",
+    0,
+    {}
+   ],
+   [
+    "many",
+    "Spider eyes",
+    2,
+    {
+     "sniff": 1,
+     "reach": 1,
+     "stealth": -1
+    }
+   ],
+   [
+    "none",
+    "Eyeless",
+    0,
+    {
+     "sniff": -1,
+     "stealth": 1
+    }
+   ],
+   [
+    "lamp",
+    "Lantern eye",
+    2,
+    {
+     "sniff": 2,
+     "stealth": -2
+    }
+   ]
+  ],
+  "body": [
+   [
+    "lean",
+    "Lean body",
+    0,
+    {}
+   ],
+   [
+    "bulk",
+    "Hulk body",
+    2,
+    {
+     "reach": 2,
+     "speed": -1
+    }
+   ],
+   [
+    "ribs",
+    "Rib cage",
+    2,
+    {
+     "speed": 2,
+     "stealth": -1
+    }
+   ],
+   [
+    "slime",
+    "Slime body",
+    3,
+    {
+     "stealth": 2,
+     "speed": -1
+    }
+   ]
+  ],
+  "arms": [
+   [
+    "claws",
+    "Clawed arms",
+    0,
+    {}
+   ],
+   [
+    "long",
+    "Long arms",
+    3,
+    {
+     "reach": 2,
+     "stealth": -1
+    }
+   ],
+   [
+    "tentacles",
+    "Tentacles",
+    3,
+    {
+     "reach": 1,
+     "sniff": 1,
+     "speed": -1
+    }
+   ],
+   [
+    "stubs",
+    "Stubby arms",
+    0,
+    {
+     "reach": -1,
+     "speed": 1
+    }
+   ]
+  ],
+  "legs": [
+   [
+    "walker",
+    "Two legs",
+    0,
+    {}
+   ],
+   [
+    "spider",
+    "Spider legs",
+    3,
+    {
+     "speed": 1,
+     "stealth": 1,
+     "reach": -1
+    }
+   ],
+   [
+    "hooves",
+    "Hooves",
+    2,
+    {
+     "speed": 2,
+     "stealth": -2
+    }
+   ],
+   [
+    "crawler",
+    "Crawler",
+    1,
+    {
+     "stealth": 2,
+     "speed": -1
+    }
+   ]
+  ],
+  "back": [
+   [
+    "none",
+    "Bare back",
+    0,
+    {}
+   ],
+   [
+    "spikes",
+    "Spikes",
+    1,
+    {
+     "reach": 1,
+     "stealth": -1
+    }
+   ],
+   [
+    "wings",
+    "Bat wings",
+    3,
+    {
+     "speed": 1,
+     "sniff": 1,
+     "stealth": -1
+    }
+   ],
+   [
+    "tail",
+    "Tail",
+    2,
+    {
+     "stealth": 1,
+     "reach": 1,
+     "speed": -1
+    }
+   ]
+  ]
+ },
+ "raceTracks": [
+  {
+   "id": "sunny",
+   "name": "Sunny Circuit"
+  },
+  {
+   "id": "canyon",
+   "name": "Bounce Canyon"
+  },
+  {
+   "id": "jungle",
+   "name": "Jungle Run"
+  }
+ ],
+ "pet": {
+  "hats": [
+   "none",
+   "party",
+   "flower",
+   "cowboy",
+   "wizard",
+   "crown"
+  ],
+  "necks": [
+   "none",
+   "bow",
+   "bandana",
+   "scarf",
+   "bell",
+   "cape"
+  ]
+ }
+}

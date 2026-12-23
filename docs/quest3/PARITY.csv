@@ -1,0 +1,966 @@
+id,js,symbol,zachowanie,cs,scenariusz,oczekiwane,test,wynik,dowod,brak
+place:lobby:enter,levels/lobby.js,lobby,"Wejście i start: światło @mode, motyw calm",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:lobby:return,levels/lobby.js,lobby,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:lobby:net,levels/lobby.js,lobby,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:levels:enter,levels/levels.js,levels,"Wejście i start: światło levels, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:levels:return,levels/levels.js,levels,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:levels:net,levels/levels.js,levels,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:games:enter,levels/games.js,games,"Wejście i start: światło arcade, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:games:return,levels/games.js,games,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:games:net,levels/games.js,games,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:staff:enter,levels/staff.js,staff,"Wejście i start: światło staff, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:staff:return,levels/staff.js,staff,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:staff:net,levels/staff.js,staff,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:wardrobe:enter,levels/wardrobe.js,wardrobe,"Wejście i start: światło staff, motyw calm",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:wardrobe:return,levels/wardrobe.js,wardrobe,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:wardrobe:net,levels/wardrobe.js,wardrobe,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:maze:enter,levels/maze.js,maze,"Wejście i start: światło night, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:maze:return,levels/maze.js,maze,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:maze:net,levels/maze.js,maze,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:maze:goal,levels/maze.js,maze,Find the EXIT door at the far end of the maze and leave.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:maze:fail,levels/maze.js,maze,"A mannequin breaks out after 15 s and hunts you. It speeds up from 3 to 5 m/s over 90 s and a second one joins after 2 minutes. If one catches you, a new maze awaits.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:maze:record,levels/maze.js,maze,"Rekord ""The Maze"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:maze:difficulty,levels/maze.js,maze,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:silence:enter,levels/silence.js,silence,"Wejście i start: światło night, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:silence:return,levels/silence.js,silence,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:silence:net,levels/silence.js,silence,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:silence:goal,levels/silence.js,silence,"Survive until the clock hits zero (3 minutes), then leave through the EXIT under the clock.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:silence:fail,levels/silence.js,silence,"If it roars, it is charging. Climb a hanging rope: it cannot reach above 4 m. Standing still for 20 s makes it smell you and come to check.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:silence:record,levels/silence.js,silence,"Rekord ""Absolute Silence"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:silence:difficulty,levels/silence.js,silence,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:well:enter,levels/well.js,well,"Wejście i start: światło night, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:well:return,levels/well.js,well,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:well:net,levels/well.js,well,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:well:goal,levels/well.js,well,Climb to the hatch at the top and get out before the ooze reaches you.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:well:fail,levels/well.js,well,"Cracked bones crumble. The ooze rises fast and has surges: it is near the top when the hatch opens, so do not dawdle. Do not look down: something is down there.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:well:record,levels/well.js,well,"Rekord ""The Well"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:well:difficulty,levels/well.js,well,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:lava:enter,levels/lava.js,lava,"Wejście i start: światło lava, motyw lava",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:lava:return,levels/lava.js,lava,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:lava:net,levels/lava.js,lava,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:lava:goal,levels/lava.js,lava,Reach the EXIT door at the far end without touching the lava.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:lava:fail,levels/lava.js,lava,Every now and then the lava rises. Stay high.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:lava:record,levels/lava.js,lava,"Rekord ""Floor is Lava"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:laundry:enter,levels/laundry.js,laundry,"Wejście i start: światło laundry, motyw industrial",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:laundry:return,levels/laundry.js,laundry,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:laundry:net,levels/laundry.js,laundry,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:laundry:goal,levels/laundry.js,laundry,"Close the 4 red steam valves, then run to the EXIT gate.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:laundry:fail,levels/laundry.js,laundry,"The Threadman screams and sprints when he sees you. Soap squeaks and calls him, steam blinds you.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:laundry:record,levels/laundry.js,laundry,"Rekord ""Laundromat"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:laundry:difficulty,levels/laundry.js,laundry,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:memory:enter,levels/memory.js,memory,"Wejście i start: światło lava, motyw lava",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:memory:return,levels/memory.js,memory,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:memory:net,levels/memory.js,memory,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:memory:goal,levels/memory.js,memory,Cross all 20 lines of stones and reach the EXIT door.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:memory:fail,levels/memory.js,memory,The beast starts 8 s after your first jump and speeds up to 4 m/s. Touch the lava and it is on you in a second.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:memory:record,levels/memory.js,memory,"Rekord ""Burning Memory"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:memory:difficulty,levels/memory.js,memory,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:hospital:enter,levels/hospital.js,hospital,"Wejście i start: światło hospital, motyw hospital",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:hospital:return,levels/hospital.js,hospital,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:hospital:net,levels/hospital.js,hospital,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:hospital:goal,levels/hospital.js,hospital,"Find 3 keycards in the side rooms. The red gate opens, then reach the EXIT.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:hospital:fail,levels/hospital.js,hospital,"A touch from a patient and you are caught. Scraping sounds mean they are moving. Each keycard makes them faster, the first two wake another patient behind you, and in the dark they lunge when close.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:hospital:record,levels/hospital.js,hospital,"Rekord ""The Hospital"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:hospital:difficulty,levels/hospital.js,hospital,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:cemetery:enter,levels/cemetery.js,cemetery,"Wejście i start: światło cemetery, motyw cemetery",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:cemetery:return,levels/cemetery.js,cemetery,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:cemetery:net,levels/cemetery.js,cemetery,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:cemetery:goal,levels/cemetery.js,cemetery,Steal 5 green relics. Then the gate at the back opens: run to the EXIT.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:cemetery:fail,levels/cemetery.js,cemetery,"He sees up to 16 m in front of him (not through walls, hedges or crypts), hears running from 9 m and smells you for a few seconds after losing sight. He is faster than a walk, each relic speeds him up by 7%, and a second gravedigger wakes after the third relic (Nightmare: a third).",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:cemetery:record,levels/cemetery.js,cemetery,"Rekord ""The Cemetery"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:cemetery:difficulty,levels/cemetery.js,cemetery,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:catacombs:enter,levels/catacombs.js,catacombs,"Wejście i start: światło catacombs, motyw catacombs",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:catacombs:return,levels/catacombs.js,catacombs,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:catacombs:net,levels/catacombs.js,catacombs,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:catacombs:goal,levels/catacombs.js,catacombs,"Take 4 screaming skull keys from the dead ends, then run to the EXIT gate.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:catacombs:fail,levels/catacombs.js,catacombs,"The Warden has no light, only red eyes. Red eyes in the walls are only illusions. Each key makes him 8% faster, he smells you for a few seconds after losing sight, and a second Warden wakes after the third key (Nightmare: a third).",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:catacombs:record,levels/catacombs.js,catacombs,"Rekord ""The Catacombs"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:catacombs:difficulty,levels/catacombs.js,catacombs,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:nursery:enter,levels/nursery.js,nursery,"Wejście i start: światło nursery, motyw nursery",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:nursery:return,levels/nursery.js,nursery,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:nursery:net,levels/nursery.js,nursery,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:nursery:goal,levels/nursery.js,nursery,"Find 4 teddy bears in the dead ends, then run to the EXIT gate.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:nursery:fail,levels/nursery.js,nursery,"Below 30% the Doll creeps. At 0 she runs (faster than before) and she knows where you are. The music is short, stations rest long, and a second Doll joins after the second teddy (Nightmare: a third after the third).",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:nursery:record,levels/nursery.js,nursery,"Rekord ""The Nursery"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:nursery:difficulty,levels/nursery.js,nursery,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:hotel:enter,levels/hotel.js,hotel,"Wejście i start: światło hotel, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:hotel:return,levels/hotel.js,hotel,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:hotel:net,levels/hotel.js,hotel,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:hotel:goal,levels/hotel.js,hotel,Open door after door up to door 100. Door 100 needs 3 keys; opening it ends the level.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:hotel:fail,levels/hotel.js,hotel,A blind butler patrols the key halls and runs at you when he hears you. PSST: turn around and look at the face within 2 s. Two hearts only (three on Easy); every 10th door saves a checkpoint and heals 1 heart.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:hotel:record,levels/hotel.js,hotel,"Rekord ""The Hotel"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:hotel:difficulty,levels/hotel.js,hotel,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:home:enter,levels/home.js,home,"Wejście i start: światło staff, motyw calm",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:home:return,levels/home.js,home,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:home:net,levels/home.js,home,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:furas:enter,levels/furas.js,furas,"Wejście i start: światło nursery, motyw chase",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:furas:return,levels/furas.js,furas,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:furas:net,levels/furas.js,furas,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:furas:goal,levels/furas.js,furas,Collect 4 golden fish. Then the gate at the back opens: run to the EXIT.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:furas:fail,levels/furas.js,furas,"FURAS runs faster than you and jumps over low things. He sees up to 18 m, hears running from 10 m and smells you for a few seconds after losing sight. Every fish makes him faster, a second FURAS wakes after 2 fish (Nightmare: two from the start, a third after 3), and with all 4 fish he goes into a rage.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:furas:record,levels/furas.js,furas,"Rekord ""The Fur Den"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:furas:difficulty,levels/furas.js,furas,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:room000:enter,levels/room000.js,room000,"Wejście i start: światło room000, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:room000:return,levels/room000.js,room000,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:room000:net,levels/room000.js,room000,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:room000:goal,levels/room000.js,room000,"Find 3 books, a pistol and a knife in the cells, then run to the EXIT gate.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:room000:fail,levels/room000.js,room000,The White Ghost sees far and glows in the dark. Each item makes it 6% faster. Lights flicker and go out.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:room000:record,levels/room000.js,room000,"Rekord ""Room 000"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:room000:difficulty,levels/room000.js,room000,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:mine:enter,levels/mine.js,mine,"Wejście i start: światło mine, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:mine:return,levels/mine.js,mine,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:mine:net,levels/mine.js,mine,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:mine:goal,levels/mine.js,mine,"Take 3 power cells from the side chambers, then climb to the exit at the top.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:mine:fail,levels/mine.js,mine,"The Digger sees light and hears running, falling and your voice.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:mine:record,levels/mine.js,mine,"Rekord ""The Mine"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:mine:difficulty,levels/mine.js,mine,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:biolab:enter,levels/biolab.js,biolab,"Wejście i start: światło biolab, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:biolab:return,levels/biolab.js,biolab,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:biolab:net,levels/biolab.js,biolab,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:biolab:goal,levels/biolab.js,biolab,"Find 3 access cards (one per floor), then leave through the EXIT gate on the ground floor.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:biolab:fail,levels/biolab.js,biolab,"The Specimen sees lamp light and hears running, falling and your voice. It is slower than you, also on ladders.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:biolab:record,levels/biolab.js,biolab,"Rekord ""LAB"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:biolab:difficulty,levels/biolab.js,biolab,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:metro:enter,levels/metro.js,metro,"Wejście i start: światło metro, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:metro:return,levels/metro.js,metro,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:metro:net,levels/metro.js,metro,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:metro:goal,levels/metro.js,metro,"Take the fuse from each of the 3 wagons, then leave through the EXIT gate at the east end.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:metro:fail,levels/metro.js,metro,"The Conductor hears splashes, running, voices and fuses.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:metro:record,levels/metro.js,metro,"Rekord ""Flooded Metro"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:metro:difficulty,levels/metro.js,metro,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:krampus:enter,levels/krampus.js,krampus,"Wejście i start: światło krampus, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:krampus:return,levels/krampus.js,krampus,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:krampus:net,levels/krampus.js,krampus,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:krampus:goal,levels/krampus.js,krampus,"Find 5 broken gifts, then leave through the EXIT gate at the east end.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:krampus:fail,levels/krampus.js,krampus,"He hears running, your voice and lifted gifts. Walk and hide behind crates.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:krampus:record,levels/krampus.js,krampus,"Rekord ""Krampus' Workshop"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:krampus:difficulty,levels/krampus.js,krampus,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:dreamcore:enter,levels/dreamcore.js,dreamcore,"Wejście i start: światło dreamcore, motyw calm",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:dreamcore:return,levels/dreamcore.js,dreamcore,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:dreamcore:net,levels/dreamcore.js,dreamcore,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:dreamcore:goal,levels/dreamcore.js,dreamcore,"Find the house with the cellar, fall into the dark, survive the monster for 20 seconds and climb the platforms back to the meadow. Then the EXIT opens.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:dreamcore:fail,levels/dreamcore.js,dreamcore,"Do not poke, bump or shout at the friendly Starman: he gets angry. Hide in a house and he calms down.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:dreamcore:record,levels/dreamcore.js,dreamcore,"Rekord ""Dream Core"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:scarygta:enter,levels/scarygta.js,scarygta,"Wejście i start: światło night, motyw chase",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:scarygta:return,levels/scarygta.js,scarygta,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:scarygta:net,levels/scarygta.js,scarygta,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:scarygta:goal,levels/scarygta.js,scarygta,"Steal bags of loot, then leave through the EXIT door at the end of the pier.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:scarygta:fail,levels/scarygta.js,scarygta,"Cops cannot climb, but at 3+ stars a helicopter spotlight finds you in the open. At midnight the dead cops come. Find 13 neon tags, the bank vault code (fuel receipt) and the crane.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:scarygta:record,levels/scarygta.js,scarygta,"Rekord ""Scary GTA"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:scarygta:difficulty,levels/scarygta.js,scarygta,"Easy, Normal, Nightmare",,Przejście na każdym poziomie trudności,"Mnożniki, punkty kontrolne i osobne rekordy",,NOT RUN,,Nieprzeniesione
+place:hale:enter,levels/hale.js,hale,"Wejście i start: światło study, motyw calm",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:hale:return,levels/hale.js,hale,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:hale:net,levels/hale.js,hale,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:hale:goal,levels/hale.js,hale,"Cipher, scale, light, radio, loop room, machine: open six doors and find the professor.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:hale:fail,levels/hale.js,hale,No monsters. Three mistakes lock a puzzle for 20 s. With 3+ players every room has an extra task and one holds POWER.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:cove:enter,levels/cove.js,cove,"Wejście i start: światło cove, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:cove:return,levels/cove.js,cove,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:cove:net,levels/cove.js,cove,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:cove:goal,levels/cove.js,cove,"Follow the clue on the board, dig up the right mound and open the treasure chest.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:cove:fail,levels/cove.js,cove,"Digging is loud and the ghost captain comes for you: if he catches you, you go back to the boat. A new treasure every Monday.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:monsterlab:enter,levels/monsterlab.js,monsterlab,"Wejście i start: światło monsterlab, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:monsterlab:return,levels/monsterlab.js,monsterlab,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:monsterlab:net,levels/monsterlab.js,monsterlab,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:monsterlab:goal,levels/monsterlab.js,monsterlab,Build your own monster from parts and send it hunting in Become the Monster.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:monsterlab:fail,levels/monsterlab.js,monsterlab,Every part has a plus and a minus. Your monster also hunts you when you play alone.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:route:record,core/registry.js,route,"Rekord ""Red route"" bez własnej sceny",,Ukończenie czerwonej trasy w lobby,"Czas zapisany w rekordach, brak fikcyjnej sceny",,NOT RUN,,Nieprzeniesione
+place:redlight:enter,levels/redlight.js,redlight,"Wejście i start: światło station, motyw chase",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:redlight:return,levels/redlight.js,redlight,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:redlight:net,levels/redlight.js,redlight,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:redlight:goal,levels/redlight.js,redlight,Be first across the finish line. Solo: beat the par time.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:redlight:fail,levels/redlight.js,redlight,The doll watches you.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:redlight:record,levels/redlight.js,redlight,"Rekord ""Red Light, Green Light"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:lasttile:enter,levels/lasttile.js,lasttile,"Wejście i start: światło arcade, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:lasttile:return,levels/lasttile.js,lasttile,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:lasttile:net,levels/lasttile.js,lasttile,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:lasttile:goal,levels/lasttile.js,lasttile,Be the last one standing (200 Bagabucks). Solo: survive 60 s or more.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:lasttile:fail,levels/lasttile.js,lasttile,Fall and you end up on the balcony.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:lasttile:record,levels/lasttile.js,lasttile,"Rekord ""Last Tile (seconds)"" (wynik)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:range:enter,levels/range.js,range,"Wejście i start: światło night, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:range:return,levels/range.js,range,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:range:net,levels/range.js,range,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:range:goal,levels/range.js,range,The most kills in 2 minutes wins (200 Bagabucks).,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:range:fail,levels/range.js,range,Your best score is saved.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:range:record,levels/range.js,range,"Rekord ""Shooting range (kills)"" (wynik)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
+place:monster:enter,levels/monster.js,monster,"Wejście i start: światło station, motyw chase",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:monster:return,levels/monster.js,monster,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:monster:net,levels/monster.js,monster,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:monster:goal,levels/monster.js,monster,"Survive 2 minutes (200 Bagabucks), or light the 3 totems and escape through the gate (+150).",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:monster:fail,levels/monster.js,monster,Caught out? A friend standing 3 s on your red ring saves you (30 s).,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:hideseek:enter,levels/hideseek.js,hideseek,"Wejście i start: światło hideseek, motyw dread",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:hideseek:return,levels/hideseek.js,hideseek,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:hideseek:net,levels/hideseek.js,hideseek,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:hideseek:goal,levels/hideseek.js,hideseek,Hide from the seeker for 2 minutes (200 Bagabucks).,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:hideseek:fail,levels/hideseek.js,hideseek,"If you are found, you watch the others.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:banana:enter,levels/banana.js,banana,"Wejście i start: światło station, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:banana:return,levels/banana.js,banana,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:banana:net,levels/banana.js,banana,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:banana:goal,levels/banana.js,banana,First to 3 captures wins (200 Bagabucks). After 3 minutes the higher score wins.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:banana:fail,levels/banana.js,banana,Alone: you are red and a mannequin guards the blue banana.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:dodgeball:enter,levels/dodgeball.js,dodgeball,"Wejście i start: światło station, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:dodgeball:return,levels/dodgeball.js,dodgeball,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:dodgeball:net,levels/dodgeball.js,dodgeball,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:dodgeball:goal,levels/dodgeball.js,dodgeball,Eliminate the other team (200 Bagabucks).,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:dodgeball:fail,levels/dodgeball.js,dodgeball,After 2.5 minutes the team with more players left wins.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:custom:enter,levels/custom.js,custom,"Wejście i start: światło arcade, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:custom:return,levels/custom.js,custom,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:custom:net,levels/custom.js,custom,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:custom:goal,levels/custom.js,custom,Be first to the FINISH gate. Custom maps pay no Bagabucks.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:custom:fail,levels/custom.js,custom,A broken or missing map falls back to a demo course.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:workshop:enter,levels/workshop.js,workshop,"Wejście i start: światło arcade, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:workshop:return,levels/workshop.js,workshop,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:workshop:net,levels/workshop.js,workshop,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:workshop:goal,levels/workshop.js,workshop,"Build a course from START to FINISH, check it, save it and press TEST.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:workshop:fail,levels/workshop.js,workshop,Gaps over 1.4 m and steps over 1 m cannot be crossed.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:racing:enter,levels/racing.js,racing,"Wejście i start: światło dusk, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
+place:racing:return,levels/racing.js,racing,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
+place:racing:net,levels/racing.js,racing,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
+place:racing:goal,levels/racing.js,racing,"Cross every gate in order, finish all laps, beat the medal times or the other racers.",,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
+place:racing:fail,levels/racing.js,racing,"Fall and you restart at the last corner. Ropes cut corners, but miss and you fall.",,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+item:hat:none,core/economy.js,CATALOG,No hat,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:cap,core/economy.js,CATALOG,Rusty cap,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:beanie,core/economy.js,CATALOG,"Knitted beanie, 300",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:tophat,core/economy.js,CATALOG,"Undertaker top hat, 800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:cowboy,core/economy.js,CATALOG,"Dusty cowboy hat, 1000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:horns,core/economy.js,CATALOG,"Demon horns, 2500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:crown,core/economy.js,CATALOG,"Rotten crown, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:ushanka,core/economy.js,CATALOG,"Ushanka (earflap hat), 1000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:halo,core/economy.js,CATALOG,"Broken halo, 4500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:eyeball,core/economy.js,CATALOG,"Eyeball cap, 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:miner,core/economy.js,CATALOG,"Miner's helmet, blokada: Achievement",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:none,core/economy.js,CATALOG,No glasses,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:round,core/economy.js,CATALOG,"Round spectacles, 400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:sunglasses,core/economy.js,CATALOG,"Sunglasses, 500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:eyepatch,core/economy.js,CATALOG,"Eye patch, 600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:weld,core/economy.js,CATALOG,"Welding goggles, 700",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:visor,core/economy.js,CATALOG,"Red glowing visor, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:thirdeye,core/economy.js,CATALOG,"Third eye, 2600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:goldshades,core/economy.js,CATALOG,"Gold shades, blokada: Achievement",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:cloth,core/economy.js,CATALOG,Cloth sleeve,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:leather,core/economy.js,CATALOG,"Leather sleeve, 250",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:camo,core/economy.js,CATALOG,"Camo sleeve, 350",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:straitjacket,core/economy.js,CATALOG,"Straitjacket, 450",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:bandage,core/economy.js,CATALOG,"Bloody bandages, 700",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:gold,core/economy.js,CATALOG,"Gold sleeve, 3500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:ghostcloth,core/economy.js,CATALOG,"Ghost cloth, blokada: Achievement",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:none,core/economy.js,CATALOG,Bare hands,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:black,core/economy.js,CATALOG,"Black gloves, 900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:mannequin,core/economy.js,CATALOG,"Mannequin hands, 1200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:burnt,core/economy.js,CATALOG,"Burnt hands, 1600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:bone,core/economy.js,CATALOG,"Bone gloves, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:ghost,core/economy.js,CATALOG,"Ghost hands, 6000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:neon,core/economy.js,CATALOG,"Neon hands, blokada: Achievement",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:none,core/economy.js,CATALOG,Your own color,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:silverback,core/economy.js,CATALOG,"Silverback, 1500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:albino,core/economy.js,CATALOG,"Albino gorilla, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:shadow,core/economy.js,CATALOG,"Shadow (glowing eyes), 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:king,core/economy.js,CATALOG,"Parkour King, blokada: Red route",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:bloodmoon,core/economy.js,CATALOG,"Bloodmoon, blokada: Achievement",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:therian,core/economy.js,CATALOG,"Therian (bunny + carrot), blokada: Therian",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:skin:furas,core/economy.js,CATALOG,"Furas (cat mask + fluffy tail), blokada: Furas",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:skin:cheater,core/economy.js,CATALOG,"CHEATER, blokada: For hackers",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:mskin:none,core/economy.js,CATALOG,Classic monster,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mskin:mannequin,core/economy.js,CATALOG,"Mannequin (The Maze), 1500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mskin:blind,core/economy.js,CATALOG,"The Blind One (Silence), 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mskin:ooze,core/economy.js,CATALOG,"Tar Crawler (The Well), 2500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mskin:thread,core/economy.js,CATALOG,"Threadman (Laundromat), 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mskin:lava,core/economy.js,CATALOG,"Lava Beast (Burning Memory), 3500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:pethat:none,core/economy.js,CATALOG,No pet hat,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:pethat:party,core/economy.js,CATALOG,"Party hat, 300",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:pethat:flower,core/economy.js,CATALOG,"Spring flower, 400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:pethat:cowboy,core/economy.js,CATALOG,"Cowboy hat, 800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:pethat:wizard,core/economy.js,CATALOG,"Wizard hat, 1200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:pethat:crown,core/economy.js,CATALOG,"Tiny crown, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:petneck:none,core/economy.js,CATALOG,No pet wear,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:petneck:bow,core/economy.js,CATALOG,"Bow tie, 300",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:petneck:bandana,core/economy.js,CATALOG,"Bandana, 450",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:petneck:scarf,core/economy.js,CATALOG,"Cozy scarf, 600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:petneck:bell,core/economy.js,CATALOG,"Bell collar, 900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:petneck:cape,core/economy.js,CATALOG,"Hero cape, 1800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:none,core/economy.js,CATALOG,No badge,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:early,core/economy.js,CATALOG,Early player,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:skull,core/economy.js,CATALOG,"Skull pin, 500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:bone,core/economy.js,CATALOG,"Bone collector, 900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:eye,core/economy.js,CATALOG,"Watching eye, 1200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:moon,core/economy.js,CATALOG,"Blood moon, 1800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:flame,core/economy.js,CATALOG,"Lava walker, blokada: Achievement",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:crown,core/economy.js,CATALOG,"Parkour King, blokada: Red route",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:owner,core/economy.js,CATALOG,"Owner, blokada: Owner",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:badge:ultimate,core/economy.js,CATALOG,"Ultimate Admin, blokada: Ultimate Admin",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:badge:coadmin,core/economy.js,CATALOG,"Co-admin, blokada: Co-admin",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:badge:admin,core/economy.js,CATALOG,"Admin, blokada: Admin",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:badge:mod,core/economy.js,CATALOG,"Moderator, blokada: Moderator",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:badge:goldfish,core/economy.js,CATALOG,"Golden fish pin, blokada: Fur Den on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:furas,core/economy.js,CATALOG,"Furas (kitty), blokada: Furas",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:tool:none,core/economy.js,CATALOG,No hammer,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:tool:kick,core/economy.js,CATALOG,"Kick hammer, blokada: Staff",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:tool:ban,core/economy.js,CATALOG,"Ban hammer, 1000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:tool:gooby,core/economy.js,CATALOG,"Nothing Hammer, blokada: Staff",,"Zdobycie, założenie, restart",Tylko z potwierdzonych uprawnień,,NOT RUN,,Nieprzeniesione
+item:mask:none,core/economy.js,CATALOG,No mask,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:hockey,core/economy.js,CATALOG,"Hockey mask, 900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:gas,core/economy.js,CATALOG,"Gas mask, 1300",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:doll,core/economy.js,CATALOG,"Porcelain doll face, 1800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:plague,core/economy.js,CATALOG,"Plague doctor, 2400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:skull,core/economy.js,CATALOG,"Skull mask, 3200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:blind,core/economy.js,CATALOG,"Face of the Blind One, 5000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:santa,core/economy.js,CATALOG,"Santa hat, 900, sezon winter",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:pumpkin,core/economy.js,CATALOG,"Pumpkin head, 1500, sezon halloween",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:witch,core/economy.js,CATALOG,"Witch hat, 1200, sezon halloween",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:bunny,core/economy.js,CATALOG,"Bunny ears, 800, sezon spring",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:party,core/economy.js,CATALOG,"Party hat, 500, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:wizard,core/economy.js,CATALOG,"Wizard hat, 1400, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:cone,core/economy.js,CATALOG,"Traffic cone, 700, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:headphones,core/economy.js,CATALOG,"Headphones, blokada: Daily quests x5",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:laurel,core/economy.js,CATALOG,"Golden laurel, blokada: All 3 quests, 7 days",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:nursecap,core/economy.js,CATALOG,"Nurse cap, blokada: Hospital on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:bellhop,core/economy.js,CATALOG,"Bellhop cap, blokada: Hotel on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:teddyears,core/economy.js,CATALOG,"Teddy ears, blokada: Nursery on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:prisoncap,core/economy.js,CATALOG,"Prisoner cap, blokada: Room 000 on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:neonshades,core/economy.js,CATALOG,"Neon shades, blokada: Scary GTA on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:labgoggles,core/economy.js,CATALOG,"Lab goggles, blokada: LAB on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:palmhat,core/economy.js,CATALOG,"Palm hat, blokada: Scary GTA: leave with all 6 bags",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:bosscrown,core/economy.js,CATALOG,"Collector crown, blokada: Scary GTA: defeat The Collector",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mskin:zombiecop,core/economy.js,CATALOG,"Zombie cop (Scary GTA), blokada: Scary GTA: escape after 5 stars",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:detectivehat,core/economy.js,CATALOG,"Detective hat, blokada: Scary GTA: solve the missing detective case",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:stuntgoggles,core/economy.js,CATALOG,"Stunt goggles, blokada: Scary GTA: land every stunt jump",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:campaignhat,core/economy.js,CATALOG,"Radio Hollow cap, blokada: Scary GTA: finish the Radio Hollow campaign",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:minerhelmet,core/economy.js,CATALOG,"Miner helmet, blokada: The Mine on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:krampushorns,core/economy.js,CATALOG,"Krampus horns, blokada: Reward: Krampus' Workshop on Nightmare (limited event)",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:ny2027,core/economy.js,CATALOG,"2027 party hat, blokada: New Year event: clear 5 different levels, 24-31 December",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:halespecs,core/economy.js,CATALOG,"Professor's glasses, blokada: Professor Hale's Study: solve all six rooms",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:haletophat,core/economy.js,CATALOG,"Professor's top hat, blokada: Professor Hale's Study: all six rooms in under 30 minutes",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:racehelmet,core/economy.js,CATALOG,"Racing League helmet, blokada: Racing League: gold medal on every track",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:skullpatch,core/economy.js,CATALOG,"Captain's skull patch, blokada: Find all six pieces of the pirate map",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:ghostcaptain,core/economy.js,CATALOG,"Ghost captain's hat, blokada: Open Captain Blackbones' treasure chest",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:metrolamp,core/economy.js,CATALOG,"Metro lamp helmet, blokada: Reward: Metro worker lamp helmet",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:skullcrown,core/economy.js,CATALOG,"Skull crown, blokada: Catacombs on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:lanternhat,core/economy.js,CATALOG,"Lantern hat, blokada: Cemetery on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:monocle,core/economy.js,CATALOG,"Gold monocle, 600, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:heart,core/economy.js,CATALOG,"Heart glasses, 700, sezon spring",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:shutter,core/economy.js,CATALOG,"Shutter shades, 800, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:night,core/economy.js,CATALOG,"Night vision, blokada: Silence on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:3d,core/economy.js,CATALOG,"3D glasses, blokada: Daily quests x20",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:sweater,core/economy.js,CATALOG,"Ugly sweater, 800, sezon winter",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:hawaii,core/economy.js,CATALOG,"Hawaiian shirt, 800, sezon summer",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:plaid,core/economy.js,CATALOG,"Plaid flannel, 500, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:ember,core/economy.js,CATALOG,"Ember cloth, blokada: Memory on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:woven,core/economy.js,CATALOG,"Woven threads, blokada: Laundry on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:mittens,core/economy.js,CATALOG,"Knit mittens, 600, sezon winter",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:boxing,core/economy.js,CATALOG,"Boxing gloves, 1000, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:rubber,core/economy.js,CATALOG,"Rubber gloves, 600, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:tar,core/economy.js,CATALOG,"Tar hands, blokada: Well on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:golden,core/economy.js,CATALOG,"Golden gloves, blokada: Login streak of 7",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:snowape,core/economy.js,CATALOG,"Snow ape, 2600, sezon winter",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:pumpkinape,core/economy.js,CATALOG,"Pumpkin ape, 2400, sezon halloween",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:zombie,core/economy.js,CATALOG,"Zombie ape, 2800, sezon halloween",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:jungle,core/economy.js,CATALOG,"Jungle ape, 1800, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:nightmare,core/economy.js,CATALOG,"Nightmare ape, blokada: All 7 on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:jack,core/economy.js,CATALOG,"Jack-o-lantern, 2000, sezon halloween",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:snowman,core/economy.js,CATALOG,"Snowman mask, 1800, sezon winter",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:clown,core/economy.js,CATALOG,"Clown mask, 1500, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:oni,core/economy.js,CATALOG,"Oni mask, 2200, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:stitched,core/economy.js,CATALOG,"Stitched face, blokada: Maze on Nightmare",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:pumpkin,core/economy.js,CATALOG,"Pumpkin pin, 400, sezon halloween",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:snow,core/economy.js,CATALOG,"Snowflake pin, 400, sezon winter",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:sun,core/economy.js,CATALOG,"Sun pin, 400, sezon summer",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:nm,core/economy.js,CATALOG,"Nightmare pin, blokada: 1st Nightmare clear",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:ghost,core/economy.js,CATALOG,"Ghost badge, blokada: 10 Hide&Seek wins",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:banana,core/economy.js,CATALOG,"Banana badge, blokada: 5 Banana wins",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:flag,core/economy.js,CATALOG,"Race flag, blokada: 5 Race wins",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:daily,core/economy.js,CATALOG,"Calendar badge, blokada: 5 Daily Runs",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:present,core/economy.js,CATALOG,"Present badge, blokada: Gift 3 items",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:wave,core/economy.js,CATALOG,Wave,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:cheer,core/economy.js,CATALOG,Cheer,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:clap,core/economy.js,CATALOG,"Clap, 400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:bow,core/economy.js,CATALOG,"Bow, 500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:flex,core/economy.js,CATALOG,"Flex, 900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:dance,core/economy.js,CATALOG,"Dance, 1200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:highfive,core/economy.js,CATALOG,High five,,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:salute,core/economy.js,CATALOG,"Salute, blokada: Clear 25 levels",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:shrug,core/economy.js,CATALOG,"Shrug, blokada: 25 jumpscares",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:heart,core/economy.js,CATALOG,"Heart, blokada: 5 high fives",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:viking,core/economy.js,CATALOG,"Viking helmet, 1300, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:chef,core/economy.js,CATALOG,"Chef hat, 600, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:pirate,core/economy.js,CATALOG,"Pirate tricorn, 1600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:sprout,core/economy.js,CATALOG,"Little sprout, 500, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:ufo,core/economy.js,CATALOG,"UFO, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:foil,core/economy.js,CATALOG,"Tinfoil hat, 400, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:earmuffs,core/economy.js,CATALOG,"Frosty earmuffs, 900, sezon winter",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:batcap,core/economy.js,CATALOG,"Bat cap, 1100, sezon halloween",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:aviator,core/economy.js,CATALOG,"Gold aviators, 650, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:hippie,core/economy.js,CATALOG,"Hippie specs, 800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:steampunk,core/economy.js,CATALOG,"Steampunk goggles, 1800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:catseye,core/economy.js,CATALOG,"Cat-eye glasses, 700, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:pixel,core/economy.js,CATALOG,"Pixel shades, 900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:luchador,core/economy.js,CATALOG,"Luchador mask, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:ninja,core/economy.js,CATALOG,"Ninja mask, 1900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:robot,core/economy.js,CATALOG,"Robot faceplate, 2400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:cat,core/economy.js,CATALOG,"Black cat mask, 1800, sezon halloween",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:denim,core/economy.js,CATALOG,"Denim jacket, 500, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:galaxy,core/economy.js,CATALOG,"Galaxy sleeve, 3200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:chain,core/economy.js,CATALOG,"Chainmail, 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:chrome,core/economy.js,CATALOG,"Chrome hands, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:lavaglove,core/economy.js,CATALOG,"Lava hands, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:candy,core/economy.js,CATALOG,"Candy hands, 600, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:rainbow,core/economy.js,CATALOG,"Rainbow hands, 1800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:sakura,core/economy.js,CATALOG,"Sakura ape, 2200, sezon spring",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:demonape,core/economy.js,CATALOG,"Demon ape, 4200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:skeletape,core/economy.js,CATALOG,"Skeleton ape, 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:plagueape,core/economy.js,CATALOG,"Plague ape, 3400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:bolts,core/economy.js,CATALOG,"Frankenstein bolts, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:spiderhat,core/economy.js,CATALOG,"Spider on head, 4200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:crowhat,core/economy.js,CATALOG,"Crow on head, 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:wormhead,core/economy.js,CATALOG,"Tentacle head, 4800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:candlecrown,core/economy.js,CATALOG,"Candle crown, 3900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:eyestalks,core/economy.js,CATALOG,"Eyes on stalks, 5000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:knifehalo,core/economy.js,CATALOG,"Ring of knives, 5200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:screamer,core/economy.js,CATALOG,"Screaming ghost, 4000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:zipperface,core/economy.js,CATALOG,"Zipper mouth, 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:grin,core/economy.js,CATALOG,"Endless grin, 4500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:burned,core/economy.js,CATALOG,"Burned face, 4200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:stitchedeyes,core/economy.js,CATALOG,"Sewn-shut eyes, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:manyeyes,core/economy.js,CATALOG,"Many red eyes, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:bloodshot,core/economy.js,CATALOG,"Bulging eyes, 3400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:rotting,core/economy.js,CATALOG,"Rotting flesh sleeve, 2400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:rotten,core/economy.js,CATALOG,"Rotting hands, 2600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:voidape,core/economy.js,CATALOG,"Void ape, 4600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:rustape,core/economy.js,CATALOG,"Rusty ape, 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:frozenape,core/economy.js,CATALOG,"Frozen corpse ape, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:noosehat,core/economy.js,CATALOG,"Hangman noose, 3400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:rodhead,core/economy.js,CATALOG,"Rod through the head, 4400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:maggothat,core/economy.js,CATALOG,"Maggot hat, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:ribcrown,core/economy.js,CATALOG,"Rib cage crown, 4800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:bleedhalo,core/economy.js,CATALOG,"Dripping blood halo, 5200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:reaperhood,core/economy.js,CATALOG,"Reaper hood, 5500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:pigmask,core/economy.js,CATALOG,"Bloody pig mask, 4000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:melted,core/economy.js,CATALOG,"Melted face, 4300",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:crackeddoll,core/economy.js,CATALOG,"Cracked doll face, 4600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:wormeyes,core/economy.js,CATALOG,"Worm eyes, 3200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:nailedeyes,core/economy.js,CATALOG,"Nails in the eyes, 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:cyclops,core/economy.js,CATALOG,"Cyclops eye, 3500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:barbed,core/economy.js,CATALOG,"Barbed wire sleeve, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:veined,core/economy.js,CATALOG,"Veiny dead hands, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:sirenhat,core/economy.js,CATALOG,"Siren roof light, 3400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:lootbag,core/economy.js,CATALOG,"Loot bag hat, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:rotorhat,core/economy.js,CATALOG,"Eye chopper rotor, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:wantedhat,core/economy.js,CATALOG,"Five wanted stars, 4800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:nightvision,core/economy.js,CATALOG,"Night vision, 3200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:laserscope,core/economy.js,CATALOG,"Laser scope eye, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:heistmask,core/economy.js,CATALOG,"Heist ski mask, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:bandit,core/economy.js,CATALOG,"Skull bandana, 2600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:copzombie,core/economy.js,CATALOG,"Zombie cop face, 4400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:copuniform,core/economy.js,CATALOG,"Bloody cop sleeve, 2600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:cashgloves,core/economy.js,CATALOG,"Cash gloves, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:prisonape,core/economy.js,CATALOG,"Prisoner ape, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:swatape,core/economy.js,CATALOG,"SWAT ape, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:neonape,core/economy.js,CATALOG,"Neon city ape, 4200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:vaultape,core/economy.js,CATALOG,"Vault gold ape, 5400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:conductor,core/economy.js,CATALOG,"Conductor cap, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:workhelmet,core/economy.js,CATALOG,"Tunnel worker helmet, 1800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:streetlamp,core/economy.js,CATALOG,"Streetlamp hat, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:metrosign,core/economy.js,CATALOG,"Neon metro sign, 4200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:neongoggles,core/economy.js,CATALOG,"Neon night goggles, 3400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:tunnelvisor,core/economy.js,CATALOG,"Tunnel visor, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:gasmask,core/economy.js,CATALOG,"Gas mask, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:ticketmask,core/economy.js,CATALOG,"Punched ticket mask, 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:hivis,core/economy.js,CATALOG,"Hi-vis jacket sleeve, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:workgloves,core/economy.js,CATALOG,"Greasy work gloves, 2400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:metroape,core/economy.js,CATALOG,"Metro tunnel ape, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:neonnoirape,core/economy.js,CATALOG,"Neon noir ape, 4600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:elfhat,core/economy.js,CATALOG,"Elf hat, 1600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:reindeer,core/economy.js,CATALOG,"Reindeer antlers, 2400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:hollywreath,core/economy.js,CATALOG,"Holly wreath, 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:snowflakehat,core/economy.js,CATALOG,"Floating snowflake, 3200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:nicholasmitre,core/economy.js,CATALOG,"St. Nicholas mitre, 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:gingerglasses,core/economy.js,CATALOG,"Gingerbread glasses, 1900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:santabeard,core/economy.js,CATALOG,"Santa beard, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:krampus,core/economy.js,CATALOG,"Krampus mask, 4800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:dreamhouse,core/economy.js,CATALOG,"Dream house, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:starface,core/economy.js,CATALOG,"Starman face, 4200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:santasleeve,core/economy.js,CATALOG,"Santa fur sleeve, 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:belgloves,core/economy.js,CATALOG,"Jingle bell gloves, 2100",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:santaape,core/economy.js,CATALOG,"Santa ape, 3400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:elfape,core/economy.js,CATALOG,"Elf ape, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:gingerape,core/economy.js,CATALOG,"Gingerbread ape, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:furasek,core/economy.js,CATALOG,"Furasek (kitty ape), 3200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:bubblegum,core/economy.js,CATALOG,"Bubblegum ape, 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:cottoncandy,core/economy.js,CATALOG,"Cotton candy ape, 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:honeyape,core/economy.js,CATALOG,"Honey bear ape, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:mintape,core/economy.js,CATALOG,"Mint choc ape, 2200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:cadaver,core/economy.js,CATALOG,"Cadaver ape, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:catears,core/economy.js,CATALOG,"Kitty ears, 1800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:flowercrown,core/economy.js,CATALOG,"Flower crown, 1200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:donut,core/economy.js,CATALOG,"Donut hat, 1500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:unicorn,core/economy.js,CATALOG,"Unicorn horn, 2500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:knifehead,core/economy.js,CATALOG,"Knife in the head, 3500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:axehead,core/economy.js,CATALOG,"Axe in the skull, 4000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:brainhat,core/economy.js,CATALOG,"Exposed brain, 4500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:nailcrown,core/economy.js,CATALOG,"Crown of nails, 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:hat:antlers,core/economy.js,CATALOG,"Bloody antlers, 3500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:starglasses,core/economy.js,CATALOG,"Star glasses, 900",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:buttoneyes,core/economy.js,CATALOG,"Button eyes, 2800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:glasses:bleedingeyes,core/economy.js,CATALOG,"Bleeding red eyes, 3200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:flayed,core/economy.js,CATALOG,"Flayed face, 4200",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:sewn,core/economy.js,CATALOG,"Sewn mouth, 3600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:mask:faceless,core/economy.js,CATALOG,"Faceless, 3000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:sleeve:bloodstained,core/economy.js,CATALOG,"Butcher apron, 1500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:gloves:blooded,core/economy.js,CATALOG,"Blood-soaked hands, 2000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:lavaape,core/economy.js,CATALOG,"Lava ape, 3800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:panda,core/economy.js,CATALOG,"Panda ape, 2400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:skin:midnight,core/economy.js,CATALOG,"Midnight ape, 1800, tygodniowy",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:heart,core/economy.js,CATALOG,"Heart pin, 400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:bolt,core/economy.js,CATALOG,"Lightning pin, 500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:clover,core/economy.js,CATALOG,"Clover pin, 500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:badge:paw,core/economy.js,CATALOG,"Paw print pin, 600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:chestpound,core/economy.js,CATALOG,"Chest pound, 1500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:thumbsup,core/economy.js,CATALOG,"Thumbs up, 400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:facepalm,core/economy.js,CATALOG,"Facepalm, 500",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:laugh,core/economy.js,CATALOG,"Laugh, 700",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:dab,core/economy.js,CATALOG,"Dab, 800",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:think,core/economy.js,CATALOG,"Thinking, 400",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:victory,core/economy.js,CATALOG,"Victory, 600",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+item:emote:robot,core/economy.js,CATALOG,"Robot dance, 1000",,"Zdobycie, założenie, restart","Widoczny w lustrze i u innych, trwały",,NOT RUN,,Nieprzeniesione
+achievement:maze_runner,core/economy.js,ACHIEVEMENTS,Maze runner: Escape the maze without a single jumpscare,,Spełnienie warunku dwa razy,Nagroda gloves:neon raz,,NOT RUN,,Nieprzeniesione
+achievement:silent_ghost,core/economy.js,ACHIEVEMENTS,Silent ghost: Survive Absolute Silence without throwing a ball or being caught,,Spełnienie warunku dwa razy,Nagroda sleeve:ghostcloth raz,,NOT RUN,,Nieprzeniesione
+achievement:well_climber,core/economy.js,ACHIEVEMENTS,Well climber: Climb out of the well in under 4:30,,Spełnienie warunku dwa razy,Nagroda hat:miner raz,,NOT RUN,,Nieprzeniesione
+achievement:route_rush,core/economy.js,ACHIEVEMENTS,Route rush: Finish the red route in under 1:30,,Spełnienie warunku dwa razy,Nagroda glasses:goldshades raz,,NOT RUN,,Nieprzeniesione
+achievement:lava_walker,core/economy.js,ACHIEVEMENTS,Lava walker: Finish Floor is Lava without burning even once,,Spełnienie warunku dwa razy,Nagroda badge:flame raz,,NOT RUN,,Nieprzeniesione
+achievement:completionist,core/economy.js,ACHIEVEMENTS,Completionist: Beat all three levels and become Parkour King,,Spełnienie warunku dwa razy,Nagroda skin:bloodmoon raz,,NOT RUN,,Nieprzeniesione
+achievement:quest_5,core/economy.js,ACHIEVEMENTS,Errand runner: Finish 5 daily quests,,Spełnienie warunku dwa razy,Nagroda hat:headphones raz,,NOT RUN,,Nieprzeniesione
+achievement:quest_20,core/economy.js,ACHIEVEMENTS,Quest veteran: Finish 20 daily quests,,Spełnienie warunku dwa razy,Nagroda glasses:3d raz,,NOT RUN,,Nieprzeniesione
+achievement:quest_days7,core/economy.js,ACHIEVEMENTS,Perfect week: Finish all 3 quests on 7 different days,,Spełnienie warunku dwa razy,Nagroda hat:laurel raz,,NOT RUN,,Nieprzeniesione
+achievement:streak_7,core/economy.js,ACHIEVEMENTS,Regular: Reach a login streak of 7,,Spełnienie warunku dwa razy,Nagroda gloves:golden raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_first,core/economy.js,ACHIEVEMENTS,Into the dark: Clear any level on Nightmare,,Spełnienie warunku dwa razy,Nagroda badge:nm raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_maze,core/economy.js,ACHIEVEMENTS,Lost for real: Escape The Maze on Nightmare,,Spełnienie warunku dwa razy,Nagroda mask:stitched raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_silence,core/economy.js,ACHIEVEMENTS,Deaf to fear: Survive Silence on Nightmare,,Spełnienie warunku dwa razy,Nagroda glasses:night raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_well,core/economy.js,ACHIEVEMENTS,Tar-proof: Climb out of The Well on Nightmare,,Spełnienie warunku dwa razy,Nagroda gloves:tar raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_laundry,core/economy.js,ACHIEVEMENTS,Clean getaway: Escape the Laundromat on Nightmare,,Spełnienie warunku dwa razy,Nagroda sleeve:woven raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_memory,core/economy.js,ACHIEVEMENTS,Burning brain: Cross Burning Memory on Nightmare,,Spełnienie warunku dwa razy,Nagroda sleeve:ember raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_hospital,core/economy.js,ACHIEVEMENTS,Do not blink: Escape The Hospital on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:nursecap raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_cemetery,core/economy.js,ACHIEVEMENTS,Rest in peace: Escape The Cemetery on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:lanternhat raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_hotel,core/economy.js,ACHIEVEMENTS,Checked out: Escape The Hotel on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:bellhop raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_nursery,core/economy.js,ACHIEVEMENTS,Lullaby: Escape The Nursery on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:teddyears raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_catacombs,core/economy.js,ACHIEVEMENTS,Bone collector: Escape The Catacombs on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:skullcrown raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_room000,core/economy.js,ACHIEVEMENTS,Inmate 000: Escape Room 000 on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:prisoncap raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_mine,core/economy.js,ACHIEVEMENTS,Deep digger: Escape The Mine on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:minerhelmet raz,,NOT RUN,,Nieprzeniesione
+achievement:ny_2027,core/economy.js,ACHIEVEMENTS,Happy New Year: Clear 5 different levels between 24 and 31 December 2026,,Spełnienie warunku dwa razy,Nagroda hat:ny2027 raz,,NOT RUN,,Nieprzeniesione
+achievement:hale_done,core/economy.js,ACHIEVEMENTS,Found the professor: Solve all six rooms of Professor Hale's Study,,Spełnienie warunku dwa razy,Nagroda glasses:halespecs raz,,NOT RUN,,Nieprzeniesione
+achievement:hale_fast,core/economy.js,ACHIEVEMENTS,Clockwork team: Solve Professor Hale's Study in under 30 minutes,,Spełnienie warunku dwa razy,Nagroda hat:haletophat raz,,NOT RUN,,Nieprzeniesione
+achievement:hale_gold,core/economy.js,ACHIEVEMENTS,Star pupils: Three gold stars in every room of Professor Hale's Study in one run,,Spełnienie warunku dwa razy,Nagroda bones:1000 raz,,NOT RUN,,Nieprzeniesione
+achievement:race_gold,core/economy.js,ACHIEVEMENTS,Golden lap: Racing League: a gold medal on every track,,Spełnienie warunku dwa razy,Nagroda hat:racehelmet raz,,NOT RUN,,Nieprzeniesione
+achievement:pirate_map,core/economy.js,ACHIEVEMENTS,Map maker: Find all six pieces of the pirate map,,Spełnienie warunku dwa razy,Nagroda glasses:skullpatch raz,,NOT RUN,,Nieprzeniesione
+achievement:pirate_gold,core/economy.js,ACHIEVEMENTS,Blackbones' gold: Open Captain Blackbones' treasure chest,,Spełnienie warunku dwa razy,Nagroda hat:ghostcaptain raz,,NOT RUN,,Nieprzeniesione
+achievement:pirate_weeks,core/economy.js,ACHIEVEMENTS,Treasure hunter: Dig up 5 weekly treasures in the cove,,Spełnienie warunku dwa razy,Nagroda bones:1000 raz,,NOT RUN,,Nieprzeniesione
+achievement:mlab_win,core/economy.js,ACHIEVEMENTS,Mad scientist: Catch everyone with a monster you built in the Monster Lab,,Spełnienie warunku dwa razy,Nagroda bones:500 raz,,NOT RUN,,Nieprzeniesione
+achievement:race_cup,core/economy.js,ACHIEVEMENTS,Champion: Racing League: win a Grand Prix,,Spełnienie warunku dwa razy,Nagroda bones:500 raz,,NOT RUN,,Nieprzeniesione
+achievement:race_win,core/economy.js,ACHIEVEMENTS,First past the post: Racing League: win a race against other players,,Spełnienie warunku dwa razy,Nagroda bones:200 raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_krampus,core/economy.js,ACHIEVEMENTS,Naughty list: Escape Krampus' Workshop on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:krampushorns raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_metro,core/economy.js,ACHIEVEMENTS,Last train: Escape the Flooded Metro on Nightmare,,Spełnienie warunku dwa razy,Nagroda hat:metrolamp raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_biolab,core/economy.js,ACHIEVEMENTS,Specimen zero: Escape the LAB on Nightmare,,Spełnienie warunku dwa razy,Nagroda glasses:labgoggles raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_scarygta,core/economy.js,ACHIEVEMENTS,Ghost in the city: Leave Scary GTA with a bag on Nightmare,,Spełnienie warunku dwa razy,Nagroda glasses:neonshades raz,,NOT RUN,,Nieprzeniesione
+achievement:gta_boss,core/economy.js,ACHIEVEMENTS,"Night collector: Defeat The Collector, the boss of the Scary GTA night",,Spełnienie warunku dwa razy,Nagroda hat:bosscrown raz,,NOT RUN,,Nieprzeniesione
+achievement:gta_heist,core/economy.js,ACHIEVEMENTS,Heist legend: Leave Scary GTA with all 6 bags in one run,,Spełnienie warunku dwa razy,Nagroda hat:palmhat raz,,NOT RUN,,Nieprzeniesione
+achievement:gta_ghost,core/economy.js,ACHIEVEMENTS,Burn it down: Leave Scary GTA with a bag after reaching 5 stars,,Spełnienie warunku dwa razy,Nagroda mskin:zombiecop raz,,NOT RUN,,Nieprzeniesione
+achievement:gta_detective,core/economy.js,ACHIEVEMENTS,Case closed: Solve the missing detective case in Scary GTA,,Spełnienie warunku dwa razy,Nagroda hat:detectivehat raz,,NOT RUN,,Nieprzeniesione
+achievement:gta_campaign,core/economy.js,ACHIEVEMENTS,Radio Hollow signs off: Finish all six dispatcher missions in Scary GTA,,Spełnienie warunku dwa razy,Nagroda hat:campaignhat raz,,NOT RUN,,Nieprzeniesione
+achievement:gta_stunts,core/economy.js,ACHIEVEMENTS,Stunt legend: Land all five stunt jumps in Scary GTA,,Spełnienie warunku dwa razy,Nagroda glasses:stuntgoggles raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_furas,core/economy.js,ACHIEVEMENTS,Fluffy nightmare: Escape The Fur Den on Nightmare,,Spełnienie warunku dwa razy,Nagroda badge:goldfish raz,,NOT RUN,,Nieprzeniesione
+achievement:nm_all,core/economy.js,ACHIEVEMENTS,Nightmare master: Clear all 16 levels on Nightmare,,Spełnienie warunku dwa razy,Nagroda skin:nightmare raz,,NOT RUN,,Nieprzeniesione
+achievement:hs_10,core/economy.js,ACHIEVEMENTS,Ghost of the warehouse: Win 10 rounds of Hide and Seek,,Spełnienie warunku dwa razy,Nagroda badge:ghost raz,,NOT RUN,,Nieprzeniesione
+achievement:banana_5,core/economy.js,ACHIEVEMENTS,Top banana: Win 5 rounds of Capture the Banana,,Spełnienie warunku dwa razy,Nagroda badge:banana raz,,NOT RUN,,Nieprzeniesione
+achievement:race_5,core/economy.js,ACHIEVEMENTS,Fast lane: Win 5 races,,Spełnienie warunku dwa razy,Nagroda badge:flag raz,,NOT RUN,,Nieprzeniesione
+achievement:gift_3,core/economy.js,ACHIEVEMENTS,Generous: Give 3 gifts to other players,,Spełnienie warunku dwa razy,Nagroda badge:present raz,,NOT RUN,,Nieprzeniesione
+achievement:hf_5,core/economy.js,ACHIEVEMENTS,High fiver: Give 5 high fives to other players,,Spełnienie warunku dwa razy,Nagroda emote:heart raz,,NOT RUN,,Nieprzeniesione
+achievement:scared_25,core/economy.js,ACHIEVEMENTS,Easily spooked: Get jumpscared 25 times,,Spełnienie warunku dwa razy,Nagroda emote:shrug raz,,NOT RUN,,Nieprzeniesione
+achievement:clears_25,core/economy.js,ACHIEVEMENTS,Seasoned survivor: Clear levels 25 times,,Spełnienie warunku dwa razy,Nagroda emote:salute raz,,NOT RUN,,Nieprzeniesione
+achievement:play_5h,core/economy.js,ACHIEVEMENTS,Basement dweller: Play for 5 hours in total,,Spełnienie warunku dwa razy,Nagroda bones:1000 raz,,NOT RUN,,Nieprzeniesione
+achievement:walk_10k,core/economy.js,ACHIEVEMENTS,Marathon: Walk 10 km in total,,Spełnienie warunku dwa razy,Nagroda bones:800 raz,,NOT RUN,,Nieprzeniesione
+achievement:emote_50,core/economy.js,ACHIEVEMENTS,Show-off: Use emotes 50 times,,Spełnienie warunku dwa razy,Nagroda bones:500 raz,,NOT RUN,,Nieprzeniesione
+achievement:daily_5,core/economy.js,ACHIEVEMENTS,"Daily habit: Finish 5 Daily Runs (Maze, Well or Memory)",,Spełnienie warunku dwa razy,Nagroda badge:daily raz,,NOT RUN,,Nieprzeniesione
+quest:height,core/economy.js,QUEST_POOL,Climb 12 m above the floor,,Ukończenie zadania dnia,Nagroda 100 raz dziennie,,NOT RUN,,Nieprzeniesione
+quest:rope,core/economy.js,QUEST_POOL,Grab the guts ropes 5 times,,Ukończenie zadania dnia,Nagroda 60 raz dziennie,,NOT RUN,,Nieprzeniesione
+quest:throw,core/economy.js,QUEST_POOL,Throw an eyeball 8 times,,Ukończenie zadania dnia,Nagroda 50 raz dziennie,,NOT RUN,,Nieprzeniesione
+quest:play,core/economy.js,QUEST_POOL,Play for 15 minutes,,Ukończenie zadania dnia,Nagroda 70 raz dziennie,,NOT RUN,,Nieprzeniesione
+quest:social,core/economy.js,QUEST_POOL,Spend 10 minutes with other players,,Ukończenie zadania dnia,Nagroda 120 raz dziennie,,NOT RUN,,Nieprzeniesione
+quest:top,core/economy.js,QUEST_POOL,Stand on top of the spiral stairs,,Ukończenie zadania dnia,Nagroda 90 raz dziennie,,NOT RUN,,Nieprzeniesione
+quest:shop,core/economy.js,QUEST_POOL,Buy or wear an item in the shop,,Ukończenie zadania dnia,Nagroda 40 raz dziennie,,NOT RUN,,Nieprzeniesione
+activity:tramp,core/economy.js,ACTIVITY,Trampoline bounce,,Przekroczenie dziennego limitu,Najwyżej 40 dziennie,,NOT RUN,,Nieprzeniesione
+activity:rope,core/economy.js,ACTIVITY,Rope grab,,Przekroczenie dziennego limitu,Najwyżej 30 dziennie,,NOT RUN,,Nieprzeniesione
+activity:throw,core/economy.js,ACTIVITY,Eyeball throw,,Przekroczenie dziennego limitu,Najwyżej 20 dziennie,,NOT RUN,,Nieprzeniesione
+activity:play,core/economy.js,ACTIVITY,Every 5 min played,,Przekroczenie dziennego limitu,Najwyżej 120 dziennie,,NOT RUN,,Nieprzeniesione
+activity:social,core/economy.js,ACTIVITY,Every 5 min with others,,Przekroczenie dziennego limitu,Najwyżej 150 dziennie,,NOT RUN,,Nieprzeniesione
+activity:fuse,core/economy.js,ACTIVITY,Fuse found,,Przekroczenie dziennego limitu,Najwyżej 160 dziennie,,NOT RUN,,Nieprzeniesione
+monstermap:station,core/monstermaps.js,MAPS,"Train Station: Five platforms, three trains, a footbridge, vents and hidden tunnels.",,Runda na mapie,"Trasy, totemy i brama osiągalne",,NOT RUN,,Nieprzeniesione
+monstermap:hedge,core/monstermaps.js,MAPS,"Hedge Maze: A new maze every round. Tall hedges, loops to run in circles, no climbing.",,Runda na mapie,"Trasy, totemy i brama osiągalne",,NOT RUN,,Nieprzeniesione
+monstermap:yard,core/monstermaps.js,MAPS,Container Yard: Stacks of shipping containers with steps up to the roofs and planks between them.,,Runda na mapie,"Trasy, totemy i brama osiągalne",,NOT RUN,,Nieprzeniesione
+monstermap:aisles,core/monstermaps.js,MAPS,"Night Supermarket: Long shelf aisles, checkout counters and shelves you can jump over.",,Runda na mapie,"Trasy, totemy i brama osiągalne",,NOT RUN,,Nieprzeniesione
+monstermap:rooftops,core/monstermaps.js,MAPS,"City Rooftops: Nine buildings, fire escapes and plank bridges. The monster can leap up walls.",,Runda na mapie,"Trasy, totemy i brama osiągalne",,NOT RUN,,Nieprzeniesione
+monstermap:temple,core/monstermaps.js,MAPS,"Ruined Temple: Rings of tall pillars, broken walls and a stepped dais in the middle.",,Runda na mapie,"Trasy, totemy i brama osiągalne",,NOT RUN,,Nieprzeniesione
+monstermap:carnival,core/monstermaps.js,MAPS,"Abandoned Carnival: A carousel, ferris wheel legs, stalls and tents. Crate steps lead to a rickety walkway.",,Runda na mapie,"Trasy, totemy i brama osiągalne",,NOT RUN,,Nieprzeniesione
+citymode:free,core/gtamodes.js,MODES,Tryb Scary GTA free,,Runda od startu do wyniku,Wynik i nagroda zgodne,,NOT RUN,,Nieprzeniesione
+citymode:cops,core/gtamodes.js,MODES,Tryb Scary GTA cops,,Runda od startu do wyniku,Wynik i nagroda zgodne,,NOT RUN,,Nieprzeniesione
+citymode:race,core/gtamodes.js,MODES,Tryb Scary GTA race,,Runda od startu do wyniku,Wynik i nagroda zgodne,,NOT RUN,,Nieprzeniesione
+citymode:coop,core/gtamodes.js,MODES,Tryb Scary GTA coop,,Runda od startu do wyniku,Wynik i nagroda zgodne,,NOT RUN,,Nieprzeniesione
+citymode:heist,core/gtamodes.js,MODES,Tryb Scary GTA heist,,Runda od startu do wyniku,Wynik i nagroda zgodne,,NOT RUN,,Nieprzeniesione
+citymode:street,core/gtamodes.js,MODES,Tryb Scary GTA street,,Runda od startu do wyniku,Wynik i nagroda zgodne,,NOT RUN,,Nieprzeniesione
+phoneapp:map,core/gtaphonelogic.js,APPS,Aplikacja Map,,"Otwarcie laserem, użycie, powrót",Ekran główny po powrocie,,NOT RUN,,Nieprzeniesione
+phoneapp:missions,core/gtaphonelogic.js,APPS,Aplikacja Missions,,"Otwarcie laserem, użycie, powrót",Ekran główny po powrocie,,NOT RUN,,Nieprzeniesione
+phoneapp:contacts,core/gtaphonelogic.js,APPS,Aplikacja Contacts,,"Otwarcie laserem, użycie, powrót",Ekran główny po powrocie,,NOT RUN,,Nieprzeniesione
+phoneapp:messages,core/gtaphonelogic.js,APPS,Aplikacja Messages,,"Otwarcie laserem, użycie, powrót",Ekran główny po powrocie,,NOT RUN,,Nieprzeniesione
+phoneapp:stats,core/gtaphonelogic.js,APPS,Aplikacja Stats,,"Otwarcie laserem, użycie, powrót",Ekran główny po powrocie,,NOT RUN,,Nieprzeniesione
+phoneapp:ghostcam,core/gtaphonelogic.js,APPS,Aplikacja Ghost Cam,,"Otwarcie laserem, użycie, powrót",Ekran główny po powrocie,,NOT RUN,,Nieprzeniesione
+track:sunny,core/racinglogic.js,TRACKS,Sunny Circuit,,Okrążenie i próba skrótu,"Bramki po kolei, teleport nie zalicza",,NOT RUN,,Nieprzeniesione
+track:canyon,core/racinglogic.js,TRACKS,Bounce Canyon,,Okrążenie i próba skrótu,"Bramki po kolei, teleport nie zalicza",,NOT RUN,,Nieprzeniesione
+track:jungle,core/racinglogic.js,TRACKS,Jungle Run,,Okrążenie i próba skrótu,"Bramki po kolei, teleport nie zalicza",,NOT RUN,,Nieprzeniesione
+furniture:plant,core/homelogic.js,FURNITURE,Plant,,Kupno i ustawienie,"Trwałe po restarcie, widoczne dla gości",,NOT RUN,,Nieprzeniesione
+furniture:lamp,core/homelogic.js,FURNITURE,Lamp,,Kupno i ustawienie,"Trwałe po restarcie, widoczne dla gości",,NOT RUN,,Nieprzeniesione
+furniture:rug,core/homelogic.js,FURNITURE,Rug,,Kupno i ustawienie,"Trwałe po restarcie, widoczne dla gości",,NOT RUN,,Nieprzeniesione
+furniture:shelf,core/homelogic.js,FURNITURE,Bookshelf,,Kupno i ustawienie,"Trwałe po restarcie, widoczne dla gości",,NOT RUN,,Nieprzeniesione
+furniture:neon,core/homelogic.js,FURNITURE,Neon sign,,Kupno i ustawienie,"Trwałe po restarcie, widoczne dla gości",,NOT RUN,,Nieprzeniesione
+furniture:couch,core/homelogic.js,FURNITURE,Couch,,Kupno i ustawienie,"Trwałe po restarcie, widoczne dla gości",,NOT RUN,,Nieprzeniesione
+furniture:jukebox,core/homelogic.js,FURNITURE,Jukebox,,Kupno i ustawienie,"Trwałe po restarcie, widoczne dla gości",,NOT RUN,,Nieprzeniesione
+furniture:statue,core/homelogic.js,FURNITURE,Statue,,Kupno i ustawienie,"Trwałe po restarcie, widoczne dla gości",,NOT RUN,,Nieprzeniesione
+monsterpart:head:skull,core/mlablogic.js,PARTS,"Bare skull, koszt 0",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:head:snout,core/mlablogic.js,PARTS,"Long snout, koszt 3",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:head:horns,core/mlablogic.js,PARTS,"Ram horns, koszt 2",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:head:hood,core/mlablogic.js,PARTS,"Shadow hood, koszt 3",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:eyes:two,core/mlablogic.js,PARTS,"Glowing eyes, koszt 0",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:eyes:many,core/mlablogic.js,PARTS,"Spider eyes, koszt 2",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:eyes:none,core/mlablogic.js,PARTS,"Eyeless, koszt 0",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:eyes:lamp,core/mlablogic.js,PARTS,"Lantern eye, koszt 2",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:body:lean,core/mlablogic.js,PARTS,"Lean body, koszt 0",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:body:bulk,core/mlablogic.js,PARTS,"Hulk body, koszt 2",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:body:ribs,core/mlablogic.js,PARTS,"Rib cage, koszt 2",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:body:slime,core/mlablogic.js,PARTS,"Slime body, koszt 3",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:arms:claws,core/mlablogic.js,PARTS,"Clawed arms, koszt 0",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:arms:long,core/mlablogic.js,PARTS,"Long arms, koszt 3",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:arms:tentacles,core/mlablogic.js,PARTS,"Tentacles, koszt 3",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:arms:stubs,core/mlablogic.js,PARTS,"Stubby arms, koszt 0",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:legs:walker,core/mlablogic.js,PARTS,"Two legs, koszt 0",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:legs:spider,core/mlablogic.js,PARTS,"Spider legs, koszt 3",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:legs:hooves,core/mlablogic.js,PARTS,"Hooves, koszt 2",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:legs:crawler,core/mlablogic.js,PARTS,"Crawler, koszt 1",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:back:none,core/mlablogic.js,PARTS,"Bare back, koszt 0",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:back:spikes,core/mlablogic.js,PARTS,"Spikes, koszt 1",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:back:wings,core/mlablogic.js,PARTS,"Bat wings, koszt 3",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+monsterpart:back:tail,core/mlablogic.js,PARTS,"Tail, koszt 2",,Budowa w limicie 10,Statystyki jak w oryginale,,NOT RUN,,Nieprzeniesione
+mutator:dark,core/mutators.js,MUTATORS,"Pitch black: Darker rooms, thicker fog.",,Wizyta z mutatorem,Bez nagród i rekordów,,NOT RUN,,Nieprzeniesione
+mutator:loud,core/mutators.js,MUTATORS,"Restless: More events and whispers, sharper ears.",,Wizyta z mutatorem,Bez nagród i rekordów,,NOT RUN,,Nieprzeniesione
+system:doorlock,main.js,doorLock,Blokada drzwi powrotnych i bliskich (2 m) przez 5 s i do wyjścia ze strefy,Core/World/DoorLock.cs,Wejście tuż przy drzwiach,Reszta drzwi działa od razu,RulesGoldenTests.DoorsLockForFiveSecondsAndUntilThePlayerLeaves,PASS,dotnet test (Linux x64),
+system:save,core/economy.js,saveGame,Trwały zapis z kopią,Core/Save/SaveStore.cs,Przerwanie zapisu w każdym kroku,Postęp nie znika,SaveTests.InterruptedSaveNeverLosesProgress,PASS,dotnet test (Linux x64),
+system:webimport,core/economy.js,load,Import postępu z przeglądarki,Core/Save/WebSave.cs,"Zapis poprawny, zmieniony, uszkodzony, stary",Bez podwójnych nagród i uprawnień,SaveTests.ImportTakesTheBetterValueAndNeverPaysTwice,NOT RUN,,"Łączenie zapisu gotowe; import ustawień, duchów, graffiti i warsztatu oraz ekran podglądu nieprzeniesione"
+system:lab-secret,core/levelcards.js,lab,"Ukryta interakcja lab, osobna od biolab i monsterlab",,Pukanie do drzwi spoza listy,Zachowanie jak w oryginale,,NOT RUN,,Nieprzeniesione
+core/acousticlogic.js,core/acousticlogic.js,AC DIRS rayBox freeDistances roomFromRays blendRoom +5,AKUSTYKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/acoustics.js,core/acoustics.js,updateAcoustics debugAcoustics,AKUSTYKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/alignlogic.js,core/alignlogic.js,ALIGN newAlign alignStep,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/ambience.js,core/ambience.js,DREAD setAmbience setDread dreadScared dreadAppear heardVoice +1,DŹWIĘK PRZESTRZENNY POZIOMÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/ammulogic.js,core/ammulogic.js,BUCKS normalizeBucks earn spend PAYOUT money +14,BUCKS I AMMU-NATION,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annex.js,core/annex.js,getAnnex buildAnnexShell buildAnnex updateAnnex disposeAnnex debugAnnex +1,ANEKS LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexgallery.js,core/annexgallery.js,getGallery buildAnnexGallery updateAnnexGallery disposeAnnexGallery debugAnnexGallery debugGalleryForceUp +3,GHOST GALLERY W ANEKSIE LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexgate.js,core/annexgate.js,buildAnnexGate updateAnnexGate disposeAnnexGate debugGate debugGateKey,BRAMA DO SCARY GTA W ANEKSIE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexlayout.js,core/annexlayout.js,HALL ANNEX TUNNEL SPINE BOUNDS_MAX_Z MOUTH_KEEPOUT +22,ANEKS LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexplay.js,core/annexplay.js,buildAnnexPlay updateAnnexPlay annexDim disposeAnnexPlay debugAnnexPlay debugAnnexDim +2,AKTYWNOŚCI W ANEKSIE LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexradio.js,core/annexradio.js,buildAnnexRadio updateAnnexRadio disposeAnnexRadio debugRadio debugTune,RADIO W ANEKSIE LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexroom.js,core/annexroom.js,buildAnnexRoom openRoom updateAnnexRoom disposeAnnexRoom debugRoom debugVault +1,POKÓJ W DALEKIEJ ŚCIANIE ANEKSU,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexslide.js,core/annexslide.js,buildAnnexSlide updateAnnexSlide disposeAnnexSlide debugAnnexSlide debugSlideGrab,ZJEŻDŻALNIA W ANEKSIE LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexstatues.js,core/annexstatues.js,buildAnnexStatues updateAnnexStatues statueStare disposeAnnexStatues debugStatues debugGardenStep,OGRÓD POSĄGÓW W ANEKSIE LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annextunnel.js,core/annextunnel.js,buildAnnexTunnel updateAnnexTunnel disposeAnnexTunnel debugTunnel debugTunnelZ,"TUNEL, KTÓRY SIĘ ZMIENIA",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/annexzip.js,core/annexzip.js,buildAnnexZip updateAnnexZip disposeAnnexZip debugAnnexZip debugZipGrab,TYROLKA W ANEKSIE LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/artlogic.js,core/artlogic.js,FAMILIES familyName familyFor TILE tileStrength knownLevels +5,SPÓJNA RĘKA ARTYSTYCZNA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/audio.js,core/audio.js,hooks bumpThreat threatLevel audioBus setAmbientDuck spatial +48,DŹWIĘK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/auth.js,core/auth.js,API_URL NICK_RE onAuthChange logout accountsOn account +9,KONTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/avatar.js,core/avatar.js,furColor createRealHand poseHand buildHat buildGlasses buildMask +17,DŁONIE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/avatarfxlogic.js,core/avatarfxlogic.js,FUR WOUND_MAX shellCount shellsVisible shellOffset shellCut +9,AWATAR,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/avatarmodel.js,core/avatarmodel.js,modelReady NODES MATS loadAvatarModel whenLoaded node +3,Model awatara gracza z pliku assets/avatar/avatar,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/bakelogic.js,core/bakelogic.js,BAKE segCount boxVerts cellFor falloff cullBoxes +4,WYPALANE OŚWIETLENIE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/bestiary.js,core/bestiary.js,getBestiary discoverBeast bestiaryTick slotOf buildBestiary updateBestiary +5,BESTIARIUSZ W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/bestiarylogic.js,core/bestiarylogic.js,UNLOCK_SECONDS REWARD LEGACY_COUNT BEASTS GTA_BEAST beastById +11,BESTIARIUSZ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/biolablogic.js,core/biolablogic.js,PACE GEOM STAIR LADDER HOLES slabRects +33,LAB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/boardlogic.js,core/boardlogic.js,HIDDEN CLEAR VAGUE hiddenFound boardRows boardTotal +7,TABLICA SEKRETÓW W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/bodylogic.js,core/bodylogic.js,BODY liftFor cleanHy torsoY TILT newTilt +4,Ciało gracza,Core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.TorsoTiltIsIdentical,PASS,dotnet test (Linux x64),
+core/botkit.js,core/botkit.js,createBot stepBot,WSPÓLNY RUCH BOTA-MANEKINA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/cardamage.js,core/cardamage.js,CD HP cleanHp impactDamage takeDamage speedMul +7,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/chestlogic.js,core/chestlogic.js,CHEST yesterdayOf normalizeChest canOpen streakAfter daysToRare +3,SKRZYNIA NOCNA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/cityai.js,core/cityai.js,AI NOISE_R STREET_V STREET_H streetGraph nearestNode +13,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/citylayout.js,core/citylayout.js,CITY ROLES ROLE_H OPEN_ROLES isOpenRole isOldBlock +36,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/citysim.js,core/citysim.js,createCitySim updateRails ridingAny cancelRails,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/cityweatherlogic.js,core/cityweatherlogic.js,WX newWeather nextState weatherStep flashLevel,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/climblogic.js,core/climblogic.js,CLIMB_T newClimb normalizeAnnex climbStep formatTime,CLIMB RUSH,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,Stoper zgodny; normalizeAnnex i formatTime nieprzeniesione
+core/computerdesk.js,core/computerdesk.js,buildComputerDesk buildMachineTerminal,KOMPUTER NA BIURKU,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/config.js,core/config.js,GFX LIGHT_PRESETS ULTIMATE_NAMES ADMIN_NAMES COADMIN_NAMES OWNER_NAMES +29,USTAWIENIA GRAFIKI I PRESETY OŚWIETLENIA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/copcarlogic.js,core/copcarlogic.js,CC wantCars newFleet newCar carStep fleetStep +5,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/coplod.js,core/coplod.js,LOD pickLod maxCopCalls copCalls,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/cosmeticglb.js,core/cosmeticglb.js,GLB_ITEMS GLB_ANCHOR hasGlb glbFile glbUrls,MODELE KOSMETYKÓW Z PLIKÓW GLB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/cosmeticmodel.js,core/cosmeticmodel.js,glbClone withGlb,Modele kosmetyków z plików assets/cosmetics/<slot>_<id>,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/cosmetics.js,core/cosmetics.js,extraHat extraGlasses extraMask extraSleeveMat extraGloveMat EXTRA_SKINS +4,NOWE KOSMETYKI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/covestore.js,core/covestore.js,nowMs currentWeek ownData,ZATOKA UPIORA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/damagelogic.js,core/damagelogic.js,DMG damagePct hitPct damageColor hitText fallYaw +6,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/debug.js,core/debug.js,report updateDebug,OKIENKO BŁĘDÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/decallogic.js,core/decallogic.js,DECALS FAMILY_DECALS DECAL_SKIP baseId decalSet decalEnabled +4,Decale na ścianach i podłogach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/decals.js,core/decals.js,decalMesh decalInfo addLevelDecals addMapDecals,Decale,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/deep.js,core/deep.js,getDeep findDeepSecret patchDeep deepCountNow,GŁĘBOKIE SEKRETY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/deepskulls.js,core/deepskulls.js,buildDeepSkulls updateDeepSkulls disposeDeepSkulls debugDeepSkulls debugTakeSkull,SREBRNE CZASZKI GŁĘBOKICH SEKRETÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/desktop.js,core/desktop.js,DESKTOP isMouseDown enableDesktop setDesktopFacing onDesktopKey driveKeys +1,TRYB TESTOWY NA KOMPUTERZE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/desktopperf.js,core/desktopperf.js,desktopPerfInfo updateDesktopPerf resetDesktopPerf,AUTOMATYCZNA ROZDZIELCZOŚĆ POZA VR,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/device.js,core/device.js,IS_QUEST,URZĄDZENIE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/diag.js,core/diag.js,installDiag diagNote diagLevel diagFrame diagMark diagCount +2,Raport sesji,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/diaglogic.js,core/diaglogic.js,DIAG newDiag addEvent enterLevel closeSession addMark +5,Raport sesji,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/dismemberlogic.js,core/dismemberlogic.js,DM DM_CODES MAX_ENTRIES validCode pickDismember GRACE +15,BECOME THE MONSTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/divelogic.js,core/divelogic.js,DIVE newDive diveStep slideSpeed slideVy,RZUT NA BRZUCH,Core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,PASS,dotnet test (Linux x64),
+core/dreamlogic.js,core/dreamlogic.js,PACE MOVE TIMES SURFACE HOUSE HOUSES +54,DREAM CORE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/drivelogic.js,core/drivelogic.js,CAR DRIVE SPECS specOf newCar cleanInput +28,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/dust.js,core/dust.js,disposeDust updateDust,Pyłki w powietrzu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/dustlogic.js,core/dustlogic.js,DUST dustCount wrap driftStep advance,Pyłki w powietrzu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/economy.js,core/economy.js,LOGIN_INTERVAL QUEST_ALL_BONUS START_BONES STAFF_BONUS CURRENCY REPEAT_LIMIT +92,EKONOMIA I ZAPIS GRY,Core/Save/WebSave.cs,Testy modułu,Zgodność z oryginałem,SaveTests.ReadsTheWebFormat,NOT RUN,,"Tylko odczyt formatu zapisu i import; sklep, zadania, osiągnięcia i nagrody nieprzeniesione"
+core/egglogic.js,core/egglogic.js,EGG_BONES EGGS eggById isEgg normalizeEggs isFound +10,EASTER EGGI W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/eggs.js,core/eggs.js,getEggs findEgg buildEggs updateEggs disposeEggs debugEggs +1,EASTER EGGI W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/emotepanel.js,core/emotepanel.js,owned quickEmote pollEmoteButtons closeEmotePanel,PANEL EMOTEK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/emotes.js,core/emotes.js,EMOTES EMOTE playEmote stopEmote emoteState emotePose,EMOTKI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/engine.js,core/engine.js,scene camera playerRig renderer lighting flashlight +25,SILNIK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/envcapture.js,core/envcapture.js,captureEnvironment,PRAWDZIWE ODBICIA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/events.js,core/events.js,createEvents,LOSOWE ZDARZENIA W POZIOMACH,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/eyephoto.js,core/eyephoto.js,EYE_W EYE_PHOTO,Zdjęcie oka,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gallerylogic.js,core/gallerylogic.js,GAL newGallery hitsTarget galleryStep registerHit timeLeft +1,STRZELNICA NA PIŁKI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gfxlogic.js,core/gfxlogic.js,AO aoFor,GRAFIKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/glblogic.js,core/glblogic.js,MONSTERS BOT_KINDS MAX_BYTES MAX_TRIS pickClip SHOTS +9,MODELE POTWORÓW Z PLIKÓW GLB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/glbmonster.js,core/glbmonster.js,skinBump loadGlbMonster swapRoot swapModel updateGlbMonsters glbMonstersLive,MODELE POTWORÓW Z PLIKÓW GLB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/glidelogic.js,core/glidelogic.js,GLIDE glideK isUpright glideStep glideRun,POŚLIZG GRACZA,Core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,PASS,dotnet test (Linux x64),
+core/gooby.js,core/gooby.js,GOOBY_IMAGE goobyTexture,GOOBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gorillamachine.js,core/gorillamachine.js,CATS itemsFor M machineLook resetTry machine +3,MASZYNA GORYLA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/graffiti.js,core/graffiti.js,buildGraffiti debugGrafHaunt disposeGraffiti onGraffitiMsg updateGraffiti debugGraffiti,ŚCIANA GRAFFITI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/graffitilogic.js,core/graffitilogic.js,WALL emptyWall dayKey cleanCells brushCells paintCells +8,ŚCIANA GRAFFITI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/graffitiround.js,core/graffitiround.js,ROUND POSTER_LEN WIDE_LEN nextContestIn pickTheme contestStep +12,KONKURS NA ŚCIANIE GRAFFITI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gridmaze.js,core/gridmaze.js,createGridMaze,LABIRYNT NA SIATCE,Core/World/GridMaze.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.GridMazeIsIdentical,NOT RUN,,Układ i trasy zgodne; bryły ścian nieprzeniesione
+core/gtabillboardfx.js,core/gtabillboardfx.js,createGtaBillboards,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtabillboards.js,core/gtabillboards.js,BB ADS billboardSpots billboardProblems,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtabounty.js,core/gtabounty.js,BOUNTY newBounty amtOf addBounty bountyStep clearBounty +12,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtacontacts.js,core/gtacontacts.js,CONTACTS CALL contactById contactForJob newCalls callStep +5,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtacontracts.js,core/gtacontracts.js,CT CONTRACTS IDS textOf todayContracts newContracts +8,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtacopcarfx.js,core/gtacopcarfx.js,createCopCars,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtacopmark.js,core/gtacopmark.js,MARK VEST BEAM markedIds,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtacopmarkfx.js,core/gtacopmarkfx.js,createGtaCopMarks,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtacorpsefx.js,core/gtacorpsefx.js,createGtaCorpses,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtacrowd.js,core/gtacrowd.js,LIFE lifeCounts lifeSegs onSeg carLines spawnPed +11,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtacrowdfx.js,core/gtacrowdfx.js,createGtaLife,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtadaylogic.js,core/gtadaylogic.js,DAY cleanDay advance dayLevel phaseOf dayTarget +7,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtadj.js,core/gtadj.js,DJ STATION POOLS allLines newDj djStep +4,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaeggfx.js,core/gtaeggfx.js,createGtaEggs,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaeggs.js,core/gtaeggs.js,EGG_BONES EGGS EGG_IDS eggById isGtaEgg normalizeGtaEggs +16,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaencounters.js,core/gtaencounters.js,ENC NAMES RADIO_LINES isEnc normalizeEnc findEnc +10,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaencountersfx.js,core/gtaencountersfx.js,createGtaEncounters,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaextras.js,core/gtaextras.js,BAG_IDS PHONE mapScale mapXY phoneVisible SPRAY +42,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtafuel.js,core/gtafuel.js,FUEL newFuel normalizeFuel fuelStep fuelMul isLow +7,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtagangs.js,core/gtagangs.js,NEUTRAL GANGS GANG_IDS gangById gangIndex rivalOf +29,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtagangsfx.js,core/gtagangsfx.js,GANG_CAP gangCap createGtaGangs,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtagate.js,core/gtagate.js,GATE GATE_COUNTS gateCode newGate normalizeGate stagePasses +6,BRAMA DO SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaghostcam.js,core/gtaghostcam.js,createGhostCam,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaghostlogic.js,core/gtaghostlogic.js,GHOST crossings ghostSpots emfLevel nearest heading +5,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtagrip.js,core/gtagrip.js,GRIP gripFor wetSpec,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaheistfx.js,core/gtaheistfx.js,createGtaHeists,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaheistplan.js,core/gtaheistplan.js,ROLES ROLE_NAMES PLAN STAGES ringOf DESC +15,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaheistplanfx.js,core/gtaheistplanfx.js,createPlanMarks,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaheists.js,core/gtaheists.js,LEGACY HEIST knownBuildings parseId typeOf heistId +16,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtahome.js,core/gtahome.js,HOME homeIds isHomeId isHomeCar newHome normalizeHome +25,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtahomefx.js,core/gtahomefx.js,createGtaHome,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtajobs.js,core/gtajobs.js,JOB JOBS jobTypes isJob rightCar limitFor +13,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtalazy.js,core/gtalazy.js,createLazyPanels,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtamissions.js,core/gtamissions.js,MS MISSIONS IDS defOf newMissions normalizeMissions +10,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtamodes.js,core/gtamodes.js,MODES MODE_NAMES RULES cleanModeId newModeState canStart +12,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtamonsterfx.js,core/gtamonsterfx.js,buildMonsterModel createGtaMonsters,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtamonsters.js,core/gtamonsters.js,PLAYER_MAX MON KINDS STATES paramOf wardenSpot +20,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtamystery.js,core/gtamystery.js,CLUES REQUIRES CODES NOTES RADIO_LINE BOOTH_LINES +18,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtamysteryfx.js,core/gtamysteryfx.js,createGtaMystery,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtanet.js,core/gtanet.js,GN bodyY cleanCops cleanBags cleanHeats cleanIds +6,"SCARY GTA, ETAP 3a",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaoutfit.js,core/gtaoutfit.js,OUTFIT newOutfit outfitStep dropStar sightOf floorSight +4,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaphone.js,core/gtaphone.js,createPhone,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaphonelogic.js,core/gtaphonelogic.js,PH APPS appById newPhone toggle openApp +14,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaprops.js,core/gtaprops.js,debugTouchProbe handPoints touching createGtaProps,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaroadblock.js,core/gtaroadblock.js,RB countFor nodePos streetAlongX candidates cleanBlocks +5,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaroadblockfx.js,core/gtaroadblockfx.js,createGtaRoadblocks,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtasearch.js,core/gtasearch.js,SEARCH newSearch radiusNow inside searchStep outLeft +4,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtasecrets.js,core/gtasecrets.js,SEC GROUPS GROUP_NAMES LIST TRIVIA candidates +7,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtashops.js,core/gtashops.js,LEGACY_BANK LAZY lazyOn rotOf centerOf bankList +8,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaspikes.js,core/gtaspikes.js,SP countFor nodePos streetAlongX candidates cleanSpikes +8,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaspikesfx.js,core/gtaspikesfx.js,createGtaSpikes,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtastore.js,core/gtastore.js,getBucks earnBucks spendBucks getArms getHome buyHome +24,Zapis dodatków Scary GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtastream.js,core/gtastream.js,createStreamer,STREAMER KWARTAŁÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtastreetrace.js,core/gtastreetrace.js,SR pickCourse newRace lengthOf raceStep markers +4,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtastuntfx.js,core/gtastuntfx.js,createGtaStunts,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtastunts.js,core/gtastunts.js,STUNT DEFS LEGACY_IDS NEW_IDS NEW2_IDS STUNT_IDS +12,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtatraffic.js,core/gtatraffic.js,TRAFFIC trafficMul wanted,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gtaweapons.js,core/gtaweapons.js,SHOTGUN shotgunSpots shotgunSpot weaponProblems,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gunlogic.js,core/gunlogic.js,GUN WEAPONS WEAPON_KINDS MAX_RESERVE modeFor friendlyFire +22,"SCARY GTA, ETAP 3b",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/haleclues.js,core/haleclues.js,ARRIVAL_FROM_HALE prebuild build update dispose debugClues +2,GABINET PROFESORA HALE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/halelogic.js,core/halelogic.js,HALE POSTER_TITLE GEAR_INFO CLOCK_RHYME normalizeHale addGear +50,GABINET PROFESORA HALE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/hammer.js,core/hammer.js,updateHammer,MŁOTKI EKIPY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/hapticlogic.js,core/hapticlogic.js,HAPTIC attenuate sideOf PATTERNS shape canPulse,Wzory wibracji kontrolerów,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/haptics.js,core/haptics.js,hapticStats buzz hapticPlay,WIBRACJE KONTROLERÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/hauntedui.js,core/hauntedui.js,PROX WHISPERS TICKER BEAT MONO BONE +13,NAWIEDZONY TERMINAL,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/hauntlogic.js,core/hauntlogic.js,HAUNT HAUNT_STATE nextIn manStep poseVariant pickKind +17,NAWIEDZONE LOBBY I MÓJ POKÓJ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/heightlogic.js,core/heightlogic.js,SURFACES HEIGHT noise heightField normalsFromHeight,Mapy wysokości powierzchni,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/heli.js,core/heli.js,createHeli,"SCARY GTA, ETAP 4",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/helilogic.js,core/helilogic.js,HELI sweepHz newHeli heliWants heliStep heliSees +1,"SCARY GTA, ETAP 4",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/highfive.js,core/highfive.js,HF updateHighFive,PRZYBIJANIE PIĄTKI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/hintlogic.js,core/hintlogic.js,HINT BANNED isBanned newFatigue fatigueAdd tired +5,PODPOWIEDZI INTERAKCJI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/hints.js,core/hints.js,hintState updateHints hintMeshes hintDebug debugHint hintsReset,PODPOWIEDZI INTERAKCJI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/homelogic.js,core/homelogic.js,FURNITURE SLOTS ROOM isFurniture priceOf emptyHome +9,MÓJ POKÓJ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/homestore.js,core/homestore.js,getHome achievementCount buyFurniture placeFurniture,MAGAZYN MOJEGO POKOJU,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/huntlogic.js,core/huntlogic.js,HUNT pulseAt finalHunt monsterBoost botBoost fearLevel,BECOME THE MONSTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/intensitylogic.js,core/intensitylogic.js,LEVELS PRESETS LABELS DESCRIPTIONS intensityOf applyIntensity +2,POZIOM BRUTALNOŚCI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/interiorlogic.js,core/interiorlogic.js,LIGHT frame furniture interiorBuildings interiorProblems,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/invite.js,core/invite.js,INV showInvite hideInvite updateInvite debugInvite debugAnswer +1,ZAPROSZENIE OD HOSTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/invitelogic.js,core/invitelogic.js,INVITE cleanInvite newInvite inviteStep answerInvite isOpen +3,ZAPROSZENIA OD HOSTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/joinlogic.js,core/joinlogic.js,JOIN newJoin setStage textOf joinStep JOIN_FAIL_MAX +2,Ekran ładowania przy dołączaniu do pokoju,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/joinui.js,core/joinui.js,joinShow joinStage joinHide,Ekran ładowania przy dołączaniu do pokoju,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/kit.js,core/kit.js,kitInfo addLevelKit,Elementy architektury,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/kitlogic.js,core/kitlogic.js,KIT FAMILY_KIT KIT_SKIP KIT_MAX KIT_LIMITS kitSet +3,Elementy architektury,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/krampuslogic.js,core/krampuslogic.js,PACE GEOM START EXIT_DOOR GATE GIFTS +19,KRAMPUS' WORKSHOP,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/krampusmodel.js,core/krampusmodel.js,buildKrampus,KRAMPUS,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/labmonster.js,core/labmonster.js,buildLabMonster buildLabHead disposeLabHead,OKAZ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/levelcards.js,core/levelcards.js,CARDS,KARTY POZIOMÓW I TRYBÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/leveldata.js,core/leveldata.js,LEVEL_DATA MAX_BYTES register payload accept,DANE POZIOMU PRZEKAZYWANE GOŚCIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/levelkit.js,core/levelkit.js,signTexture buildDoor addDoorPortal cameraPanel panelBg drawInstructions +4,WSPÓLNE KLOCKI POZIOMÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/lightbake.js,core/lightbake.js,bakeInfo bakeLevel applyArt updateBake,WYPALANIE OŚWIETLENIA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/lightpool.js,core/lightpool.js,registerLevelLights pruneShadowCasters lightPoolInfo updateLightPool,PULA ŚWIATEŁ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/limbsmodel.js,core/limbsmodel.js,buildLimbs,POTWÓR Z ZAMIENIONYMI KOŃCZYNAMI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/liquids.js,core/liquids.js,LIQUID_TIME makeLavaMaterial makeOozeMaterial,CIECZE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/lobbygames.js,core/lobbygames.js,buildLobbyGames disposeLobbyGames lobbyGamesNet acceptLobbyGames lobbyGamesState updateLobbyGames,KĄCIK GIER W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/lobbylogic.js,core/lobbylogic.js,GATE padOf countVotes winnerOf gateStep,LOGIKA LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/lobbyplay.js,core/lobbyplay.js,buildLobbyPlay disposeLobbyPlay updateLobbyPlay,LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/mannequin.js,core/mannequin.js,buildMannequin addMonsterFace,MANEKIN,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/memorylogic.js,core/memorylogic.js,MEMORY newMemory hideStep favorite checkTick,"Potwór, który uczy się kryjówek",Core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.MonsterMemoryIsIdentical,PASS,dotnet test (Linux x64),
+core/metrologic.js,core/metrologic.js,PACE GEOM WAGONS wagonCenter FUSES START +21,FLOODED METRO,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/minelogic.js,core/minelogic.js,GEOM NODES IDX EDGES neighbours edgeKind +15,THE MINE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/minigames.js,core/minigames.js,HOOP TARGET STREAK_WINDOW BALL_COOLDOWN MAX_SCORE hoopScored +7,KĄCIK GIER W LOBBY,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.LobbyGamesScoreIdentically,NOT RUN,,Punktacja zgodna; walidacja migawki sieciowej (cleanMinigames) nieprzeniesiona
+core/mlablogic.js,core/mlablogic.js,MLAB STATS STAT_NAMES COLORS PARTS SLOTS +22,LABORATORIUM POTWORÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/mlabmodel.js,core/mlabmodel.js,buildMonsterModel avatarExtras,LABORATORIUM POTWORÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/modmenu.js,core/modmenu.js,updateModMenu,BagaBooModMenu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/modstate.js,core/modstate.js,MOD PERSONAL BOOST_MULT capMul resetMods,BagaBooModMenu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/monstermaps.js,core/monstermaps.js,MAPS MAP_IDS MAX_SEED rng cleanMapPick pickMap +13,"MAPY DLA ""BECOME THE MONSTER""",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/monsterskins.js,core/monsterskins.js,lavaBeast MONSTER_SKINS buildMonsterSkin,SKÓRKI POTWORÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/mshoplogic.js,core/mshoplogic.js,MSHOP itemOf normalizeShop roundsLeft isOwned isActive +16,BECOME THE MONSTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/mshopstore.js,core/mshopstore.js,getShop hasItem buyItem buyPack useRound,SKLEP BECOME THE MONSTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/mtex.js,core/mtex.js,loadSet loadDecalAtlas prefetchMap applySurfaces,MATERIAŁY PBR MAP BECOME THE MONSTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/murals.js,core/murals.js,glowEye bloodText monsterScream monsterTall monsterSpider monsterEldritch +3,Wektorowe potwory na muralach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/music.js,core/music.js,THEMES setMusicMute setLevelMusic LOBBY_TRACK DREAM_TRACK,DYNAMICZNA MUZYKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/musiclogic.js,core/musiclogic.js,TENSION tensionSmooth tensionParams hushMul,Muzyka napięcia,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/mutators.js,core/mutators.js,MUTATORS MUT_ORDER MUT_LEVELS MOODS rollMood mutatorAllowed +9,Zmienność wizyt w poziomach,Core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.VisitMoodsAndMutatorsAreIdentical,PASS,dotnet test (Linux x64),
+core/netconfig.js,core/netconfig.js,NET_CONFIG STORE_KEY DEFAULT_ICE cleanIce cleanSignal peerOptions +2,Konfiguracja połączeń PeerJS,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/netguard.js,core/netguard.js,TOL validHead pastFinishLine nearTarget validIndex clampScore +2,STRAŻNIK HOSTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/network.js,core/network.js,GAME_PREFIX MAX_GUESTS NET voice playersState remoteAvatars +58,SIEĆ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/newyear.js,core/newyear.js,addLobbyNewYear updateNewYear disposeNewYear debugNewYear,SYLWESTER W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/newyearlogic.js,core/newyearlogic.js,NY localIso nyActive nyOverride nyNow secondsToNewYear +11,SYLWESTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/nightchest.js,core/nightchest.js,getChest rarePool openChest buildNightChest updateNightChest disposeNightChest +2,SKRZYNIA NOCNA W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/organlogic.js,core/organlogic.js,ORGAN noteHz keyPositions touchedKey canPlay,NAWIEDZONE ORGANY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/ouijalogic.js,core/ouijalogic.js,OUIJA KEYS keyById keyAt onBoard clampToBoard +9,STÓŁ SPIRYTYSTYCZNY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/pause.js,core/pause.js,PAUSE pauseMenu openPause closePause togglePause pollPauseButtons,PAUZA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/perflogic.js,core/perflogic.js,GOV govern newGovernor clampFrame DESKTOP_STEPS desktopRatio,REGULATOR WYDAJNOŚCI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/perfprobe.js,core/perfprobe.js,TOUR STORE_KEY newProbe sample summarizeLevel summarize +6,Sonda wydajności,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/pet.js,core/pet.js,buildPet disposePet hatchBegin hatchPop reactFeed reactPat +3,STWOREK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/petlogic.js,core/petlogic.js,PET normalizePet pickColor hatch canHatch satiety +32,STWOREK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/petmodel.js,core/petmodel.js,createPetModel,STWOREK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/petnest.js,core/petnest.js,buildPetNest disposePetNest updatePetNest debugPetNest,GNIAZDO STWORKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/petstore.js,core/petstore.js,clearsNow getPet hatchPet feedPet patPet WEAR_SLOT +11,MAGAZYN STWORKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/player.js,core/player.js,playerBody controllers hands buildHands seatBodyY setPlayerPosition +13,GRACZ,Core/Player/PlayerMotor.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,NOT RUN,,"Ruch, wspinaczka, ślizg, trampoliny i limity zgodne z oryginałem; brak lin, chwytania i rzucania piłek, obserwatora i raportu skoków"
+core/presence.js,core/presence.js,PRESENCE startPresence,LICZNIK GRACZY ONLINE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/proplogic.js,core/proplogic.js,PROPS PROP_SETS baseLevelId propSetFor propsEnabled propCount +1,Rekwizyty w poziomach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/props.js,core/props.js,propInfo levelGeometries addLevelProps,Rekwizyty w poziomach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/punchlogic.js,core/punchlogic.js,PUNCH newTracker trackStep isPunch usePunch deskPunch +3,UDERZENIA PIĘŚCIĄ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/puzzlelogic.js,core/puzzlelogic.js,DEEP_BONES DEEP SOURCES deepById normalizeDeep deepFound +23,GŁĘBOKIE SEKRETY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/racelogic.js,core/racelogic.js,stepPhase registerFinish raceOutcome outcomeReward,LOGIKA WYŚCIGÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/racemode.js,core/racemode.js,createRaceMode,FABRYKA TRYBÓW WYŚCIGOWYCH,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/racinglogic.js,core/racinglogic.js,RL KINDS GP_POINTS RIVALS MEDAL_NAMES medalsOf +29,WYŚCIGI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/racingstore.js,core/racingstore.js,RS chooseTrack startGrandPrix nextRound endGrandPrix ownData,WYBÓR TORU I GRAND PRIX,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/radiologic.js,core/radiologic.js,RADIO LINES newRadio radioStep newFleetEvents fleetEvents +2,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/recoverlogic.js,core/recoverlogic.js,RECOVER newSafe invalidate step JUMP newJump +2,Odzyskiwanie po utknięciu,Core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,NOT RUN,,Powrót po zaklinowaniu zgodny; wykrywacz skoków do raportu sesji nieprzeniesiony
+core/registry.js,core/registry.js,LEVEL_DEFS LEVEL_BY_ID levelPath DIFF_LEVEL_IDS RECORD_DEFS,REJESTR POZIOMÓW,Core/GameData.cs,Testy modułu,Zgodność z oryginałem,GameDataTests.RegistryIsComplete,PASS,dotnet test (Linux x64),
+core/rescuelogic.js,core/rescuelogic.js,RESCUE newFallen nearestRescuer rescueStep secondsLeft cleanFallen +2,RATOWANIE ZŁAPANYCH w Become the Monster,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/room000map.js,core/room000map.js,GEO ITEM_KINDS ZONE rng corners buildPlan +27,ROOM 000,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/roundkit.js,core/roundkit.js,toNet fromNet participants isAuthority handsOf headOf +1,WSPÓLNE POMOCNIKI TRYBÓW RUND,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/runkit.js,core/runkit.js,createGhost,DUCH NAJLEPSZEGO PRZEJŚCIA I WSPÓLNE POMOCNIKI TRUDNOŚCI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/runoverlogic.js,core/runoverlogic.js,RUN runDamage sweepPoses sweepHit runOverStep,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/secretboard.js,core/secretboard.js,currentRows getBoard revealRow buildSecretBoard updateSecretBoard disposeSecretBoard +2,TABLICA SEKRETÓW W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/secretlogic.js,core/secretlogic.js,SECRET_BONES MILESTONES SECRETS secretById normalizeSecrets foundCount +4,SEKRETY W LOBBY,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,PASS,dotnet test (Linux x64),
+core/secrets.js,core/secrets.js,getSecrets collectSecret buildSecrets updateSecrets disposeSecrets debugSecrets +1,SEKRETY W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/settings.js,core/settings.js,SETTINGS_VER GRAPHICS_DEFAULTS SETTINGS GAMES_CALM saveSettings,USTAWIENIA GRACZA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/shaftlogic.js,core/shaftlogic.js,SHAFT shaftsEnabled pickShafts,Snopy światła pod lampami,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/shafts.js,core/shafts.js,shaftInfo buildShafts,Snopy światła pod stałymi lampami,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/silencelogic.js,core/silencelogic.js,SILENCE silenceAllowed newSilence silenceStep,Celowa cisza,Core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SilenceWindowsAreIdentical,PASS,dotnet test (Linux x64),
+core/slidelogic.js,core/slidelogic.js,SLIDE PLAT_S LEVER LANDING SECRET_HOLDS CEIL_SKULL +2,ZJEŻDŻALNIA,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,"Jazda zgodna; platforma, dźwignia i ukryte uchwyty nieprzeniesione"
+core/smokefx.js,core/smokefx.js,createSmoke,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/snow.js,core/snow.js,disposeSnow updateSnow,Śnieg w salach w sezonie zimowym,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/spectate.js,core/spectate.js,isSpectating startSpectate stopSpectate spectateNext updateSpectate debugSpectate,TRYB OBSERWATORA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/spectatelogic.js,core/spectatelogic.js,SPEC CAM forwardFromQuat cameraSpot clipSpot followStep +2,TRYB OBSERWATORA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/spotlogic.js,core/spotlogic.js,SPOT makeSpots wallFaces faceIntervals,Wspólne reguły rozmieszczania dekoracji w poziomach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/staffkey.js,core/staffkey.js,PIN_RE readKey hasKey registered canCreate createKey +9,KLUCZE EKIPY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/starmanmodel.js,core/starmanmodel.js,COLORS eyeTexture starShape starGeometry part smooth +2,STARMAN,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/statelogic.js,core/statelogic.js,LIMITS tuple quat cleanProfile cleanState RATE +4,Walidacja stanu gracza po stronie hosta,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/staticsweep.js,core/staticsweep.js,makeStaticSweep,FIZYKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/stationmap.js,core/stationmap.js,ST PLAT stationLayout walkField reachFrom stationNav +1,"MAPA ""TRAIN STATION"" DLA BECOME THE MONSTER",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/statuelogic.js,core/statuelogic.js,GARDEN newGarden seenBy gardenStep gardenProblems,OGRÓD POSĄGÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/streamlogic.js,core/streamlogic.js,STREAM rectDist viewDist chunksWanted frameQuota initialSet +1,STRUMIENIOWANIE KWARTAŁÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/terminal.js,core/terminal.js,AMBER terminals Terminal wrapText markAllDirty redrawTerminals +7,EKRANY W GRZE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/textures.js,core/textures.js,mkRng makeCanvas toTex normalFor radial crackWalk +27,Proceduralne tekstury rysowane na canvasie,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/totemlogic.js,core/totemlogic.js,TOTEM floorFree reachableCells HIDE_KINDS placeTotems newTotems +4,BECOME THE MONSTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/trainingdummy.js,core/trainingdummy.js,buildTrainingDummy updateTrainingDummy disposeTrainingDummy,MANEKIN TRENINGOWY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/treasureclues.js,core/treasureclues.js,ARRIVAL_FROM_COVE prebuild build drawSym update dispose +2,SKARB UPIORA-PIRATA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/treasurelogic.js,core/treasurelogic.js,TREASURE SYMBOLS CHAIN BOTTLE DOOR RIDDLES +25,SKARB UPIORA-PIRATA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/tutorial.js,core/tutorial.js,startTutorial skipTutorial nextStep autoStartTutorial updateTutorial debugTutorial,SAMOUCZEK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/tutoriallogic.js,core/tutoriallogic.js,TUT STEPS stepDone isNewPlayer shouldAutoStart tutorialButton +1,SAMOUCZEK DLA NOWYCH GRACZY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/ui.js,core/ui.js,computer shop board drawScoreboard dailyBoard,EKRANY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/vehiclelogic.js,core/vehiclelogic.js,REENTER newLock enterLocked lockLeft RIDE VEHICLES +31,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/vehicles.js,core/vehicles.js,splitGlass createVehicles,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/visuals.js,core/visuals.js,rimify onLevelBuilt setFlashHolder updateVisuals,GRAFIKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/voice.js,core/voice.js,buildVoice,import { warn } from ',,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/voicehub.js,core/voicehub.js,createVoiceHub,CENTRALA GŁOSU,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/voicelogic.js,core/voicelogic.js,VOICE VOWELS sanitizeName PROFILES PHRASES pickPhrase +5,Głosy potworów,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/vrmenu.js,core/vrmenu.js,vrMenuTerminal updateVrMenu,MENU STARTOWE W VR,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/wantedlogic.js,core/wantedlogic.js,HEAT CRIME_CAP PASSIVE_FLOOR newHeat clampHeat starsOf +10,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/warn.js,core/warn.js,WARNS warn warnSummary,Wspólne logowanie połkniętych błędów,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/weather.js,core/weather.js,rainCount createWeather,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/winterlogic.js,core/winterlogic.js,WINTER isWinter isGiftDay snowCount wrap snowStep,Zimowe sale,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/workshoplogic.js,core/workshoplogic.js,LIM demoMap emptyMap safeMapName blockError topOf +12,WARSZTAT,Core/Rules/WorkshopMap.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.WorkshopCodesAndRoutesAreIdentical,NOT RUN,,"Edycja, walidacja, trasa i kod mapy zgodne; levelOf i atFinish nieprzeniesione"
+core/workshopstore.js,core/workshopstore.js,SLOTS WS currentCode mapIn currentMap selectSlot +1,MAGAZYN MAP WARSZTATU,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/xmas.js,core/xmas.js,xmasInfo addLevelXmas,Dekoracje świąteczne,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/xmaslogic.js,core/xmaslogic.js,XMAS SEASONAL xmasActive xmasOverride xmasOn baseId +10,Święta,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/xrperf.js,core/xrperf.js,xrPerfInfo startXrPerf stopXrPerf updateXrPerf,REGULATOR WYDAJNOŚCI W VR,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/ziplogic.js,core/ziplogic.js,ZIP ZIP_HOLDS PLATFORM zipHolds railLength railPoint +8,TYROLKA,Core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,NOT RUN,,Jazda zgodna; uchwyty i platforma nieprzeniesione
+levels/banana.js,levels/banana.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/biolab.js,levels/biolab.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/catacombs.js,levels/catacombs.js,info build update testState dispose,POZIOM 8,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/cemetery.js,levels/cemetery.js,info build update testState dispose,POZIOM 7,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/cove.js,levels/cove.js,info build update dispose testState debugPress +2,UKRYTY POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/custom.js,levels/custom.js,info,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/dodgeball.js,levels/dodgeball.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/dreamcore.js,levels/dreamcore.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/furas.js,levels/furas.js,info buildFurasHead buildFuras build testEdges update +3,POZIOM 11,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/games.js,levels/games.js,info ARRIVAL_FROM_LAVA ARRIVAL_FROM_LASTTILE ARRIVAL_FROM_REDLIGHT ARRIVAL_FROM_RANGE ARRIVAL_FROM_HIDESEEK +11,"SALON ""BAGABOO GAMES""",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/hale.js,levels/hale.js,info build update dispose testState debugPress +3,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/hideseek.js,levels/hideseek.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/home.js,levels/home.js,info build debugHomeHaunt update dispose _press +1,MÓJ POKÓJ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/hospital.js,levels/hospital.js,info build update testState dispose,POZIOM 6,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/hotel.js,levels/hotel.js,info build debugFake update testState dispose +4,POZIOM 10,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/krampus.js,levels/krampus.js,info build update testState debugSpeed dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/lasttile.js,levels/lasttile.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/laundry.js,levels/laundry.js,info build debugFake update dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/lava.js,levels/lava.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/levels.js,levels/levels.js,info ARRIVAL_FROM_MAZE BEST_AT build update dispose +2,"POKÓJ ""LEVELS""",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/lobby-door.js,levels/lobby-door.js,ARRIVAL ARRIVAL_SILENCE ARRIVAL_WELL ARRIVAL_GAMES ARRIVAL_STAFF ARRIVAL_LEVELS +7,DODATEK DO LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/lobby.js,levels/lobby.js,info build debugHauntMannequin update dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/maze.js,levels/maze.js,info build update testState dispose,POZIOM,Core/World/Maze.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.MazeLayoutIsIdentical,NOT RUN,,"Układ i trasa zgodne; pościg, właz, zjawy, scena i nagrody nieprzeniesione"
+levels/memory.js,levels/memory.js,info build update testState dispose,POZIOM 5,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/metro.js,levels/metro.js,info build update testState debugSpeed dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/mine.js,levels/mine.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/monster.js,levels/monster.js,info build debugTotems debugRescue debugTear debugDismember +14,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/monsterlab.js,levels/monsterlab.js,info build update dispose testState debugPress +1,UKRYTY POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/nursery.js,levels/nursery.js,info build update testState dispose debug,POZIOM 9,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/racing.js,levels/racing.js,info build update dispose testState debugPress +2,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/range.js,levels/range.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/redlight.js,levels/redlight.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/room000.js,levels/room000.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/scarygta.js,levels/scarygta.js,info build update debugFinish testState debugStream +115,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/silence.js,levels/silence.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/staff.js,levels/staff.js,info build debugStaff update dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/wardrobe.js,levels/wardrobe.js,info build setBlueScreen update dispose,SZATNIA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/well.js,levels/well.js,info build update testState dispose,POZIOM 3,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/workshop.js,levels/workshop.js,info build update dispose _press debug,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione

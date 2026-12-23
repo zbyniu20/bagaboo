@@ -1,0 +1,18 @@
+import * as THREE from 'three';
+import * as CANNON from 'cannon-es';
+export { THREE, CANNON };
+export const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(75, 1, 0.05, 400), playerRig = new THREE.Group();
+playerRig.add(camera); scene.add(playerRig);
+const ctrl = [new THREE.Group(), new THREE.Group()];
+export const STICK = { x: 0 };
+export const renderer = { xr: { isPresenting: true, getController: (i) => ctrl[i], getSession: () => ({ inputSources: [{ handedness: 'right', gamepad: { axes: [0, 0, STICK.x, 0] } }] }) } };
+export const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.81, 0) });
+export const physicsMat = new CANNON.Material('env');
+export const GROUP = { ENV: 1, PLAYER: 2, BALL: 4, ROPE: 8 };
+export const L = { obstacles: [], trampolines: [], ropes: [], throwables: [], portals: [], levelId: 'lobby', gen: 1 };
+export const containBall = () => {};
+export const createRealHand = () => { const g = new THREE.Group(); g.userData.rig = {}; return g; };
+export const poseHand = () => {}, track = () => {}, initPointers = () => {}, clickPointer = () => false, sendObjectMove = () => {}, handTap = () => {}, diagNote = () => {};
+export const LOG = [];
+export const buzz = (h, s, ms) => { LOG.push(ms); };
+export const addCrispBlock = () => {}, tex = {};

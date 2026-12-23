@@ -1,0 +1,9 @@
+{
+    "name": "BagaBoo.Core",
+    "rootNamespace": "BagaBoo.Core",
+    "references": [],
+    "overrideReferences": true,
+    "precompiledReferences": ["Newtonsoft.Json.dll"],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

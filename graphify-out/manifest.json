@@ -13079,6 +13079,198 @@
     "ast_hash": "7f7e316b3143501d6087450bcb8803f1",
     "semantic_hash": ""
   },
+  "docs/quest3/parity-status.json": {
+    "mtime": 1798005062.8381221,
+    "seen": 1798005140.1513505,
+    "ast_hash": "7f23c85935fe6fb23fb29f0c93df0521",
+    "semantic_hash": ""
+  },
+  "tools/quest3/dotnet/Core/BagaBoo.Core.csproj": {
+    "mtime": 1798004988.7350972,
+    "seen": 1798005140.1516147,
+    "ast_hash": "61f43e220026b54b162a32f3c8af6876",
+    "semantic_hash": ""
+  },
+  "tools/quest3/dotnet/Tests/BagaBoo.Core.Tests.csproj": {
+    "mtime": 1798004988.7350972,
+    "seen": 1798005140.1516166,
+    "ast_hash": "4fea6faf11be531b760c04ba2c529fc9",
+    "semantic_hash": ""
+  },
+  "tools/quest3/export-data.mjs": {
+    "mtime": 1798005062.751528,
+    "seen": 1798005140.1516178,
+    "ast_hash": "8f59a048d5547c89d4ae1767f0f7cfcf",
+    "semantic_hash": ""
+  },
+  "tools/quest3/golden/locomotion.mjs": {
+    "mtime": 1798004988.7350972,
+    "seen": 1798005140.1516187,
+    "ast_hash": "8bc24a70229eeee66248bef6b44da0b1",
+    "semantic_hash": ""
+  },
+  "tools/quest3/golden/rules.mjs": {
+    "mtime": 1798004988.7380035,
+    "seen": 1798005140.15162,
+    "ast_hash": "391d93bfe90099b48e90cba6b7e5b03f",
+    "semantic_hash": ""
+  },
+  "tools/quest3/golden/stub-hooks.mjs": {
+    "mtime": 1798004988.7380035,
+    "seen": 1798005140.1516209,
+    "ast_hash": "157c880613a4b521e84d4ed41d368782",
+    "semantic_hash": ""
+  },
+  "tools/quest3/golden/stubs.mjs": {
+    "mtime": 1798004988.7380035,
+    "seen": 1798005140.1516216,
+    "ast_hash": "f80a37c3d5021493cc3eaa964443b20d",
+    "semantic_hash": ""
+  },
+  "tools/quest3/parity.mjs": {
+    "mtime": 1798005062.8393488,
+    "seen": 1798005140.1516223,
+    "ast_hash": "4801734f8d2989be33e63eedc41964dc",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/GameData.cs": {
+    "mtime": 1798005062.831744,
+    "seen": 1798005140.1516235,
+    "ast_hash": "80cfde4b88ec1d318bb5f097a25b0699",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/JsMath.cs": {
+    "mtime": 1798004988.7382462,
+    "seen": 1798005140.1516244,
+    "ast_hash": "747c32adc665559adab470a28354c4c4",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Player/BodyLogic.cs": {
+    "mtime": 1798004988.7382462,
+    "seen": 1798005140.1516254,
+    "ast_hash": "701e731e630622bcaf263b757718c795",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Player/PlayerMotor.cs": {
+    "mtime": 1798004988.738361,
+    "seen": 1798005140.1516266,
+    "ast_hash": "08a0fa411ada8bf4ce3beddb27a0e633",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Rules/LobbyRules.cs": {
+    "mtime": 1798004988.738361,
+    "seen": 1798005140.151628,
+    "ast_hash": "82a32b29802633587b43288edd97aaaf",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Rules/VisitRules.cs": {
+    "mtime": 1798004988.7386348,
+    "seen": 1798005140.151629,
+    "ast_hash": "76c7b989e67695fb63a9dbc1fb030806",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Rules/WorkshopMap.cs": {
+    "mtime": 1798004988.7386348,
+    "seen": 1798005140.1516304,
+    "ast_hash": "2ffb396d5fa2476c1085b2a2962c16cc",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Save/SaveStore.cs": {
+    "mtime": 1798004988.7386348,
+    "seen": 1798005140.1516314,
+    "ast_hash": "39f90ca2f8ca1e3d9cdbb32a3f5d78a7",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Save/WebSave.cs": {
+    "mtime": 1798004988.7388303,
+    "seen": 1798005140.1516323,
+    "ast_hash": "f54f70288a55c92156350744e60ae859",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/Vec3d.cs": {
+    "mtime": 1798004988.7388303,
+    "seen": 1798005140.1516333,
+    "ast_hash": "0f4586441853e6ae30b9b5f389e5b3c4",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/World/DoorLock.cs": {
+    "mtime": 1798004988.7388303,
+    "seen": 1798005140.1516342,
+    "ast_hash": "69828f17e107a5de73fc1a36420a6a72",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/World/GridMaze.cs": {
+    "mtime": 1798004988.738999,
+    "seen": 1798005140.1516352,
+    "ast_hash": "c1b025512eb4f1b489de6df3315efc21",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Core/World/Maze.cs": {
+    "mtime": 1798004988.738999,
+    "seen": 1798005140.1516361,
+    "ast_hash": "dd3b364532d885b668b96a85c22be4e3",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Resources/game-data.json": {
+    "mtime": 1798005062.819744,
+    "seen": 1798005140.151637,
+    "ast_hash": "dfa187ed5146fb398ce0d1a81b59549d",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/GameDataTests.cs": {
+    "mtime": 1798005062.836624,
+    "seen": 1798005140.1516378,
+    "ast_hash": "9f254796d339ee9c263a70ed6caecae7",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/Golden/locomotion.json": {
+    "mtime": 1798004988.7391706,
+    "seen": 1798005140.1516385,
+    "ast_hash": "d780184c3cedd7ea3fa9813f6413f08c",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/Golden/rules.json": {
+    "mtime": 1798004988.7417488,
+    "seen": 1798005140.1516395,
+    "ast_hash": "edac8b7b011cb029b33d7584c88235f2",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/GoldenFile.cs": {
+    "mtime": 1798004988.7417488,
+    "seen": 1798005140.1516407,
+    "ast_hash": "0904835ae5f0e01460e1cc1d0eeba026",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/PlayerMotorGoldenTests.cs": {
+    "mtime": 1798004988.7417488,
+    "seen": 1798005140.1516414,
+    "ast_hash": "7b32c58c63fe0d91d2b69014b8a44e91",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/RulesGoldenTests.cs": {
+    "mtime": 1798004988.7417488,
+    "seen": 1798005140.1516423,
+    "ast_hash": "560c72fa07bd64959fce4a24a77f0231",
+    "semantic_hash": ""
+  },
+  "unity/BagaBooQuest/Assets/BagaBoo/Tests/EditMode/SaveTests.cs": {
+    "mtime": 1798004988.7417488,
+    "seen": 1798005140.1516428,
+    "ast_hash": "b9ebf60dcc4879683595d4f5c64076c4",
+    "semantic_hash": ""
+  },
+  "docs/quest3/QUEST3_LATER.md": {
+    "mtime": 1798005134.4506981,
+    "seen": 1798005140.1517994,
+    "ast_hash": "3c31f0d9e351b261de1d5e5dad94aa87",
+    "semantic_hash": ""
+  },
+  "docs/quest3/STATUS.md": {
+    "mtime": 1798005134.449467,
+    "seen": 1798005140.1518006,
+    "ast_hash": "c372c111802ff331ad9daff514a72797",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
     "mtime": 1798004186.7957127,
     "seen": 1798004946.9854817,
