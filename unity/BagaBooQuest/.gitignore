@@ -1,0 +1,19 @@
+/Library/
+/Temp/
+/Logs/
+/obj/
+/Obj/
+/Build/
+/Builds/
+/UserSettings/
+/MemoryCaptures/
+*.csproj
+*.sln
+*.slnx
+*.apk
+*.aab
+*.keystore
+*.jks
+# Siatki i atlasy poziomów powstają z oryginału: tools/quest3/levels/build.sh (ok. 5 minut)
+/Assets/BagaBoo/Resources/Levels/*_mesh.bytes*
+/Assets/BagaBoo/Resources/Levels/*_signs.png*

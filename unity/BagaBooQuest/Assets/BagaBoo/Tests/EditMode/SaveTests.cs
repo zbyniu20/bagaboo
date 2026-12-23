@@ -52,6 +52,14 @@ namespace BagaBoo.Core.Tests
         }
 
         [Test]
+        public void UnreadableSaveIsKeptAside()
+        {
+            var f = new FlakyFiles(); var s = new SaveStore(f); f.Disk["save.json"] = "{\"v\":99,\"n\":7,\"d\":{}}"; string newer = f.Disk["save.json"];
+            Assert.That(s.Load(out _), Is.EqualTo(LoadResult.Unreadable)); s.SetAside("x"); s.Save(Data(1)); s.Save(Data(2));
+            Assert.That(f.Disk["save.json.x"], Is.EqualTo(newer)); s.Load(out var d); Assert.That((int)d["wallet"], Is.EqualTo(2));
+        }
+
+        [Test]
         public void WorksOnARealDisk()
         {
             string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "bagaboo-" + Guid.NewGuid().ToString("N"));

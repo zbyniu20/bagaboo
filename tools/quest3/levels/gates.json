@@ -1,0 +1,5 @@
+{
+  "_opis": "Kolizje, które w trakcie gry się otwierają (środek bramy), w kolejności otwierania. Zapisywane jako osobne części poziomu z numerem 1, 2, ...; test dostępności sprawdza wyjście po ich otwarciu.",
+  "hospital": [[0, 1.7, -48.4]], "cemetery": [[0, 5, -57.2]], "furas": [[0, 2.3, -57.5]], "room000": [[0, 1.7, -57.6]], "metro": [[30.6, 1.5, 0]], "krampus": [[34.55, 1.5, 0]],
+  "hale": [[-3, 1.8, -8], [-3, 1.8, -16], [-5.7, 1.8, -24], [-3, 1.8, -32], [-3, 1.8, -40], [-3, 1.8, -48]]
+}

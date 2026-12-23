@@ -31,7 +31,7 @@ const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStar
 // ---------- BUDOWA ----------
 export function build() {
     const data = LEVEL_DATA.current || ownData(), mode = data.f === 1 ? 'first' : 'week';
-    L.bounds = { minX: -21, maxX: 21, minZ: -20, maxZ: 18, maxY: 12 };
+    L.spawn = info.spawn.slice(); L.bounds = { minX: -21, maxX: 21, minZ: -20, maxZ: 18, maxY: 12 };
     S = { st: T.newCove(mode, data.w), mode: mode, week: data.w, clock: 0, netT: 0, lastHostMsg: -10, sendT: 0, pend: 0, pendM: -1, lastAct: {}, noisy: {}, introT: 10,
         prevHand: [null, null], scrapeT: 0, terms: [], rewarded: false, chestRise: 0, shownPh: 'hunt', dugSeen: T.MOUNDS.map(() => 0) };
     buildIsland(); buildLandmarks(); buildMounds(); buildGhost(); buildBoat();

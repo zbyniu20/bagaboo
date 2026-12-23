@@ -1,0 +1,1 @@
+{ "name": "bagaboo-quest3-tools", "private": true, "type": "module", "dependencies": { "meshoptimizer": "0.22.0", "pngjs": "7.0.0" } }

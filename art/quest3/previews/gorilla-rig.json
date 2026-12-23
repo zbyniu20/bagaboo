@@ -1,0 +1,38 @@
+{
+ "bones": 37,
+ "lods": {
+  "LOD0": {
+   "Head": 2530,
+   "Body": 900,
+   "Hand_R": 460,
+   "Hand_L": 460,
+   "total": 4350
+  },
+  "LOD1": {
+   "Head": 1264,
+   "Body": 450,
+   "Hand_R": 230,
+   "Hand_L": 230,
+   "total": 2174
+  },
+  "LOD2": {
+   "Head": 555,
+   "Body": 198,
+   "Hand_R": 100,
+   "Hand_L": 100,
+   "total": 953
+  }
+ },
+ "checks": {
+  "weightsNormalizedMax4": "OK",
+  "fistTipTravel_m": 0.2337,
+  "fistTowardPalm": true,
+  "fistMovesOnlyRightHand": true,
+  "jawOpens_m": 0.0366,
+  "headFitsCosmetics": {
+   "halfWidth": 0.1515,
+   "front": 0.1638,
+   "top": 0.1626
+  }
+ }
+}

@@ -55,6 +55,11 @@ namespace BagaBoo.Core.Save
             data = null;
             return main == null && next == null && backup == null ? LoadResult.New : LoadResult.Unreadable;
         }
+        /// <summary>Odkłada nieczytelny zapis (uszkodzony albo z nowszej wersji gry) na bok, żeby nowa gra go nie nadpisała.</summary>
+        public void SetAside(string tag)
+        {
+            foreach (var name in new[] { Main, Next, Backup }) if (files.Read(name) != null) files.Move(name, name + "." + tag);
+        }
         static long Sequence(JObject envelope) => (long)envelope["n"];
 
         public void Save(JObject data)
