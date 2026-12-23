@@ -1,0 +1,515 @@
+Italiano
+# menu
+Anteprima
+Gioca da solo come ospite
+Gioca online
+Scegli un luogo
+Spingiti da terra con le mani per muoverti.\nLo stick destro gira la visuale. A = torcia, Y o Menu = questo pannello.
+Continua
+Torna alla Lobby
+Rotazione: a scatti
+Rotazione: fluida
+Indietro
+Chiudi
+Annulla
+Cancella
+Spazio
+Shift
+Accedi
+Esci
+# online
+Stanza {0}
+Codice stanza: {0}
+Codice stanza
+Nome: {0}
+Il tuo nome
+Crea stanza
+Entra in stanza
+Un giocatore crea una stanza e dà il codice agli altri. Fino a 30 giocatori.
+Colore del pelo
+{0} (tu)
+{0} (tu), host
+{0}, host
+Muto
+Riattiva
+Altro
+Microfono: acceso
+Microfono: spento
+Lascia la stanza
+Segnalazioni: {0}
+Segnalazioni
+Segnala
+Segnala {0}
+Linguaggio volgare
+Imbrogli
+Disturba gli altri
+{0}: {1} (da {2})
+Rimuovi dalla stanza
+# invite
+Qui
+In attesa
+Invita
+Invita ({0})
+Invita: {0}
+Invita ({0}): {1}
+Finiti
+L'host va verso
+{0} ti invita a giocare
+Accetta
+Rifiuta
+Rifiutato: resti qui.
+Nessuna risposta: resti qui.
+Segui l'host...
+Raggiungi {0}...
+Invito mandato a {0}.
+{0} accetta il tuo invito!
+{0} rifiuta. Inviti rimasti: {1}.
+{0} rifiuta. Non puoi più invitare questo giocatore.
+{0} non risponde. Inviti rimasti: {1}.
+{0} non risponde. Non puoi più invitare questo giocatore.
+{0} sta rispondendo a un altro invito. Riprova tra poco.
+Hai già invitato {0} {1} volte.
+{0} ora non può venire qui.
+# room
+Giochi da solo.
+Scrivi prima un codice stanza.
+Creo la stanza {0}...
+Cerco l'host della stanza {0}...
+Contatto la stanza...
+Mi collego all'host...
+Nessun host online nella stanza {0}.
+Server di gioco non raggiungibile. Controlla la connessione e riprova.
+L'host della stanza {0} è online, ma le vostre reti non riescono a collegarsi. Prova un altro Wi-Fi o lascia che sia l'altro a creare la stanza.
+Errore di rete. Giochi da solo.
+Sei l'host della stanza {0}. Giocatori: {1} di {2}.
+La stanza {0} ha perso il server: nessun altro può entrare finché non la crei di nuovo.
+La stanza {0} ha già un host. Entra come ospite.
+Questo nome è riservato allo staff. Accedi o scegline un altro.
+{0} è arrivato
+{0} è uscito
+Nuova segnalazione da {0}
+{0} è stato rimosso dalla stanza.
+Segnalazione inviata all'host
+Sei nella stanza {0}.
+Sei nella stanza {0}
+Di nuovo nella stanza {0}
+Sei il nuovo host della stanza {0}
+L'host ha lasciato la stanza {0}. Scelta di un nuovo host...
+L'host è uscito. Scelta di un nuovo host...
+L'host ha lasciato la stanza {0}. Giochi da solo.
+La stanza {0} è piena: 1 host e {1} ospiti.
+L'host ha un'altra versione del gioco. Aggiornate entrambi i visori.
+Sei stato espulso dalla stanza {0}. Puoi tornare.
+Sei bandito dalle stanze di questo host fino al {0}.
+Sei entrato di forza nella Staff room. Bandito per una settimana.
+L'host ti ha rimosso dalla stanza {0}.
+Questo host usa il nome dello staff "{0}" ma non ha potuto provarlo. Hai lasciato la stanza.
+Il proprietario del gioco ti invita nella Staff room
+Il proprietario del gioco ti ha rimandato nella lobby
+Solo per lo staff. Chiedi un invito al proprietario del gioco.
+Benvenuto nella Staff room
+# account
+Account
+Account: {0}
+Account del gioco nel browser
+Nome: {0}
+Nome
+Password
+Scrivi la password
+Chiave dello staff (solo BoyIsGamer): copia la chiave esportata, incollala qui e scrivi il PIN.
+Incolla chiave
+Scrivi il PIN
+Password e PIN non vengono mai salvati. Puoi giocare senza account.
+Accesso in corso...
+Accedi di nuovo.
+Accesso eseguito: {0}.
+Disconnesso.
+Server degli account non raggiungibile. Controlla la connessione.
+Nome o password errati.
+Troppi tentativi. Riprova tra {0} min.
+Qualcosa è andato storto. Riprova.
+Questa non è la chiave dello staff. Esportala nel gioco nel browser e copia tutto il testo.
+Chiave di {0} salvata. Scrivi il PIN.
+Controllo del PIN...
+PIN errato.
+# visit
+Questo luogo non è ancora nell'anteprima
+Anteprima: puoi guardarti intorno, questo luogo non ha ancora regole.
+Daily Run {0}: stessa mappa per tutti
+Mutatore: {0}. Niente premi né record.
+Partita con mutatore: niente premio, record o progressi
+Limite giornaliero di premi raggiunto per questo livello. Torna domani!
++{0} Bones: prima vittoria in Incubo!
++{0} Bones: bonus Daily Run!
++{0} Bones: {1}, prima volta [{2}]
++{0} Bones: {1}, prima volta
++{0} Bones: {1} [{2}]
++{0} Bones: {1}
+A Facile non si registrano record
+Tempo del giorno: {0}
+Nuovo record: {0}
+Fantasma: la tua corsa migliore {0}
+Facile
+Normale
+Incubo
+Difficoltà: {0} (senza checkpoint, più mostri)
+Difficoltà: {0} (senza checkpoint)
+Difficoltà: {0}
+Buio pesto
+Inquieto
+Non è stato possibile leggere il salvataggio. È stato conservato ed è iniziata una nuova partita.
+Il salvataggio è stato ripristinato dalla copia.
+Salvataggio non riuscito: {0}
+Obiettivo: {0}! Sbloccato: {1}
+Potrai usare questa porta tra {0} s
+Prima allontanati dalla porta
+# terminal
+TERMINALE VISITATORI // {0} // 03:07
+SCELTA LIVELLO
+SCELTA GIOCO
+PRESENZA DIETRO IL TERMINALE
+TI STANNO GUARDANDO  *  NESSUNO È TORNATO  *  NON VOLTARTI  *  SENTE OGNI PASSO  *  TORNA INDIETRO  *  
+TI VEDO.
+> SCEGLI UNA PORTA_
+IN ARRIVO
+CACCIA
+SCALATA
+SOGNO
+FUGA
+RAPINA
+ORRORE
+INFILTRAZIONE
+MEMORIA
+FURTIVITÀ
+SOPRAVVIVENZA
+SCONOSCIUTO
+CACCIA DI NATALE
+MINIMA
+BASSA
+ALTA
+GRAVE
+LETALE
+QUESTA PORTA NON HA DIFFICOLTÀ.
+QUALCOSA HA BUSSATO A SUA VOLTA.
+TE L'AVEVO DETTO.
+È GIÀ APERTA.
+TEMPI MIGLIORI
+TEMPI MIGLIORI ({0})
+MIGLIORI DI OGGI ({0})
+FACILE
+NORMALE
+INCUBO
+DAILY RUN: non in classifica
+DAILY RUN: SÌ {0}
+DAILY RUN: no
+MUTATORE: no
+MUTATORE: {0} (senza premi)
+BUIO PESTO
+INQUIETO
+BUSSA >
+APRI LA PORTA >
+GIOCA >
+A Facile non c'è classifica.
+Oggi non ancora finito.
+Non ancora finito.
+Il tuo fantasma migliore corre con te
+IL LUOGO
+IL TUO OBIETTIVO
+COME SI GIOCA
+ATTENZIONE
+> VISITATORI PRESENTI .... {0}
+> VISITATORI ATTESI ... 0
+VOCE {0} DI {1}  /  {2}
+ANCHE DA SOLI
+MEGLIO CON AMICI
+VITTORIA = 200 BAGABUCKS
+Nessun record per questa modalità.
+RECORD
+Mai giocato.
+Migliore: {0}
+Qualcosa ha bussato a sua volta.
+Te l'avevo detto.
+È già aperta.
+Questo luogo è ancora in ricostruzione per Quest.
+# hunt
+Checkpoint salvato
+Il cancello è aperto! Corri a EXIT!
+Le ossa scricchiolano!
+Carillon ricaricato
+La musica si è fermata! È sveglia!
+Si è bloccata di nuovo.
+Ti ha perso. Fai silenzio...
+Nessun rientro rimasto. Si ricomincia.
+Rientro {0} di {1} (l'ultimo!)
+Rientro {0} di {1}
+Inizio tra {0}
+Musica {0}
+CORRI al cancello EXIT! FURAS È FURIOSO!
+CORRI a EXIT, a est!
+CORRI al cancello EXIT!
+STA PER BALZARE! Spostati di lato!
+Bloccati. Tieni la luce su di loro.
+La musica svanisce. Lei si avvicina...
+# hospital
+Tessere {0}/{1}
+Tessera {0}/{1}
+Trova 3 tessere. Tieni la luce su di loro!
+Un paziente ti ha toccato...
+Torni al checkpoint. I pazienti rientrano nelle stanze.
+Un altro paziente si sveglia dietro di te...
+Sei fuggito dall'ospedale!
+fuga dall'ospedale
+Illuminali!
+SI MUOVONO! Illuminali!
+I pazienti di questo ospedale si bloccano quando li illumini con la torcia.
+Se distogli lo sguardo si avvicinano. Cammina all'indietro se serve, ma tieni la luce su di loro!
+Trova 3 tessere nelle stanze laterali. Il cancello rosso in fondo si apre quando le hai tutte.
+Se un paziente ti tocca, ti prende. Ogni tessera salva un checkpoint (non a Incubo).
+Attento: ogni tessera li rende più veloci, e le prime due svegliano un altro paziente dietro di te. Al buio si lanciano da vicino.
+Li senti strisciare quando si muovono. Il silenzio vuol dire che qualcuno li guarda.
+# cemetery
+Reliquie {0}/{1}
+Reliquia {0}/{1}
+Raccogli 5 reliquie. Nasconditi dalla lanterna!
+Il becchino ti ha preso...
+Torni all'ultima reliquia. Il becchino ti ha perso.
+Un altro becchino si sveglia...
+Sei fuggito dal cimitero!
+fuga dal cimitero
+In silenzio. Segui il bagliore verde.
+TI VEDE! Esci dalla sua vista!
+Un becchino gira tra i vialetti con una lanterna. Guarda il bagliore: mostra dov'è.
+Vede solo davanti a sé, fino a 16 m, e non attraverso muri, siepi o cripte. Dopo averti perso ti fiuta ancora per qualche secondo.
+Correre fa rumore: ti sente da 9 m. Cammina in silenzio e nasconditi nelle cripte quando arriva.
+Raccogli 5 reliquie verdi. Il cancello in fondo si apre quando le hai tutte. Ogni reliquia rende i becchini più veloci, e dopo la terza se ne sveglia un altro.
+Ogni reliquia salva un checkpoint (non a Incubo).
+# catacombs
+Chiavi {0}/{1}
+Chiave teschio {0}/{1}. Ha urlato!
+Trova 4 chiavi teschio. Non correre!
+Il Custode ti ha trovato...
+Torni all'ultima chiave. Il Custode ti ha perso.
+Un altro Custode si sveglia...
+Sei fuggito dalle catacombe!
+fuga dalle catacombe
+Cammina. Attento alle ossa. Ascolta.
+Il Custode non porta luce. Cerca due occhi rossi nel buio.
+Sente la corsa (10 m), le ossa che scricchiolano (22 m) e ogni teschio che prendi, e ti fiuta per qualche secondo dopo averti perso.
+Gira intorno ai mucchi di ossa e fai silenzio. Passa di soppiatto, non correre mai.
+Prendi 4 chiavi teschio urlanti dai vicoli ciechi. Si apre il cancello vicino a EXIT.
+Gli occhi rossi nei muri sono illusioni. Ogni chiave salva un checkpoint ma rende il Custode più veloce, e dopo la terza se ne sveglia un altro.
+# nursery
+Orsetti {0}/{1}
+Orsetto {0}/{1}. Ha coperto il carillon!
+Non far fermare la musica. Trova 4 orsetti!
+La bambola ti ha preso...
+Torni all'ultimo orsetto. La bambola dorme di nuovo.
+C'è un'altra bambola in casa...
+Sei fuggito dalla cameretta!
+fuga dalla cameretta
+La musica suona. Lei dorme.
+STA ARRIVANDO! Ricarica il carillon!
+Porti un carillon. Finché suona, la Bambola resta immobile. Guarda la barra davanti a te.
+Sotto il 30% inizia ad avvicinarsi. Quando la musica si ferma corre e sa dove sei.
+Ricaricalo alle chiavi dorate sui piedistalli. Ogni chiave poi riposa un po', quindi continua a muoverti.
+Prendi 4 orsetti dai vicoli ciechi. Ognuno canticchia e mangia un po' di musica.
+Il cancello vicino a EXIT si apre con tutti e 4. Ogni orsetto salva un checkpoint (non a Incubo).
+Attento: la musica è più corta e le chiavi riposano di più. Dopo il secondo orsetto arriva un'altra bambola.
+# furas
+Pesci {0}/{1}
+Pesce dorato {0}/{1}
+Raccogli 4 pesci dorati. Ascolta le fusa!
+FURAS ti ha preso...
+Torni all'ultimo pesce. FURAS ha perso la tua traccia.
+Un altro FURAS si sveglia...
+Sei fuggito da The Fur Den!
+fuga da The Fur Den
+Ascolta le fusa. Esci dalla sua vista.
+FURAS TI VEDE! Esci dalla sua vista!
+Qui vive FURAS: un'enorme creatura arruffata con la coda soffice e la bocca piena di denti.
+Lo senti fare le fusa prima di vederlo: più sono forti, più è vicino. Nel buio brillano occhi verdi (alcuni sono illusioni).
+Vede fino a 18 m, non attraverso il cartone, sente la corsa da 10 m e ti fiuta per qualche secondo dopo averti perso.
+Quando si acquatta e la coda trema, BALZA. Alla fine la direzione è fissa: spostati all'ultimo momento.
+Raccogli 4 pesci dorati. Il cancello in fondo si apre quando li hai tutti. Ogni pesce lo rende più veloce, si svegliano altri FURAS e con l'ultimo va su tutte le FURIE.
+# krampus
+Regali {0}/{1}
+Regalo {0}/{1}. Le campanelle suonano nel laboratorio!
+Trova 5 regali. Ascolta le campanelle!
+Krampus ti ha preso...
+Torni all'ultimo regalo. Krampus ti ha perso.
+Un secondo Krampus si sveglia...
+Hai salvato il Natale... per ora!
+fuga dal laboratorio
+Ascolta le campanelle.
+STA ARRIVANDO! Scappa!
+Il laboratorio di Babbo Natale è ghiacciato. Trova 5 regali rotti nascosti nella sala.
+Krampus porta le campanelle: lo senti arrivare. Quando tacciono, è fermo e ascolta.
+Sente la corsa, la tua voce e i regali raccolti. Cammina, abbassati dietro casse e scaffali.
+Con tutti i 5 regali si apre il cancello a est. Raggiungi EXIT.
+# maze
+Trova l'uscita. Qualcosa ti aspetta...
+Qualcosa si sta liberando...
+CORRI!
+Ne senti un secondo...
+Checkpoint {0}/{1} salvato
+Rientro {0} di {1} (l'ultimo!). Ti dà di nuovo la caccia!
+Rientro {0} di {1}. Ti dà di nuovo la caccia!
+Torni al checkpoint {0}. Ti dà di nuovo la caccia!
+Il manichino ti ha preso. Ti aspetta un nuovo labirinto...
+Sei fuggito!
+fuga dal labirinto
+Si è aperta una botola nel pavimento... oppure usa la porta EXIT
+# lasttile
+Il pavimento è fatto di piastrelle sopra un pozzo senza fondo. Ogni pochi secondi una diventa rossa e cade.
+Spostati su una piastrella sicura prima che cada la tua. Il ritmo aumenta sempre.
+L'ultimo in piedi vince 200 Bagabucks (da 2 giocatori).
+Giochi da solo? Resisti almeno 60 secondi per un premio. Il tempo migliore viene salvato.
+Resta sul pavimento! Le piastrelle rosse cadono dopo 2 s.
+Sei caduto!
+Hai resistito {0} s!
+Hai resistito {0} s. Arriva a {1} s per un premio.
+Last Tile superato
+Sei sopravvissuto!
+Sei l'ultimo in piedi!
+vittoria a Last Tile
+Sei caduto. Andrà meglio la prossima volta!
+Il round inizia tra poco
+Resistito {0} s
+Hai vinto! +200
+Fine del round
+Sei caduto. Guarda gli altri.
+Preparati... la prima piastrella cade tra {0}
+Continua a muoverti! Evita le piastrelle rosse.
+Piastrelle: {0}
+In gioco: {0}
+# lava
+Il pavimento è lava. Non toccarlo, nemmeno con le mani.
+Salta sui pilastri, usa le piattaforme mobili e dondola sulle corde (tieni la presa).
+Le piattaforme arancioni crepate affondano poco dopo l'atterraggio. Non fermarti.
+Le piattaforme verdi sono checkpoint. Se ti bruci, torni all'ultimo.
+Ogni tanto la lava sale. Resta in alto. Raggiungi la porta EXIT in fondo.
+Via! Non toccare il pavimento.
+La lava sale!
+Checkpoint {0}/{1}
+Bruciato! Torni al checkpoint {0}
+Bruciato! Torni all'inizio
+La lava sale! Resta in alto!
+Non toccare il pavimento.
+Scottature: {0}
+Hai attraversato la lava!
+lava attraversata
+# redlight
+Corri al traguardo in fondo alla sala. La bambola ti guarda.
+VERDE: corri! ROSSO: fermati subito. Dopo un attimo ogni movimento ti rimanda all'inizio.
+Il primo a tagliare il traguardo vince 200 Bagabucks (da 2 giocatori).
+Giochi da solo? È una prova a tempo: batti il tempo obiettivo per un premio. La tua corsa migliore appare come fantasma.
+Preparati!
+VIA! Corri col verde, fermati col rosso!
+Ti sei mosso! Torni all'inizio.
+Arrivato! {0} s
+Hai vinto!
+La tua posizione: {0}
+Non sei arrivato al traguardo
+Tempo scaduto. Riprova!
+Sotto il tempo obiettivo ({0} s)! {1} s
+Finito in {0} s. L'obiettivo è {1} s
+vittoria a Red Light
+tempo obiettivo battuto
+Guarda questa corsa. Entri nella prossima.
+Si parte tra poco
+Preparati {0}
+Arrivato: posto {0}
+Arrivato
+TORNA ALL'INIZIO
+FERMO!
+Prova a tempo, obiettivo {0} s
+Corridori: {0}
+Rimandato: {0}
+# card maze
+Un enorme labirinto, nuovo ogni volta. Il Daily Run dà a tutti la stessa mappa per un giorno.
+Trova la porta EXIT dall'altra parte del labirinto ed esci.
+Esplora i corridoi e ricorda i vicoli ciechi.
+Una botola nel pavimento può aprire una seconda uscita.
+Incubo: cacciatori più veloci, nessun checkpoint.
+Dopo 15 s un manichino si libera e ti dà la caccia. Passa da 3 a 5 m/s in 90 s, e dopo 2 minuti ne arriva un altro. Se ti prende, ti aspetta un nuovo labirinto.
+# card hospital
+Un ospedale freddo e abbandonato. I pazienti non sono morti.
+Trova 3 tessere nelle stanze laterali. Il cancello rosso si apre, poi raggiungi EXIT.
+Illumina un paziente: si blocca.
+Se distogli lo sguardo si avvicinano: tieni la luce su di loro.
+Ogni tessera salva un checkpoint (non a Incubo).
+Se un paziente ti tocca, ti prende. Se li senti strisciare, si muovono. Ogni tessera li rende più veloci, le prime due ne svegliano un altro dietro di te e al buio si lanciano da vicino.
+# card cemetery
+Un cimitero nebbioso di notte, con cripte e siepi.
+Ruba 5 reliquie verdi. Si apre il cancello in fondo: corri a EXIT.
+Guarda il bagliore della lanterna: mostra dov'è il becchino.
+Cammina per non fare rumore: sente la corsa da 7 m.
+Nasconditi nelle cripte e dietro le siepi quando arriva.
+Vede fino a 16 m davanti a sé (non attraverso muri, siepi o cripte), sente la corsa da 9 m e ti fiuta per qualche secondo. È più veloce di chi cammina, ogni reliquia lo accelera del 7% e dopo la terza se ne sveglia un altro (Incubo: un terzo).
+# card catacombs
+Un labirinto buio di ossa e teschi, quasi senza luce.
+Prendi 4 chiavi teschio dai vicoli ciechi, poi corri al cancello EXIT.
+Gira intorno ai mucchi di ossa: lo scricchiolio si sente da 22 m.
+Non correre mai: il Custode ti sente da 10 m.
+Ogni chiave urla e lo chiama. Ognuna salva un checkpoint.
+Il Custode non ha luce, solo occhi rossi. Quelli nei muri sono illusioni. Ogni chiave lo accelera dell'8%, ti fiuta per qualche secondo e dopo la terza se ne sveglia un altro (Incubo: un terzo).
+# card nursery
+Una casa abbandonata piena di giocattoli. Porti un carillon.
+Trova 4 orsetti nei vicoli ciechi, poi corri al cancello EXIT.
+Finché la musica suona, la Bambola resta immobile.
+Ricarica il carillon alle chiavi dorate (ognuna riposa un po').
+Ogni orsetto canticchia e mangia un po' di musica.
+Sotto il 30% la Bambola si avvicina. A 0 corre e sa dove sei. La musica è corta, le chiavi riposano a lungo e dopo il secondo orsetto arriva un'altra Bambola (Incubo: una terza dopo il terzo).
+# card furas
+The Fur Den: una casa cupa piena di pareti di cartone, gomitoli e tiragraffi, foderata di pelo arruffato.
+Raccogli 4 pesci dorati. Si apre il cancello in fondo: corri a EXIT.
+Ascolta le fusa: più sono forti, più FURAS è vicino.
+Nasconditi dietro scatole e muri: dopo un po' ti perde.
+Quando si acquatta e la coda trema, sta per BALZARE: spostati all'ultimo momento.
+FURAS corre più di te e salta gli ostacoli bassi. Vede fino a 18 m, sente la corsa da 10 m e ti fiuta per qualche secondo. Ogni pesce lo rende più veloce, dopo 2 pesci se ne sveglia un altro (Incubo: due dall'inizio, un terzo dopo 3) e con il quarto va su tutte le furie.
+# card krampus
+Il laboratorio ghiacciato di Babbo Natale: un albero al centro, nastri, casse e scaffali. Solo fino al 23 dicembre.
+Trova 5 regali rotti, poi esci dal cancello EXIT a est.
+Ci sono regali in tutte e tre le zone della sala.
+Krampus porta le campanelle: forti vuol dire vicino, mute vuol dire che ascolta.
+Raccogliere un regalo suona e lo chiama.
+Sente la corsa, la tua voce e i regali raccolti. Cammina e nasconditi dietro le casse.
+# card lava
+Una sala con il pavimento di lava: pilastri, piattaforme mobili e corde.
+Raggiungi la porta EXIT in fondo senza toccare la lava.
+Le piattaforme arancioni crepate affondano: non fermarti.
+Le piattaforme verdi sono checkpoint.
+Qui sei più pesante: un salto alla volta.
+Ogni tanto la lava sale. Resta in alto.
+# card lasttile
+Un pavimento di piastrelle sopra un pozzo senza fondo.
+Resta l'ultimo in piedi (200 Bagabucks). Da solo: resisti almeno 60 s.
+Ogni pochi secondi una piastrella diventa rossa e cade.
+Spostati su una sicura prima che cada la tua.
+Il ritmo aumenta sempre.
+Se cadi, finisci sul balcone.
+# card redlight
+Una lunga sala con una bambola che guarda dal fondo.
+Taglia il traguardo per primo. Da solo: batti il tempo obiettivo.
+VERDE: corri. ROSSO: fermati subito.
+Dopo un attimo ogni movimento ti rimanda indietro.
+Da solo è una prova a tempo con un fantasma.
+La bambola ti guarda.
+# doors
+Apri la porta...
+Non battere ciglio...
+Stai lontano dalla luce della lanterna...
+Non correre. Sta ascoltando...
+Non far fermare la musica...
+Qualcosa di morbido fa le fusa nel buio...
+Senti le campanelle?
+«{0}»
+CORSE E ABILITÀ
+Batti il tempo e il percorso
+GIOCHI DI GRUPPO
+Caos per tutti
+GIOCHI A SQUADRE
+Vincete insieme
+CORSA {0}
+FESTA {0}
+SQUADRA {0}

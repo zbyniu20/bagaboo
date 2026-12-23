@@ -172,6 +172,25 @@ Miejsca bez przeniesionych zasad są na terminalu oznaczone COMING SOON i nie da
 Zmiany względem oryginału: licznik zaproszeń zeruje zgoda zaproszonego albo nowy pokój, ponowne wejście go nie zeruje. Gospodarz przechodzący przez drzwi nadal zaprasza wszystkich, ale kto trzy razy nie poszedł, tego pyta już tylko osobiście.
 W pokoju nie ma strony Moderators na komputerze.
 
+## Etap 10: języki
+
+- Ostatni SHA poprzedniego etapu: `bd6e00cda4c2041b10f6e1ac168d11ebc06245c4`
+- Na życzenie właściciela (zmiana wobec master promptu, który zostawiał język gry bez zmian): gra startuje po angielsku, a w menu jest przycisk `Language` z wyborem: English, Polski, Deutsch, Español, Français, Italiano, Português (brazylijski). Język zmienia się od razu i zostaje w zapisie (`lang`).
+- Teksty: `godot/BagaBooQuest/lang/*.txt`, wiersz w wiersz z `en.txt`. Zasady i sieć zostają po angielsku, tłumaczenie robi `core/Rules/Lang.cs` tuż przed wyświetleniem, więc gracze w jednym pokoju mogą mieć różne języki.
+- Za długi napis zmniejsza litery do szerokości przycisku, a karta poziomu do wysokości ekranu.
+- Po angielsku celowo zostają: nazwy miejsc i postaci, napisy wypalone na ścianach poziomów, Staff room, BagaBooModMenu i narzędzia admina oraz karty miejsc jeszcze nieprzeniesionych (tłumaczenie dochodzi razem z poziomem; pilnuje tego `LangTests`).
+
+| Sprawdzenie | Wynik |
+| --- | --- |
+| `dotnet test`: 296 testów, w tym 4 języków (te same wiersze, działy i wstawki we wszystkich plikach, karty wszystkich gotowych miejsc) | PASS |
+| Zdjęcia: menu, wybór języka, gra online, konto, terminale, najdłuższa karta, tablica zasad, licznik, zaproszenie (pl, de, es, fr) | PASS |
+| Trzy gry na WebRTC, jedna po polsku, dwie po angielsku: 24 kroki | PASS |
+| Zdjęcia po włosku i portugalsku | NOT RUN |
+| Korekta tłumaczeń przez osoby, dla których to język ojczysty | NOT RUN |
+| Czytelność na goglach | PENDING_DEVICE |
+
+Braki: języki spoza alfabetu łacińskiego (np. ukraiński, japoński) wymagają innych krojów pisma na terminalach.
+
 ## Odtworzenie
 
 ```
@@ -194,4 +213,4 @@ node tools/quest3/parity.mjs --check
 
 ## Następny krok
 
-Kolejne poziomy z sali Levels (krampus, room000, metro, biolab, mine) i działający terminal Levels z wyborem trudności.
+Kolejne poziomy z sali Levels (room000, metro, biolab, mine, memory, well), każdy z tłumaczeniami, i dekoracje gotowych poziomów.

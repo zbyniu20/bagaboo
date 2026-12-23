@@ -18,14 +18,14 @@ namespace BagaBoo.Game
 
         protected override void Begin(LevelView view)
         {
-            View = view; id = view.Layout.Id; Hud = Hud.Create(Root.Player); FirstVisit = seen.Add(id) && !SkipIntro; Build(); if (!FirstVisit) return; introLeft = 12; var (title, lines) = Intro; var rows = lines.Select(l => (l.Length + 75) / 76 * .05f + .045f).ToArray(); float h = .24f + rows.Sum(), y = h / 2 - .19f;
+            View = view; id = view.Layout.Id; Hud = Hud.Create(Root.Player); FirstVisit = seen.Add(id) && !SkipIntro; Build(); if (!FirstVisit) return; introLeft = 12; var (title, lines) = Intro; lines = lines.Select(Say.T).ToArray(); var rows = lines.Select(l => (l.Length + 75) / 76 * .05f + .045f).ToArray(); float h = .24f + rows.Sum(), y = h / 2 - .19f;
             intro = Panel.Create(Root.Mats, this, 1.6f, h, new Color(.05f, .04f, .07f, .94f)); intro.Text(title, 0, h / 2 - .09f, .075f, new Color(1, .5f, .12f)); for (int i = 0; i < lines.Length; i++) { intro.Text(lines[i], 0, y - rows[i] / 2, .036f, Colors.White, HorizontalAlignment.Center, 1.48f); y -= rows[i]; }
         }
         protected abstract (string title, string[] lines) Intro { get; }
         protected abstract void Build(); protected abstract void Tick(float dt);
         public override void Step(float dt)
         {
-            if (introLeft > 0) { if (introLeft == 12) intro.PlaceBefore(Me.HeadAt, Me.Forward, 2.1f); introLeft -= dt; if (introLeft <= 0) { intro.QueueFree(); intro = null; } } Hud.Visible = intro == null; Tick(dt);
+            if (introLeft > 0) { if (introLeft == 12) intro.PlaceBefore(Me.HeadAt, Me.Forward, 2.1f); introLeft -= dt; if (introLeft <= 0) { intro.QueueFree(); intro = null; } } Hud.Visible = intro == null && Root.Panel == null; Tick(dt);
         }
         public override void End() { Hud.QueueFree(); Me.Frozen = false; Me.Body.Fear = 0; }
         /// <summary>Przeniesienie gracza z krótkim ściemnieniem, żeby nagły skok nie męczył.</summary>

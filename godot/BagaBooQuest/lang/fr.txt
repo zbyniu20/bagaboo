@@ -1,0 +1,515 @@
+Français
+# menu
+Aperçu
+Jouer seul en invité
+Jouer en ligne
+Choisir un lieu
+Pousse le sol avec tes mains pour avancer.\nLe stick droit tourne la vue. A = lampe, Y ou Menu = ce panneau.
+Continuer
+Retour au Lobby
+Rotation : par crans
+Rotation : fluide
+Retour
+Fermer
+Annuler
+Effacer
+Espace
+Shift
+Se connecter
+Se déconnecter
+# online
+Salon {0}
+Code du salon : {0}
+Code du salon
+Nom : {0}
+Ton nom
+Créer un salon
+Rejoindre
+Un joueur crée un salon et donne son code aux autres. Jusqu'à 30 joueurs.
+Couleur du pelage
+{0} (toi)
+{0} (toi), hôte
+{0}, hôte
+Muet
+Écouter
+Plus
+Micro : activé
+Micro : coupé
+Quitter le salon
+Signalements : {0}
+Signalements
+Signaler
+Signaler {0}
+Propos grossiers
+Triche
+Gêne les autres
+{0} : {1} (par {2})
+Retirer de ce salon
+# invite
+Ici
+En attente
+Inviter
+Inviter ({0})
+Inviter : {0}
+Inviter ({0}) : {1}
+Épuisé
+L'hôte va vers
+{0} t'invite à jouer
+Accepter
+Refuser
+Refusé : tu restes ici.
+Pas de réponse : tu restes ici.
+Tu suis l'hôte...
+Tu rejoins {0}...
+Invitation envoyée à {0}.
+{0} accepte ton invitation !
+{0} refuse. Invitations restantes : {1}.
+{0} refuse. Tu ne peux plus l'inviter.
+{0} ne répond pas. Invitations restantes : {1}.
+{0} ne répond pas. Tu ne peux plus l'inviter.
+{0} répond à une autre invitation. Réessaie dans un instant.
+Tu as déjà invité {0} {1} fois.
+{0} ne peut pas venir ici pour l'instant.
+# room
+Tu joues seul.
+Saisis d'abord un code de salon.
+Création du salon {0}...
+Recherche de l'hôte du salon {0}...
+Contact du salon...
+Connexion à l'hôte...
+Aucun hôte en ligne dans le salon {0}.
+Serveur de jeu injoignable. Vérifie ta connexion et réessaie.
+L'hôte du salon {0} est en ligne, mais vos réseaux ne peuvent pas se connecter. Essaie un autre Wi-Fi ou laisse l'autre joueur héberger.
+Erreur réseau. Tu joues seul.
+Tu héberges le salon {0}. Joueurs : {1} sur {2}.
+Le salon {0} a perdu le serveur : personne ne peut entrer tant que tu ne le recrées pas.
+Le salon {0} a déjà un hôte. Rejoins-le en invité.
+Ce nom est réservé à l'équipe. Connecte-toi ou choisis-en un autre.
+{0} arrive
+{0} est parti
+Nouveau signalement de {0}
+{0} a été retiré du salon.
+Signalement envoyé à l'hôte
+Tu es dans le salon {0}.
+Tu es dans le salon {0}
+Reconnecté au salon {0}
+Tu héberges maintenant le salon {0}
+L'hôte a quitté le salon {0}. Choix d'un nouvel hôte...
+L'hôte est parti. Choix d'un nouvel hôte...
+L'hôte a quitté le salon {0}. Tu joues seul.
+Le salon {0} est plein : 1 hôte et {1} invités.
+L'hôte a une autre version du jeu. Mettez à jour les deux casques.
+Tu as été expulsé du salon {0}. Tu peux revenir.
+Tu es banni des salons de cet hôte jusqu'au {0}.
+Tu es entré de force dans la Staff room. Banni une semaine.
+L'hôte t'a retiré du salon {0}.
+Cet hôte utilise le nom d'équipe "{0}" sans pouvoir le prouver. Tu as quitté le salon.
+Le propriétaire du jeu t'invite dans la Staff room
+Le propriétaire du jeu t'a renvoyé au lobby
+Réservé à l'équipe. Demande une invitation au propriétaire du jeu.
+Bienvenue dans la Staff room
+# account
+Compte
+Compte : {0}
+Compte joueur du jeu web
+Nom : {0}
+Nom
+Mot de passe
+Saisir le mot de passe
+Clé d'équipe (BoyIsGamer seulement) : copie la clé exportée, colle-la ici, puis saisis son PIN.
+Coller la clé
+Saisir le PIN
+Ton mot de passe et ton PIN ne sont jamais enregistrés. Tu peux jouer sans compte.
+Connexion...
+Reconnecte-toi.
+Connecté : {0}.
+Déconnecté.
+Serveur de comptes injoignable. Vérifie ta connexion.
+Nom ou mot de passe incorrect.
+Trop d'essais. Réessaie dans {0} min.
+Un problème est survenu. Réessaie.
+Ce n'est pas la clé d'équipe. Exporte-la dans le jeu web et copie tout le texte.
+Clé de {0} enregistrée. Saisis son PIN.
+Vérification du PIN...
+PIN incorrect.
+# visit
+Ce lieu n'est pas encore dans l'aperçu
+Aperçu : tu peux visiter, ce lieu n'a pas encore de règles.
+Daily Run {0} : même plan pour tous
+Mutateur : {0}. Ni récompense ni record.
+Partie avec mutateur : ni récompense, ni record, ni progrès
+Limite de récompenses du jour atteinte pour ce niveau. Reviens demain !
++{0} Bones : première réussite en Cauchemar !
++{0} Bones : bonus Daily Run !
++{0} Bones : {1}, première fois [{2}]
++{0} Bones : {1}, première fois
++{0} Bones : {1} [{2}]
++{0} Bones : {1}
+Le mode Facile ne compte pas pour les records
+Temps du jour : {0}
+Nouveau record : {0}
+Fantôme : ta meilleure course {0}
+Facile
+Normal
+Cauchemar
+Difficulté : {0} (sans points de contrôle, plus de monstres)
+Difficulté : {0} (sans points de contrôle)
+Difficulté : {0}
+Noir total
+Agité
+Ta sauvegarde est illisible. Elle a été conservée et une nouvelle partie a commencé.
+Ta sauvegarde a été restaurée depuis la copie.
+Échec de la sauvegarde : {0}
+Succès : {0} ! Débloqué : {1}
+Tu pourras utiliser cette porte dans {0} s
+Éloigne-toi d'abord de la porte
+# terminal
+TERMINAL VISITEURS // {0} // 03:07
+CHOIX DU NIVEAU
+CHOIX DU JEU
+PRÉSENCE DERRIÈRE LE TERMINAL
+ILS TE REGARDENT  *  PERSONNE N'EST REVENU  *  NE TE RETOURNE PAS  *  ÇA ENTEND CHAQUE PAS  *  FAIS DEMI-TOUR  *  
+JE TE VOIS.
+> CHOISIS UNE PORTE_
+BIENTÔT
+POURSUITE
+ESCALADE
+RÊVE
+ÉVASION
+BRAQUAGE
+HORREUR
+INFILTRATION
+MÉMOIRE
+DISCRÉTION
+SURVIE
+INCONNU
+CHASSE DE NOËL
+MINIME
+FAIBLE
+ÉLEVÉ
+GRAVE
+MORTEL
+CETTE PORTE N'A PAS DE DIFFICULTÉ.
+QUELQUE CHOSE A FRAPPÉ EN RETOUR.
+JE TE L'AVAIS DIT.
+ELLE EST DÉJÀ OUVERTE.
+MEILLEURS TEMPS
+MEILLEURS TEMPS ({0})
+MEILLEURS DU JOUR ({0})
+FACILE
+NORMAL
+CAUCHEMAR
+DAILY RUN : non classé
+DAILY RUN : OUI {0}
+DAILY RUN : non
+MUTATEUR : non
+MUTATEUR : {0} (sans gain)
+NOIR TOTAL
+AGITÉ
+FRAPPER >
+OUVRIR LA PORTE >
+JOUER >
+Le mode Facile n'est pas classé.
+Pas encore fini aujourd'hui.
+Pas encore fini.
+Ton meilleur fantôme court avec toi
+LE LIEU
+TON BUT
+COMMENT JOUER
+ATTENTION
+> VISITEURS PRÉSENTS .... {0}
+> VISITEURS ATTENDUS ... 0
+ENTRÉE {0} SUR {1}  /  {2}
+SEUL POSSIBLE
+MIEUX ENTRE AMIS
+VICTOIRE = 200 BAGABUCKS
+Pas de records dans ce mode.
+RECORD
+Jamais joué.
+Meilleur : {0}
+Quelque chose a frappé en retour.
+Je te l'avais dit.
+Elle est déjà ouverte.
+Ce lieu est encore en reconstruction pour Quest.
+# hunt
+Point de contrôle enregistré
+La grille est ouverte ! Cours vers EXIT !
+Les os craquent !
+Boîte à musique remontée
+La musique s'est arrêtée ! Elle est réveillée !
+Elle s'est figée de nouveau.
+Il t'a perdu. Pas un bruit...
+Plus de réapparition. On recommence.
+Réapparition {0} sur {1} (la dernière !)
+Réapparition {0} sur {1}
+Départ dans {0}
+Musique {0}
+COURS vers la grille EXIT ! FURAS EST ENRAGÉ !
+COURS vers EXIT, à l'est !
+COURS vers la grille EXIT !
+IL VA BONDIR ! Écarte-toi !
+Figés. Garde la lumière sur eux.
+La musique faiblit. Elle approche...
+# hospital
+Cartes {0}/{1}
+Carte {0}/{1}
+Trouve 3 cartes. Garde la lumière sur eux !
+Un patient t'a touché...
+Retour au point de contrôle. Les patients regagnent leurs chambres.
+Un autre patient se réveille derrière toi...
+Tu t'es échappé de l'hôpital !
+évasion de l'hôpital
+Éclaire-les !
+ILS BOUGENT ! Éclaire-les !
+Les patients de cet hôpital se figent quand ta lampe les éclaire.
+Détourne les yeux et ils approchent. Recule s'il le faut, mais garde la lumière sur eux !
+Trouve 3 cartes dans les salles latérales. La grille rouge au bout s'ouvre quand tu les as toutes.
+Si un patient te touche, c'est fini. Chaque carte enregistre un point de contrôle (pas en Cauchemar).
+Attention : chaque carte les accélère, et les deux premières réveillent un autre patient derrière toi. Dans le noir, ils se jettent sur toi de près.
+Tu les entends racler le sol quand ils bougent. Le silence veut dire qu'on les regarde.
+# cemetery
+Reliques {0}/{1}
+Relique {0}/{1}
+Ramasse 5 reliques. Cache-toi de la lanterne !
+Le fossoyeur t'a attrapé...
+Retour à la dernière relique. Le fossoyeur t'a perdu.
+Un autre fossoyeur se réveille...
+Tu t'es échappé du cimetière !
+évasion du cimetière
+Sans bruit. Suis la lueur verte.
+IL TE VOIT ! Sors de sa vue !
+Un fossoyeur parcourt les allées avec une lanterne. Guette la lueur : elle montre où il est.
+Il ne voit que devant lui, jusqu'à 16 m, pas à travers les murs, les haies ou les cryptes. Après t'avoir perdu, il te sent encore quelques secondes.
+Courir fait du bruit : il t'entend à 9 m. Marche, et cache-toi dans les cryptes quand il vient.
+Ramasse 5 reliques vertes. La grille du fond s'ouvre quand tu les as toutes. Chaque relique accélère les fossoyeurs, et après la troisième un autre se réveille.
+Chaque relique enregistre un point de contrôle (pas en Cauchemar).
+# catacombs
+Clés {0}/{1}
+Clé-crâne {0}/{1}. Elle a hurlé !
+Trouve 4 clés-crânes. Ne cours pas !
+Le Gardien t'a trouvé...
+Retour à la dernière clé. Le Gardien t'a perdu.
+Un autre Gardien se réveille...
+Tu t'es échappé des catacombes !
+évasion des catacombes
+Marche. Attention aux os. Écoute.
+Le Gardien n'a pas de lumière. Guette deux yeux rouges dans le noir.
+Il entend la course (10 m), les os qui craquent (22 m) et chaque crâne que tu prends, et te sent encore quelques secondes après t'avoir perdu.
+Contourne les tas d'os et reste discret. Faufile-toi, ne cours jamais.
+Prends 4 clés-crânes hurlantes dans les culs-de-sac. La grille près d'EXIT s'ouvre.
+Les yeux rouges dans les murs sont des illusions. Chaque clé enregistre un point de contrôle mais accélère le Gardien, et après la troisième un autre se réveille.
+# nursery
+Ours {0}/{1}
+Ours {0}/{1}. Il a couvert la boîte à musique !
+Garde la musique en marche. Trouve 4 ours !
+La poupée t'a attrapé...
+Retour au dernier ours. La poupée s'est rendormie.
+Une autre poupée est dans la maison...
+Tu t'es échappé de la nurserie !
+évasion de la nurserie
+La musique joue. Elle dort.
+ELLE ARRIVE ! Remonte la boîte à musique !
+Tu portes une boîte à musique. Tant qu'elle joue, la Poupée reste figée. Surveille la barre devant toi.
+Sous 30 %, elle commence à ramper. Quand la musique s'arrête, elle court et sait où tu es.
+Remonte-la aux clés dorées sur les socles. Chaque clé se repose ensuite un moment, alors continue d'avancer.
+Prends 4 ours en peluche dans les culs-de-sac. Chacun fredonne et mange un peu de musique.
+La grille près d'EXIT s'ouvre avec les 4. Chaque ours enregistre un point de contrôle (pas en Cauchemar).
+Attention : la musique est plus courte et les clés se reposent plus longtemps. Après le deuxième ours, une autre poupée arrive.
+# furas
+Poissons {0}/{1}
+Poisson doré {0}/{1}
+Ramasse 4 poissons dorés. Écoute le ronronnement !
+FURAS t'a attrapé...
+Retour au dernier poisson. FURAS a perdu ta trace.
+Un autre FURAS se réveille...
+Tu t'es échappé de The Fur Den !
+évasion de The Fur Den
+Écoute le ronronnement. Sors de sa vue.
+FURAS TE VOIT ! Sors de sa vue !
+FURAS vit ici : une énorme créature hirsute à la queue touffue et à la gueule pleine de dents.
+Tu l'entends ronronner avant de le voir : plus c'est fort, plus il est près. Des yeux verts brillent dans le noir (certains sont des illusions).
+Il voit jusqu'à 18 m, pas à travers le carton, entend la course à 10 m et te sent encore quelques secondes après t'avoir perdu.
+Quand il se tapit et que sa queue tremble, il BONDIT. À la fin, la direction est fixée : écarte-toi au dernier moment.
+Ramasse 4 poissons dorés. La grille du fond s'ouvre quand tu les as tous. Chaque poisson l'accélère, d'autres FURAS se réveillent, et au dernier il entre en RAGE.
+# krampus
+Cadeaux {0}/{1}
+Cadeau {0}/{1}. Des cloches ont sonné dans l'atelier !
+Trouve 5 cadeaux. Écoute les cloches !
+Krampus t'a attrapé...
+Retour au dernier cadeau. Krampus t'a perdu.
+Un second Krampus se réveille...
+Tu as sauvé Noël... pour l'instant !
+évasion de l'atelier
+Écoute les cloches.
+IL ARRIVE ! Fuis !
+L'atelier du Père Noël a gelé. Trouve 5 cadeaux cassés cachés dans la salle.
+Krampus porte des cloches : tu l'entends venir. Quand elles se taisent, il est immobile et écoute.
+Il entend la course, ta voix et un cadeau qu'on ramasse. Marche, baisse-toi derrière les caisses et les étagères.
+Avec les 5 cadeaux, la grille à l'est s'ouvre. Atteins EXIT.
+# maze
+Trouve la sortie. Quelque chose attend...
+Quelque chose se libère...
+COURS !
+Tu en entends un deuxième...
+Point de contrôle {0}/{1} enregistré
+Réapparition {0} sur {1} (la dernière !). Il te chasse de nouveau !
+Réapparition {0} sur {1}. Il te chasse de nouveau !
+Retour au point de contrôle {0}. Il te chasse de nouveau !
+Le mannequin t'a attrapé. Un nouveau labyrinthe t'attend...
+Tu t'es échappé !
+évasion du labyrinthe
+Une trappe s'est ouverte dans le sol... ou prends la porte EXIT
+# lasttile
+Le sol est fait de dalles au-dessus d'un gouffre sans fond. Toutes les quelques secondes, une dalle rougit et tombe.
+Passe sur une dalle sûre avant que la tienne tombe. Ça va de plus en plus vite.
+Le dernier debout gagne 200 Bagabucks (à partir de 2 joueurs).
+Tu joues seul ? Tiens au moins 60 secondes pour une récompense. Ton meilleur temps est enregistré.
+Reste sur le sol ! Les dalles rouges tombent après 2 s.
+Tu es tombé !
+Tu as tenu {0} s !
+Tu as tenu {0} s. Atteins {1} s pour une récompense.
+survie à Last Tile
+Tu as survécu !
+Tu es le dernier debout !
+victoire à Last Tile
+Tu es tombé. Ce sera pour la prochaine fois !
+La manche commence bientôt
+Tenu {0} s
+Gagné ! +200
+Manche terminée
+Tu es tombé. Regarde les autres.
+Prépare-toi... première dalle dans {0}
+Bouge ! Évite les dalles rouges.
+Dalles : {0}
+En jeu : {0}
+# lava
+Le sol est de la lave. N'y touche pas, même avec les mains.
+Saute sur les piliers, prends les plateformes mobiles et balance-toi aux cordes (maintiens la prise).
+Les plateformes orange fissurées coulent juste après ton arrivée. Ne t'arrête pas.
+Les plateformes vertes sont des points de contrôle. Si tu te brûles, tu reviens au dernier.
+De temps en temps, la lave monte. Reste en hauteur. Atteins la porte EXIT tout au bout.
+Go ! Ne touche pas le sol.
+La lave monte !
+Point de contrôle {0}/{1}
+Brûlé ! Retour au point {0}
+Brûlé ! Retour au départ
+La lave monte ! Reste en hauteur !
+Ne touche pas le sol.
+Brûlures : {0}
+Tu as traversé la lave !
+traversée de la lave
+# redlight
+Cours jusqu'à la ligne d'arrivée au bout de la salle. La poupée te regarde.
+VERT : cours ! ROUGE : fige-toi aussitôt. Après un court instant, tout mouvement te renvoie au départ.
+Le premier à passer la ligne gagne 200 Bagabucks (à partir de 2 joueurs).
+Tu joues seul ? C'est un contre-la-montre : bats le temps visé pour une récompense. Ta meilleure course apparaît en fantôme.
+Prépare-toi !
+GO ! Cours au vert, fige-toi au rouge !
+Tu as bougé ! Retour au départ.
+Arrivé ! {0} s
+Tu as gagné !
+Ta place : {0}
+Tu n'es pas arrivé au bout
+Temps écoulé. Réessaie !
+Sous le temps visé ({0} s) ! {1} s
+Fini en {0} s. Le temps visé est {1} s
+victoire à Red Light
+temps visé battu
+Regarde cette course. Tu entres à la suivante.
+Bientôt
+Prépare-toi {0}
+Arrivé : place {0}
+Arrivé
+RETOUR AU DÉPART
+STOP !
+Contre-la-montre, temps visé {0} s
+Coureurs : {0}
+Renvoyé : {0}
+# card maze
+Un immense labyrinthe, nouveau à chaque fois. Le Daily Run donne à tous le même plan pour un jour.
+Trouve la porte EXIT à l'autre bout du labyrinthe et sors.
+Explore les couloirs et retiens les culs-de-sac.
+Une trappe dans le sol peut ouvrir une autre sortie.
+Cauchemar : chasseurs plus rapides, aucun point de contrôle.
+Un mannequin se libère après 15 s et te chasse. Il passe de 3 à 5 m/s en 90 s, et un deuxième arrive après 2 minutes. S'il t'attrape, un nouveau labyrinthe t'attend.
+# card hospital
+Un hôpital froid et abandonné. Les patients ne sont pas morts.
+Trouve 3 cartes dans les salles latérales. La grille rouge s'ouvre, puis atteins EXIT.
+Éclaire un patient : il se fige.
+Détourne les yeux et ils approchent : garde la lumière sur eux.
+Chaque carte enregistre un point de contrôle (pas en Cauchemar).
+Si un patient te touche, c'est fini. S'ils raclent, ils bougent. Chaque carte les accélère, les deux premières en réveillent un autre derrière toi, et dans le noir ils se jettent sur toi de près.
+# card cemetery
+Un cimetière brumeux la nuit, avec des cryptes et des haies.
+Vole 5 reliques vertes. La grille du fond s'ouvre : cours vers EXIT.
+Guette la lueur de la lanterne : elle montre où est le fossoyeur.
+Marche pour rester discret : il entend la course à 7 m.
+Cache-toi dans les cryptes et derrière les haies quand il vient.
+Il voit jusqu'à 16 m devant lui (pas à travers murs, haies ou cryptes), entend la course à 9 m et te sent quelques secondes. Il est plus rapide que la marche, chaque relique l'accélère de 7 %, et après la troisième un deuxième se réveille (Cauchemar : un troisième).
+# card catacombs
+Un sombre labyrinthe d'os et de crânes, presque sans lumière.
+Prends 4 clés-crânes dans les culs-de-sac, puis cours vers la grille EXIT.
+Contourne les tas d'os : on entend craquer à 22 m.
+Ne cours jamais : le Gardien t'entend à 10 m.
+Chaque clé hurle et l'appelle. Chacune enregistre un point de contrôle.
+Le Gardien n'a pas de lumière, juste des yeux rouges. Ceux des murs sont des illusions. Chaque clé l'accélère de 8 %, il te sent quelques secondes, et après la troisième un deuxième se réveille (Cauchemar : un troisième).
+# card nursery
+Une maison abandonnée pleine de jouets. Tu portes une boîte à musique.
+Trouve 4 ours dans les culs-de-sac, puis cours vers la grille EXIT.
+Tant que la musique joue, la Poupée reste figée.
+Remonte la boîte aux clés dorées (chacune se repose un moment).
+Chaque ours fredonne et mange un peu de musique.
+Sous 30 %, la Poupée rampe. À 0, elle court et sait où tu es. La musique est courte, les clés se reposent longtemps, et après le deuxième ours une autre Poupée arrive (Cauchemar : une troisième après le troisième).
+# card furas
+The Fur Den : une maison lugubre pleine de murs en carton, de pelotes et d'arbres à chat, tapissée de fourrure emmêlée.
+Ramasse 4 poissons dorés. La grille du fond s'ouvre : cours vers EXIT.
+Écoute le ronronnement : plus il est fort, plus FURAS est près.
+Cache-toi derrière les cartons et les murs : il finit par te perdre.
+Quand il se tapit et que sa queue tremble, il va BONDIR : écarte-toi au dernier moment.
+FURAS court plus vite que toi et saute par-dessus les obstacles bas. Il voit jusqu'à 18 m, entend la course à 10 m et te sent quelques secondes. Chaque poisson l'accélère, après 2 poissons un deuxième se réveille (Cauchemar : deux dès le début, un troisième après 3), et au quatrième il entre en rage.
+# card krampus
+L'atelier gelé du Père Noël : un sapin au centre, des tapis, des caisses et des étagères. Seulement jusqu'au 23 décembre.
+Trouve 5 cadeaux cassés, puis sors par la grille EXIT à l'est.
+Il y a des cadeaux dans les trois zones de la salle.
+Krampus porte des cloches : fortes, il est près ; muettes, il écoute.
+Ramasser un cadeau sonne et l'appelle.
+Il entend la course, ta voix et les cadeaux ramassés. Marche et cache-toi derrière les caisses.
+# card lava
+Une salle au sol de lave : piliers, plateformes mobiles et cordes.
+Atteins la porte EXIT tout au bout sans toucher la lave.
+Les plateformes orange fissurées coulent : ne t'arrête pas.
+Les plateformes vertes sont des points de contrôle.
+Tu es plus lourd ici : un saut à la fois.
+De temps en temps, la lave monte. Reste en hauteur.
+# card lasttile
+Un sol de dalles au-dessus d'un gouffre sans fond.
+Sois le dernier debout (200 Bagabucks). Seul : tiens au moins 60 s.
+Toutes les quelques secondes, une dalle rougit et tombe.
+Passe sur une dalle sûre avant que la tienne tombe.
+Ça va de plus en plus vite.
+Si tu tombes, tu finis sur le balcon.
+# card redlight
+Une longue salle avec une poupée qui regarde depuis le fond.
+Passe la ligne d'arrivée le premier. Seul : bats le temps visé.
+VERT : cours. ROUGE : fige-toi aussitôt.
+Après un court instant, tout mouvement te renvoie.
+Seul, c'est un contre-la-montre avec un fantôme.
+La poupée te regarde.
+# doors
+Tu ouvres la porte...
+Ne cligne pas des yeux...
+Évite la lumière de la lanterne...
+Ne cours pas. Ça écoute...
+Garde la musique en marche...
+Quelque chose de doux ronronne dans le noir...
+Tu entends des cloches ?
+«{0}»
+COURSE ET ADRESSE
+Bats le chrono et le parcours
+JEUX DE FÊTE
+Le chaos pour tous
+JEUX EN ÉQUIPE
+Gagnez ensemble
+COURSE {0}
+FÊTE {0}
+ÉQUIPE {0}

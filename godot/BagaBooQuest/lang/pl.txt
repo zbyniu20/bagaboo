@@ -1,0 +1,515 @@
+Polski
+# menu
+Wersja próbna
+Graj solo jako gość
+Graj online
+Wybierz miejsce
+Odpychaj się rękami od podłoża, żeby się poruszać.\nPrawa gałka obraca widok. A = lampa, Y lub Menu = ten panel.
+Graj dalej
+Wróć do Lobby
+Obrót: skokowy
+Obrót: płynny
+Wstecz
+Zamknij
+Anuluj
+Usuń
+Spacja
+Shift
+Zaloguj się
+Wyloguj się
+# online
+Pokój {0}
+Kod pokoju: {0}
+Kod pokoju
+Nick: {0}
+Twój nick
+Utwórz pokój
+Dołącz do pokoju
+Jeden gracz tworzy pokój i podaje innym jego kod. Do 30 graczy.
+Kolor futra
+{0} (ty)
+{0} (ty), gospodarz
+{0}, gospodarz
+Wycisz
+Odcisz
+Więcej
+Mikrofon: włączony
+Mikrofon: wyłączony
+Wyjdź z pokoju
+Zgłoszenia: {0}
+Zgłoszenia
+Zgłoś
+Zgłoś: {0}
+Wulgarny język
+Oszukiwanie
+Przeszkadzanie innym
+{0}: {1} (od {2})
+Usuń z tego pokoju
+# invite
+Tutaj
+Czekam
+Zaproś
+Zaproś ({0})
+Zaproś do {0}
+Zaproś ({0}) do {1}
+Brak zaproszeń
+Gospodarz idzie do
+{0} zaprasza cię do gry
+Przyjmij
+Odrzuć
+Odrzucono: zostajesz tutaj.
+Brak odpowiedzi: zostajesz tutaj.
+Idziesz za gospodarzem...
+Dołączasz do gracza {0}...
+Wysłano zaproszenie do {0}.
+{0} przyjmuje twoje zaproszenie!
+{0} odrzuca zaproszenie. Pozostało: {1}.
+{0} odrzuca zaproszenie. Więcej nie możesz wysłać.
+{0} nie odpowiada. Pozostało zaproszeń: {1}.
+{0} nie odpowiada. Więcej zaproszeń nie możesz wysłać.
+{0} odpowiada na inne zaproszenie. Spróbuj za chwilę.
+Gracz {0} ma już od ciebie {1} zaproszenia.
+{0} nie może teraz tu dołączyć.
+# room
+Grasz solo.
+Najpierw wpisz kod pokoju.
+Tworzę pokój {0}...
+Szukam gospodarza pokoju {0}...
+Łączę z pokojem...
+Łączę z gospodarzem...
+W pokoju {0} nie ma gospodarza.
+Brak połączenia z serwerem gry. Sprawdź internet i spróbuj ponownie.
+Gospodarz pokoju {0} jest online, ale wasze sieci nie mogą się połączyć. Spróbuj innego Wi-Fi albo niech drugi gracz założy pokój.
+Błąd sieci. Grasz solo.
+Prowadzisz pokój {0}. Gracze: {1} z {2}.
+Pokój {0} stracił serwer gry: nowi gracze nie wejdą, dopóki nie założysz go ponownie.
+Pokój {0} ma już gospodarza. Dołącz jako gość.
+Ten nick jest zarezerwowany dla ekipy. Zaloguj się albo wybierz inny.
+{0} dołącza
+{0} wychodzi
+Nowe zgłoszenie od {0}
+Usunięto gracza {0} z pokoju.
+Zgłoszenie wysłane do gospodarza
+Jesteś w pokoju {0}.
+Jesteś w pokoju {0}
+Połączono ponownie z pokojem {0}
+Jesteś nowym gospodarzem pokoju {0}
+Gospodarz opuścił pokój {0}. Wybieramy nowego...
+Gospodarz wyszedł. Wybieramy nowego...
+Gospodarz opuścił pokój {0}. Grasz solo.
+Pokój {0} jest pełny: 1 gospodarz i {1} gości.
+Gospodarz ma inną wersję gry. Zaktualizujcie oba zestawy.
+Wyrzucono cię z pokoju {0}. Możesz wrócić.
+Masz bana w pokojach tego gospodarza do {0}.
+Włamanie do Staff room. Ban na tydzień.
+Gospodarz usunął cię z pokoju {0}.
+Gospodarz używa nicku ekipy "{0}", ale tego nie udowodnił. Opuszczasz pokój.
+Właściciel gry zaprasza cię do Staff room
+Właściciel gry odesłał cię do lobby
+Tylko dla ekipy. Poproś właściciela gry o zaproszenie.
+Witaj w Staff room
+# account
+Konto
+Konto: {0}
+Konto gracza z gry w przeglądarce
+Nick: {0}
+Nick
+Hasło
+Wpisz hasło
+Klucz ekipy (tylko BoyIsGamer): skopiuj wyeksportowany klucz, wklej go tutaj i podaj PIN.
+Wklej klucz
+Wpisz PIN
+Hasło i PIN nigdy nie są zapisywane. Możesz grać bez konta.
+Logowanie...
+Zaloguj się ponownie.
+Zalogowano jako {0}.
+Wylogowano.
+Brak połączenia z serwerem kont. Sprawdź internet.
+Zły nick lub hasło.
+Za dużo prób. Spróbuj ponownie za {0} min.
+Coś poszło nie tak. Spróbuj ponownie.
+To nie jest klucz ekipy. Wyeksportuj go w grze w przeglądarce i skopiuj cały tekst.
+Zapisano klucz: {0}. Podaj jego PIN.
+Sprawdzam PIN...
+Zły PIN.
+# visit
+Tego miejsca nie ma jeszcze w wersji próbnej
+Podgląd: możesz się rozejrzeć, to miejsce nie ma jeszcze zasad.
+Daily Run {0}: ten sam układ dla wszystkich
+Mutator: {0}. Bez nagród i rekordów.
+Gra z mutatorem: bez nagrody, rekordu i postępu
+Dzienny limit nagród za ten poziom wyczerpany. Wróć jutro!
++{0} Bones: pierwsze przejście na poziomie Koszmar!
++{0} Bones: bonus za Daily Run!
++{0} Bones: {1}, pierwszy raz [{2}]
++{0} Bones: {1}, pierwszy raz
++{0} Bones: {1} [{2}]
++{0} Bones: {1}
+Poziom łatwy nie liczy się do rekordów
+Czas dnia: {0}
+Nowy rekord: {0}
+Duch: twój najlepszy przebieg {0}
+Łatwy
+Normalny
+Koszmar
+Trudność: {0} (bez punktów kontrolnych, więcej potworów)
+Trudność: {0} (bez punktów kontrolnych)
+Trudność: {0}
+Ciemność
+Niepokój
+Nie udało się odczytać zapisu. Zachowaliśmy go i zaczęła się nowa gra.
+Zapis przywrócono z kopii zapasowej.
+Zapis się nie udał: {0}
+Osiągnięcie: {0}! Odblokowano: {1}
+Te drzwi otworzą się za {0} s
+Najpierw odsuń się od drzwi
+# terminal
+TERMINAL GOŚCI // {0} // 03:07
+WYBÓR POZIOMU
+WYBÓR GRY
+KTOŚ ZA TERMINALEM
+OBSERWUJĄ CIĘ  *  NIKT NIE WRÓCIŁ  *  NIE OGLĄDAJ SIĘ  *  TO SŁYSZY KAŻDY KROK  *  ZAWRÓĆ  *  
+WIDZĘ CIĘ.
+> WYBIERZ DRZWI_
+WKRÓTCE
+POŚCIG
+WSPINACZKA
+SEN
+UCIECZKA
+SKOK
+GROZA
+INFILTRACJA
+PAMIĘĆ
+SKRADANIE
+PRZETRWANIE
+NIEZNANE
+ŚWIĄTECZNE ŁOWY
+ZNIKOME
+NISKIE
+WYSOKIE
+POWAŻNE
+ŚMIERTELNE
+TE DRZWI NIE MAJĄ POZIOMU TRUDNOŚCI.
+COŚ ZAPUKAŁO W ODPOWIEDZI.
+MÓWIŁEM CI.
+JUŻ SĄ OTWARTE.
+NAJLEPSZE CZASY
+NAJLEPSZE CZASY ({0})
+NAJLEPSZE DZIŚ ({0})
+ŁATWY
+NORMALNY
+KOSZMAR
+DAILY RUN: bez rankingu
+DAILY RUN: WŁ. {0}
+DAILY RUN: wył.
+MUTATOR: wył.
+MUTATOR: {0} (bez nagród)
+CIEMNOŚĆ
+NIEPOKÓJ
+ZAPUKAJ >
+OTWÓRZ DRZWI >
+GRAJ >
+Poziom łatwy nie ma rankingu.
+Dziś jeszcze nieukończone.
+Jeszcze nieukończone.
+Twój najlepszy duch biegnie z tobą
+MIEJSCE
+TWÓJ CEL
+JAK GRAĆ
+UWAŻAJ
+> GOŚCIE OBECNI .... {0}
+> GOŚCIE OCZEKIWANI ... 0
+POZYCJA {0} Z {1}  /  {2}
+MOŻNA SOLO
+NAJLEPIEJ ZE ZNAJOMYMI
+WYGRANA = 200 BAGABUCKS
+Ten tryb nie ma rekordów.
+REKORD
+Jeszcze nie grano.
+Najlepszy: {0}
+Coś zapukało w odpowiedzi.
+Mówiłem ci.
+Już są otwarte.
+To miejsce jest jeszcze przebudowywane na Quest.
+# hunt
+Zapisano punkt kontrolny
+Brama otwarta! Biegnij do EXIT!
+Kości trzeszczą!
+Pozytywka nakręcona
+Muzyka ucichła! Ona się obudziła!
+Znów zamarła.
+Zgubił cię. Bądź cicho...
+Koniec odrodzeń. Zaczynasz od nowa.
+Odrodzenie {0} z {1} (ostatnie!)
+Odrodzenie {0} z {1}
+Start za {0}
+Muzyka {0}
+BIEGNIJ do bramy EXIT! FURAS WPADŁ W SZAŁ!
+BIEGNIJ do EXIT na wschodzie!
+BIEGNIJ do bramy EXIT!
+ZARAZ SKOCZY! Uskocz w bok!
+Zamarli. Nie zdejmuj z nich światła.
+Muzyka cichnie. Ona się skrada...
+# hospital
+Karty {0}/{1}
+Karta {0}/{1}
+Znajdź 3 karty. Trzymaj na nich światło!
+Dotknął cię pacjent...
+Wracasz do punktu kontrolnego. Pacjenci wracają do sal.
+Za tobą budzi się kolejny pacjent...
+Udało ci się uciec ze szpitala!
+ucieczka ze szpitala
+Oświetlaj ich!
+RUSZAJĄ SIĘ! Świeć na nich!
+Pacjenci w tym szpitalu zamierają, gdy pada na nich światło latarki.
+Odwróć wzrok, a podejdą bliżej. Idź tyłem, jeśli musisz, ale nie zdejmuj z nich światła!
+Znajdź 3 karty w bocznych salach. Czerwona brama na końcu otworzy się, gdy masz wszystkie.
+Dotyk pacjenta i koniec. Każda karta zapisuje punkt kontrolny (nie na poziomie Koszmar).
+Uwaga: każda karta ich przyspiesza, a dwie pierwsze budzą za tobą kolejnego pacjenta. W ciemności rzucają się z bliska.
+Gdy się ruszają, słychać szuranie. Cisza oznacza, że ktoś na nich patrzy.
+# cemetery
+Relikwie {0}/{1}
+Relikwia {0}/{1}
+Zbierz 5 relikwii. Kryj się przed latarnią!
+Złapał cię grabarz...
+Wracasz do ostatniej relikwii. Grabarz cię zgubił.
+Budzi się kolejny grabarz...
+Udało ci się uciec z cmentarza!
+ucieczka z cmentarza
+Bądź cicho. Idź za zieloną poświatą.
+WIDZI CIĘ! Zejdź mu z oczu!
+Alejkami chodzi grabarz z latarnią. Patrz na poświatę: pokazuje, gdzie jest.
+Widzi tylko przed sobą, do 16 m, ale nie przez ściany, żywopłoty i krypty. Gdy cię zgubi, jeszcze kilka sekund czuje twój zapach.
+Bieg jest głośny: słyszy cię z 9 m. Idź powoli, a gdy nadchodzi, chowaj się w kryptach.
+Zbierz 5 zielonych relikwii. Brama z tyłu otworzy się, gdy masz wszystkie. Każda relikwia przyspiesza grabarzy, a po trzeciej budzi się następny.
+Każda relikwia zapisuje punkt kontrolny (nie na poziomie Koszmar).
+# catacombs
+Klucze {0}/{1}
+Klucz z czaszki {0}/{1}. Krzyczał!
+Znajdź 4 klucze z czaszek. Nie biegaj!
+Znalazł cię Strażnik...
+Wracasz do ostatniego klucza. Strażnik cię zgubił.
+Budzi się kolejny Strażnik...
+Udało ci się uciec z katakumb!
+ucieczka z katakumb
+Idź powoli. Uważaj na kości. Słuchaj.
+Strażnik nie nosi światła. Wypatruj w ciemności czerwonych oczu.
+Słyszy bieg (10 m), trzask kości na podłodze (22 m) i każdą zabraną czaszkę, a po zgubieniu cię jeszcze kilka sekund czuje twój zapach.
+Omijaj stosy kości i bądź cicho. Przemykaj obok, nigdy nie biegnij.
+Zabierz 4 krzyczące klucze ze ślepych zaułków. Otworzy się brama przy EXIT.
+Czerwone oczy w ścianach to tylko złudzenia. Każdy klucz zapisuje punkt kontrolny, ale przyspiesza Strażnika, a po trzecim budzi się następny.
+# nursery
+Misie {0}/{1}
+Miś {0}/{1}. Zagłuszył pozytywkę!
+Nie pozwól muzyce ucichnąć. Znajdź 4 misie!
+Złapała cię lalka...
+Wracasz do ostatniego misia. Lalka znów zasnęła.
+W domu jest kolejna lalka...
+Udało ci się uciec z pokoju dziecięcego!
+ucieczka z pokoju dziecięcego
+Muzyka gra. Ona śpi.
+NADCHODZI! Nakręć pozytywkę!
+Niesiesz pozytywkę. Dopóki gra, Lalka stoi nieruchomo. Pilnuj paska przed oczami.
+Poniżej 30% zaczyna się skradać. Gdy muzyka ucichnie, biegnie i wie, gdzie jesteś.
+Nakręcaj ją przy złotych kluczach na postumentach. Każdy klucz potem odpoczywa, więc idź dalej.
+Zabierz 4 misie ze ślepych zaułków. Każdy nuci i zjada część muzyki.
+Brama przy EXIT otworzy się, gdy masz wszystkie 4. Każdy miś zapisuje punkt kontrolny (nie na poziomie Koszmar).
+Uwaga: muzyka jest krótsza, a klucze odpoczywają dłużej. Po drugim misiu dołącza kolejna lalka.
+# furas
+Ryby {0}/{1}
+Złota ryba {0}/{1}
+Zbierz 4 złote ryby. Nasłuchuj mruczenia!
+Złapał cię FURAS...
+Wracasz do ostatniej ryby. FURAS stracił twój trop.
+Budzi się kolejny FURAS...
+Udało ci się uciec z The Fur Den!
+ucieczka z The Fur Den
+Nasłuchuj mruczenia. Schodź mu z oczu.
+FURAS CIĘ WIDZI! Zejdź mu z oczu!
+Mieszka tu FURAS: wielki, skołtuniony stwór z puszystym ogonem i paszczą pełną zębów.
+Usłyszysz mruczenie, zanim go zobaczysz: im głośniejsze, tym bliżej. W ciemności świecą zielone oczy (niektóre to złudzenia).
+Widzi do 18 m przed sobą, ale nie przez kartonowe ściany, słyszy bieg z 10 m, a po zgubieniu cię kilka sekund czuje twój zapach.
+Gdy przykuca i drży mu ogon, zaraz SKOCZY. Na koniec nie zmieni już kierunku: uskocz w ostatniej chwili.
+Zbierz 4 złote ryby. Brama z tyłu otworzy się, gdy masz wszystkie. Każda ryba go przyspiesza, budzą się kolejne FURASY, a po ostatniej wpada w SZAŁ.
+# krampus
+Prezenty {0}/{1}
+Prezent {0}/{1}. Po warsztacie rozległy się dzwonki!
+Znajdź 5 prezentów. Nasłuchuj dzwonków!
+Złapał cię Krampus...
+Wracasz do ostatniego prezentu. Krampus cię zgubił.
+Budzi się drugi Krampus...
+Święta uratowane... na razie!
+ucieczka z warsztatu
+Nasłuchuj dzwonków.
+NADCHODZI! Uciekaj!
+Warsztat Mikołaja zamarzł. Znajdź 5 zepsutych prezentów ukrytych w hali.
+Krampus nosi dzwonki: słychać, gdy idzie. Gdy dzwonki milkną, stoi i nasłuchuje.
+Słyszy bieg, twój głos i podnoszenie prezentów. Idź powoli, kucaj za skrzyniami i regałami.
+Gdy masz 5 prezentów, otwiera się brama na wschodzie. Dotrzyj do EXIT.
+# maze
+Znajdź wyjście. Coś tu czeka...
+Coś się uwalnia...
+BIEGNIJ!
+Słyszysz drugiego...
+Zapisano punkt kontrolny {0}/{1}
+Odrodzenie {0} z {1} (ostatnie!). Znów na ciebie poluje!
+Odrodzenie {0} z {1}. Znów na ciebie poluje!
+Wracasz do punktu kontrolnego {0}. Znów na ciebie poluje!
+Złapał cię manekin. Czeka nowy labirynt...
+Udało ci się uciec!
+ucieczka z labiryntu
+W podłodze otworzył się właz... albo wyjdź drzwiami EXIT
+# lasttile
+Podłoga to płytki nad bezdenną otchłanią. Co kilka sekund jedna robi się czerwona i spada.
+Przejdź na bezpieczną płytkę, zanim twoja spadnie. Tempo ciągle rośnie.
+Kto zostanie ostatni, wygrywa 200 Bagabucks (od 2 graczy).
+Grasz w pojedynkę? Przetrwaj co najmniej 60 sekund, żeby dostać nagrodę. Zapisujemy najlepszy czas.
+Zostań na podłodze! Czerwone płytki spadają po 2 s.
+Spadasz!
+Przetrwane {0} s!
+Twój czas: {0} s. Nagroda jest od {1} s.
+przetrwanie Last Tile
+Udało się przetrwać!
+Zostajesz na placu boju jako ostatnia osoba!
+wygrana w Last Tile
+Upadek. Następnym razem się uda!
+Runda zaraz się zacznie
+Przetrwane {0} s
+Wygrana! +200
+Koniec rundy
+Upadek. Oglądaj pozostałych.
+Przygotuj się... pierwsza płytka spadnie za {0}
+Ruszaj się! Omijaj czerwone płytki.
+Płytki: {0}
+W grze: {0}
+# lava
+Podłoga to lawa. Nie dotykaj jej, nawet rękami.
+Skacz po kamiennych filarach, jedź na ruchomych platformach i bujaj się na linach (trzymaj chwyt).
+Popękane pomarańczowe platformy toną chwilę po lądowaniu. Nie zatrzymuj się.
+Zielone platformy to punkty kontrolne. Gdy się sparzysz, wrócisz do ostatniego.
+Co jakiś czas lawa się podnosi. Trzymaj się wysoko. Dotrzyj do drzwi EXIT na drugim końcu.
+Start! Nie dotykaj podłogi.
+Lawa się podnosi!
+Punkt kontrolny {0}/{1}
+Oparzenie! Wracasz do punktu {0}
+Oparzenie! Wracasz na start
+Lawa się podnosi! Zostań wysoko!
+Nie dotykaj podłogi.
+Oparzenia: {0}
+Lawa pokonana!
+przejście przez lawę
+# redlight
+Biegnij do mety na końcu sali. Lalka cię obserwuje.
+ZIELONE: biegnij! CZERWONE: natychmiast stój. Po krótkiej chwili każdy ruch cofa cię na start.
+Kto pierwszy przekroczy linię, wygrywa 200 Bagabucks (od 2 graczy).
+Grasz w pojedynkę? To próba czasowa: pobij czas wzorcowy, żeby dostać nagrodę. Najlepszy przebieg pokaże się jako duch.
+Przygotuj się!
+START! Na zielonym biegnij, na czerwonym stój!
+Ruch na czerwonym! Wracasz na start.
+Meta! {0} s
+Wygrana!
+Twoje miejsce: {0}
+Nie udało się dotrzeć do mety
+Czas minął. Spróbuj jeszcze raz!
+Szybciej niż wzorzec ({0} s)! {1} s
+Czas: {0} s. Wzorzec to {1} s
+wygrana w Red Light
+lepiej niż czas wzorcowy
+Obejrzyj ten bieg. Dołączysz do następnego.
+Zaraz start
+Przygotuj się {0}
+Meta: miejsce {0}
+Meta
+WRÓĆ NA START
+STÓJ!
+Próba czasowa, wzorzec {0} s
+Zawodnicy: {0}
+Cofnięcia: {0}
+# card maze
+Ogromny labirynt, za każdym razem inny. Daily Run daje wszystkim ten sam układ na jeden dzień.
+Znajdź drzwi EXIT na drugim końcu labiryntu i wyjdź.
+Sprawdzaj korytarze i zapamiętuj ślepe zaułki.
+Właz w podłodze może otworzyć drugie wyjście.
+Koszmar: szybsi łowcy, bez punktów kontrolnych.
+Po 15 s uwalnia się manekin i poluje na ciebie. Przyspiesza z 3 do 5 m/s w 90 s, a po 2 minutach dołącza drugi. Gdy cię złapie, czeka nowy labirynt.
+# card hospital
+Zimny, opuszczony szpital. Pacjenci nie są martwi.
+Znajdź 3 karty w bocznych salach. Otworzy się czerwona brama, potem dotrzyj do EXIT.
+Poświeć latarką na pacjenta: zamrze.
+Odwróć wzrok, a podejdą bliżej: nie zdejmuj z nich światła.
+Każda karta zapisuje punkt kontrolny (nie na poziomie Koszmar).
+Dotyk pacjenta i koniec. Szuranie oznacza, że się ruszają. Każda karta ich przyspiesza, dwie pierwsze budzą za tobą kolejnego, a w ciemności rzucają się z bliska.
+# card cemetery
+Mglisty cmentarz nocą, pełen krypt i żywopłotów.
+Zabierz 5 zielonych relikwii. Wtedy otworzy się brama z tyłu: biegnij do EXIT.
+Patrz na blask latarni: pokazuje, gdzie jest grabarz.
+Idź powoli, żeby być cicho: słyszy bieg z 7 m.
+Gdy nadchodzi, chowaj się w kryptach i za żywopłotami.
+Widzi do 16 m przed sobą (nie przez ściany, żywopłoty i krypty), słyszy bieg z 9 m i kilka sekund czuje twój zapach. Jest szybszy niż chód, każda relikwia przyspiesza go o 7%, a po trzeciej budzi się drugi grabarz (Koszmar: trzeci).
+# card catacombs
+Ciemny labirynt kości i czaszek, prawie bez światła.
+Zabierz 4 krzyczące klucze z czaszek ze ślepych zaułków i biegnij do bramy EXIT.
+Omijaj stosy kości: trzask słychać z 22 m.
+Nigdy nie biegnij: Strażnik słyszy bieg z 10 m.
+Każdy klucz krzyczy i go wzywa. Każdy zapisuje punkt kontrolny.
+Strażnik nie ma światła, tylko czerwone oczy. Oczy w ścianach to złudzenia. Każdy klucz przyspiesza go o 8%, przez kilka sekund czuje twój zapach, a po trzecim kluczu budzi się drugi Strażnik (Koszmar: trzeci).
+# card nursery
+Opuszczony dom pełen zabawek. Niesiesz pozytywkę.
+Znajdź 4 misie w ślepych zaułkach, potem biegnij do bramy EXIT.
+Dopóki muzyka gra, Lalka stoi nieruchomo.
+Nakręcaj pozytywkę przy złotych kluczach (każdy potem odpoczywa).
+Każdy miś nuci i zjada część muzyki.
+Poniżej 30% Lalka się skrada. Przy 0 biegnie i wie, gdzie jesteś. Muzyka jest krótka, klucze odpoczywają długo, a po drugim misiu dołącza druga Lalka (Koszmar: trzecia po trzecim).
+# card furas
+The Fur Den: ponury dom pełen kartonowych ścian, kłębków i drapaków, wyłożony skołtunionym futrem.
+Zbierz 4 złote ryby. Wtedy otworzy się brama z tyłu: biegnij do EXIT.
+Słuchaj mruczenia: im głośniejsze, tym bliżej jest FURAS.
+Schodź mu z oczu za pudła i ściany: po chwili cię zgubi.
+Gdy przykuca i drży mu ogon, zaraz SKOCZY: uskocz w ostatniej chwili.
+FURAS biega szybciej od ciebie i przeskakuje niskie rzeczy. Widzi do 18 m, słyszy bieg z 10 m i kilka sekund czuje twój zapach. Każda ryba go przyspiesza, po 2 rybach budzi się drugi FURAS (Koszmar: dwa od startu, trzeci po 3), a po czwartej wpada w szał.
+# card krampus
+Zamarznięty warsztat Mikołaja: choinka pośrodku, taśmy, skrzynie i regały. Tylko do 23 grudnia.
+Znajdź 5 zepsutych prezentów i wyjdź bramą EXIT na wschodzie.
+Prezenty leżą we wszystkich trzech strefach hali.
+Krampus nosi dzwonki: głośne znaczą, że jest blisko, ciche, że nasłuchuje.
+Podniesienie prezentu dzwoni i go wzywa.
+Słyszy bieg, twój głos i podnoszone prezenty. Idź powoli i chowaj się za skrzyniami.
+# card lava
+Sala z podłogą z lawy: kamienne filary, ruchome platformy i liny.
+Dotrzyj do drzwi EXIT na drugim końcu, nie dotykając lawy.
+Popękane pomarańczowe platformy toną: nie zatrzymuj się.
+Zielone platformy to punkty kontrolne.
+Tu ważysz więcej: skacz raz a dobrze.
+Co jakiś czas lawa się podnosi. Trzymaj się wysoko.
+# card lasttile
+Podłoga z płytek nad bezdenną otchłanią.
+Zostań do końca (200 Bagabucks). Solo: przetrwaj co najmniej 60 s.
+Co kilka sekund jedna płytka robi się czerwona i spada.
+Przejdź na bezpieczną, zanim twoja spadnie.
+Tempo ciągle rośnie.
+Gdy spadniesz, trafisz na balkon.
+# card redlight
+Długa sala z lalką, która patrzy z drugiego końca.
+Przekrocz linię mety jako pierwszy gracz. Solo: pobij czas wzorcowy.
+ZIELONE: biegnij. CZERWONE: natychmiast stój.
+Po krótkiej chwili każdy ruch cofa cię na start.
+W pojedynkę to próba czasowa z duchem.
+Lalka cię obserwuje.
+# doors
+Otwierasz drzwi...
+Nie mrugaj...
+Trzymaj się z dala od światła latarni...
+Nie biegnij. Ono słucha...
+Niech muzyka gra...
+Coś miękkiego mruczy w ciemności...
+Słyszysz dzwonki?
+„{0}”
+WYŚCIGI I ZRĘCZNOŚĆ
+Pokonaj czas i tor
+GRY TOWARZYSKIE
+Chaos dla wszystkich
+GRY ZESPOŁOWE
+Wygrajcie razem
+WYŚCIGI {0}
+PARTY {0}
+ZESPÓŁ {0}

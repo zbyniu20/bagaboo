@@ -13134,15 +13134,15 @@
     "semantic_hash": ""
   },
   "docs/quest3/QUEST3_LATER.md": {
-    "mtime": 1798026101.4495316,
-    "seen": 1798026190.2390158,
-    "ast_hash": "cde711f472ddc3db259b77551d6666b2",
+    "mtime": 1798027419.6836522,
+    "seen": 1798027460.8019476,
+    "ast_hash": "60138281fce21561c2b037551225076e",
     "semantic_hash": ""
   },
   "docs/quest3/STATUS.md": {
-    "mtime": 1798026101.4498677,
-    "seen": 1798026190.2390172,
-    "ast_hash": "7509f04fafa45f0fbda06d5ba50de0be",
+    "mtime": 1798027452.6883378,
+    "seen": 1798027460.801949,
+    "ast_hash": "06b3878afbbf941721462be108ffed52",
     "semantic_hash": ""
   },
   "art/quest3/detail.py": {
@@ -13380,9 +13380,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/DevTools.cs": {
-    "mtime": 1798025890.288909,
-    "seen": 1798026190.2383733,
-    "ast_hash": "af084857e47335a12c9c5f22ae0119bd",
+    "mtime": 1798027373.7646687,
+    "seen": 1798027460.801214,
+    "ast_hash": "d6a1c9840430079dffe80919d8ec29c3",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/Doll.cs": {
@@ -13392,9 +13392,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/GameRoot.cs": {
-    "mtime": 1798026121.8285544,
-    "seen": 1798026190.2383764,
-    "ast_hash": "393bc9621b334a41b679a4cbcb98ef7a",
+    "mtime": 1798026950.4057026,
+    "seen": 1798027460.8012176,
+    "ast_hash": "bcfaaa91d6d41261951936191d1f2082",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/GorillaView.cs": {
@@ -13404,9 +13404,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/LevelScript.cs": {
-    "mtime": 1798026113.4987426,
-    "seen": 1798026190.238389,
-    "ast_hash": "107ace30cd7afbab26f6e22660de7ba4",
+    "mtime": 1798026811.3121033,
+    "seen": 1798027460.8012316,
+    "ast_hash": "2eede17955eaa89774ebf2374ca8216c",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/LevelView.cs": {
@@ -13422,9 +13422,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/Panel.cs": {
-    "mtime": 1798011421.829266,
-    "seen": 1798011911.6396718,
-    "ast_hash": "e5782cf037a4bc1cdb1d90beeeba9c4e",
+    "mtime": 1798026802.89894,
+    "seen": 1798027460.8012457,
+    "ast_hash": "6a3eb98397720197d6103834f2c31eb6",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/PlayerRig.cs": {
@@ -14076,9 +14076,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/Hud.cs": {
-    "mtime": 1798012529.0265253,
-    "seen": 1798012951.0239391,
-    "ast_hash": "88c9e4ff9a3567d545471de98e0af180",
+    "mtime": 1798026802.8993948,
+    "seen": 1798027460.8012245,
+    "ast_hash": "84e54f06dc3d938fbe5d6aac03a9d0b0",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/LastTileLevel.cs": {
@@ -14094,9 +14094,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/ModeLevel.cs": {
-    "mtime": 1798026113.4992342,
-    "seen": 1798026190.2383933,
-    "ast_hash": "26fe883a43fd91093cb58ed81a599cf1",
+    "mtime": 1798026802.9010274,
+    "seen": 1798027460.8012373,
+    "ast_hash": "590cd9ecb3ecca4e3f870224d3b72e81",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/RedLightLevel.cs": {
@@ -14148,15 +14148,15 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/HallLevel.cs": {
-    "mtime": 1798023836.7568142,
-    "seen": 1798024177.835196,
-    "ast_hash": "e0b894b14aa1fb10051cf90305b20ef6",
+    "mtime": 1798026811.3125618,
+    "seen": 1798027460.8012226,
+    "ast_hash": "fc18865fa2951a0348f0e60011a17af3",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/TerminalScreen.cs": {
-    "mtime": 1798023666.3883612,
-    "seen": 1798024177.8352556,
-    "ast_hash": "62e6080658e54bebaf97e0bd05ec9fb8",
+    "mtime": 1798026802.8999019,
+    "seen": 1798027460.8012564,
+    "ast_hash": "a2d7a9d4eb388163ad4dd3ba635186d2",
     "semantic_hash": ""
   },
   "tools/quest3/dotnet/Tests/HallTests.cs": {
@@ -14265,6 +14265,66 @@
     "mtime": 1798024905.8026273,
     "seen": 1798026190.240692,
     "ast_hash": "d49c187d6a5479f86d8fba6f64da3cc6",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/core/Rules/Lang.cs": {
+    "mtime": 1798026726.3415332,
+    "seen": 1798027460.8011706,
+    "ast_hash": "fa0effc1fa06f46c434fa63b6a60ca3b",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/game/Say.cs": {
+    "mtime": 1798026802.898495,
+    "seen": 1798027460.8012512,
+    "ast_hash": "1c5a7b2cdd83f015786b030c416d5288",
+    "semantic_hash": ""
+  },
+  "tools/quest3/dotnet/Tests/LangTests.cs": {
+    "mtime": 1798026802.9012525,
+    "seen": 1798027460.8016505,
+    "ast_hash": "dfc0c99dcbd3c01b36d076bbaa9a2a6d",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/lang/de.txt": {
+    "mtime": 1798026802.89474,
+    "seen": 1798027460.8019602,
+    "ast_hash": "b855d5bab82b616bfe8d47d54577a1f4",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/lang/en.txt": {
+    "mtime": 1798026802.89474,
+    "seen": 1798027460.801962,
+    "ast_hash": "faf3107f68da4937aa25821dee3cb7ad",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/lang/es.txt": {
+    "mtime": 1798026802.89474,
+    "seen": 1798027460.8019636,
+    "ast_hash": "712259a4f6deb4ea3ad1d239d331472c",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/lang/fr.txt": {
+    "mtime": 1798026802.89474,
+    "seen": 1798027460.8019648,
+    "ast_hash": "69742bb918f55a6a71578429ff24d583",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/lang/it.txt": {
+    "mtime": 1798026802.89474,
+    "seen": 1798027460.8019662,
+    "ast_hash": "f3089cb857b1658730f5dd3a38ba8bb5",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/lang/pl.txt": {
+    "mtime": 1798026802.89474,
+    "seen": 1798027460.8019671,
+    "ast_hash": "e5a9a3fad6c2851e79fce62dd41fc109",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/lang/pt.txt": {
+    "mtime": 1798026802.89474,
+    "seen": 1798027460.8019683,
+    "ast_hash": "4808d332cc52d5366712b4fd5631d469",
     "semantic_hash": ""
   },
   "package-lock.json": {

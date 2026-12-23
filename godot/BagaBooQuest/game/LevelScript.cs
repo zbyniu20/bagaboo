@@ -18,6 +18,8 @@ namespace BagaBoo.Game
         public virtual void PointLost() { }
         /// <summary>Otwarty panel zasłania widok: poziom chowa własne napisy przed oczami.</summary>
         public virtual void Covered(bool on) { }
+        /// <summary>Gracz zmienił język: ekrany trzeba narysować od nowa.</summary>
+        public virtual void Reworded() { }
         /// <summary>Młotek admina: true, gdy trafił w coś z poziomu (manekin treningowy).</summary>
         public virtual bool Hammered(Vector3 head, BagaBoo.Core.Net.Tool tool) => false;
         protected abstract void Begin(LevelView view);

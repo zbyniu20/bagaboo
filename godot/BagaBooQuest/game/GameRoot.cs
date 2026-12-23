@@ -39,11 +39,11 @@ namespace BagaBoo.Game
         public bool Busy { get; private set; }
         public bool HasPlace => Level != null && !Busy;
         readonly Queue<(string text, float seconds)> toasts = new Queue<(string, float)>(); readonly bool[] wasTrigger = new bool[2]; readonly MeshInstance3D[] lasers = new MeshInstance3D[2];
-        SaveStore store; DoorLock doors; Portal[] portals; Label3D hint; MeshInstance3D fadeQuad; Doll scareDoll; float hintLeft, fade = 1, scareLeft, guard; double clock; string previous, loadNote;
+        SaveStore store; DoorLock doors; Portal[] portals; Label3D hint; MeshInstance3D fadeQuad; Doll scareDoll; float hintLeft, fade = 1, scareLeft, guard; double clock; string previous, loadNote, shown;
 
         public override void _Ready()
         {
-            Data = new GameData(FileAccess.GetFileAsString("res://game-data.json")); Halls = new Halls(Data); store = new SaveStore(new DiskSaveFiles(DevTools.SaveDir ?? ProjectSettings.GlobalizePath("user://"))); var loaded = store.Load(out var data); Save = data ?? new JObject(); if (loaded == LoadResult.Unreadable) store.SetAside("unreadable-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
+            Data = new GameData(FileAccess.GetFileAsString("res://game-data.json")); Halls = new Halls(Data); store = new SaveStore(new DiskSaveFiles(DevTools.SaveDir ?? ProjectSettings.GlobalizePath("user://"))); var loaded = store.Load(out var data); Save = data ?? new JObject(); Say.Use((string)Save["lang"]); if (loaded == LoadResult.Unreadable) store.SetAside("unreadable-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
             loadNote = loaded == LoadResult.Unreadable ? "Your save could not be read. It was kept, and a new game started." : loaded == LoadResult.RestoredBackup ? "Your save was restored from the backup." : null;
             AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = Colors.Black, AmbientLightSource = Godot.Environment.AmbientSource.Disabled, ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled } });
             Mats = new Materials(); Audio = new Sounds { Name = "Sounds" }; AddChild(Audio); var xr = StartXr(); Player = PlayerRig.Create(Mats, xr != null ? new XrInput(xr) : new StillInput(), xr != null, Audio, Fur()); AddChild(Player); Online = Online.Create(this, DevTools.Server); StartAccount();
@@ -65,8 +65,8 @@ namespace BagaBoo.Game
         public string Nick { get { if (Account?.Nick != null) return Account.Nick; var n = Profile()["name"]?.ToString(); return string.IsNullOrWhiteSpace(n) ? "Acrobat" : n; } }
 
         /// <summary>Komunikat przed oczami. Kolejne czekają na swoją kolej, ale kolejka jest krótka, żeby nie pokazywać starych wiadomości.</summary>
-        public void Toast(string text, float seconds = 2.6f) { if (text == hint.Text && hintLeft > -.1f) { hintLeft = Mathf.Max(hintLeft, seconds); return; } if (toasts.Count > 0 && toasts.Last().text == text) return; if (toasts.Count >= 4) toasts.Dequeue(); toasts.Enqueue((text, seconds)); }
-        void ShowToast(float dt) { hintLeft -= dt; if (hintLeft <= 0 && toasts.Count > 0) { var t = toasts.Dequeue(); hint.Text = t.text; hintLeft = t.seconds; } hint.Visible = hintLeft > 0; hint.Position = new Vector3(0, Panel == null ? -.34f : -.66f, -1.4f); }   // przy otwartym panelu pod nim
+        public void Toast(string text, float seconds = 2.6f) { if (text == shown && hintLeft > -.1f) { hintLeft = Mathf.Max(hintLeft, seconds); return; } if (toasts.Count > 0 && toasts.Last().text == text) return; if (toasts.Count >= 4) toasts.Dequeue(); toasts.Enqueue((text, seconds)); }
+        void ShowToast(float dt) { hintLeft -= dt; if (hintLeft <= 0 && toasts.Count > 0) { var t = toasts.Dequeue(); hint.Text = Say.T(shown = t.text); hintLeft = t.seconds; } hint.Visible = hintLeft > 0; hint.Position = new Vector3(0, Panel == null ? -.34f : -.66f, -1.4f); }   // przy otwartym panelu pod nim
         /// <summary>Układ obecnego miejsca, żeby zaproszony gracz trafił dokładnie tu.</summary>
         public JObject Shared { get; private set; }
         public void Travel(string id, JObject data = null) => _ = Go(id, null, false, data);
@@ -135,15 +135,23 @@ namespace BagaBoo.Game
         public Panel Open(float w, float h, bool stay = false) { Transform3D? at = stay ? Panel?.GlobalTransform : null; Close(); if (at == null) guard = .25f; Script?.Covered(true); Panel = Panel.Create(Mats, this, w, h, new Color(.05f, .04f, .07f, .94f)); if (at is { } t) Panel.GlobalTransform = t; else Panel.PlaceBefore(Player.HeadAt, Player.Forward, 1.5f); return Panel; }
         public void Title()
         {
-            var p = Open(1.25f, 1.1f); p.Text("BagaBoo", 0, .40f, .17f, new Color(1, .5f, .12f)); p.Text("Preview", 0, .28f, .04f, new Color(.7f, .66f, .74f));
-            p.AddButton("Play solo as Guest", 0, .16f, .85f, .13f, () => { Persist(); Close(); }); p.AddButton("Play online", 0, .01f, .85f, .13f, () => Friends()); p.AddButton("Choose a place", 0, -.14f, .85f, .13f, () => Places(0)); p.Text("Push off the ground with your hands to move.\nRight stick looks around. A = lamp, Y or Menu = this panel.", 0, -.37f, .036f, new Color(.8f, .78f, .84f));
+            var p = Open(1.25f, 1.24f); p.Text("BagaBoo", 0, .495f, .17f, new Color(1, .5f, .12f)); p.Text("Preview", 0, .35f, .04f, new Color(.7f, .66f, .74f));
+            p.AddButton("Play solo as Guest", 0, .23f, .85f, .13f, () => { Persist(); Close(); }); p.AddButton("Play online", 0, .08f, .85f, .13f, () => Friends()); p.AddButton("Choose a place", 0, -.07f, .85f, .13f, () => Places(0)); LanguageButton(p, -.22f, .85f); p.Text("Push off the ground with your hands to move.\nRight stick looks around. A = lamp, Y or Menu = this panel.", 0, -.45f, .036f, new Color(.8f, .78f, .84f), HorizontalAlignment.Center, 1.17f);
         }
         void Pause()
         {
-            var p = Open(1.0f, 1.0f); p.Text(Data.Levels.FirstOrDefault(l => l.Id == LevelId)?.Name ?? "BagaBoo", 0, .40f, .07f, Colors.White); p.AddButton("Continue", 0, .26f, .75f, .12f, Close); p.AddButton("Back to Lobby", 0, .12f, .75f, .12f, () => Travel("lobby"), LevelId != "lobby"); p.AddButton("Choose a place", 0, -.02f, .75f, .12f, () => Places(0)); p.AddButton(Online.Active ? "Room " + Online.Room.Code : "Play online", 0, -.16f, .75f, .12f, () => Friends());
-            p.AddButton(Player.Motor.SnapTurn ? "Turning: snap" : "Turning: smooth", 0, -.30f, .75f, .12f, () => { Player.Motor.SnapTurn = !Player.Motor.SnapTurn; Pause(); });
+            var p = Open(1.0f, 1.14f); p.Text(Data.Levels.FirstOrDefault(l => l.Id == LevelId)?.Name ?? "BagaBoo", 0, .47f, .07f, Colors.White); p.AddButton("Continue", 0, .33f, .75f, .12f, Close); p.AddButton("Back to Lobby", 0, .19f, .75f, .12f, () => Travel("lobby"), LevelId != "lobby"); p.AddButton("Choose a place", 0, .05f, .75f, .12f, () => Places(0)); p.AddButton(Online.Active ? "Room " + Online.Room.Code : "Play online", 0, -.09f, .75f, .12f, () => Friends());
+            p.AddButton(Player.Motor.SnapTurn ? "Turning: snap" : "Turning: smooth", 0, -.23f, .75f, .12f, () => { Player.Motor.SnapTurn = !Player.Motor.SnapTurn; Pause(); }); LanguageButton(p, -.37f, .75f);
         }
-        public void Show(string page) { if (page == "online") Friends(); else if (page == "account") AccountPanel(); else if (page == "password") Type("Password", "secret", 100, true, _ => { }); else if (page == "keys") Ask("Room code", "AB7", 12, _ => { }); else if (page == "pause") Pause(); else if (page == "places") Places(0); else Title(); }
+        /// <summary>Słowo Language zostaje po angielsku w każdym języku, żeby dało się wrócić z języka, którego się nie zna.</summary>
+        void LanguageButton(Panel p, float y, float w) => p.AddButton("Language: " + Say.Now.Name, 0, y, w, .12f, () => Languages());
+        void Languages(bool stay = false)
+        {
+            var p = Open(1.0f, 1.14f, stay); p.Text("Language", 0, .47f, .07f, new Color(1, .5f, .12f)); for (int i = 0; i < Lang.Ids.Length; i++) { string id = Lang.Ids[i]; p.AddButton(Say.Get(id).Name, 0, .345f - i * .115f, .75f, .1f, () => Speak(id), true, id == Say.Now.Id); }
+            p.AddButton("Back", 0, -.48f, .4f, .1f, Pause);
+        }
+        void Speak(string id) { Say.Use(id); Save["lang"] = Say.Now.Id; Persist(); Script?.Reworded(); if (Panel != null) Languages(true); }
+        public void Show(string page) { if (page == "online") Friends(); else if (page == "account") AccountPanel(); else if (page == "password") Type("Password", "secret", 100, true, _ => { }); else if (page == "keys") Ask("Room code", "AB7", 12, _ => { }); else if (page == "pause") Pause(); else if (page == "places") Places(0); else if (page == "languages") Languages(); else if (page.StartsWith("lang-")) Speak(page.Substring(5)); else Title(); }
         // ---------- GRA RAZEM ----------
         bool onlinePage; string code = ""; int friendsPage;
         /// <summary>Stan pokoju się zmienił: odświeżamy panel, jeśli jest otwarty.</summary>

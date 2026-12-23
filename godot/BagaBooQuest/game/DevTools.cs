@@ -56,7 +56,7 @@ namespace BagaBoo.Game
             var clock = System.Diagnostics.Stopwatch.StartNew(); string name = Arg("name"); void Log(string t) => GD.Print($"NET {name} {clock.Elapsed.TotalSeconds:0.0}s {t}"); async Task Frame() => await root.ToSignal(root.GetTree(), SceneTree.SignalName.ProcessFrame); async Task Wait(double s) { double at = clock.Elapsed.TotalSeconds + s; while (clock.Elapsed.TotalSeconds < at) await Frame(); }
             async Task Until(string what, Func<bool> ok, double limit) { double end = clock.Elapsed.TotalSeconds + limit; while (!ok()) { if (clock.Elapsed.TotalSeconds > end) throw new TimeoutException(what + " | " + root.Online.Room.Status + " | " + root.Place + " | " + string.Join(",", root.Online.Room.Players.Values.Select(p => p.Name + "@" + p.Place))); await Frame(); } Log("PASS " + what); }
             async Task Photo(string part) { if (Arg("photo") is not string f) return; RenderingServer.RenderLoopEnabled = true; for (int i = 0; i < 6; i++) await Frame(); await root.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); root.GetViewport().GetTexture().GetImage().SavePng(f + part + ".png"); RenderingServer.RenderLoopEnabled = false; }
-            Hud H() => root.Player.Eyes.GetNodeOrNull<Hud>("Hud"); bool Round() => H()?.Text.Contains("Tiles left") == true && H().Text.Contains("Alive: 2"); var r = root.Online.Room;
+            Hud H() => root.Player.Eyes.GetNodeOrNull<Hud>("Hud"); bool Round() => H()?.Text.Contains(Say.T("Alive: 2")) == true; var r = root.Online.Room;
             try
             {
                 RenderingServer.RenderLoopEnabled = false; root.Save["game"] = new Newtonsoft.Json.Linq.JObject { ["profile"] = new Newtonsoft.Json.Linq.JObject { ["name"] = name, ["color"] = name == "Ola" ? "#f07818" : "#3aa0f0" } }; await root.Go("lobby", null, true); root.Close(); await Photo("rozgrzewka");
@@ -113,6 +113,7 @@ namespace BagaBoo.Game
                 }
             }
             catch (Exception e) { GD.PrintErr(e.ToString()); }
+            foreach (var m in Say.Now.Missing.OrderBy(m => m)) GD.Print("TOUR bez tłumaczenia: " + m.Replace("\n", " / "));
             root.GetTree().Quit();
         }
         static async Task Shots(GameRoot root)

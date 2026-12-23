@@ -18,3 +18,4 @@ Nic z tej listy nie zostało sprawdzone. Pozycje nie blokują budowania.
 14. Pokój 30 osób: płynność przy tłumie, łącze gospodarza (pozy około 3,5 Mbit/s wysyłania, z głosem i narzutem 5-10 Mbit/s) i 29 połączeń na jednych goglach.
 15. BagaBooModMenu: przytrzymanie B przez 2 s, trafianie w przyciski na lewej dłoni, młotki przy prawdziwym zamachu.
 16. Zaproszenia: czytelność panelu z odliczaniem w trakcie gry.
+17. Języki: czytelność dłuższych napisów (niemiecki, francuski) na terminalach i panelach.

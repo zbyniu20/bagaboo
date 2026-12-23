@@ -1,0 +1,515 @@
+Deutsch
+# menu
+Vorschau
+Solo als Gast spielen
+Online spielen
+Ort wählen
+Stoß dich mit den Händen vom Boden ab, um dich zu bewegen.\nRechter Stick dreht die Sicht. A = Lampe, Y oder Menü = dieses Menü.
+Weiter
+Zurück zur Lobby
+Drehen: ruckweise
+Drehen: fließend
+Zurück
+Schließen
+Abbrechen
+Löschen
+Leertaste
+Shift
+Anmelden
+Abmelden
+# online
+Raum {0}
+Raumcode: {0}
+Raumcode
+Name: {0}
+Dein Name
+Raum erstellen
+Raum beitreten
+Eine Person erstellt einen Raum und gibt den anderen den Code. Bis zu 30 Spieler.
+Fellfarbe
+{0} (du)
+{0} (du), Host
+{0}, Host
+Stumm
+Stumm aus
+Mehr
+Mikrofon: an
+Mikrofon: aus
+Raum verlassen
+Meldungen: {0}
+Meldungen
+Melden
+{0} melden
+Beleidigungen
+Schummeln
+Stört andere
+{0}: {1} (von {2})
+Aus diesem Raum entfernen
+# invite
+Hier
+Wartet
+Einladen
+Einladen ({0})
+Einladen: {0}
+Einladen ({0}): {1}
+Keine mehr
+Der Host geht nach
+{0} lädt dich ein
+Annehmen
+Ablehnen
+Abgelehnt: Du bleibst hier.
+Keine Antwort: Du bleibst hier.
+Du folgst dem Host...
+Du gehst zu {0}...
+Einladung an {0} gesendet.
+{0} nimmt deine Einladung an!
+{0} lehnt ab. Einladungen übrig: {1}.
+{0} lehnt ab. Du kannst nicht mehr einladen.
+{0} antwortet nicht. Einladungen übrig: {1}.
+{0} antwortet nicht. Du kannst nicht mehr einladen.
+{0} beantwortet gerade eine andere Einladung. Versuch es gleich noch einmal.
+Du hast {0} schon {1}-mal eingeladen.
+{0} kann gerade nicht hierher kommen.
+# room
+Du spielst solo.
+Gib zuerst einen Raumcode ein.
+Raum {0} wird erstellt...
+Host von Raum {0} wird gesucht...
+Raum wird kontaktiert...
+Verbindung zum Host...
+In Raum {0} ist kein Host online.
+Spielserver nicht erreichbar. Prüfe deine Internetverbindung und versuch es erneut.
+Der Host von Raum {0} ist online, aber eure Netzwerke können sich nicht verbinden. Versuch ein anderes WLAN oder lass die andere Person hosten.
+Netzwerkfehler. Du spielst solo.
+Du hostest Raum {0}. Spieler: {1} von {2}.
+Raum {0} hat den Spielserver verloren: Neue Spieler können erst beitreten, wenn du neu hostest.
+Raum {0} hat schon einen Host. Tritt als Gast bei.
+Dieser Name ist für das Team reserviert. Melde dich an oder wähle einen anderen.
+{0} ist da
+{0} ist weg
+Neue Meldung von {0}
+{0} wurde aus dem Raum entfernt.
+Meldung an den Host gesendet
+Du bist in Raum {0}.
+Du bist in Raum {0}
+Wieder verbunden mit Raum {0}
+Du bist der neue Host von Raum {0}
+Der Host hat Raum {0} verlassen. Neuer Host wird gewählt...
+Der Host ist weg. Neuer Host wird gewählt...
+Der Host hat Raum {0} verlassen. Du spielst solo.
+Raum {0} ist voll: 1 Host und {1} Gäste.
+Der Host hat eine andere Spielversion. Aktualisiert beide Headsets.
+Du wurdest aus Raum {0} geworfen. Du kannst zurückkommen.
+Du bist bis {0} aus den Räumen dieses Hosts verbannt.
+Du bist in den Staff room eingebrochen. Eine Woche Bann.
+Der Host hat dich aus Raum {0} entfernt.
+Dieser Host nutzt den Teamnamen "{0}", konnte es aber nicht beweisen. Du hast den Raum verlassen.
+Der Besitzer des Spiels lädt dich in den Staff room ein
+Der Besitzer des Spiels hat dich in die Lobby zurückgeschickt
+Nur für das Team. Bitte den Besitzer des Spiels um eine Einladung.
+Willkommen im Staff room
+# account
+Konto
+Konto: {0}
+Spielerkonto aus dem Browserspiel
+Name: {0}
+Name
+Passwort
+Passwort eingeben
+Teamschlüssel (nur BoyIsGamer): Kopiere den exportierten Schlüssel, füge ihn hier ein und gib die PIN ein.
+Schlüssel einfügen
+PIN eingeben
+Passwort und PIN werden nie gespeichert. Du kannst ohne Konto spielen.
+Anmeldung...
+Melde dich erneut an.
+Angemeldet als {0}.
+Abgemeldet.
+Kontoserver nicht erreichbar. Prüfe deine Verbindung.
+Falscher Name oder falsches Passwort.
+Zu viele Versuche. Versuch es in {0} Min. erneut.
+Etwas ist schiefgelaufen. Versuch es erneut.
+Das ist nicht der Teamschlüssel. Exportiere ihn im Browserspiel und kopiere den ganzen Text.
+Schlüssel von {0} gespeichert. Gib die PIN ein.
+PIN wird geprüft...
+Falsche PIN.
+# visit
+Dieser Ort ist noch nicht in der Vorschau
+Vorschau: Du kannst dich umsehen, hier gibt es noch keine Regeln.
+Daily Run {0}: gleicher Aufbau für alle
+Mutator: {0}. Keine Belohnungen, keine Rekorde.
+Mutator-Lauf: keine Belohnung, kein Rekord, kein Fortschritt
+Tageslimit für Belohnungen in diesem Level erreicht. Komm morgen wieder!
++{0} Bones: erster Albtraum-Abschluss!
++{0} Bones: Daily-Run-Bonus!
++{0} Bones: {1}, zum ersten Mal [{2}]
++{0} Bones: {1}, zum ersten Mal
++{0} Bones: {1} [{2}]
++{0} Bones: {1}
+Leichte Läufe zählen nicht für Rekorde
+Tageszeit: {0}
+Neuer Rekord: {0}
+Geist: dein bester Lauf {0}
+Leicht
+Normal
+Albtraum
+Schwierigkeit: {0} (keine Checkpoints, mehr Monster)
+Schwierigkeit: {0} (keine Checkpoints)
+Schwierigkeit: {0}
+Stockfinster
+Unruhig
+Dein Spielstand war nicht lesbar. Er wurde aufbewahrt, ein neues Spiel hat begonnen.
+Dein Spielstand wurde aus der Sicherung wiederhergestellt.
+Speichern fehlgeschlagen: {0}
+Erfolg: {0}! Freigeschaltet: {1}
+Du kannst diese Tür in {0} s benutzen
+Geh erst einen Schritt von der Tür weg
+# terminal
+BESUCHERTERMINAL // {0} // 03:07
+LEVELAUSWAHL
+SPIELAUSWAHL
+ETWAS HINTER DEM TERMINAL
+SIE BEOBACHTEN DICH  *  NIEMAND KAM ZURÜCK  *  SIEH DICH NICHT UM  *  ES HÖRT JEDEN SCHRITT  *  KEHR UM  *  
+ICH SEHE DICH.
+> WÄHLE EINE TÜR_
+BALD
+JAGD
+KLETTERN
+TRAUM
+FLUCHT
+RAUB
+HORROR
+EINBRUCH
+GEDÄCHTNIS
+SCHLEICHEN
+ÜBERLEBEN
+UNBEKANNT
+WEIHNACHTSJAGD
+KAUM
+NIEDRIG
+HOCH
+ERNST
+TÖDLICH
+DIESE TÜR HAT KEINE SCHWIERIGKEIT.
+ETWAS HAT ZURÜCKGEKLOPFT.
+ICH HABE ES DIR GESAGT.
+SIE IST SCHON OFFEN.
+BESTZEITEN
+BESTZEITEN ({0})
+HEUTE AM BESTEN ({0})
+LEICHT
+NORMAL
+ALBTRAUM
+DAILY RUN: ohne Wertung
+DAILY RUN: AN {0}
+DAILY RUN: aus
+MUTATOR: aus
+MUTATOR: {0} (keine Belohnung)
+STOCKFINSTER
+UNRUHIG
+ANKLOPFEN >
+TÜR ÖFFNEN >
+SPIELEN >
+Leichte Läufe werden nicht gewertet.
+Heute noch nicht geschafft.
+Noch nicht geschafft.
+Dein bester Geist läuft mit
+DER ORT
+DEIN ZIEL
+SO SPIELST DU
+VORSICHT
+> BESUCHER ANWESEND .... {0}
+> BESUCHER ERWARTET ... 0
+EINTRAG {0} VON {1}  /  {2}
+SOLO MÖGLICH
+AM BESTEN MIT FREUNDEN
+SIEG = 200 BAGABUCKS
+Keine Rekorde in diesem Modus.
+REKORD
+Noch nicht gespielt.
+Bestwert: {0}
+Etwas hat zurückgeklopft.
+Ich habe es dir gesagt.
+Sie ist schon offen.
+Dieser Ort wird noch für Quest umgebaut.
+# hunt
+Checkpoint gespeichert
+Das Tor ist offen! Lauf zum EXIT!
+Knochen knacken!
+Spieluhr aufgezogen
+Die Musik ist aus! Sie ist wach!
+Sie ist wieder erstarrt.
+Er hat dich verloren. Bleib leise...
+Keine Wiederbelebung übrig. Neustart.
+Wiederbelebung {0} von {1} (die letzte!)
+Wiederbelebung {0} von {1}
+Start in {0}
+Musik {0}
+LAUF zum EXIT-Tor! FURAS TOBT!
+LAUF zum EXIT im Osten!
+LAUF zum EXIT-Tor!
+ER SPRINGT GLEICH! Weich zur Seite aus!
+Erstarrt. Halte das Licht auf sie.
+Die Musik verklingt. Sie schleicht...
+# hospital
+Schlüsselkarten {0}/{1}
+Schlüsselkarte {0}/{1}
+Finde 3 Schlüsselkarten. Halte das Licht auf sie!
+Ein Patient hat dich berührt...
+Zurück zum Checkpoint. Die Patienten gehen in ihre Zimmer zurück.
+Hinter dir erwacht ein weiterer Patient...
+Du bist aus dem Krankenhaus entkommen!
+Flucht aus dem Krankenhaus
+Leuchte sie an!
+SIE BEWEGEN SICH! Leuchte sie an!
+Die Patienten hier erstarren, wenn deine Taschenlampe sie trifft.
+Schaust du weg, schleichen sie näher. Geh notfalls rückwärts, aber halte das Licht auf sie!
+Finde 3 Schlüsselkarten in den Nebenräumen. Das rote Tor am Ende öffnet sich, wenn du alle hast.
+Berührt dich ein Patient, bist du gefangen. Jede Karte speichert einen Checkpoint (nicht bei Albtraum).
+Vorsicht: Jede Karte macht sie schneller, und die ersten zwei wecken einen weiteren Patienten hinter dir. Im Dunkeln stürzen sie sich aus der Nähe auf dich.
+Du hörst sie scharren, wenn sie sich bewegen. Stille heißt, sie werden beobachtet.
+# cemetery
+Relikte {0}/{1}
+Relikt {0}/{1}
+Sammle 5 Relikte. Versteck dich vor der Laterne!
+Der Totengräber hat dich erwischt...
+Zurück zum letzten Relikt. Der Totengräber hat dich verloren.
+Ein weiterer Totengräber erwacht...
+Du bist vom Friedhof entkommen!
+Flucht vom Friedhof
+Bleib leise. Folge dem grünen Leuchten.
+ER SIEHT DICH! Verschwinde aus seinem Blick!
+Ein Totengräber geht mit einer Laterne durch die Reihen. Achte auf den Schein: Er zeigt, wo er ist.
+Er sieht nur nach vorn, bis 16 m, und nicht durch Mauern, Hecken oder Grüfte. Verliert er dich, riecht er dich noch ein paar Sekunden.
+Rennen ist laut: Er hört dich aus 9 m. Geh langsam und versteck dich in Grüften, wenn er kommt.
+Sammle 5 grüne Relikte. Das Tor hinten öffnet sich, wenn du alle hast. Jedes Relikt macht die Totengräber schneller, und nach dem dritten erwacht ein weiterer.
+Jedes Relikt speichert einen Checkpoint (nicht bei Albtraum).
+# catacombs
+Schlüssel {0}/{1}
+Schädelschlüssel {0}/{1}. Er hat geschrien!
+Finde 4 Schädelschlüssel. Nicht rennen!
+Der Wächter hat dich gefunden...
+Zurück zum letzten Schlüssel. Der Wächter hat dich verloren.
+Ein weiterer Wächter erwacht...
+Du bist aus den Katakomben entkommen!
+Flucht aus den Katakomben
+Geh langsam. Achte auf die Knochen. Lausche.
+Der Wächter trägt kein Licht. Achte auf zwei rote Augen im Dunkeln.
+Er hört Rennen (10 m), knackende Knochen (22 m) und jeden Schädel, den du nimmst, und riecht dich noch ein paar Sekunden, wenn er dich verliert.
+Geh um die Knochenhaufen herum und bleib leise. Schleich vorbei, renn nie.
+Nimm 4 schreiende Schädelschlüssel aus den Sackgassen. Dann öffnet sich das Tor am EXIT.
+Rote Augen in den Wänden sind nur Täuschung. Jeder Schlüssel speichert einen Checkpoint, macht den Wächter aber schneller, und nach dem dritten erwacht ein weiterer.
+# nursery
+Teddys {0}/{1}
+Teddy {0}/{1}. Er hat die Spieluhr übertönt!
+Lass die Musik nicht verstummen. Finde 4 Teddys!
+Die Puppe hat dich erwischt...
+Zurück zum letzten Teddy. Die Puppe schläft wieder.
+Noch eine Puppe ist im Haus...
+Du bist aus dem Kinderzimmer entkommen!
+Flucht aus dem Kinderzimmer
+Die Musik spielt. Sie schläft.
+SIE KOMMT! Zieh die Spieluhr auf!
+Du trägst eine Spieluhr. Solange sie spielt, steht die Puppe still. Achte auf den Balken vor dir.
+Unter 30% beginnt sie zu schleichen. Verstummt die Musik, rennt sie und weiß, wo du bist.
+Zieh sie an den goldenen Schlüsseln auf den Sockeln auf. Jeder Schlüssel ruht danach eine Weile, also bleib in Bewegung.
+Nimm 4 Teddys aus den Sackgassen. Jeder summt und frisst einen Teil der Musik.
+Das Tor am EXIT öffnet sich mit allen 4. Jeder Teddy speichert einen Checkpoint (nicht bei Albtraum).
+Vorsicht: Die Musik ist kürzer und die Schlüssel ruhen länger. Nach dem zweiten Teddy kommt noch eine Puppe ins Haus.
+# furas
+Fische {0}/{1}
+Goldener Fisch {0}/{1}
+Sammle 4 goldene Fische. Achte auf das Schnurren!
+FURAS hat dich erwischt...
+Zurück zum letzten Fisch. FURAS hat deine Spur verloren.
+Ein weiterer FURAS erwacht...
+Du bist aus The Fur Den entkommen!
+Flucht aus The Fur Den
+Achte auf das Schnurren. Verschwinde aus seinem Blick.
+FURAS SIEHT DICH! Verschwinde aus seinem Blick!
+Hier lebt FURAS: ein riesiges, verfilztes Wesen mit flauschigem Schwanz und einem Maul voller Zähne.
+Du hörst ihn schnurren, bevor du ihn siehst: je lauter, desto näher. Grüne Augen leuchten im Dunkeln (manche sind nur Täuschung).
+Er sieht bis 18 m weit, nicht durch Pappwände, hört Rennen aus 10 m und riecht dich noch ein paar Sekunden, wenn er dich verliert.
+Wenn er sich duckt und sein Schwanz zittert, SPRINGT er. Am Ende steht die Richtung fest: Weich im letzten Moment aus.
+Sammle 4 goldene Fische. Das Tor hinten öffnet sich, wenn du alle hast. Jeder Fisch macht ihn schneller, weitere FURASE erwachen, und beim letzten Fisch RASTET er AUS.
+# krampus
+Geschenke {0}/{1}
+Geschenk {0}/{1}. Glocken klangen durch die Werkstatt!
+Finde 5 Geschenke. Achte auf die Glocken!
+Krampus hat dich erwischt...
+Zurück zum letzten Geschenk. Krampus hat dich verloren.
+Ein zweiter Krampus erwacht...
+Du hast Weihnachten gerettet... vorerst!
+Flucht aus der Werkstatt
+Achte auf die Glocken.
+ER KOMMT! Lauf weg!
+Die Werkstatt des Weihnachtsmanns ist eingefroren. Finde 5 kaputte Geschenke in der Halle.
+Krampus trägt Glocken: Du hörst ihn kommen. Verstummen sie, steht er still und lauscht.
+Er hört Rennen, deine Stimme und das Aufheben von Geschenken. Geh langsam, duck dich hinter Kisten und Regale.
+Mit allen 5 Geschenken öffnet sich das Tor im Osten. Erreiche den EXIT.
+# maze
+Finde den Ausgang. Etwas wartet...
+Etwas bricht aus...
+LAUF!
+Du hörst einen zweiten...
+Checkpoint {0}/{1} gespeichert
+Wiederbelebung {0} von {1} (die letzte!). Es jagt dich wieder!
+Wiederbelebung {0} von {1}. Es jagt dich wieder!
+Zurück zu Checkpoint {0}. Es jagt dich wieder!
+Die Schaufensterpuppe hat dich erwischt. Ein neues Labyrinth wartet...
+Du bist entkommen!
+Flucht aus dem Labyrinth
+Im Boden hat sich eine Luke geöffnet... oder nimm die EXIT-Tür
+# lasttile
+Der Boden besteht aus Platten über einem bodenlosen Abgrund. Alle paar Sekunden wird eine rot und fällt.
+Geh auf eine sichere Platte, bevor deine fällt. Es wird immer schneller.
+Wer als Letzter steht, gewinnt 200 Bagabucks (ab 2 Spielern).
+Allein? Überlebe mindestens 60 Sekunden für eine Belohnung. Deine Bestzeit wird gespeichert.
+Bleib auf dem Boden! Rote Platten fallen nach 2 s.
+Du bist gefallen!
+{0} s überlebt!
+Du hast {0} s geschafft. Belohnung ab {1} s.
+Last Tile überlebt
+Du hast überlebt!
+Du stehst als Letzter!
+Last Tile gewonnen
+Gefallen. Beim nächsten Mal klappt es!
+Die Runde beginnt gleich
+{0} s überlebt
+Sieg! +200
+Runde vorbei
+Gefallen. Schau den anderen zu.
+Mach dich bereit... erste Platte fällt in {0}
+Bleib in Bewegung! Meide rote Platten.
+Platten: {0}
+Im Spiel: {0}
+# lava
+Der Boden ist Lava. Berühre ihn nicht, auch nicht mit den Händen.
+Spring über die Steinsäulen, fahr auf den Plattformen und schwing an den Seilen (Griff halten).
+Rissige orange Plattformen sinken kurz nach der Landung. Bleib in Bewegung.
+Grüne Plattformen sind Checkpoints. Verbrennst du dich, kommst du zum letzten zurück.
+Ab und zu steigt die Lava. Bleib oben. Erreiche die EXIT-Tür am anderen Ende.
+Los! Berühre nicht den Boden.
+Die Lava steigt!
+Checkpoint {0}/{1}
+Verbrannt! Zurück zu Checkpoint {0}
+Verbrannt! Zurück zum Start
+Die Lava steigt! Bleib oben!
+Berühre nicht den Boden.
+Verbrennungen: {0}
+Du hast die Lava überquert!
+Lava überquert
+# redlight
+Lauf zur Ziellinie am Ende der Halle. Die Puppe beobachtet dich.
+GRÜN: lauf! ROT: sofort stehen bleiben. Nach einem kurzen Moment schickt dich jede Bewegung zum Start zurück.
+Wer zuerst die Linie überquert, gewinnt 200 Bagabucks (ab 2 Spielern).
+Allein? Dann ist es ein Zeitrennen: Schlag die Zielzeit für eine Belohnung. Dein bester Lauf erscheint als Geist.
+Mach dich bereit!
+LOS! Bei Grün laufen, bei Rot stehen!
+Du hast dich bewegt! Zurück zum Start.
+Im Ziel! {0} s
+Gewonnen!
+Dein Platz: {0}
+Du hast es nicht geschafft
+Die Zeit ist um. Versuch es noch einmal!
+Unter der Zielzeit ({0} s)! {1} s
+Geschafft in {0} s. Zielzeit ist {1} s
+Red Light gewonnen
+Zielzeit geschlagen
+Schau diesem Lauf zu. Beim nächsten bist du dabei.
+Gleich geht es los
+Mach dich bereit {0}
+Im Ziel: Platz {0}
+Im Ziel
+ZURÜCK ZUM START
+STOPP!
+Zeitrennen, Zielzeit {0} s
+Läufer: {0}
+Zurückgeschickt: {0}
+# card maze
+Ein riesiges Labyrinth, jedes Mal neu. Der Daily Run gibt allen einen Tag lang den gleichen Aufbau.
+Finde die EXIT-Tür am anderen Ende des Labyrinths und geh hinaus.
+Erkunde die Gänge und merk dir die Sackgassen.
+Eine Luke im Boden kann einen zweiten Ausgang öffnen.
+Albtraum: schnellere Jäger, keine Checkpoints.
+Nach 15 s bricht eine Schaufensterpuppe aus und jagt dich. In 90 s wird sie von 3 auf 5 m/s schneller, nach 2 Minuten kommt eine zweite. Erwischt sie dich, wartet ein neues Labyrinth.
+# card hospital
+Ein kaltes, verlassenes Krankenhaus. Die Patienten sind nicht tot.
+Finde 3 Schlüsselkarten in den Nebenräumen. Das rote Tor öffnet sich, dann erreiche den EXIT.
+Leuchte einen Patienten an: Er erstarrt.
+Schaust du weg, schleichen sie näher: Halte das Licht auf sie.
+Jede Karte speichert einen Checkpoint (nicht bei Albtraum).
+Berührt dich ein Patient, bist du gefangen. Scharren heißt, sie bewegen sich. Jede Karte macht sie schneller, die ersten zwei wecken einen weiteren hinter dir, und im Dunkeln stürzen sie sich aus der Nähe auf dich.
+# card cemetery
+Ein nebliger Friedhof bei Nacht, mit Grüften und Hecken.
+Stiehl 5 grüne Relikte. Dann öffnet sich das Tor hinten: Lauf zum EXIT.
+Achte auf den Laternenschein: Er zeigt, wo der Totengräber ist.
+Geh langsam, um leise zu sein: Er hört Rennen aus 7 m.
+Versteck dich in Grüften und hinter Hecken, wenn er kommt.
+Er sieht bis 16 m nach vorn (nicht durch Mauern, Hecken oder Grüfte), hört Rennen aus 9 m und riecht dich noch ein paar Sekunden. Er ist schneller als ein Gehender, jedes Relikt macht ihn 7% schneller, und nach dem dritten erwacht ein zweiter (Albtraum: ein dritter).
+# card catacombs
+Ein dunkles Labyrinth aus Knochen und Schädeln, fast ohne Licht.
+Nimm 4 schreiende Schädelschlüssel aus den Sackgassen und lauf zum EXIT-Tor.
+Geh um Knochenhaufen herum: Das Knacken hört man aus 22 m.
+Renn nie: Der Wächter hört Rennen aus 10 m.
+Jeder Schlüssel schreit und ruft ihn. Jeder speichert einen Checkpoint.
+Der Wächter hat kein Licht, nur rote Augen. Die Augen in den Wänden sind Täuschung. Jeder Schlüssel macht ihn 8% schneller, er riecht dich noch ein paar Sekunden, und nach dem dritten erwacht ein zweiter (Albtraum: ein dritter).
+# card nursery
+Ein verlassenes Haus voller Spielzeug. Du trägst eine Spieluhr.
+Finde 4 Teddys in den Sackgassen und lauf dann zum EXIT-Tor.
+Solange die Musik spielt, steht die Puppe still.
+Zieh die Spieluhr an den goldenen Schlüsseln auf (jeder ruht eine Weile).
+Jeder Teddy summt und frisst einen Teil der Musik.
+Unter 30% schleicht die Puppe. Bei 0 rennt sie und weiß, wo du bist. Die Musik ist kurz, die Schlüssel ruhen lange, und nach dem zweiten Teddy kommt eine zweite Puppe (Albtraum: eine dritte nach dem dritten).
+# card furas
+The Fur Den: ein düsteres Haus voller Pappwände, Wollknäuel und Kratzbäume, mit verfilztem Fell ausgekleidet.
+Sammle 4 goldene Fische. Dann öffnet sich das Tor hinten: Lauf zum EXIT.
+Achte auf das Schnurren: Je lauter, desto näher ist FURAS.
+Versteck dich hinter Kisten und Wänden: Nach einer Weile verliert er dich.
+Wenn er sich duckt und sein Schwanz zittert, SPRINGT er gleich: Weich im letzten Moment aus.
+FURAS rennt schneller als du und springt über niedrige Dinge. Er sieht bis 18 m, hört Rennen aus 10 m und riecht dich noch ein paar Sekunden. Jeder Fisch macht ihn schneller, nach 2 Fischen erwacht ein zweiter (Albtraum: zwei ab Start, ein dritter nach 3), und nach dem vierten rastet er aus.
+# card krampus
+Die eingefrorene Werkstatt des Weihnachtsmanns: ein Baum in der Mitte, Bänder, Kisten und Regale. Nur bis 23. Dezember.
+Finde 5 kaputte Geschenke und geh durch das EXIT-Tor im Osten.
+Geschenke liegen in allen drei Zonen der Halle.
+Krampus trägt Glocken: Laut heißt nah, still heißt, er lauscht.
+Ein Geschenk aufzuheben klingelt und ruft ihn.
+Er hört Rennen, deine Stimme und aufgehobene Geschenke. Geh langsam und versteck dich hinter Kisten.
+# card lava
+Eine Halle mit Lavaboden: Steinsäulen, bewegliche Plattformen und Seile.
+Erreiche die EXIT-Tür am anderen Ende, ohne die Lava zu berühren.
+Rissige orange Plattformen sinken: Bleib in Bewegung.
+Grüne Plattformen sind Checkpoints.
+Hier bist du schwerer: ein Sprung nach dem anderen.
+Ab und zu steigt die Lava. Bleib oben.
+# card lasttile
+Ein Plattenboden über einem bodenlosen Abgrund.
+Bleib als Letzter stehen (200 Bagabucks). Solo: Überlebe mindestens 60 s.
+Alle paar Sekunden wird eine Platte rot und fällt.
+Geh auf eine sichere Platte, bevor deine fällt.
+Es wird immer schneller.
+Fällst du, landest du auf dem Balkon.
+# card redlight
+Eine lange Halle mit einer Puppe, die vom anderen Ende zusieht.
+Überquere als Erster die Ziellinie. Solo: Schlag die Zielzeit.
+GRÜN: laufen. ROT: sofort stehen bleiben.
+Nach einem kurzen Moment schickt dich jede Bewegung zurück.
+Allein ist es ein Zeitrennen mit Geist.
+Die Puppe beobachtet dich.
+# doors
+Du öffnest die Tür...
+Nicht blinzeln...
+Bleib aus dem Laternenlicht...
+Nicht rennen. Es lauscht...
+Lass die Musik spielen...
+Etwas Weiches schnurrt im Dunkeln...
+Hörst du Glocken?
+„{0}“
+RENNEN & GESCHICK
+Schlag die Uhr und die Strecke
+PARTYSPIELE
+Chaos für alle
+TEAMSPIELE
+Gewinnt zusammen
+RENNEN {0}
+PARTY {0}
+TEAM {0}

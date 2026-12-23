@@ -1,0 +1,515 @@
+Português
+# menu
+Prévia
+Jogar solo como convidado
+Jogar online
+Escolher um lugar
+Empurre o chão com as mãos para se mover.\nO analógico direito gira a visão. A = lanterna, Y ou Menu = este painel.
+Continuar
+Voltar ao Lobby
+Giro: em passos
+Giro: suave
+Voltar
+Fechar
+Cancelar
+Apagar
+Espaço
+Shift
+Entrar na conta
+Sair da conta
+# online
+Sala {0}
+Código da sala: {0}
+Código da sala
+Nome: {0}
+Seu nome
+Criar sala
+Entrar na sala
+Um jogador cria uma sala e passa o código aos outros. Até 30 jogadores.
+Cor do pelo
+{0} (você)
+{0} (você), anfitrião
+{0}, anfitrião
+Silenciar
+Ouvir
+Mais
+Microfone: ligado
+Microfone: desligado
+Sair da sala
+Denúncias: {0}
+Denúncias
+Denunciar
+Denunciar {0}
+Linguagem ofensiva
+Trapaça
+Atrapalha os outros
+{0}: {1} (de {2})
+Remover desta sala
+# invite
+Aqui
+Aguardando
+Convidar
+Convidar ({0})
+Convidar: {0}
+Convidar ({0}): {1}
+Esgotado
+O anfitrião vai para
+{0} convida você para jogar
+Aceitar
+Recusar
+Recusado: você fica aqui.
+Sem resposta: você fica aqui.
+Seguindo o anfitrião...
+Indo até {0}...
+Convite enviado para {0}.
+{0} aceitou seu convite!
+{0} recusou. Convites restantes: {1}.
+{0} recusou. Você não pode convidar de novo.
+{0} não respondeu. Convites restantes: {1}.
+{0} não respondeu. Você não pode convidar de novo.
+{0} está respondendo a outro convite. Tente daqui a pouco.
+Você já convidou {0} {1} vezes.
+{0} não pode vir para cá agora.
+# room
+Jogando solo.
+Digite primeiro um código de sala.
+Criando a sala {0}...
+Procurando o anfitrião da sala {0}...
+Contatando a sala...
+Conectando ao anfitrião...
+Nenhum anfitrião online na sala {0}.
+Não foi possível acessar o servidor do jogo. Verifique sua internet e tente de novo.
+O anfitrião da sala {0} está online, mas suas redes não conseguem se conectar. Tente outro Wi-Fi ou deixe o outro jogador criar a sala.
+Erro de rede. Jogando solo.
+Você é o anfitrião da sala {0}. Jogadores: {1} de {2}.
+A sala {0} perdeu o servidor: ninguém mais entra até você criá-la de novo.
+A sala {0} já tem um anfitrião. Entre como convidado.
+Este nome é reservado para a equipe. Entre na conta ou escolha outro.
+{0} entrou
+{0} saiu
+Nova denúncia de {0}
+{0} foi removido da sala.
+Denúncia enviada ao anfitrião
+Você está na sala {0}.
+Você está na sala {0}
+De volta à sala {0}
+Você é o novo anfitrião da sala {0}
+O anfitrião deixou a sala {0}. Escolhendo um novo...
+O anfitrião saiu. Escolhendo um novo...
+O anfitrião deixou a sala {0}. Jogando solo.
+A sala {0} está cheia: 1 anfitrião e {1} convidados.
+O anfitrião tem outra versão do jogo. Atualizem os dois headsets.
+Você foi expulso da sala {0}. Pode voltar.
+Você está banido das salas deste anfitrião até {0}.
+Você invadiu a Staff room. Banido por uma semana.
+O anfitrião removeu você da sala {0}.
+Este anfitrião usa o nome da equipe "{0}", mas não conseguiu provar. Você saiu da sala.
+O dono do jogo convidou você para a Staff room
+O dono do jogo mandou você de volta ao lobby
+Só para a equipe. Peça um convite ao dono do jogo.
+Boas-vindas à Staff room
+# account
+Conta
+Conta: {0}
+Conta de jogador do jogo no navegador
+Nome: {0}
+Nome
+Senha
+Digitar a senha
+Chave da equipe (só BoyIsGamer): copie a chave exportada, cole aqui e digite o PIN.
+Colar chave
+Digitar o PIN
+Sua senha e seu PIN nunca são salvos. Você pode jogar sem conta.
+Entrando...
+Entre de novo.
+Conta conectada: {0}.
+Você saiu da conta.
+Não foi possível acessar o servidor de contas. Verifique sua conexão.
+Nome ou senha incorretos.
+Tentativas demais. Tente de novo em {0} min.
+Algo deu errado. Tente de novo.
+Esta não é a chave da equipe. Exporte-a no jogo do navegador e copie o texto todo.
+Chave de {0} salva. Digite o PIN.
+Verificando o PIN...
+PIN incorreto.
+# visit
+Este lugar ainda não está na prévia
+Prévia: você pode olhar em volta, este lugar ainda não tem regras.
+Daily Run {0}: o mesmo mapa para todos
+Mutador: {0}. Sem recompensas nem recordes.
+Partida com mutador: sem recompensa, recorde ou progresso
+Limite diário de recompensas deste nível atingido. Volte amanhã!
++{0} Bones: primeira vitória no Pesadelo!
++{0} Bones: bônus do Daily Run!
++{0} Bones: {1}, primeira vez [{2}]
++{0} Bones: {1}, primeira vez
++{0} Bones: {1} [{2}]
++{0} Bones: {1}
+O modo Fácil não conta para recordes
+Tempo do dia: {0}
+Novo recorde: {0}
+Fantasma: sua melhor corrida {0}
+Fácil
+Normal
+Pesadelo
+Dificuldade: {0} (sem checkpoints, mais monstros)
+Dificuldade: {0} (sem checkpoints)
+Dificuldade: {0}
+Escuridão total
+Inquieto
+Não foi possível ler seu jogo salvo. Ele foi guardado e um novo jogo começou.
+Seu jogo foi restaurado da cópia de segurança.
+Falha ao salvar: {0}
+Conquista: {0}! Desbloqueado: {1}
+Você pode usar esta porta em {0} s
+Primeiro afaste-se da porta
+# terminal
+TERMINAL DE VISITANTES // {0} // 03:07
+ESCOLHA DE NÍVEL
+ESCOLHA DE JOGO
+PRESENÇA ATRÁS DO TERMINAL
+ELES ESTÃO OLHANDO  *  NINGUÉM VOLTOU  *  NÃO OLHE PARA TRÁS  *  ELE OUVE CADA PASSO  *  VOLTE AGORA  *  
+EU VEJO VOCÊ.
+> ESCOLHA UMA PORTA_
+EM BREVE
+CAÇADA
+ESCALADA
+SONHO
+FUGA
+ASSALTO
+TERROR
+INFILTRAÇÃO
+MEMÓRIA
+FURTIVIDADE
+SOBREVIVÊNCIA
+DESCONHECIDO
+CAÇADA DE NATAL
+MÍNIMO
+BAIXO
+ALTO
+GRAVE
+LETAL
+ESTA PORTA NÃO TEM DIFICULDADE.
+ALGO BATEU DE VOLTA.
+EU AVISEI.
+JÁ ESTÁ ABERTA.
+MELHORES TEMPOS
+MELHORES TEMPOS ({0})
+MELHORES DE HOJE ({0})
+FÁCIL
+NORMAL
+PESADELO
+DAILY RUN: sem ranking
+DAILY RUN: SIM {0}
+DAILY RUN: não
+MUTADOR: não
+MUTADOR: {0} (sem prêmios)
+ESCURIDÃO TOTAL
+INQUIETO
+BATER >
+ABRIR A PORTA >
+JOGAR >
+O modo Fácil não tem ranking.
+Hoje ainda não terminado.
+Ainda não terminado.
+Seu melhor fantasma corre com você
+O LUGAR
+SEU OBJETIVO
+COMO JOGAR
+CUIDADO
+> VISITANTES PRESENTES .... {0}
+> VISITANTES ESPERADOS ... 0
+ENTRADA {0} DE {1}  /  {2}
+DÁ PARA JOGAR SOLO
+MELHOR COM AMIGOS
+VITÓRIA = 200 BAGABUCKS
+Este modo não tem recordes.
+RECORDE
+Ainda não jogado.
+Melhor: {0}
+Algo bateu de volta.
+Eu avisei.
+Já está aberta.
+Este lugar ainda está sendo refeito para o Quest.
+# hunt
+Checkpoint salvo
+O portão abriu! Corra para EXIT!
+Os ossos estalam!
+Caixa de música com corda
+A música parou! Ela acordou!
+Ela congelou de novo.
+Ele perdeu você. Fique em silêncio...
+Sem retornos restantes. Começando de novo.
+Retorno {0} de {1} (o último!)
+Retorno {0} de {1}
+Começa em {0}
+Música {0}
+CORRA para o portão EXIT! FURAS ESTÁ FURIOSO!
+CORRA para EXIT, a leste!
+CORRA para o portão EXIT!
+ELE VAI SALTAR! Desvie para o lado!
+Parados. Mantenha a luz neles.
+A música some. Ela se aproxima...
+# hospital
+Cartões {0}/{1}
+Cartão {0}/{1}
+Ache 3 cartões. Mantenha a luz neles!
+Um paciente tocou em você...
+De volta ao checkpoint. Os pacientes voltam aos quartos.
+Outro paciente acorda atrás de você...
+Você escapou do hospital!
+fuga do hospital
+Ilumine-os!
+ELES ESTÃO SE MOVENDO! Ilumine-os!
+Os pacientes deste hospital congelam quando sua lanterna os ilumina.
+Se você desvia o olhar, eles se aproximam. Ande de costas se precisar, mas mantenha a luz neles!
+Ache 3 cartões nas salas laterais. O portão vermelho no fim abre quando você tiver todos.
+Se um paciente tocar em você, acabou. Cada cartão salva um checkpoint (não no Pesadelo).
+Cuidado: cada cartão os deixa mais rápidos, e os dois primeiros acordam outro paciente atrás de você. No escuro eles avançam de perto.
+Você os ouve arrastar quando se movem. Silêncio quer dizer que alguém está olhando.
+# cemetery
+Relíquias {0}/{1}
+Relíquia {0}/{1}
+Colete 5 relíquias. Esconda-se do lampião!
+O coveiro pegou você...
+De volta à última relíquia. O coveiro perdeu você.
+Outro coveiro acorda...
+Você escapou do cemitério!
+fuga do cemitério
+Em silêncio. Siga o brilho verde.
+ELE VIU VOCÊ! Saia da vista dele!
+Um coveiro anda pelos corredores com um lampião. Observe o brilho: ele mostra onde está.
+Ele só vê à frente, até 16 m, e não através de muros, cercas vivas ou criptas. Depois de perder você, ainda sente seu cheiro por alguns segundos.
+Correr faz barulho: ele ouve você a 9 m. Ande em silêncio e esconda-se nas criptas quando ele vier.
+Colete 5 relíquias verdes. O portão dos fundos abre quando você tiver todas. Cada relíquia deixa os coveiros mais rápidos, e depois da terceira acorda outro.
+Cada relíquia salva um checkpoint (não no Pesadelo).
+# catacombs
+Chaves {0}/{1}
+Chave de caveira {0}/{1}. Ela gritou!
+Ache 4 chaves de caveira. Não corra!
+O Guardião achou você...
+De volta à última chave. O Guardião perdeu você.
+Outro Guardião acorda...
+Você escapou das catacumbas!
+fuga das catacumbas
+Ande. Cuidado com os ossos. Escute.
+O Guardião não carrega luz. Procure dois olhos vermelhos no escuro.
+Ele ouve corrida (10 m), ossos estalando no chão (22 m) e cada caveira que você pega, e sente seu cheiro por alguns segundos depois de perder você.
+Contorne os montes de ossos e fique em silêncio. Passe de mansinho, nunca corra.
+Pegue 4 chaves de caveira nos becos sem saída. O portão perto de EXIT abre.
+Olhos vermelhos nas paredes são ilusões. Cada chave salva um checkpoint, mas acelera o Guardião, e depois da terceira acorda outro.
+# nursery
+Ursinhos {0}/{1}
+Ursinho {0}/{1}. Ele abafou a caixa de música!
+Não deixe a música parar. Ache 4 ursinhos!
+A boneca pegou você...
+De volta ao último ursinho. A boneca dormiu de novo.
+Há outra boneca na casa...
+Você escapou do quarto infantil!
+fuga do quarto infantil
+A música toca. Ela dorme.
+ELA ESTÁ VINDO! Dê corda na caixa!
+Você leva uma caixa de música. Enquanto toca, a Boneca fica parada. Olhe a barra à sua frente.
+Abaixo de 30% ela começa a se aproximar. Quando a música para, ela corre e sabe onde você está.
+Dê corda nas chaves douradas dos pedestais. Cada chave descansa um tempo, então continue andando.
+Pegue 4 ursinhos nos becos sem saída. Cada um cantarola e come parte da música.
+O portão perto de EXIT abre com os 4. Cada ursinho salva um checkpoint (não no Pesadelo).
+Cuidado: a música é mais curta e as chaves descansam mais. Depois do segundo ursinho chega outra boneca.
+# furas
+Peixes {0}/{1}
+Peixe dourado {0}/{1}
+Colete 4 peixes dourados. Escute o ronronar!
+FURAS pegou você...
+De volta ao último peixe. FURAS perdeu seu rastro.
+Outro FURAS acorda...
+Você escapou de The Fur Den!
+fuga de The Fur Den
+Escute o ronronar. Saia da vista dele.
+FURAS VIU VOCÊ! Saia da vista dele!
+FURAS mora aqui: uma criatura enorme e emaranhada, de cauda fofa e boca cheia de dentes.
+Você o ouve ronronar antes de vê-lo: quanto mais alto, mais perto. Olhos verdes brilham no escuro (alguns são ilusões).
+Ele vê até 18 m, não através do papelão, ouve corrida a 10 m e sente seu cheiro por alguns segundos depois de perder você.
+Quando ele se agacha e a cauda treme, ele SALTA. No fim a direção fica fixa: desvie no último instante.
+Colete 4 peixes dourados. O portão dos fundos abre quando você tiver todos. Cada peixe o acelera, mais FURAS acordam e com o último ele entra em FÚRIA.
+# krampus
+Presentes {0}/{1}
+Presente {0}/{1}. Sinos tocaram na oficina!
+Ache 5 presentes. Escute os sinos!
+Krampus pegou você...
+De volta ao último presente. Krampus perdeu você.
+Um segundo Krampus acorda...
+Você salvou o Natal... por enquanto!
+fuga da oficina
+Escute os sinos.
+ELE ESTÁ VINDO! Fuja!
+A oficina do Papai Noel congelou. Ache 5 presentes quebrados escondidos no salão.
+Krampus usa sinos: você o ouve chegar. Quando eles se calam, ele está parado, escutando.
+Ele ouve corrida, sua voz e um presente sendo pego. Ande, agache atrás de caixas e estantes.
+Com os 5 presentes o portão leste abre. Chegue a EXIT.
+# maze
+Ache a saída. Algo está esperando...
+Algo está se soltando...
+CORRA!
+Você ouve um segundo...
+Checkpoint {0}/{1} salvo
+Retorno {0} de {1} (o último!). Ele caça você de novo!
+Retorno {0} de {1}. Ele caça você de novo!
+De volta ao checkpoint {0}. Ele caça você de novo!
+O manequim pegou você. Um novo labirinto espera...
+Você escapou!
+fuga do labirinto
+Um alçapão abriu no chão... ou use a porta EXIT
+# lasttile
+O chão é feito de placas sobre um poço sem fundo. A cada poucos segundos uma fica vermelha e cai.
+Vá para uma placa segura antes que a sua caia. O ritmo só aumenta.
+O último de pé ganha 200 Bagabucks (2 ou mais jogadores).
+Jogando solo? Aguente 60 segundos ou mais para ganhar um prêmio. Seu melhor tempo é salvo.
+Fique no chão! Placas vermelhas caem em 2 s.
+Você caiu!
+Você aguentou {0} s!
+Você durou {0} s. Chegue a {1} s para ganhar um prêmio.
+Last Tile superado
+Você sobreviveu!
+Você é o último de pé!
+vitória no Last Tile
+Você caiu. Mais sorte da próxima vez!
+A rodada começa logo
+Aguentou {0} s
+Você venceu! +200
+Fim da rodada
+Você caiu. Assista aos outros.
+Prepare-se... a primeira placa cai em {0}
+Continue andando! Evite as placas vermelhas.
+Placas: {0}
+Em jogo: {0}
+# lava
+O chão é lava. Não toque nele, nem com as mãos.
+Pule pelos pilares, use as plataformas móveis e balance nas cordas (segure firme).
+Plataformas laranja rachadas afundam logo depois do pouso. Não pare.
+Plataformas verdes são checkpoints. Se você se queimar, volta ao último.
+De vez em quando a lava sobe. Fique no alto. Chegue à porta EXIT no fim.
+Vai! Não toque no chão.
+A lava está subindo!
+Checkpoint {0}/{1}
+Queimou! De volta ao checkpoint {0}
+Queimou! De volta ao início
+A lava está subindo! Fique no alto!
+Não toque no chão.
+Queimaduras: {0}
+Você atravessou a lava!
+travessia da lava
+# redlight
+Corra até a chegada no fim do salão. A boneca observa você.
+VERDE: corra! VERMELHO: pare na hora. Depois de um instante, qualquer movimento manda você ao início.
+O primeiro a cruzar a linha ganha 200 Bagabucks (2 ou mais jogadores).
+Jogando solo? É contra o relógio: bata o tempo-alvo para ganhar um prêmio. Sua melhor corrida aparece como fantasma.
+Prepare-se!
+JÁ! Corra no verde, pare no vermelho!
+Você se mexeu! De volta ao início.
+Chegou! {0} s
+Você venceu!
+Sua posição: {0}
+Você não chegou ao fim
+O tempo acabou. Tente de novo!
+Abaixo do tempo-alvo ({0} s)! {1} s
+Terminou em {0} s. O alvo é {1} s
+vitória no Red Light
+tempo-alvo batido
+Assista a esta corrida. Você entra na próxima.
+Começa logo
+Prepare-se {0}
+Chegou: lugar {0}
+Chegou
+VOLTE AO INÍCIO
+PARE!
+Contra o relógio, alvo {0} s
+Corredores: {0}
+Mandado de volta: {0}
+# card maze
+Um labirinto enorme, novo a cada vez. O Daily Run dá a todos o mesmo mapa por um dia.
+Ache a porta EXIT do outro lado do labirinto e saia.
+Explore os corredores e lembre os becos sem saída.
+Um alçapão no chão pode abrir outra saída.
+Pesadelo: caçadores mais rápidos, sem checkpoints.
+Um manequim se solta após 15 s e caça você. Vai de 3 a 5 m/s em 90 s, e outro chega após 2 minutos. Se ele pegar você, um novo labirinto espera.
+# card hospital
+Um hospital frio e abandonado. Os pacientes não estão mortos.
+Ache 3 cartões nas salas laterais. O portão vermelho abre; então chegue a EXIT.
+Ilumine um paciente: ele congela.
+Se você desvia o olhar, eles se aproximam: mantenha a luz neles.
+Cada cartão salva um checkpoint (não no Pesadelo).
+Se um paciente tocar em você, acabou. Som de arrastar quer dizer que se movem. Cada cartão os acelera, os dois primeiros acordam outro atrás de você e no escuro eles avançam de perto.
+# card cemetery
+Um cemitério com neblina à noite, com criptas e cercas vivas.
+Roube 5 relíquias verdes. O portão dos fundos abre: corra para EXIT.
+Observe o brilho do lampião: ele mostra onde está o coveiro.
+Ande para não fazer barulho: ele ouve corrida a 7 m.
+Esconda-se nas criptas e atrás das cercas quando ele vier.
+Ele vê até 16 m à frente (não através de muros, cercas ou criptas), ouve corrida a 9 m e sente seu cheiro por alguns segundos. É mais rápido que andar, cada relíquia o acelera 7% e depois da terceira acorda outro (Pesadelo: um terceiro).
+# card catacombs
+Um labirinto escuro de ossos e caveiras, quase sem luz.
+Pegue 4 chaves de caveira nos becos sem saída e corra para o portão EXIT.
+Contorne os montes de ossos: o estalo é ouvido a 22 m.
+Nunca corra: o Guardião ouve você a 10 m.
+Cada chave grita e o chama. Cada uma salva um checkpoint.
+O Guardião não tem luz, só olhos vermelhos. Os das paredes são ilusões. Cada chave o acelera 8%, ele sente seu cheiro por alguns segundos e depois da terceira acorda outro (Pesadelo: um terceiro).
+# card nursery
+Uma casa abandonada cheia de brinquedos. Você leva uma caixa de música.
+Ache 4 ursinhos nos becos sem saída e corra para o portão EXIT.
+Enquanto a música toca, a Boneca fica parada.
+Dê corda na caixa nas chaves douradas (cada uma descansa um tempo).
+Cada ursinho cantarola e come parte da música.
+Abaixo de 30% a Boneca se aproxima. Em 0 ela corre e sabe onde você está. A música é curta, as chaves descansam muito e depois do segundo ursinho chega outra Boneca (Pesadelo: uma terceira após o terceiro).
+# card furas
+The Fur Den: uma casa sombria cheia de paredes de papelão, novelos e arranhadores, forrada de pelo emaranhado.
+Colete 4 peixes dourados. O portão dos fundos abre: corra para EXIT.
+Escute o ronronar: quanto mais alto, mais perto está FURAS.
+Esconda-se atrás de caixas e paredes: depois de um tempo ele perde você.
+Quando ele se agacha e a cauda treme, vai SALTAR: desvie no último instante.
+FURAS corre mais que você e pula obstáculos baixos. Vê até 18 m, ouve corrida a 10 m e sente seu cheiro por alguns segundos. Cada peixe o acelera, após 2 peixes acorda outro (Pesadelo: dois desde o início, um terceiro após 3) e com o quarto ele entra em fúria.
+# card krampus
+A oficina congelada do Papai Noel: uma árvore no meio, esteiras, caixas e estantes. Só até 23 de dezembro.
+Ache 5 presentes quebrados e saia pelo portão EXIT a leste.
+Há presentes nas três zonas do salão.
+Krampus usa sinos: altos, está perto; calados, está escutando.
+Pegar um presente toca um sino e o chama.
+Ele ouve corrida, sua voz e presentes sendo pegos. Ande e esconda-se atrás das caixas.
+# card lava
+Um salão com chão de lava: pilares, plataformas móveis e cordas.
+Chegue à porta EXIT no fim sem tocar na lava.
+Plataformas laranja rachadas afundam: não pare.
+Plataformas verdes são checkpoints.
+Aqui você pesa mais: um pulo de cada vez.
+De vez em quando a lava sobe. Fique no alto.
+# card lasttile
+Um chão de placas sobre um poço sem fundo.
+Seja o último de pé (200 Bagabucks). Solo: aguente 60 s ou mais.
+A cada poucos segundos uma placa fica vermelha e cai.
+Vá para uma segura antes que a sua caia.
+O ritmo só aumenta.
+Se cair, você vai parar na varanda.
+# card redlight
+Um salão comprido com uma boneca que observa do fundo.
+Cruze a chegada primeiro. Solo: bata o tempo-alvo.
+VERDE: corra. VERMELHO: pare na hora.
+Depois de um instante, qualquer movimento manda você de volta.
+Sozinho é contra o relógio, com um fantasma.
+A boneca observa você.
+# doors
+Você abre a porta...
+Não pisque...
+Fique longe da luz do lampião...
+Não corra. Está escutando...
+Não deixe a música parar...
+Algo macio ronrona no escuro...
+Está ouvindo sinos?
+“{0}”
+CORRIDA E HABILIDADE
+Vença o relógio e o percurso
+JOGOS DE FESTA
+Caos para todos
+JOGOS EM EQUIPE
+Vençam juntos
+CORRIDA {0}
+FESTA {0}
+EQUIPE {0}

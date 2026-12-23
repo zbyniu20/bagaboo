@@ -28,20 +28,24 @@ namespace BagaBoo.Game
         public void Disc(float x, float y, float r, Color c) => canvas.DrawCircle(new Vector2(x, y), r, c);
         public void Shape(Color c, params Vector2[] points) => canvas.DrawColoredPolygon(points, c);
         /// <summary>Napis wyśrodkowany w pionie na y. align: 0 od lewej, 1 środek, 2 do prawej.</summary>
-        public void Text(string s, float x, float y, int size, Color c, int align = 0, Font font = null)
+        /// <param name="most">Największa szerokość: dłuższe tłumaczenie dostaje mniejsze litery.</param>
+        public void Text(string s, float x, float y, int size, Color c, int align = 0, Font font = null, float most = 0) => Row(Say.T(s), x, y, size, c, align, font, most);
+        /// <summary>Napis bez tłumaczenia: nazwy własne i wiersze z Wrap.</summary>
+        public void Row(string s, float x, float y, int size, Color c, int align = 0, Font font = null, float most = 0)
         {
-            font ??= Mono; float w = font.GetStringSize(s, HorizontalAlignment.Left, -1, size).X, up = font.GetAscent(size), down = font.GetDescent(size); canvas.DrawString(font, new Vector2(x - w * align / 2, y + (up - down) / 2), s, HorizontalAlignment.Left, -1, size, c);
+            font ??= Mono; if (most > 0) while (size > 10 && font.GetStringSize(s, HorizontalAlignment.Left, -1, size).X > most) size--; float w = font.GetStringSize(s, HorizontalAlignment.Left, -1, size).X, up = font.GetAscent(size), down = font.GetDescent(size); canvas.DrawString(font, new Vector2(x - w * align / 2, y + (up - down) / 2), s, HorizontalAlignment.Left, -1, size, c);
         }
+        /// <summary>Tłumaczy cały tekst i dzieli go na wiersze (rysuje je Row).</summary>
         public List<string> Wrap(string s, float width, int size, Font font = null)
         {
-            font ??= Mono; var r = new List<string>(); string line = ""; foreach (var word in s.Split(' ')) { string t = line == "" ? word : line + " " + word; if (line != "" && font.GetStringSize(t, HorizontalAlignment.Left, -1, size).X > width) { r.Add(line); line = word; } else line = t; } if (line != "") r.Add(line); return r;
+            font ??= Mono; s = s.StartsWith("- ") ? "- " + Say.T(s.Substring(2)) : Say.T(s); var r = new List<string>(); string line = ""; foreach (var word in s.Split(' ')) { string t = line == "" ? word : line + " " + word; if (line != "" && font.GetStringSize(t, HorizontalAlignment.Left, -1, size).X > width) { r.Add(line); line = word; } else line = t; } if (line != "") r.Add(line); return r;
         }
         public bool Hot(string id) => hover == id;
         public void Button(string id, float x, float y, float w, float h, Action click) => buttons.Add((id, new Rect2(x, y, w, h), click));
         /// <summary>Przycisk z ramką; on = wybrany (pełny kolor).</summary>
         public void Key(string id, string label, float x, float y, float w, float h, int size, Color c, bool on, Action click)
         {
-            bool hot = click != null && Hot(id); Fill(x, y, w, h, on ? hot ? c.Lightened(.25f) : c : new Color(1, 1, 1, hot ? .16f : .05f)); Frame(x + 1, y + 1, w - 2, h - 2, on ? c : hot ? Grey : Dark); Text(label, x + w / 2, y + h / 2, size, on ? new Color("120403") : click == null ? new Color("6a5c4c") : Grey, 1); if (click != null) Button(id, x, y, w, h, click);
+            bool hot = click != null && Hot(id); Fill(x, y, w, h, on ? hot ? c.Lightened(.25f) : c : new Color(1, 1, 1, hot ? .16f : .05f)); Frame(x + 1, y + 1, w - 2, h - 2, on ? c : hot ? Grey : Dark); Text(label, x + w / 2, y + h / 2, size, on ? new Color("120403") : click == null ? new Color("6a5c4c") : Grey, 1, null, w - 10); if (click != null) Button(id, x, y, w, h, click);
         }
 
         // ---------- laser ----------

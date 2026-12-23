@@ -12,7 +12,7 @@ namespace BagaBoo.Game
         }
         Label3D Line(float size, float y) { var l = Panel.Label("", size, Colors.White); l.Position = new Vector3(0, y, 0); l.OutlineSize = 18; l.OutlineModulate = new Color(0, 0, 0, .8f); l.NoDepthTest = true; l.RenderPriority = 38; l.OutlineRenderPriority = 37; AddChild(l); return l; }
         public void Show(string clock, string text, Color color, string small) { Set(time, clock, Colors.White); Set(main, text, color); Set(sub, small, new Color(.86f, .82f, .80f)); }
-        static void Set(Label3D l, string t, Color c) { if (l.Text != t) l.Text = t; if (l.Modulate != c) l.Modulate = c; }
+        static void Set(Label3D l, string t, Color c) { t = Say.T(t); if (l.Text != t) l.Text = t; if (l.Modulate != c) l.Modulate = c; }
         public string Text => time.Text + " | " + main.Text + " | " + sub.Text;
     }
 }

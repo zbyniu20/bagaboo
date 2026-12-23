@@ -25,6 +25,7 @@ namespace BagaBoo.Game
             if (games) return; wall = TerminalScreen.Create(this, 1280, 720, DrawWall, false); for (int k = 0; k < 5; k++) wall.Place(this, new Transform3D(Basis.Identity, new Vector3(-8 + 4 * k, 3, -6.91f)), 3.6f, 2.025f);
         }
         Halls.Entry Now => games ? list.FirstOrDefault(m => m.Wing == wing && pickedMode.TryGetValue(wing, out var t) && m.Target == t) ?? list.First(m => m.Wing == wing) : list.First(l => l.Target == picked);
+        public override void Reworded() => Changed();
         void Changed() { desk.Refresh(); wall?.Refresh(); }
 
         public override void Step(float dt)
@@ -88,10 +89,9 @@ namespace BagaBoo.Game
         /// <summary>Karta miejsca: gdzie jesteś, cel, jak grać, na co uważać (core/levelcards.js).</summary>
         void Card(TerminalScreen s, string id, float x, float y, float width, float end, int size, Color accent)
         {
-            var c = Root.Data.Raw["cards"][id]; if (c == null) return; foreach (var (label, lines) in new[] { ("THE PLACE", new[] { (string)c["place"] }), ("YOUR GOAL", new[] { (string)c["goal"] }), ("HOW TO PLAY", c["how"].Select(v => "- " + (string)v).ToArray()), ("WATCH OUT", new[] { (string)c["watch"] }) })
-            {
-                if (y + size > end) return; s.Text(label, x, y, (int)(size * .86f), accent); y += size * .98f; foreach (var l in lines) foreach (var row in s.Wrap(l, width, size)) { if (y > end) return; s.Text(row, x, y, size, new Color("e0d2b8")); y += size * .96f; } y += size * .3f;
-            }
+            var c = Root.Data.Raw["cards"][id]; if (c == null) return; var parts = new[] { ("THE PLACE", new[] { (string)c["place"] }), ("YOUR GOAL", new[] { (string)c["goal"] }), ("HOW TO PLAY", c["how"].Select(v => "- " + (string)v).ToArray()), ("WATCH OUT", new[] { (string)c["watch"] }) };
+            float High(int z) => parts.Sum(p => z * 1.28f + p.Item2.Sum(l => s.Wrap(l, width, z).Count) * z * .96f); while (size > 16 && y + High(size) > end + size * .3f) size--;   // dłuższe tłumaczenie dostaje mniejsze litery, zamiast się uciąć
+            foreach (var (label, lines) in parts) { s.Text(label, x, y, (int)(size * .86f), accent); y += size * .98f; foreach (var l in lines) foreach (var row in s.Wrap(l, width, size)) { s.Row(row, x, y, size, new Color("e0d2b8")); y += size * .96f; } y += size * .3f; }
         }
         void DrawWall(TerminalScreen s)
         {

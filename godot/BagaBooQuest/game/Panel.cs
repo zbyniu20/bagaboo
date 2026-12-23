@@ -15,15 +15,17 @@ namespace BagaBoo.Game
         {
             var r = new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(w, h), Material = mats.Ui }, Position = new Vector3(x, y, z), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, SortingOffset = z * 100 }; AddChild(r); r.SetInstanceShaderParameter(ColorName, c); return r;
         }
-        public Label3D Text(string s, float x, float y, float size, Color c, HorizontalAlignment align = HorizontalAlignment.Center, float wrap = 0)
+        public Label3D Text(string s, float x, float y, float size, Color c, HorizontalAlignment align = HorizontalAlignment.Center, float wrap = 0, float fit = 0)
         {
-            var t = Label(s, size, c); t.Position = new Vector3(x, y, .008f); t.HorizontalAlignment = align; t.SortingOffset = 1; if (wrap > 0) { t.AutowrapMode = TextServer.AutowrapMode.WordSmart; t.Width = wrap / t.PixelSize; } AddChild(t); return t;
+            s = Say.T(s); var t = Label(s, size, c); float room = align == HorizontalAlignment.Left ? width / 2 - x : 2 * (width / 2 - Mathf.Abs(x)); if (wrap == 0) Fit(t, fit > 0 ? fit : room - .04f); t.Position = new Vector3(x, y, .008f); t.HorizontalAlignment = align; t.SortingOffset = 1; if (wrap > 0) { t.AutowrapMode = TextServer.AutowrapMode.WordSmart; t.Width = wrap / t.PixelSize; } AddChild(t); return t;
         }
+        /// <summary>Zmniejsza za długi napis: tłumaczenia bywają dłuższe niż angielski oryginał.</summary>
+        static void Fit(Label3D t, float most) { float w = ThemeDB.FallbackFont.GetMultilineStringSize(t.Text, HorizontalAlignment.Left, -1, t.FontSize).X * t.PixelSize; if (w > most) t.PixelSize *= most / w; }
         /// <summary>Napis o podanej wysokości litery w metrach.</summary>
         public static Label3D Label(string s, float size, Color c) => new Label3D { Text = s, FontSize = 64, PixelSize = size / 64f, Modulate = c, OutlineSize = 0, Shaded = false, DoubleSided = true, RenderPriority = 12, TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic };
         public void AddButton(string label, float x, float y, float w, float h, Action click, bool enabled = true, bool on = false)
         {
-            var c = !enabled ? new Color(.10f, .09f, .11f) : on ? new Color(.45f, .22f, .08f) : new Color(.20f, .16f, .24f); var r = Quad(x, y, w, h, c, .004f); Text(label, x, y, h * .42f, enabled ? Colors.White : new Color(.45f, .43f, .48f)); if (enabled) buttons.Add(new Button { Area = new Rect2(x - w / 2, y - h / 2, w, h), Click = click, Back = r, Base = c });
+            var c = !enabled ? new Color(.10f, .09f, .11f) : on ? new Color(.45f, .22f, .08f) : new Color(.20f, .16f, .24f); var r = Quad(x, y, w, h, c, .004f); Text(label, x, y, h * .42f, enabled ? Colors.White : new Color(.45f, .43f, .48f), fit: w * .93f); if (enabled) buttons.Add(new Button { Area = new Rect2(x - w / 2, y - h / 2, w, h), Click = click, Back = r, Base = c });
         }
         public void AddSwatch(Color c, float x, float y, float size, Action click) { var r = Quad(x, y, size, size, c, .004f); buttons.Add(new Button { Area = new Rect2(x - size / 2, y - size / 2, size, size), Click = click, Back = r, Base = c }); }
         /// <summary>Sprawdza, czy promień trafia w panel, podświetla przycisk i go naciska.</summary>

@@ -1,0 +1,515 @@
+Español
+# menu
+Versión preliminar
+Jugar solo como invitado
+Jugar en línea
+Elegir un lugar
+Impúlsate con las manos contra el suelo para moverte.\nEl stick derecho gira la vista. A = linterna, Y o Menú = este panel.
+Continuar
+Volver al Lobby
+Giro: por pasos
+Giro: suave
+Atrás
+Cerrar
+Cancelar
+Borrar
+Espacio
+Shift
+Iniciar sesión
+Cerrar sesión
+# online
+Sala {0}
+Código de sala: {0}
+Código de sala
+Nombre: {0}
+Tu nombre
+Crear sala
+Unirse a sala
+Un jugador crea una sala y da el código a los demás. Hasta 30 jugadores.
+Color del pelaje
+{0} (tú)
+{0} (tú), anfitrión
+{0}, anfitrión
+Silenciar
+Oír
+Más
+Micrófono: activado
+Micrófono: apagado
+Salir de la sala
+Denuncias: {0}
+Denuncias
+Denunciar
+Denunciar a {0}
+Lenguaje grosero
+Trampas
+Molesta a otros
+{0}: {1} (de {2})
+Quitar de esta sala
+# invite
+Aquí
+Esperando
+Invitar
+Invitar ({0})
+Invitar a {0}
+Invitar ({0}) a {1}
+Sin más
+El anfitrión va a
+{0} te invita a jugar
+Aceptar
+Rechazar
+Rechazada: te quedas aquí.
+Sin respuesta: te quedas aquí.
+Siguiendo al anfitrión...
+Vas con {0}...
+Invitación enviada a {0}.
+¡{0} aceptó tu invitación!
+{0} la rechazó. Invitaciones restantes: {1}.
+{0} la rechazó. Ya no puedes invitarle más.
+{0} no respondió. Invitaciones restantes: {1}.
+{0} no respondió. Ya no puedes invitarle más.
+{0} está respondiendo a otra invitación. Inténtalo en un momento.
+Ya has invitado a {0} {1} veces.
+{0} no puede venir aquí ahora.
+# room
+Juegas solo.
+Escribe primero un código de sala.
+Creando la sala {0}...
+Buscando al anfitrión de la sala {0}...
+Contactando con la sala...
+Conectando con el anfitrión...
+No hay anfitrión en la sala {0}.
+No se pudo contactar con el servidor. Revisa tu conexión e inténtalo de nuevo.
+El anfitrión de la sala {0} está en línea, pero vuestras redes no pueden conectarse. Prueba otra wifi o deja que el otro jugador cree la sala.
+Error de red. Juegas solo.
+Diriges la sala {0}. Jugadores: {1} de {2}.
+La sala {0} perdió el servidor: nadie más puede entrar hasta que la crees de nuevo.
+La sala {0} ya tiene anfitrión. Únete como invitado.
+Ese nombre está reservado para el equipo. Inicia sesión o elige otro.
+{0} se unió
+{0} se fue
+Nueva denuncia de {0}
+{0} ya no está en la sala.
+Denuncia enviada al anfitrión
+Estás en la sala {0}.
+Estás en la sala {0}
+Reconectado a la sala {0}
+Ahora diriges la sala {0}
+El anfitrión dejó la sala {0}. Eligiendo otro...
+El anfitrión se fue. Eligiendo otro...
+El anfitrión dejó la sala {0}. Juegas solo.
+La sala {0} está llena: 1 anfitrión y {1} invitados.
+El anfitrión tiene otra versión del juego. Actualizad ambos visores.
+Te expulsaron de la sala {0}. Puedes volver.
+Tienes prohibidas las salas de este anfitrión hasta {0}.
+Entraste a la fuerza en el Staff room. Expulsión de una semana.
+El anfitrión te quitó de la sala {0}.
+Este anfitrión usa el nombre del equipo "{0}" pero no pudo demostrarlo. Saliste de la sala.
+El dueño del juego te invita al Staff room
+El dueño del juego te envió de vuelta al lobby
+Solo para el equipo. Pide una invitación al dueño del juego.
+Te damos la bienvenida al Staff room
+# account
+Cuenta
+Cuenta: {0}
+Cuenta de jugador del juego web
+Nombre: {0}
+Nombre
+Contraseña
+Escribir contraseña
+Clave del equipo (solo BoyIsGamer): copia la clave exportada, pégala aquí y escribe su PIN.
+Pegar clave
+Escribir PIN
+Nunca guardamos tu contraseña ni tu PIN. Puedes jugar sin cuenta.
+Iniciando sesión...
+Inicia sesión de nuevo.
+Sesión iniciada: {0}.
+Sesión cerrada.
+No se pudo contactar con el servidor de cuentas. Revisa tu conexión.
+Nombre o contraseña incorrectos.
+Demasiados intentos. Prueba de nuevo en {0} min.
+Algo salió mal. Inténtalo de nuevo.
+Esta no es la clave del equipo. Expórtala en el juego web y copia todo el texto.
+Clave de {0} guardada. Escribe su PIN.
+Comprobando el PIN...
+PIN incorrecto.
+# visit
+Este lugar aún no está en la versión preliminar
+Vista previa: puedes mirar, este lugar aún no tiene reglas.
+Daily Run {0}: el mismo mapa para todos
+Mutador: {0}. Sin recompensas ni récords.
+Partida con mutador: sin recompensa, récord ni progreso
+Has llegado al límite diario de recompensas de este nivel. ¡Vuelve mañana!
++{0} Bones: ¡primera vez en Pesadilla!
++{0} Bones: ¡bonus de Daily Run!
++{0} Bones: {1}, primera vez [{2}]
++{0} Bones: {1}, primera vez
++{0} Bones: {1} [{2}]
++{0} Bones: {1}
+En Fácil no se guardan récords
+Tiempo del día: {0}
+Nuevo récord: {0}
+Fantasma: tu mejor carrera {0}
+Fácil
+Normal
+Pesadilla
+Dificultad: {0} (sin puntos de control, más monstruos)
+Dificultad: {0} (sin puntos de control)
+Dificultad: {0}
+Oscuridad total
+Inquieto
+No se pudo leer tu partida. La guardamos aparte y empezó una nueva.
+Tu partida se recuperó de la copia de seguridad.
+Error al guardar: {0}
+Logro: ¡{0}! Desbloqueado: {1}
+Podrás usar esta puerta en {0} s
+Primero aléjate de la puerta
+# terminal
+TERMINAL DE VISITAS // {0} // 03:07
+ELEGIR NIVEL
+ELEGIR JUEGO
+PRESENCIA TRAS EL TERMINAL
+TE ESTÁN MIRANDO  *  NADIE VOLVIÓ  *  NO MIRES ATRÁS  *  OYE CADA PASO  *  DA LA VUELTA YA  *  
+TE VEO.
+> ELIGE UNA PUERTA_
+PRÓXIMAMENTE
+CAZA
+ESCALADA
+SUEÑO
+HUIDA
+ATRACO
+TERROR
+INFILTRACIÓN
+MEMORIA
+SIGILO
+SUPERVIVENCIA
+DESCONOCIDO
+CAZA NAVIDEÑA
+MÍNIMO
+BAJO
+ALTO
+GRAVE
+LETAL
+ESTA PUERTA NO TIENE DIFICULTAD.
+ALGO HA LLAMADO DESDE DENTRO.
+TE LO DIJE.
+YA ESTÁ ABIERTA.
+MEJORES TIEMPOS
+MEJORES TIEMPOS ({0})
+LO MEJOR DE HOY ({0})
+FÁCIL
+NORMAL
+PESADILLA
+DAILY RUN: sin clasificación
+DAILY RUN: SÍ {0}
+DAILY RUN: no
+MUTADOR: no
+MUTADOR: {0} (sin premios)
+OSCURIDAD TOTAL
+INQUIETO
+LLAMAR >
+ABRIR LA PUERTA >
+JUGAR >
+En Fácil no hay clasificación.
+Hoy aún sin terminar.
+Aún sin terminar.
+Tu mejor fantasma corre contigo
+EL LUGAR
+TU OBJETIVO
+CÓMO JUGAR
+CUIDADO
+> VISITANTES PRESENTES .... {0}
+> VISITANTES ESPERADOS ... 0
+ENTRADA {0} DE {1}  /  {2}
+VALE SOLO
+MEJOR CON AMIGOS
+GANAR = 200 BAGABUCKS
+Este modo no tiene récords.
+RÉCORD
+Aún sin jugar.
+Mejor: {0}
+Algo ha llamado desde dentro.
+Te lo dije.
+Ya está abierta.
+Este lugar aún se está rehaciendo para Quest.
+# hunt
+Punto de control guardado
+¡La puerta está abierta! ¡Corre a EXIT!
+¡Crujen los huesos!
+Caja de música con cuerda
+¡La música paró! ¡Está despierta!
+Se ha quedado quieta otra vez.
+Te ha perdido. No hagas ruido...
+No quedan reapariciones. Empiezas de nuevo.
+Reaparición {0} de {1} (¡la última!)
+Reaparición {0} de {1}
+Empieza en {0}
+Música {0}
+¡CORRE a la puerta EXIT! ¡FURAS ESTÁ FURIOSO!
+¡CORRE a EXIT, al este!
+¡CORRE a la puerta EXIT!
+¡VA A SALTAR! ¡Apártate!
+Quietos. No les quites la luz.
+La música se apaga. Ella se acerca...
+# hospital
+Tarjetas {0}/{1}
+Tarjeta {0}/{1}
+Encuentra 3 tarjetas. ¡No les quites la luz!
+Te tocó un paciente...
+Vuelves al punto de control. Los pacientes regresan a sus salas.
+Otro paciente despierta detrás de ti...
+¡Escapaste del hospital!
+huida del hospital
+¡Ilumínalos!
+¡SE MUEVEN! ¡Ilumínalos!
+Los pacientes de este hospital se paran cuando los iluminas con la linterna.
+Si apartas la vista, se acercan. Camina de espaldas si hace falta, ¡pero no les quites la luz!
+Encuentra 3 tarjetas en las salas laterales. La puerta roja del final se abre cuando las tengas todas.
+Si te toca un paciente, te atrapa. Cada tarjeta guarda un punto de control (no en Pesadilla).
+Cuidado: cada tarjeta los hace más rápidos, y las dos primeras despiertan a otro paciente detrás de ti. A oscuras se lanzan si están cerca.
+Los oyes arrastrarse cuando se mueven. El silencio significa que alguien los mira.
+# cemetery
+Reliquias {0}/{1}
+Reliquia {0}/{1}
+Reúne 5 reliquias. ¡Escóndete del farol!
+Te atrapó el enterrador...
+Vuelves a la última reliquia. El enterrador te perdió.
+Otro enterrador despierta...
+¡Escapaste del cementerio!
+huida del cementerio
+En silencio. Sigue el brillo verde.
+¡TE VE! ¡Sal de su vista!
+Un enterrador recorre los pasillos con un farol. Mira el brillo: muestra dónde está.
+Solo ve hacia delante, hasta 16 m, y no a través de muros, setos o criptas. Al perderte aún te huele unos segundos.
+Correr hace ruido: te oye a 9 m. Camina en silencio y escóndete en las criptas cuando venga.
+Reúne 5 reliquias verdes. La puerta del fondo se abre cuando las tengas todas. Cada reliquia acelera a los enterradores, y tras la tercera despierta otro.
+Cada reliquia guarda un punto de control (no en Pesadilla).
+# catacombs
+Llaves {0}/{1}
+Llave calavera {0}/{1}. ¡Ha gritado!
+Encuentra 4 llaves calavera. ¡No corras!
+El Guardián te encontró...
+Vuelves a la última llave. El Guardián te perdió.
+Otro Guardián despierta...
+¡Escapaste de las catacumbas!
+huida de las catacumbas
+Camina. Cuidado con los huesos. Escucha.
+El Guardián no lleva luz. Busca dos ojos rojos en la oscuridad.
+Oye si corres (10 m), los huesos que crujen (22 m) y cada calavera que coges, y te huele unos segundos después de perderte.
+Rodea los montones de huesos y no hagas ruido. Pasa a hurtadillas, nunca corras.
+Coge 4 llaves calavera de los callejones sin salida. Se abrirá la puerta junto a EXIT.
+Los ojos rojos de las paredes son ilusiones. Cada llave guarda un punto de control, pero acelera al Guardián, y tras la tercera despierta otro.
+# nursery
+Osos {0}/{1}
+Oso {0}/{1}. ¡Tapó la caja de música!
+Que no pare la música. ¡Encuentra 4 osos!
+Te atrapó la muñeca...
+Vuelves al último oso. La muñeca se durmió otra vez.
+Hay otra muñeca en la casa...
+¡Escapaste del cuarto infantil!
+huida del cuarto infantil
+La música suena. Ella duerme.
+¡YA VIENE! ¡Da cuerda a la caja!
+Llevas una caja de música. Mientras suena, la Muñeca no se mueve. Mira la barra ante tus ojos.
+Por debajo del 30% empieza a acercarse. Cuando la música para, corre y sabe dónde estás.
+Dale cuerda en las llaves doradas de los pedestales. Cada llave descansa un rato, así que sigue moviéndote.
+Coge 4 osos de los callejones sin salida. Cada uno tararea y se come parte de la música.
+La puerta junto a EXIT se abre con los 4. Cada oso guarda un punto de control (no en Pesadilla).
+Cuidado: la música es más corta y las llaves descansan más. Tras el segundo oso llega otra muñeca.
+# furas
+Peces {0}/{1}
+Pez dorado {0}/{1}
+Reúne 4 peces dorados. ¡Escucha el ronroneo!
+FURAS te atrapó...
+Vuelves al último pez. FURAS perdió tu rastro.
+Otro FURAS despierta...
+¡Escapaste de The Fur Den!
+huida de The Fur Den
+Escucha el ronroneo. Sal de su vista.
+¡FURAS TE VE! ¡Sal de su vista!
+Aquí vive FURAS: una criatura enorme y enmarañada, con cola esponjosa y la boca llena de dientes.
+Lo oyes ronronear antes de verlo: cuanto más fuerte, más cerca. En la oscuridad brillan ojos verdes (algunos son ilusiones).
+Ve hasta 18 m, no a través del cartón, oye si corres a 10 m y te huele unos segundos después de perderte.
+Cuando se agacha y le tiembla la cola, SALTA. Al final ya no cambia de dirección: apártate en el último momento.
+Reúne 4 peces dorados. La puerta del fondo se abre cuando los tengas todos. Cada pez lo acelera, despiertan más FURAS y con el último entra en CÓLERA.
+# krampus
+Regalos {0}/{1}
+Regalo {0}/{1}. ¡Sonaron campanas en el taller!
+Encuentra 5 regalos. ¡Escucha las campanas!
+Krampus te atrapó...
+Vuelves al último regalo. Krampus te perdió.
+Un segundo Krampus despierta...
+Salvaste la Navidad... ¡por ahora!
+huida del taller
+Escucha las campanas.
+¡YA VIENE! ¡Huye!
+El taller de Papá Noel se congeló. Encuentra 5 regalos rotos escondidos en la nave.
+Krampus lleva campanas: lo oyes venir. Cuando callan, está quieto y escucha.
+Oye si corres, tu voz y cuando coges un regalo. Camina y agáchate tras cajas y estantes.
+Con los 5 regalos se abre la puerta del este. Llega a EXIT.
+# maze
+Encuentra la salida. Algo espera...
+Algo se está liberando...
+¡CORRE!
+Oyes a un segundo...
+Punto de control {0}/{1} guardado
+Reaparición {0} de {1} (¡la última!). ¡Te caza otra vez!
+Reaparición {0} de {1}. ¡Te caza otra vez!
+Vuelves al punto de control {0}. ¡Te caza otra vez!
+El maniquí te atrapó. Te espera un nuevo laberinto...
+¡Has escapado!
+huida del laberinto
+Se abrió una trampilla en el suelo... o sal por la puerta EXIT
+# lasttile
+El suelo son baldosas sobre un pozo sin fondo. Cada pocos segundos una se pone roja y cae.
+Pasa a una baldosa segura antes de que caiga la tuya. Cada vez va más rápido.
+El último en pie gana 200 Bagabucks (2 o más jugadores).
+¿Juegas solo? Aguanta 60 segundos o más para tener premio. Se guarda tu mejor tiempo.
+¡Quédate en el suelo! Las baldosas rojas caen en 2 s.
+¡Te has caído!
+¡Aguantaste {0} s!
+Duraste {0} s. Llega a {1} s para tener premio.
+superar Last Tile
+¡Sobreviviste!
+¡Eres el último en pie!
+victoria en Last Tile
+Te caíste. ¡Suerte la próxima vez!
+La ronda empieza pronto
+Aguantaste {0} s
+¡Ganas! +200
+Fin de la ronda
+Te caíste. Mira a los demás.
+Prepárate... la primera baldosa cae en {0}
+¡No pares! Evita las baldosas rojas.
+Baldosas: {0}
+En pie: {0}
+# lava
+El suelo es lava. No lo toques, ni siquiera con las manos.
+Salta por los pilares, súbete a las plataformas móviles y balancéate en las cuerdas (mantén el agarre).
+Las plataformas naranjas agrietadas se hunden al poco de pisarlas. No te pares.
+Las plataformas verdes son puntos de control. Si te quemas, vuelves al último.
+De vez en cuando la lava sube. Quédate arriba. Llega a la puerta EXIT del otro extremo.
+¡Vamos! No toques el suelo.
+¡La lava sube!
+Punto de control {0}/{1}
+¡Quemado! Vuelves al punto {0}
+¡Quemado! Vuelves al inicio
+¡La lava sube! ¡Quédate arriba!
+No toques el suelo.
+Quemaduras: {0}
+¡Cruzaste la lava!
+cruce de la lava
+# redlight
+Corre a la meta al final de la sala. La muñeca te mira.
+VERDE: ¡corre! ROJO: párate al instante. Tras un momento, cualquier movimiento te devuelve al inicio.
+El primero en cruzar gana 200 Bagabucks (2 o más jugadores).
+¿Juegas solo? Es una contrarreloj: bate el tiempo objetivo para tener premio. Tu mejor carrera aparece como fantasma.
+¡Prepárate!
+¡YA! Corre en verde, párate en rojo.
+¡Te moviste! Vuelves al inicio.
+¡Meta! {0} s
+¡Has ganado!
+Tu puesto: {0}
+No llegaste a la meta
+Se acabó el tiempo. ¡Inténtalo de nuevo!
+¡Por debajo del objetivo ({0} s)! {1} s
+Terminaste en {0} s. El objetivo es {1} s
+victoria en Red Light
+batir el tiempo objetivo
+Mira esta carrera. Entras en la siguiente.
+Empieza pronto
+Prepárate {0}
+Meta: puesto {0}
+Meta
+VUELVE AL INICIO
+¡QUIETO!
+Contrarreloj, objetivo {0} s
+Corredores: {0}
+Devueltos: {0}
+# card maze
+Un laberinto enorme, nuevo cada vez. Daily Run da a todos el mismo mapa durante un día.
+Encuentra la puerta EXIT al otro lado del laberinto y sal.
+Explora los pasillos y recuerda los callejones sin salida.
+Una trampilla en el suelo puede abrir otra salida.
+Pesadilla: cazadores más rápidos, sin puntos de control.
+Un maniquí se libera a los 15 s y te caza. Pasa de 3 a 5 m/s en 90 s, y a los 2 minutos llega otro. Si te atrapa, te espera un nuevo laberinto.
+# card hospital
+Un hospital frío y abandonado. Los pacientes no están muertos.
+Encuentra 3 tarjetas en las salas laterales. Se abre la puerta roja; llega a EXIT.
+Ilumina a un paciente: se queda quieto.
+Si apartas la vista, se acercan: no les quites la luz.
+Cada tarjeta guarda un punto de control (no en Pesadilla).
+Si te toca un paciente, te atrapa. Si oyes arrastrar, se mueven. Cada tarjeta los acelera, las dos primeras despiertan a otro detrás de ti y a oscuras se lanzan si están cerca.
+# card cemetery
+Un cementerio con niebla, de noche, con criptas y setos.
+Roba 5 reliquias verdes. Se abre la puerta del fondo: corre a EXIT.
+Mira el brillo del farol: muestra dónde está el enterrador.
+Camina para no hacer ruido: oye si corres a 7 m.
+Escóndete en criptas y tras los setos cuando venga.
+Ve hasta 16 m por delante (no a través de muros, setos o criptas), oye si corres a 9 m y te huele unos segundos. Es más rápido que caminar, cada reliquia lo acelera un 7% y tras la tercera despierta otro (Pesadilla: un tercero).
+# card catacombs
+Un laberinto oscuro de huesos y calaveras, casi sin luz.
+Coge 4 llaves calavera de los callejones sin salida y corre a la puerta EXIT.
+Rodea los montones de huesos: el crujido se oye a 22 m.
+Nunca corras: el Guardián te oye a 10 m.
+Cada llave grita y lo llama. Cada una guarda un punto de control.
+El Guardián no lleva luz, solo ojos rojos. Los de las paredes son ilusiones. Cada llave lo acelera un 8%, te huele unos segundos y tras la tercera despierta otro (Pesadilla: un tercero).
+# card nursery
+Una casa abandonada llena de juguetes. Llevas una caja de música.
+Encuentra 4 osos en los callejones sin salida y corre a la puerta EXIT.
+Mientras suena la música, la Muñeca no se mueve.
+Da cuerda a la caja en las llaves doradas (cada una descansa un rato).
+Cada oso tararea y se come parte de la música.
+Por debajo del 30% la Muñeca se acerca. A 0 corre y sabe dónde estás. La música es corta, las llaves descansan mucho y tras el segundo oso llega otra Muñeca (Pesadilla: una tercera tras el tercero).
+# card furas
+The Fur Den: una casa sombría llena de paredes de cartón, ovillos y rascadores, forrada de pelo enmarañado.
+Reúne 4 peces dorados. Se abre la puerta del fondo: corre a EXIT.
+Escucha el ronroneo: cuanto más fuerte, más cerca está FURAS.
+Escóndete tras cajas y paredes: al rato te pierde.
+Cuando se agacha y le tiembla la cola, va a SALTAR: apártate en el último momento.
+FURAS corre más que tú y salta obstáculos bajos. Ve hasta 18 m, oye si corres a 10 m y te huele unos segundos. Cada pez lo acelera, tras 2 peces despierta otro (Pesadilla: dos desde el inicio, un tercero tras 3) y con el cuarto entra en cólera.
+# card krampus
+El taller congelado de Papá Noel: un árbol en el centro, cintas, cajas y estantes. Solo hasta el 23 de diciembre.
+Encuentra 5 regalos rotos y sal por la puerta EXIT del este.
+Hay regalos en las tres zonas de la nave.
+Krampus lleva campanas: fuertes, está cerca; calladas, escucha.
+Coger un regalo suena y lo llama.
+Oye si corres, tu voz y los regalos que coges. Camina y escóndete tras las cajas.
+# card lava
+Una sala con suelo de lava: pilares, plataformas móviles y cuerdas.
+Llega a la puerta EXIT del otro extremo sin tocar la lava.
+Las plataformas naranjas agrietadas se hunden: no te pares.
+Las plataformas verdes son puntos de control.
+Aquí pesas más: un salto cada vez.
+De vez en cuando la lava sube. Quédate arriba.
+# card lasttile
+Un suelo de baldosas sobre un pozo sin fondo.
+Sé el último en pie (200 Bagabucks). Solo: aguanta 60 s o más.
+Cada pocos segundos una baldosa se pone roja y cae.
+Pasa a una segura antes de que caiga la tuya.
+Cada vez va más rápido.
+Si caes, acabas en el balcón.
+# card redlight
+Una sala larga con una muñeca que mira desde el fondo.
+Cruza la meta el primero. Solo: bate el tiempo objetivo.
+VERDE: corre. ROJO: párate al instante.
+Tras un momento, cualquier movimiento te devuelve.
+A solas es una contrarreloj con fantasma.
+La muñeca te mira.
+# doors
+Abres la puerta...
+No parpadees...
+Aléjate de la luz del farol...
+No corras. Está escuchando...
+Que no pare la música...
+Algo suave ronronea en la oscuridad...
+¿Oyes campanas?
+«{0}»
+CARRERAS Y HABILIDAD
+Vence al reloj y al recorrido
+JUEGOS DE FIESTA
+Caos para todos
+JUEGOS DE EQUIPO
+Ganad juntos
+CARRERA {0}
+FIESTA {0}
+EQUIPO {0}

@@ -1,0 +1,515 @@
+English
+# menu
+Preview
+Play solo as Guest
+Play online
+Choose a place
+Push off the ground with your hands to move.\nRight stick looks around. A = lamp, Y or Menu = this panel.
+Continue
+Back to Lobby
+Turning: snap
+Turning: smooth
+Back
+Close
+Cancel
+Delete
+Space
+Shift
+Sign in
+Sign out
+# online
+Room {0}
+Room code: {0}
+Room code
+Name: {0}
+Your name
+Create room
+Join room
+One player creates a room and tells the others its code. Up to 30 players.
+Fur color
+{0} (you)
+{0} (you), host
+{0}, host
+Mute
+Unmute
+More
+Microphone: on
+Microphone: off
+Leave room
+Reports: {0}
+Reports
+Report
+Report {0}
+Rude language
+Cheating
+Annoying others
+{0}: {1} (from {2})
+Remove from this room
+# invite
+Here
+Waiting
+Invite
+Invite ({0})
+Invite to {0}
+Invite ({0}) to {1}
+No invites
+The host is going to
+{0} invites you to play
+Accept
+Decline
+Declined: you stay here.
+No answer: you stay here.
+Following the host...
+Joining {0}...
+Invite sent to {0}.
+{0} accepted your invite!
+{0} declined. Invites left: {1}.
+{0} declined. You cannot invite them again.
+{0} did not answer. Invites left: {1}.
+{0} did not answer. You cannot invite them again.
+{0} is answering another invite. Try again in a moment.
+You already invited {0} {1} times.
+{0} cannot join this place now.
+# room
+Playing solo.
+Type a room code first.
+Creating room {0}...
+Looking for the host of room {0}...
+Reaching the room...
+Connecting to the host...
+No host is online in room {0}.
+Could not reach the game server. Check your internet connection and try again.
+The host of room {0} is online, but your networks could not connect. Try another Wi-Fi or let the other player host.
+Network error. Playing solo.
+Hosting room {0}. Players: {1} of {2}.
+Room {0} lost the game server: new players cannot join until you host again.
+Room {0} already has a host. Join it as a guest.
+This nickname is reserved for the staff. Sign in or choose another one.
+{0} joined
+{0} left
+New report from {0}
+Removed {0} from the room.
+Report sent to the host
+Joined room {0}.
+Joined room {0}
+Reconnected to room {0}
+You are the new host of room {0}
+The host left room {0}. Choosing a new host...
+The host left. Choosing a new host...
+The host left room {0}. Playing solo.
+Room {0} is full: 1 host and {1} guests.
+The host has a different version of the game. Update both headsets.
+You were kicked from room {0}. You can come back.
+You are banned from this host's rooms until {0}.
+You broke into the staff room. Banned for one week.
+The host removed you from room {0}.
+This host uses the staff nickname "{0}" but could not prove it. You left the room.
+The game owner invited you to the staff room
+The game owner sent you back to the lobby
+Staff only. Ask the game owner for an invite.
+Welcome to the staff room
+# account
+Account
+Account: {0}
+Player account from the browser game
+Nickname: {0}
+Nickname
+Password
+Enter password
+Staff key (only BoyIsGamer): copy the exported key, paste it here, then enter its PIN.
+Paste key
+Enter PIN
+Your password and PIN are never saved. You can play without an account.
+Signing in...
+Sign in again.
+Signed in as {0}.
+Signed out.
+Cannot reach the account server. Check your connection.
+Wrong nickname or password.
+Too many attempts. Try again in {0} min.
+Something went wrong. Try again.
+This is not the staff key. Export it in the browser game and copy the whole text.
+Key of {0} saved. Enter its PIN.
+Checking the PIN...
+Wrong PIN.
+# visit
+This place is not in the preview yet
+Preview: you can look around, this place has no rules yet.
+Daily Run {0}: same layout for everyone
+Mutator: {0}. No rewards, no records.
+Mutator run: no reward, no record, no progress
+Daily reward limit for this level reached. Come back tomorrow!
++{0} Bones: first Nightmare clear!
++{0} Bones: Daily Run bonus!
++{0} Bones: first {1} [{2}]
++{0} Bones: first {1}
++{0} Bones: {1} [{2}]
++{0} Bones: {1}
+Easy runs do not count for records
+Daily time: {0}
+New record: {0}
+Ghost: your best run {0}
+Easy
+Normal
+Nightmare
+Difficulty: {0} (no checkpoints, more monsters)
+Difficulty: {0} (no checkpoints)
+Difficulty: {0}
+Pitch black
+Restless
+Your save could not be read. It was kept, and a new game started.
+Your save was restored from the backup.
+Saving failed: {0}
+Achievement: {0}! Unlocked {1}
+You can use this door in {0} s
+Step away from the door first
+# terminal
+VISITOR TERMINAL // {0} // 03:07
+LEVEL ACCESS
+GAMES ACCESS
+PRESENCE BEHIND TERMINAL
+THEY ARE WATCHING YOU  *  NO ONE CAME BACK  *  DO NOT LOOK BEHIND YOU  *  IT HEARS EVERY STEP  *  TURN BACK NOW  *  
+I SEE YOU.
+> SELECT A DOOR_
+COMING SOON
+CHASE
+CLIMB
+DREAM
+ESCAPE
+HEIST
+HORROR
+INFILTRATE
+MEMORY
+STEALTH
+SURVIVAL
+UNKNOWN
+XMAS HUNT
+FAINT
+LOW
+HIGH
+SEVERE
+LETHAL
+THIS DOOR HAS NO DIFFICULTY.
+SOMETHING KNOCKED BACK.
+I TOLD YOU.
+IT IS ALREADY OPEN.
+BEST TIMES
+BEST TIMES ({0})
+TODAY'S BEST ({0})
+EASY
+NORMAL
+NIGHTMARE
+DAILY RUN: not ranked
+DAILY RUN: ON {0}
+DAILY RUN: off
+MUTATOR: off
+MUTATOR: {0} (no rewards)
+PITCH BLACK
+RESTLESS
+KNOCK >
+OPEN THE DOOR >
+PLAY >
+Easy runs are not ranked.
+Not finished today.
+Not finished yet.
+Your best ghost runs with you
+THE PLACE
+YOUR GOAL
+HOW TO PLAY
+WATCH OUT
+> VISITORS PRESENT .... {0}
+> VISITORS EXPECTED ... 0
+ENTRY {0} OF {1}  /  {2}
+SOLO OK
+BEST WITH FRIENDS
+WIN = 200 BAGABUCKS
+No records for this mode.
+RECORD
+Not played yet.
+Best: {0}
+Something knocked back.
+I told you.
+It is already open.
+This place is still being rebuilt for Quest.
+# hunt
+Checkpoint saved
+The gate is open! Run to the EXIT!
+Bones crack!
+Music box wound up
+The music stopped! She is awake!
+She froze again.
+He lost you. Stay quiet...
+No respawns left. Starting over.
+Respawn {0} of {1} (the last one!)
+Respawn {0} of {1}
+Starts in {0}
+Music {0}
+RUN to the EXIT gate! FURAS is ENRAGED!
+RUN to the EXIT in the east!
+RUN to the EXIT gate!
+HE IS ABOUT TO POUNCE! Sidestep!
+Frozen. Keep the beam on them.
+The music fades. She creeps...
+# hospital
+Keycards {0}/{1}
+Keycard {0}/{1}
+Find 3 keycards. Keep the light on them!
+A patient touched you...
+Back to checkpoint. The patients return to their rooms.
+Another patient wakes up behind you...
+You escaped the hospital!
+escaping the hospital
+Light them up!
+THEY ARE MOVING! Shine your light!
+Patients in this hospital freeze when your flashlight shines on them.
+Look away and they creep closer. Walk backwards if you must, but keep the beam on them!
+Find 3 keycards in the side rooms. The red gate at the end opens when you have all of them.
+A touch from a patient and you are caught. Each keycard saves a checkpoint (not on Nightmare).
+Careful: every keycard makes them faster, and the first two wake another patient behind you. In the dark they lunge when close.
+You can hear them scraping when they move. Silence means they are watched.
+# cemetery
+Relics {0}/{1}
+Relic {0}/{1}
+Collect 5 relics. Hide from the lantern!
+The gravedigger caught you...
+Back at the last relic. The gravedigger lost you.
+Another gravedigger wakes up...
+You escaped the cemetery!
+escaping the cemetery
+Stay quiet. Follow the green glow.
+HE SEES YOU! Break the line of sight!
+A gravedigger walks the aisles with a lantern. Watch the glow: it shows where he is.
+He sees only in front of him, up to 16 m, and not through walls, hedges or crypts. After losing sight he can still smell you for a few seconds.
+Running is loud: he hears you from 9 m. Walk to stay quiet, hide in crypts when he comes.
+Collect 5 green relics. The gate at the back opens when you have all of them. But each relic makes the gravediggers faster, and after the third another one wakes up.
+Each relic saves a checkpoint (not on Nightmare).
+# catacombs
+Keys {0}/{1}
+Skull key {0}/{1}. It screamed!
+Find 4 skull keys. Do not run!
+The Warden found you...
+Back at the last key. The Warden lost you.
+Another Warden wakes up...
+You escaped the catacombs!
+escaping the catacombs
+Walk. Mind the bones. Listen.
+The Warden carries no light. Watch for two red eyes in the dark.
+He hears running (10 m), cracking bones on the floor (22 m) and every skull you take, and he smells you for a few seconds after losing sight.
+Walk around the bone piles and stay quiet. Sneak past, never sprint.
+Take 4 screaming skull keys from the dead ends. The gate by the EXIT opens.
+Red eyes in the walls are only illusions. Each key saves a checkpoint, but also makes the Warden faster, and after the third key another one wakes up.
+# nursery
+Teddies {0}/{1}
+Teddy {0}/{1}. It hummed over the music box!
+Keep the music playing. Find 4 teddies!
+The doll caught you...
+Back at the last teddy. The doll fell asleep again.
+Another doll is in the house...
+You escaped the nursery!
+escaping the nursery
+The music plays. She sleeps.
+SHE IS COMING! Wind up the music box!
+You carry a music box. While it plays, the Doll stands frozen. Watch the bar on your HUD.
+Below 30% she starts creeping. When the music stops she runs and she knows where you are.
+Wind it up at the golden keys on pedestals. Each key then rests for a while, so keep moving.
+Take 4 teddy bears from the dead ends. Each one hums and eats part of the music.
+The gate by the EXIT opens with all 4. Each teddy saves a checkpoint (not on Nightmare).
+Careful: the music is shorter and stations rest longer. After the second teddy another doll joins the house.
+# furas
+Fish {0}/{1}
+Golden fish {0}/{1}
+Collect 4 golden fish. Listen for the purring!
+FURAS caught you...
+Back at the last fish. FURAS lost your scent.
+Another FURAS wakes up...
+You escaped the Fur Den!
+escaping the Fur Den
+Listen for the purring. Break his line of sight.
+FURAS SEES YOU! Break the line of sight!
+FURAS lives here: a huge, matted creature with a fluffy tail and a mouth full of teeth.
+You hear him purr before you see him: the louder, the closer. Green eyes glow in the dark (some are only illusions).
+He sees up to 18 m ahead, not through cardboard walls, hears running from 10 m and smells you for a few seconds after losing sight.
+When he crouches and his tail quivers, he POUNCES. The direction is locked at the end: sidestep at the last moment.
+Collect 4 golden fish. The gate at the back opens when you have them all. But every fish makes him faster, more FURASES wake up, and with the last fish he goes into a RAGE.
+# krampus
+Gifts {0}/{1}
+Gift {0}/{1}. Bells rang through the workshop!
+Find 5 gifts. Listen for the bells!
+Krampus caught you...
+Back at the last gift. Krampus lost you.
+A second Krampus wakes up...
+You saved Christmas... for now!
+escaping the workshop
+Listen for the bells.
+HE IS COMING! Break away!
+Santa's workshop froze over. Find 5 broken gifts hidden around the hall.
+Krampus wears bells: you can hear him coming. When the bells go silent, he is standing still and listening.
+He hears running, your voice and a gift being lifted. Walk, crouch behind crates and shelves.
+With all 5 gifts the gate at the east end opens. Reach the EXIT.
+# maze
+Find the exit. Something is waiting...
+Something is breaking free...
+RUN!
+You hear a second one...
+Checkpoint {0}/{1} saved
+Respawn {0} of {1} (the last one!). It hunts you again!
+Respawn {0} of {1}. It hunts you again!
+Back to checkpoint {0}. It hunts you again!
+The mannequin caught you. A new maze awaits...
+You escaped!
+maze escape
+A hatch opened in the floor... or take the EXIT door
+# lasttile
+The floor is made of tiles over a bottomless pit. Every few seconds a tile turns red and falls.
+Move to a safe tile before yours drops. The pace gets faster and faster.
+The last one standing wins 200 Bagabucks (2+ players).
+Playing alone? Survive 60 seconds or more for a reward. Your best time is saved.
+Stay on the floor! Red tiles fall in 2 s.
+You fell!
+You survived {0} s!
+You lasted {0} s. Reach {1} s for a reward.
+survived Last Tile
+You survived!
+You are the last one standing!
+won Last Tile
+You fell. Better luck next time!
+Round starts soon
+Survived {0} s
+You win! +200
+Round over
+You fell. Watch the others.
+Get ready... first tile falls in {0}
+Keep moving! Avoid red tiles.
+Tiles left: {0}
+Alive: {0}
+# lava
+The floor is lava. Do not touch it, not even with your hands.
+Jump across the stone pillars, ride the moving platforms and swing on the ropes (hold grip).
+Cracked orange platforms sink a moment after you land. Keep moving.
+Green platforms are checkpoints. If you burn, you come back to the last one.
+Every now and then the lava rises. Stay high. Reach the EXIT door at the far end.
+Go! Do not touch the floor.
+The lava rises!
+Checkpoint {0}/{1}
+Burned! Back to checkpoint {0}
+Burned! Back to the start
+The lava rises! Stay high!
+Do not touch the floor.
+Burns: {0}
+You crossed the lava!
+lava crossing
+# redlight
+Run to the finish line at the end of the hall. The doll watches you.
+GREEN: run! RED: freeze at once. After a short moment, any movement sends you back to the start.
+First to cross the line wins 200 Bagabucks (with 2+ players).
+Playing alone? It is a time trial: beat the par time for a reward. Your best run shows as a ghost.
+Get ready!
+GO! Run on green, freeze on red!
+You moved! Back to the start.
+Finished! {0} s
+You won!
+You finished #{0}
+You did not make it
+Time ran out. Try again!
+Under par ({0} s)! {1} s
+Finished in {0} s. Par is {1} s
+won Red Light
+beat the par time
+Watch this run. You join the next one.
+Starts soon
+Get ready {0}
+Finished #{0}
+Finished
+BACK TO START
+FREEZE!
+Time trial, par {0} s
+Racers: {0}
+Sent back: {0}
+# card maze
+A huge maze, new every time. Daily Run gives everyone the same layout for one day.
+Find the EXIT door at the far end of the maze and leave.
+Explore the corridors and remember the dead ends.
+A hatch in the floor can open a second way out.
+Nightmare: faster hunters, no checkpoints.
+A mannequin breaks out after 15 s and hunts you. It speeds up from 3 to 5 m/s over 90 s and a second one joins after 2 minutes. If one catches you, a new maze awaits.
+# card hospital
+A cold abandoned hospital. The patients are not dead.
+Find 3 keycards in the side rooms. The red gate opens, then reach the EXIT.
+Shine your flashlight on a patient: it freezes.
+Look away and they creep closer: keep the beam on them.
+Each keycard saves a checkpoint (not on Nightmare).
+A touch from a patient and you are caught. Scraping sounds mean they are moving. Each keycard makes them faster, the first two wake another patient behind you, and in the dark they lunge when close.
+# card cemetery
+A foggy graveyard at night, with crypts and hedges.
+Steal 5 green relics. Then the gate at the back opens: run to the EXIT.
+Watch the lantern glow: it shows where the gravedigger is.
+Walk to stay quiet: he hears running from 7 m.
+Hide in crypts and behind hedges when he comes.
+He sees up to 16 m in front of him (not through walls, hedges or crypts), hears running from 9 m and smells you for a few seconds after losing sight. He is faster than a walk, each relic speeds him up by 7%, and a second gravedigger wakes after the third relic (Nightmare: a third).
+# card catacombs
+A dark maze of bones and skulls with almost no light.
+Take 4 screaming skull keys from the dead ends, then run to the EXIT gate.
+Walk around bone piles: cracks are heard from 22 m.
+Never sprint: the Warden hears running from 10 m.
+Each key screams and calls him. Each saves a checkpoint.
+The Warden has no light, only red eyes. Red eyes in the walls are only illusions. Each key makes him 8% faster, he smells you for a few seconds after losing sight, and a second Warden wakes after the third key (Nightmare: a third).
+# card nursery
+An abandoned house full of toys. You carry a music box.
+Find 4 teddy bears in the dead ends, then run to the EXIT gate.
+While the music plays, the Doll stands frozen.
+Wind the box at the golden keys (each rests a while).
+Each teddy hums and eats part of the music.
+Below 30% the Doll creeps. At 0 she runs (faster than before) and she knows where you are. The music is short, stations rest long, and a second Doll joins after the second teddy (Nightmare: a third after the third).
+# card furas
+The Fur Den: a gloomy house full of cardboard walls, yarn balls and cat trees, lined with matted fur.
+Collect 4 golden fish. Then the gate at the back opens: run to the EXIT.
+Listen for the purring: the louder it gets, the closer FURAS is.
+Break the line of sight behind boxes and walls: he loses you after a while.
+When he crouches and his tail quivers, he is about to POUNCE: sidestep or jump aside at the last moment.
+FURAS runs faster than you and jumps over low things. He sees up to 18 m, hears running from 10 m and smells you for a few seconds after losing sight. Every fish makes him faster, a second FURAS wakes after 2 fish (Nightmare: two from the start, a third after 3), and with all 4 fish he goes into a rage.
+# card krampus
+Santa's frozen workshop: a tree in the middle, belts, crates and shelves. Only until 23 December.
+Find 5 broken gifts, then leave through the EXIT gate at the east end.
+Gifts lie in all three zones of the hall.
+Krampus wears bells: loud bells mean close, silent bells mean he listens.
+Taking a gift rings out and calls him.
+He hears running, your voice and lifted gifts. Walk and hide behind crates.
+# card lava
+A hall with a floor of lava: stone pillars, moving platforms and ropes.
+Reach the EXIT door at the far end without touching the lava.
+Cracked orange platforms sink: keep moving.
+Green platforms are checkpoints.
+You are heavier here: one jump at a time.
+Every now and then the lava rises. Stay high.
+# card lasttile
+A floor of tiles over a bottomless pit.
+Be the last one standing (200 Bagabucks). Solo: survive 60 s or more.
+Every few seconds a tile turns red and falls.
+Move to a safe tile before yours drops.
+The pace gets faster and faster.
+Fall and you end up on the balcony.
+# card redlight
+A long hall with a doll that watches from the far end.
+Be first across the finish line. Solo: beat the par time.
+GREEN: run. RED: freeze at once.
+After a short moment any movement sends you back.
+Alone it is a time trial with a ghost.
+The doll watches you.
+# doors
+You open the door...
+Do not blink...
+Stay out of the lantern light...
+Do not run. It is listening...
+Keep the music playing...
+Something soft is purring in the dark...
+Do you hear bells?
+"{0}"
+RACE & SKILL
+Beat the clock and the course
+PARTY GAMES
+Chaos for everyone
+TEAM GAMES
+Win together
+RACE {0}
+PARTY {0}
+TEAM {0}
