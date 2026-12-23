@@ -130,7 +130,7 @@ export function build() {
     buildCage();
     S.scare = createJumpscare({});
     if (S.df.id !== 'normal') toast('Difficulty: ' + S.df.name + (S.df.checkpoints ? '' : ' (no checkpoints)'), S.df.color);
-    if (isDaily('maze')) toast('Daily Run %s: same layout for everyone' % dailyDate(), '#7fe8ff');
+    if (isDaily('maze')) toast('Daily Run ' + dailyDate() + ': same layout for everyone', '#7fe8ff');
     buildPhantom();
     setDread(() => { const r = []; if (S.mq && S.mq.group.visible) r.push(S.mq.group.position); if (S.ph && S.ph.active) r.push(S.ph.group.position); if (S.tw) r.push(S.tw.group.position); return r; });
     buildDecor();

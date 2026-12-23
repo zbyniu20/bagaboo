@@ -71,7 +71,7 @@ export function build() {
     buildIntro(quick);
     if (quick) toast('Again. Climb faster...', '#b8ffcf');
     if (S.df.id !== 'normal') toast('Difficulty: ' + S.df.name, S.df.color);
-    if (isDaily('well')) toast('Daily Run %s: same layout for everyone' % dailyDate(), '#7fe8ff');
+    if (isDaily('well')) toast('Daily Run ' + dailyDate() + ': same layout for everyone', '#7fe8ff');
 }
 function rnd(R, a, b) { return a + R() * (b - a); }
 function setGrip(g) { L.obstacles[L.obstacles.length - 1].grip = g; return L.obstacles[L.obstacles.length - 1]; }

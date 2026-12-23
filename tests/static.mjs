@@ -162,4 +162,9 @@ check('avatar: slim Gorilla Tag arm profile (>= 5 points, thin)', (/const ARM_GE
     await Promise.all(files.map(f => new Promise(res => execFile(process.execPath, ['--check', path.join(ROOT, f)], (err, so, se) => { if (err) bad.push(f + ': ' + String(se).split('\n').find(l => /Error/.test(l))); res(); }))));
     check('syntax: every game file parses (node --check): ' + files.length + ' files', bad.length === 0, bad);
 }
+// ---------- formatowanie w stylu Pythona ('%s' % x) daje w JS NaN zamiast tekstu ----------
+{
+    const bad = files.filter(f => /['"`]\s%\s*[A-Za-z(]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^\s*\/\/.*$/gm, '')));
+    check('strings: no Python-style % formatting', bad.length === 0, bad);
+}
 done('static');
