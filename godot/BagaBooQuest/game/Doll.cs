@@ -10,7 +10,7 @@ namespace BagaBoo.Game
         readonly Dictionary<string, Joint> joints = new Dictionary<string, Joint>(); readonly Dictionary<string, (Vector3 p, Quaternion d)> now = new Dictionary<string, (Vector3, Quaternion)>(); float phase, speed, reach, twitch, clock; Vector3 last; bool placed;
         static readonly (string, float)[] Sides = { ("L", 1f), ("R", -1f) }; const float Stride = .82f;   // droga na pół okresu kroku
         /// <summary>Obrót głowy względem tułowia w stopniach (dodatni = w prawo).</summary>
-        public float Look; public bool Hunting;
+        public float Look, Size = 1; public bool Hunting;
 
         public static Doll Create(string model, Materials mats, Node parent)
         {
@@ -27,12 +27,13 @@ namespace BagaBoo.Game
         {
             var l = new List<(MeshInstance3D, Transform3D)>(); foreach (var c in n.GetChildren()) if (c is Node3D q) { l.AddRange(Parts(q, at * q.Transform)); if (q is MeshInstance3D m) l.Add((m, at * q.Transform)); } return l;
         }
+        public void Tint(Color c) { foreach (var (n, j) in joints) if (n != "Eyes") j.T.SetInstanceShaderParameter("tint", c); }
         public void Eyes(bool on) => joints["Eyes"].T.Visible = on;
         /// <summary>Ustawia lalkę; prędkość kroku wynika z przebytej drogi.</summary>
         public void Move(Vector3 at, Vector3 forward, float dt)
         {
             float go = placed ? at.DistanceTo(last) : 0; if (go > 1.5f) go = 0; last = at; placed = true; clock += dt; speed = Mathf.Lerp(speed, dt > 0 ? go / dt : 0, Mathf.Min(1, dt * 8)); phase += go / Stride * Mathf.Pi; reach = Mathf.MoveToward(reach, Hunting ? 1 : 0, dt * 2.5f); twitch -= dt; if (twitch < -.12f) twitch = (float)GD.RandRange(.6, 2.6);
-            GlobalTransform = new Transform3D(new Basis(Convert.Look(forward, Vector3.Up)), at); Pose();
+            GlobalTransform = new Transform3D(new Basis(Convert.Look(forward, Vector3.Up)).Scaled(Vector3.One * Size), at); Pose();
         }
         void Pose()
         {

@@ -55,6 +55,8 @@ namespace BagaBoo.Core.World
     {
         public sealed class Portal { public Box Box; public string Target; public Vec3d? Spawn; }
         public string Id; public Vec3d Spawn; public MotorLevel Motor; public readonly List<Portal> Portals = new List<Portal>(); public readonly SortedDictionary<int, Obstacle> Gates = new SortedDictionary<int, Obstacle>();
+        /// <summary>Kolizje, które porusza skrypt poziomu (płytki, platformy); numer jest też numerem części siatki.</summary>
+        public readonly SortedDictionary<int, Obstacle> Parts = new SortedDictionary<int, Obstacle>();
         public sealed class Mover { public string Name; public Vec3d Pivot; } public readonly List<Mover> Movers = new List<Mover>();
         public sealed class Halo { public Vec3d At; public double[] Color; public double Radius; } public readonly List<Halo> Halos = new List<Halo>();
         public double[] FogColor, SkyColor; public double FogNear, FogFar, FogDensity;
@@ -64,7 +66,8 @@ namespace BagaBoo.Core.World
             var o = (JObject)WebSave.Parse(json); var l = new LevelLayout { Id = (string)o["id"], Spawn = Vec(o["spawn"]) };
             var m = new MotorLevel { Bounds = ToBox(o["bounds"]), MoveScale = (double)o["moveScale"], NoSlide = (bool)o["noSlide"], NoGlide = (bool)o["noGlide"] };
             if (Has(o["floorY"])) m.FloorY = (double)o["floorY"]; if (Has(o["maxUp"])) m.MaxUp = (double)o["maxUp"]; if (Has(o["maxSpeedXZ"])) m.MaxSpeedXZ = (double)o["maxSpeedXZ"];
-            foreach (var q in o["obstacles"]) { var ob = new Obstacle(ToBox(q["b"]), Has(q["g"]) ? (double)q["g"] : 1, (string)q["m"]); m.Obstacles.Add(ob); if (Has(q["gate"])) l.Gates.Add((int)q["gate"], ob); }
+            foreach (var q in o["obstacles"]) { var ob = new Obstacle(ToBox(q["b"]), Has(q["g"]) ? (double)q["g"] : 1, (string)q["m"]); m.Obstacles.Add(ob); if (Has(q["gate"])) l.Gates.Add((int)q["gate"], ob); if (Has(q["part"])) l.Parts.Add((int)q["part"], ob); }
+            if (Has(o["ropes"])) foreach (var q in o["ropes"]) m.Ropes.Add(new Rope(Vec(q["a"]), (double)q["l"]));
             foreach (var q in o["moving"]) l.Movers.Add(new Mover { Name = (string)q["n"], Pivot = Vec(q["p"]) });
             foreach (var q in o["halos"]) l.Halos.Add(new Halo { At = Vec(q["p"]), Color = q["c"].Select(v => (double)v).ToArray(), Radius = (double)q["r"] });
             foreach (var q in o["trampolines"]) m.Trampolines.Add(ToBox(q));

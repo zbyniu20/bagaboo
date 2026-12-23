@@ -19,6 +19,8 @@ namespace BagaBoo.Game
             float a = 0; float Saw(float hz) { a += hz / Rate; return (a - Mathf.Floor(a)) * 2 - 1; }
             Make("creak", 1.1f, t => (Saw(95 + 60 * Sin(t * 5.1f) + 22 * Sin(t * 47)) * .35f + Low(N(), .12f) * .5f) * Bell(t, 1.1f));
             Make("scream", 1.25f, t => Mathf.Clamp((Saw(520 + 420 * Exp(-t * 2.2f) + 70 * Sin(t * 61) + 40 * Sin(t * 143)) * .55f + Sin(a * 3.02f * Tau) * .3f + N() * .32f) * Mathf.Min(1, t * 30) * Exp(-Mathf.Max(0, t - .5f) * 4), -1, 1) * .85f);
+            Make("beep", .18f, t => Sin(t * Tau * 660) * Bell(t, .18f) * .4f); Make("go", .5f, t => (Sin(t * Tau * 880) + Sin(t * Tau * 1320) * .5f) * Exp(-t * 5) * .35f); Make("alarm", .7f, t => Mathf.Sign(Sin(t * Tau * (210 + 40 * Sin(t * 34)))) * Bell(t, .7f) * .3f);
+            Make("crash", .8f, t => Mathf.Clamp(Low(N(), .22f) * 2.4f * Exp(-t * 7) + Sin(t * Tau * 58) * Exp(-t * 9) * .7f, -1, 1)); Make("rumble", 2.6f, t => (Low(N(), .03f) * 5 + Sin(t * Tau * 38) * .3f) * Bell(t, 2.6f) * .8f); Make("burn", .8f, t => (N() - Low(N(), .4f)) * Exp(-t * 5) * .55f);
             Make("whisper", 1.6f, t => (N() - Low(N(), .5f)) * (.35f + .65f * Mathf.Abs(Sin(t * 9.7f) * Sin(t * 4.3f))) * Bell(t, 1.6f) * .4f); float[] f = { 523, 659, 784, 1047 }; Make("win", 1.1f, t => { int i = Mathf.Min(3, (int)(t / .14f)); return Sin(t * Tau * f[i]) * Exp(-(t - i * .14f) * 4) * .4f; });
         }
         static AudioStreamWav Wav(float[] d, bool loop)

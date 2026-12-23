@@ -38,8 +38,8 @@ place:well:difficulty,levels/well.js,well,"Easy, Normal, Nightmare",,Przejście 
 place:lava:enter,levels/lava.js,lava,"Wejście i start: światło lava, motyw lava",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
 place:lava:return,levels/lava.js,lava,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
 place:lava:net,levels/lava.js,lava,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
-place:lava:goal,levels/lava.js,lava,Reach the EXIT door at the far end without touching the lava.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
-place:lava:fail,levels/lava.js,lava,Every now and then the lava rises. Stay high.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:lava:goal,levels/lava.js,lava,Reach the EXIT door at the far end without touching the lava.,core/Rules/LavaRun.cs,Pełne przejście,Zaliczenie celu,ModeTests.RopesCarryThePlayerOverTheLavaPit,PASS,dotnet test (Linux x64),
+place:lava:fail,levels/lava.js,lava,Every now and then the lava rises. Stay high.,core/Rules/LavaRun.cs,Celowa porażka i powtórzenie,Porażka i czysty restart,ModeTests.TouchingLavaWithAHandBurns,PASS,dotnet test (Linux x64),
 place:lava:record,levels/lava.js,lava,"Rekord ""Floor is Lava"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
 place:laundry:enter,levels/laundry.js,laundry,"Wejście i start: światło laundry, motyw industrial",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
 place:laundry:return,levels/laundry.js,laundry,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
@@ -166,15 +166,15 @@ place:monsterlab:fail,levels/monsterlab.js,monsterlab,Every part has a plus and 
 place:route:record,core/registry.js,route,"Rekord ""Red route"" bez własnej sceny",,Ukończenie czerwonej trasy w lobby,"Czas zapisany w rekordach, brak fikcyjnej sceny",,NOT RUN,,Nieprzeniesione
 place:redlight:enter,levels/redlight.js,redlight,"Wejście i start: światło station, motyw chase",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
 place:redlight:return,levels/redlight.js,redlight,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
-place:redlight:net,levels/redlight.js,redlight,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
-place:redlight:goal,levels/redlight.js,redlight,Be first across the finish line. Solo: beat the par time.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
-place:redlight:fail,levels/redlight.js,redlight,The doll watches you.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:redlight:net,levels/redlight.js,redlight,Zachowanie w pokoju wieloosobowym,core/Rules/RedLight.cs,Host i gość,"Ten sam stan u obu, host rozstrzyga",ModeTests.HostDoesNotTrustAFakeFinish,PASS,dotnet test (Linux x64),
+place:redlight:goal,levels/redlight.js,redlight,Be first across the finish line. Solo: beat the par time.,core/Rules/RedLight.cs,Pełne przejście,Zaliczenie celu,ModeTests.CarefulRunnerFinishesUnderPar,PASS,dotnet test (Linux x64),
+place:redlight:fail,levels/redlight.js,redlight,The doll watches you.,core/Rules/RedLight.cs,Celowa porażka i powtórzenie,Porażka i czysty restart,ModeTests.MovingOnRedSendsBack,PASS,dotnet test (Linux x64),
 place:redlight:record,levels/redlight.js,redlight,"Rekord ""Red Light, Green Light"" (czas)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
 place:lasttile:enter,levels/lasttile.js,lasttile,"Wejście i start: światło arcade, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
 place:lasttile:return,levels/lasttile.js,lasttile,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
-place:lasttile:net,levels/lasttile.js,lasttile,Zachowanie w pokoju wieloosobowym,,Host i gość,"Ten sam stan u obu, host rozstrzyga",,NOT RUN,,Nieprzeniesione
-place:lasttile:goal,levels/lasttile.js,lasttile,Be the last one standing (200 Bagabucks). Solo: survive 60 s or more.,,Pełne przejście,Zaliczenie celu,,NOT RUN,,Nieprzeniesione
-place:lasttile:fail,levels/lasttile.js,lasttile,Fall and you end up on the balcony.,,Celowa porażka i powtórzenie,Porażka i czysty restart,,NOT RUN,,Nieprzeniesione
+place:lasttile:net,levels/lasttile.js,lasttile,Zachowanie w pokoju wieloosobowym,core/Rules/LastTile.cs,Host i gość,"Ten sam stan u obu, host rozstrzyga",ModeTests.LastPlayerStandingWinsEverywhere,PASS,dotnet test (Linux x64),
+place:lasttile:goal,levels/lasttile.js,lasttile,Be the last one standing (200 Bagabucks). Solo: survive 60 s or more.,core/Rules/LastTile.cs,Pełne przejście,Zaliczenie celu,ModeTests.SoloTileRoundEndsWithTheFall,PASS,dotnet test (Linux x64),
+place:lasttile:fail,levels/lasttile.js,lasttile,Fall and you end up on the balcony.,core/Rules/LastTile.cs,Celowa porażka i powtórzenie,Porażka i czysty restart,ModeTests.SoloTileRoundEndsWithTheFall,PASS,dotnet test (Linux x64),
 place:lasttile:record,levels/lasttile.js,lasttile,"Rekord ""Last Tile (seconds)"" (wynik)",,Dwa przejścia i restart gry,Zostaje lepsza wartość,,NOT RUN,,Nieprzeniesione
 place:range:enter,levels/range.js,range,"Wejście i start: światło night, motyw arcade",,"Wejście z sali, blokada drzwi 5 s","Gracz w punkcie startu, drzwi powrotne czekają",,NOT RUN,,Nieprzeniesione
 place:range:return,levels/range.js,range,Powrót i sprzątanie,,Trzy cykle wejścia i wyjścia,"Brak pozostałych obiektów, dźwięków i zdarzeń",,NOT RUN,,Nieprzeniesione
@@ -846,7 +846,7 @@ core/music.js,core/music.js,THEMES setMusicMute setLevelMusic LOBBY_TRACK DREAM_
 core/musiclogic.js,core/musiclogic.js,TENSION tensionSmooth tensionParams hushMul,Muzyka napięcia,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/mutators.js,core/mutators.js,MUTATORS MUT_ORDER MUT_LEVELS MOODS rollMood mutatorAllowed +9,Zmienność wizyt w poziomach,core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.VisitMoodsAndMutatorsAreIdentical,PASS,dotnet test (Linux x64),
 core/netconfig.js,core/netconfig.js,NET_CONFIG STORE_KEY DEFAULT_ICE cleanIce cleanSignal peerOptions +2,Konfiguracja połączeń PeerJS,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/netguard.js,core/netguard.js,TOL validHead pastFinishLine nearTarget validIndex clampScore +2,STRAŻNIK HOSTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/netguard.js,core/netguard.js,TOL validHead pastFinishLine nearTarget validIndex clampScore +2,STRAŻNIK HOSTA,core/Rules/Round.cs,Testy modułu,Zgodność z oryginałem,ModeTests.HostDoesNotTrustAFakeFinish,NOT RUN,,"Straż mety działa; cel poziomy, indeksy i wyniki nieprzeniesione"
 core/network.js,core/network.js,GAME_PREFIX MAX_GUESTS NET voice playersState remoteAvatars +58,SIEĆ,core/Net/Room.cs,Testy modułu,Zgodność z oryginałem,RoomTests.EveryoneSeesEveryone,NOT RUN,,"Pokoje, pozy, zaproszenia, głos, zgłoszenia i zmiana gospodarza działają; konta, rangi, bany, prezenty i wspólne przedmioty nieprzeniesione"
 core/newyear.js,core/newyear.js,addLobbyNewYear updateNewYear disposeNewYear debugNewYear,SYLWESTER W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/newyearlogic.js,core/newyearlogic.js,NY localIso nyActive nyOverride nyNow secondsToNewYear +11,SYLWESTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -867,7 +867,7 @@ core/proplogic.js,core/proplogic.js,PROPS PROP_SETS baseLevelId propSetFor props
 core/props.js,core/props.js,propInfo levelGeometries addLevelProps,Rekwizyty w poziomach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/punchlogic.js,core/punchlogic.js,PUNCH newTracker trackStep isPunch usePunch deskPunch +3,UDERZENIA PIĘŚCIĄ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/puzzlelogic.js,core/puzzlelogic.js,DEEP_BONES DEEP SOURCES deepById normalizeDeep deepFound +23,GŁĘBOKIE SEKRETY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/racelogic.js,core/racelogic.js,stepPhase registerFinish raceOutcome outcomeReward,LOGIKA WYŚCIGÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/racelogic.js,core/racelogic.js,stepPhase registerFinish raceOutcome outcomeReward,LOGIKA WYŚCIGÓW,core/Rules/Round.cs,Testy modułu,Zgodność z oryginałem,ModeTests.RacePhasesAndOutcomesAreIdentical,PASS,dotnet test (Linux x64),
 core/racemode.js,core/racemode.js,createRaceMode,FABRYKA TRYBÓW WYŚCIGOWYCH,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/racinglogic.js,core/racinglogic.js,RL KINDS GP_POINTS RIVALS MEDAL_NAMES medalsOf +29,WYŚCIGI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/racingstore.js,core/racingstore.js,RS chooseTrack startGrandPrix nextRound endGrandPrix ownData,WYBÓR TORU I GRAND PRIX,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -876,8 +876,8 @@ core/recoverlogic.js,core/recoverlogic.js,RECOVER newSafe invalidate step JUMP n
 core/registry.js,core/registry.js,LEVEL_DEFS LEVEL_BY_ID levelPath DIFF_LEVEL_IDS RECORD_DEFS,REJESTR POZIOMÓW,core/GameData.cs,Testy modułu,Zgodność z oryginałem,GameDataTests.RegistryIsComplete,PASS,dotnet test (Linux x64),
 core/rescuelogic.js,core/rescuelogic.js,RESCUE newFallen nearestRescuer rescueStep secondsLeft cleanFallen +2,RATOWANIE ZŁAPANYCH w Become the Monster,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/room000map.js,core/room000map.js,GEO ITEM_KINDS ZONE rng corners buildPlan +27,ROOM 000,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/roundkit.js,core/roundkit.js,toNet fromNet participants isAuthority handsOf headOf +1,WSPÓLNE POMOCNIKI TRYBÓW RUND,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/runkit.js,core/runkit.js,createGhost,DUCH NAJLEPSZEGO PRZEJŚCIA I WSPÓLNE POMOCNIKI TRUDNOŚCI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/roundkit.js,core/roundkit.js,toNet fromNet participants isAuthority handsOf headOf +1,WSPÓLNE POMOCNIKI TRYBÓW RUND,core/Rules/Round.cs,Testy modułu,Zgodność z oryginałem,ModeTests.GuestPlaysAloneWhenTheHostIsElsewhere,NOT RUN,,Role i uczestnicy działają; dotyk dłoni i boty nieprzeniesione
+core/runkit.js,core/runkit.js,createGhost,DUCH NAJLEPSZEGO PRZEJŚCIA I WSPÓLNE POMOCNIKI TRUDNOŚCI,core/Rules/Ghost.cs,Testy modułu,Zgodność z oryginałem,ModeTests.GhostRepeatsTheBestRun,NOT RUN,,Duch działa w Red Light i Lava; Daily Run nieprzeniesiony
 core/runoverlogic.js,core/runoverlogic.js,RUN runDamage sweepPoses sweepHit runOverStep,SCARY GTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/secretboard.js,core/secretboard.js,currentRows getBoard revealRow buildSecretBoard updateSecretBoard disposeSecretBoard +2,TABLICA SEKRETÓW W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/secretlogic.js,core/secretlogic.js,SECRET_BONES MILESTONES SECRETS secretById normalizeSecrets foundCount +4,SEKRETY W LOBBY,core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.SecretsClimbAndRailsAreIdentical,PASS,dotnet test (Linux x64),
@@ -941,9 +941,9 @@ levels/home.js,levels/home.js,info build debugHomeHaunt update dispose _press +1
 levels/hospital.js,levels/hospital.js,info build update testState dispose,POZIOM 6,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/hotel.js,levels/hotel.js,info build debugFake update testState dispose +4,POZIOM 10,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/krampus.js,levels/krampus.js,info build update testState debugSpeed dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-levels/lasttile.js,levels/lasttile.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/lasttile.js,levels/lasttile.js,info build update dispose,GAME MODE,core/Rules/LastTile.cs,Testy modułu,Zgodność z oryginałem,ModeTests.SoloTileRoundEndsWithTheFall,NOT RUN,,Zasady i widok przeniesione; przejście w goglach czeka na urządzenie
 levels/laundry.js,levels/laundry.js,info build debugFake update dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-levels/lava.js,levels/lava.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/lava.js,levels/lava.js,info build update dispose,GAME MODE,core/Rules/LavaRun.cs,Testy modułu,Zgodność z oryginałem,ModeTests.RopesCarryThePlayerOverTheLavaPit,NOT RUN,,Zasady i widok przeniesione; przejście w goglach czeka na urządzenie
 levels/levels.js,levels/levels.js,info ARRIVAL_FROM_MAZE BEST_AT build update dispose +2,"POKÓJ ""LEVELS""",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/lobby-door.js,levels/lobby-door.js,ARRIVAL ARRIVAL_SILENCE ARRIVAL_WELL ARRIVAL_GAMES ARRIVAL_STAFF ARRIVAL_LEVELS +7,DODATEK DO LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/lobby.js,levels/lobby.js,info build debugHauntMannequin update dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -956,7 +956,7 @@ levels/monsterlab.js,levels/monsterlab.js,info build update dispose testState de
 levels/nursery.js,levels/nursery.js,info build update testState dispose debug,POZIOM 9,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/racing.js,levels/racing.js,info build update dispose testState debugPress +2,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/range.js,levels/range.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-levels/redlight.js,levels/redlight.js,info build update dispose,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/redlight.js,levels/redlight.js,info build update dispose,GAME MODE,core/Rules/RedLight.cs,Testy modułu,Zgodność z oryginałem,ModeTests.CarefulRunnerFinishesUnderPar,NOT RUN,,Zasady i widok przeniesione; przejście w goglach czeka na urządzenie
 levels/room000.js,levels/room000.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/scarygta.js,levels/scarygta.js,info build update debugFinish testState debugStream +115,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/silence.js,levels/silence.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione

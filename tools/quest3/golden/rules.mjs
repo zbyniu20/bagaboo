@@ -56,6 +56,13 @@ out.rail = [Z.ZIP, SL.SLIDE].map(rail => { let st = Z.newZip(); const v = []; fo
 { const l = VL.newLock('door', 12.5); out.lock = [12.5, 13, 16.1, 17.49, 17.5, 20].map(t => [t, VL.enterLocked(l, 'door', t) ? 1 : 0, VL.lockLeft(l, 'door', t)]); }
 { const t = BL.newTilt(); out.tilt = Array.from({ length: 60 }, (_, i) => { const p = Math.sin(i / 7) * 1.4, r = Math.cos(i / 5), dt = 1 / 72; BL.tiltStep(t, p, r, dt); return [p, r, dt, t.x, t.z]; }); }
 
+// Tryby rundowe: harmonogram płytek wycięty z levels/lasttile.js, fazy i wyniki biegu z core/racelogic.js, straż mety z core/netguard.js
+{ const lt = src('levels/lasttile.js'), a = lt.indexOf('function makeSchedule('), b = lt.indexOf('function resetTiles('), S = { tiles: Array(64).fill(0) }, mk = new Function('S', 'T', 'FIRST_FALL', lt.slice(a, b) + 'return makeSchedule;')(S, T, 8);
+  out.lastTile = [1, 2, 777, 999999].map(seed => { mk(seed); return { seed, fall: Array.from({ length: 64 }, (_, i) => S.fall[i] ?? -1) }; }); }
+{ const RL = await core('racelogic'), NG = await core('netguard'); let ph = 'wait', t = 2; out.race = Array.from({ length: 600 }, (_, i) => { const all = i > 300 && i < 303, r = RL.stepPhase(ph, t, 0.25, { play: 'play', countdown: 3, roundMax: 40, results: 8, wait: 4, allFinished: all }); ph = r.phase; t = r.t; return [all, ph, t, r.event]; });
+  out.raceEnd = [[[0], 1, 100], [[0], 1, 106], [[], 1, 0], [[0, 1], 2, 50], [[1, 0], 2, 50], [[1], 3, 0]].map(([order, total, time]) => { const o = RL.raceOutcome(order, total, { 0: time }, 105, 0); return { order, total, time, kind: o.kind, place: o.place || 0, reward: RL.outcomeReward(o) }; });
+  out.finish = [-60, -48, -44.1, -44, -43.9, 0].map(z => [z, NG.pastFinishLine({ x: 0, y: 1, z }, -48) ? 1 : 0]); }
+
 // Syntetyczne zapisy podpisane tak jak w core/economy.js (sól i funkcja sign czytane ze źródła)
 const eco = src('core/economy.js'), sign = new Function(eco.match(/const SALT = .*\n/)[0] + eco.match(/function sign\(text\).*\n/)[0] + 'return sign;')();
 const pack = (d) => JSON.stringify({ d, s: sign(JSON.stringify(d)) });

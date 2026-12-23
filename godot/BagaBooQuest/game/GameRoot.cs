@@ -67,12 +67,14 @@ namespace BagaBoo.Game
         public void Blink() => fade = 1;
         public void AddPortal(string target, Box box, Vec3d? spawn) { Level.Layout.Portals.Add(new LevelLayout.Portal { Target = target, Box = box, Spawn = spawn }); portals = Level.Layout.Portals.Select(p => new Portal(p.Target, p.Box)).ToArray(); }
         /// <summary>Nagroda za przejście i rekord czasu, z komunikatami jak w oryginale.</summary>
-        public void Reward(string level, int first, int repeat, string label, double seconds)
+        public void Reward(string level, int first, int repeat, string label, double seconds) { Pay(level, first, repeat, label); RecordTime(level, seconds); }
+        public void Pay(string level, int first, int repeat, string label)
         {
             var now = DateTime.Now; var df = Difficulty.For(Save, level); var r = LevelReward.Give(Save, level, first, repeat, now.Year + "-" + now.Month + "-" + now.Day, NowMs);
             Toast(r.LimitReached ? "Daily reward limit for this level reached. Come back tomorrow!" : $"+{r.Amount} Bones: {(r.First ? "first " : "")}{label}{(df == Difficulty.Normal ? "" : " [" + df.Name + "]")}"); if (r.NightmareBonus > 0) Toast($"+{r.NightmareBonus} Bones: first Nightmare clear!");
-            if (df == Difficulty.Easy) Toast("Easy runs do not count for records"); else if (LevelReward.Record(Save, level, seconds)) Toast("New record: " + Clock(seconds));
         }
+        public bool RecordTime(string level, double seconds) { if (Difficulty.For(Save, level) == Difficulty.Easy) { Toast("Easy runs do not count for records"); return false; } bool best = LevelReward.Record(Save, level, seconds); if (best) Toast("New record: " + Clock(seconds)); return best; }
+        public bool RecordScore(string level, int score) => LevelReward.Score(Save, level, score);
         public static string Clock(double seconds) { int s = (int)seconds; return $"{s / 60}:{s % 60:00}"; }
         static long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         public void Unlock(string id) { var t = Achievements.Unlock(Save, Data, id, NowMs); if (t != null) Toast(t); }
@@ -97,7 +99,7 @@ namespace BagaBoo.Game
         }
         public override void _Process(double delta)
         {
-            float dt = Mathf.Min((float)delta, .1f); clock += dt; guard -= dt; Player.Step(dt); Online.Step(dt); fade = Mathf.MoveToward(fade, Busy ? 1 : 0, dt * 3.5f); fadeQuad.Visible = fade > .001f; Mats.Fade.SetShaderParameter(FadeAmount, fade); ShowToast(dt); ShowScare(dt);
+            float dt = Mathf.Min((float)delta, .1f); clock += dt; guard -= dt; Player.Step(dt); Online.Step(dt); Level?.Step(); fade = Mathf.MoveToward(fade, Busy ? 1 : 0, dt * 3.5f); fadeQuad.Visible = fade > .001f; Mats.Fade.SetShaderParameter(FadeAmount, fade); ShowToast(dt); ShowScare(dt);
             if (Panel != null && Panel.Lost(Player.HeadAt, Player.Forward)) Panel.PlaceBefore(Player.HeadAt, Player.Forward, 1.5f);
             if (HasPlace && (Panel == null || Online.Active)) Script?.Step(dt);   // panel zatrzymuje przebieg poziomu tylko w grze solo
             Point(); if (Player.Sample.Left.MenuDown || Player.Sample.Left.SecondaryDown) { if (Panel != null) Close(); else Pause(); }
@@ -107,7 +109,7 @@ namespace BagaBoo.Game
         void CheckDoors()
         {
             var me = Player.Motor.Position; doors.Tick(clock, me, portals);
-            for (int i = 0; i < portals.Length; i++) { var p = portals[i]; if (!p.Zone.Contains(me)) continue; if (doors.Blocks(p.Target, clock)) { Toast(doors.Message(clock), .4f); continue; } if (p.Target == "staff") { Toast("Staff only"); continue; } _ = Go(p.Target, Level.Layout.Portals[i].Spawn); return; }
+            for (int i = 0; i < portals.Length; i++) { var p = portals[i]; if (!p.Zone.Contains(me)) continue; if (doors.Blocks(p.Target, clock)) { Toast(doors.Message(clock), .4f); continue; } if (p.Target == "staff") { Toast("Staff only"); continue; } Script?.Door(i); _ = Go(p.Target, Level.Layout.Portals[i].Spawn); return; }
         }
         void Point()
         {

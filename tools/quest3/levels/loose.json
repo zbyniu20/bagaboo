@@ -1,0 +1,10 @@
+{
+  "_opis": "Części poziomu, którymi steruje gra. tiles: siatka płytek; solid: ruchome kolizje (środek, null = dowolna współrzędna); part: luźne obiekty wokół osi [x, z, promień]; drop: obiekty, które rysuje skrypt poziomu; add: nowe bryły (b = granice, c = kolor liniowy, glow = świeci, part = nazwa części, solid = kolizja).",
+  "lasttile": { "tiles": { "n": 8, "pitch": 3.2, "y": -0.25, "z": -1.5 }, "add": [
+    { "b": [-15, -0.5, 11.7, 15, 0, 17], "c": [0.1, 0.06, 0.02], "solid": true }, { "b": [-15, -0.02, 11.7, 15, 0.03, 11.8], "c": [1.0, 0.45, 0.05], "glow": true },
+    { "b": [-17, 3.4, -17, 17, 3.56, -16.92], "c": [0.75, 0.2, 1.0], "glow": true }, { "b": [-17, 3.4, -17, -16.92, 3.56, 17], "c": [0.75, 0.2, 1.0], "glow": true }, { "b": [16.92, 3.4, -17, 17, 3.56, 17], "c": [0.75, 0.2, 1.0], "glow": true },
+    { "b": [-17, 7.6, -17, 17, 7.7, -16.92], "c": [1.0, 0.45, 0.08], "glow": true }, { "b": [-17, 7.6, -17, -16.92, 7.7, 17], "c": [1.0, 0.45, 0.08], "glow": true }, { "b": [16.92, 7.6, -17, 17, 7.7, 17], "c": [1.0, 0.45, 0.08], "glow": true } ] },
+  "redlight": { "drop": [[0, -53, 1.2]], "part": [[-9, -52, 0.5], [9, -52, 0.5]], "add": [
+    { "b": [-14, 2.6, -57.5, -13.92, 2.72, 23.5], "c": [0.2, 1.0, 0.35], "glow": true, "part": "strip" }, { "b": [13.92, 2.6, -57.5, 14, 2.72, 23.5], "c": [0.2, 1.0, 0.35], "glow": true, "part": "strip" } ] },
+  "lava": { "drop": [[0, -28.5, 0.3]], "solid": [[0.2, 2.0, -14.6], [2.2, 2.0, -17.0], [0, 2.0, -19.4], [-2.0, 2.0, -21.8], [null, 2.3, -28.6], [null, 2.3, -31.8], [null, 2.3, -35.0]] }
+}

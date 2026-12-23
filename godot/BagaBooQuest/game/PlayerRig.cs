@@ -35,7 +35,7 @@ namespace BagaBoo.Game
         public void Step(float dt)
         {
             Sample = Input.Read(); var s = Sample; time += dt; float size = (float)Motor.Size;
-            if (!Frozen) Motor.Update(dt, time, new MotorInput { Presenting = s.Presenting, Head = s.Head.ToCore(), HeadRotation = s.HeadRotation.ToCore(), LeftHand = s.Left.Position.ToCore(), RightHand = s.Right.Position.ToCore(), LeftGrip = s.Left.Grip > .6f, RightGrip = s.Right.Grip > .6f, RightStickX = s.Right.Stick.X });
+            Motor.Held = Frozen; Motor.Update(dt, time, new MotorInput { Presenting = s.Presenting, Head = s.Head.ToCore(), HeadRotation = s.HeadRotation.ToCore(), LeftHand = s.Left.Position.ToCore(), RightHand = s.Right.Position.ToCore(), LeftGrip = s.Left.Grip > .6f, RightGrip = s.Right.Grip > .6f, RightStickX = s.Right.Stick.X });
             WorldScale = size; var rot = Motor.RigRotation.ToGodot().Normalized(); GlobalTransform = new Transform3D(new Basis(rot), Motor.RigPosition.ToGodot()); HeadAt = GlobalPosition + rot * (s.Head * size); HeadFacing = (rot * s.HeadRotation).Normalized();
             if (!InHeadset) Eyes.Transform = new Transform3D(new Basis(s.HeadRotation), s.Head * size);
             Body.Pose(HeadAt, HeadFacing, size, Hand(0), Hand(1), dt);

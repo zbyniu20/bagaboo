@@ -38,6 +38,8 @@ namespace BagaBoo.Core.Rules
         }
         internal static void Add(JObject save, double n) { if (!(n > 0)) return; save["wallet"] = Num(save["wallet"]) + n; save["earned"] = Num(save["earned"]) + n; }
 
+        /// <summary>Wynik punktowy (im więcej, tym lepiej); true = poprawiony rekord, pierwszy wynik nie jest ogłaszany.</summary>
+        public static bool Score(JObject save, string level, int score) { var r = Child(save, "records"); bool had = r[level] != null; if (had && score <= Num(r[level])) return false; r[level] = score; return had; }
         /// <summary>Zapisuje czas; true = nowy rekord. Easy nie liczy się do rekordów, Nightmare ma osobny klucz.</summary>
         public static bool Record(JObject save, string level, double seconds)
         {

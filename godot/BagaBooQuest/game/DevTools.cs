@@ -17,7 +17,7 @@ namespace BagaBoo.Game
         public static string SaveDir => Arg("save");
         /// <summary>Własny serwer sygnalizacyjny do testów gry razem na jednym komputerze.</summary>
         public static string Server => Arg("server");
-        public static bool Start(GameRoot root) { if (Arg("net") != null) { _ = NetTest(root); return true; } if (Arg("xrtest") != null) { _ = XrTest(root); return true; } if (Arg("shot") == null) return false; _ = Shots(root); return true; }
+        public static bool Start(GameRoot root) { if (Arg("net") != null) { _ = NetTest(root); return true; } if (Arg("xrtest") != null) { _ = XrTest(root); return true; } if (Arg("tour") != null) { _ = Tour(root); return true; } if (Arg("shot") == null) return false; _ = Shots(root); return true; }
         /// <summary>
         /// Próba gry razem na kilku procesach: net=host|guest name=.. room=.. server=ws://.. [shot=plik] [quit=sekundy]. Gospodarz czeka na gości (guests=N), prowadzi ich do The Maze i wychodzi.
         /// </summary>
@@ -34,9 +34,10 @@ namespace BagaBoo.Game
                 await Until("wszyscy widoczni i ich pozy", () => r.Players.Count == want && r.Players.Values.All(p => p.State != null && p.Place == "lobby"), 40); Log("gracze: " + string.Join(", ", r.Players.Values.Select(p => $"{p.Slot}={p.Name} ({p.State?.Head.X:0.0}, {p.State?.Head.Z:0.0})")));
                 if (Arg("photo") is string file) { for (int i = 0; i < 4; i++) await Frame(); await root.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); root.GetViewport().GetTexture().GetImage().SavePng(file); }
                 if (!host) await Until("głos gospodarza", () => root.Online.Talk.HeardFrames > 10, 20);
-                if (host) { double at = clock.Elapsed.TotalSeconds + 7; await Until("czekam", () => clock.Elapsed.TotalSeconds > at, 12); root.Travel("maze"); }
+                if (host) { double at = clock.Elapsed.TotalSeconds + 7; await Until("czekam", () => clock.Elapsed.TotalSeconds > at, 12); root.Travel(Arg("place") ?? "maze"); }
                 else { await Until("zaproszenie", () => root.Online.Inviting, 40); root.Online.Accept(); }
-                await Until("wspólny labirynt", () => root.HasPlace && root.Place.StartsWith("maze-") && r.Players.Values.All(p => p.Place == root.Place), 60); Log("miejsce " + root.Place);
+                await Until("wspólne miejsce", () => root.HasPlace && root.Place.StartsWith(Arg("place") ?? "maze-") && r.Players.Values.All(p => p.Place == root.Place), 60); Log("miejsce " + root.Place);
+                if (Arg("place") == "lasttile") { Hud H() => root.Player.Eyes.GetNodeOrNull<Hud>("Hud"); await Until("wspólna runda", () => H()?.Text.Contains("Tiles left") == true && H().Text.Contains("Alive: " + (want + 1)), 25); Log(H().Text); }
                 if (host) { double at = clock.Elapsed.TotalSeconds + 3; await Until("gospodarz wychodzi", () => clock.Elapsed.TotalSeconds > at, 6); r.Leave(); for (at = clock.Elapsed.TotalSeconds + 1; clock.Elapsed.TotalSeconds < at;) await Frame(); }
                 else { await Until("zmiana gospodarza", () => r.Players.Count == want - 1 && !r.Migrating && r.Mode != BagaBoo.Core.Net.Room.Modes.Solo, 45); Log("rola " + r.Mode + ", graczy " + (r.Players.Count + 1)); double at = clock.Elapsed.TotalSeconds + 10; while (clock.Elapsed.TotalSeconds < at) await Frame(); }
             }
@@ -51,6 +52,22 @@ namespace BagaBoo.Game
                 await root.Go("lobby", null, true); root.Close(); ulong t0 = Time.GetTicksMsec(); int frames = 0; while (Time.GetTicksMsec() - t0 < 9000 || frames < 4) { await root.ToSignal(root.GetTree(), SceneTree.SignalName.ProcessFrame); frames++; }
                 var s = root.Player.Sample; var xr = (OpenXRInterface)XRServer.FindInterface("OpenXR"); GD.Print($"XRTEST gogle={root.Player.InHeadset} widoki={xr.GetViewCount()} rozmiar={xr.GetRenderTargetSize()} klatki={frames}");
                 GD.Print($"XRTEST głowa={s.Head} lewa={s.Left.Tracked} {s.Left.Position} prawa={s.Right.Tracked} {s.Right.Position} spusty={s.Left.Trigger}/{s.Right.Trigger} gracz={root.Player.HeadAt}");
+            }
+            catch (Exception e) { GD.PrintErr(e.ToString()); }
+            root.GetTree().Quit();
+        }
+        /// <summary>Przebieg trybów bez gogli: tour=poziom:sekundy[:plik][:x,y,z,yaw];... speed=N przyspiesza czas. Wypisuje stan co 2 s gry.</summary>
+        static async Task Tour(GameRoot root)
+        {
+            try
+            {
+                Engine.TimeScale = double.Parse(Arg("speed") ?? "1", CultureInfo.InvariantCulture);
+                ModeLevel.SkipIntro = Arg("intro") == null; foreach (var job in Arg("tour").Split(';'))
+                {
+                    var q = job.Split(':'); await root.Go(q[0], null, true); root.Close(); if (q.Length > 3) { var c = q[3].Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray(); root.Player.MoveTo(new BagaBoo.Core.Vec3d(c[0], c[1], c[2])); root.Player.Motor.FaceWorldYaw(c[3] * Math.PI / 180); }
+                    RenderingServer.RenderLoopEnabled = false; double t = 0, end = double.Parse(q[1], CultureInfo.InvariantCulture), next = 0; while (t < end) { await root.ToSignal(root.GetTree(), SceneTree.SignalName.ProcessFrame); t += Math.Min(root.GetProcessDeltaTime(), .1); if (t < next) continue; next += 2; var p = root.Player.Motor.Position; GD.Print($"TOUR {q[0]} {t:0.0}s ({p.X:0.0}, {p.Y:0.0}, {p.Z:0.0}) {root.Player.Eyes.GetNodeOrNull<Hud>("Hud")?.Text}"); }
+                    RenderingServer.RenderLoopEnabled = true; if (q.Length > 2 && q[2] != "") { for (int i = 0; i < 2; i++) await root.ToSignal(root.GetTree(), SceneTree.SignalName.ProcessFrame); await root.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GD.Print($"TOUR {q[0]} rysowań {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}, trójkątów {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}"); root.GetViewport().GetTexture().GetImage().SavePng(q[2]); }
+                }
             }
             catch (Exception e) { GD.PrintErr(e.ToString()); }
             root.GetTree().Quit();

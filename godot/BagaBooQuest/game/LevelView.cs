@@ -41,10 +41,10 @@ namespace BagaBoo.Game
                 for (int i = 0; i < n; i++) { p[i] = new Vector3(g.SignPositions[i * 3], g.SignPositions[i * 3 + 1], g.SignPositions[i * 3 + 2]); u[i] = new Vector2(g.SignUv[i * 2], 1 - g.SignUv[i * 2 + 1]); }
                 var signs = (ShaderMaterial)mats.Sign.Duplicate(); signs.SetShaderParameter(Atlas, GD.Load<Texture2D>("res://levels/" + Layout.Id + "_signs.png")); Add("signs", Surface(p, null, signs, 0, (Mesh.ArrayType.TexUV, u)));
             }
-            Halos(mats);
+            Halos(mats); Ropes(mats);
             var sky = Vec(Layout.SkyColor ?? Layout.FogColor); var fog = Vec(Layout.FogColor ?? Layout.SkyColor); Background = new Color(sky.X, sky.Y, sky.Z).LinearToSrgb();
             var dome = (ShaderMaterial)mats.Sky.Duplicate(); dome.SetShaderParameter(SkyColor, sky); var so = Add("sky", new SphereMesh { Radius = 1, Height = 2, RadialSegments = 32, Rings = 16, Material = dome }); so.CustomAabb = new Aabb(-Vector3.One * 5000, Vector3.One * 10000);   // kopuła nigdy nie znika z kadru, położenie liczy shader
-            fog.W = Layout.FogColor == null ? 0 : (float)(Layout.FogDensity > 0 ? Layout.FogDensity : 1.2 / Math.Max(1, Layout.FogFar)) * .8f; RenderingServer.GlobalShaderParameterSet(Fog, fog);
+            fog.W = Layout.FogColor == null ? 0 : (float)(Layout.FogDensity > 0 ? Layout.FogDensity : 1.2 / Math.Max(1, Layout.FogFar)) * .8f; FogDensity = fog.W; RenderingServer.GlobalShaderParameterSet(Fog, fog); SetGlow(Colors.Black, 0);
         }
         static Vector4 Vec(double[] c) => c == null ? new Vector4(0, 0, 0, 1) : new Vector4((float)c[0], (float)c[1], (float)c[2], 1);
         MeshInstance3D Add(string n, Mesh m) { var o = new MeshInstance3D { Name = n, Mesh = m, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; AddChild(o); return o; }
@@ -59,6 +59,25 @@ namespace BagaBoo.Game
             if (Layout.Gates.TryGetValue(number, out var g)) { Layout.Motor.Obstacles.Remove(g); Layout.Motor.Generation++; }
             if (Parts.TryGetValue(number, out var o)) o.Visible = false;
         }
+        /// <summary>Przesuwa i obraca część wokół jej środka (siatki są zapisane we współrzędnych świata).</summary>
+        public void MovePart(int number, Vector3 pivot, Vector3 offset, Basis turn) => Parts[number].Transform = new Transform3D(turn, pivot + offset - turn * pivot);
+        /// <summary>Barwi część poziomu; przezroczystość to siła koloru.</summary>
+        public void Tint(int number, Color c) => Parts[number].SetInstanceShaderParameter(TintName, c);
+        static readonly StringName TintName = "tint"; public float FogDensity { get; private set; }
+        public void SetFog(Color c, float density) => RenderingServer.GlobalShaderParameterSet(Fog, new Vector4(c.R, c.G, c.B, density));
+        /// <summary>Łuna od świecącej podłogi: rozjaśnia wszystko, co jest nisko nad nią.</summary>
+        public static void SetGlow(Color c, float y) => RenderingServer.GlobalShaderParameterSet(Glow, new Vector4(c.R, c.G, c.B, y));
+        static readonly StringName Glow = "baga_glow"; Node3D[] ropes;
+        void Ropes(Materials mats)
+        {
+            ropes = new Node3D[Layout.Motor.Ropes.Count]; for (int i = 0; i < ropes.Length; i++)
+            {
+                float len = (float)Layout.Motor.Ropes[i].Length; ropes[i] = new Node3D { Name = "rope" + i, Position = Layout.Motor.Ropes[i].Anchor.ToGodot() }; AddChild(ropes[i]);
+                foreach (var (m, y) in new (Mesh, float)[] { (new CylinderMesh { TopRadius = .055f, BottomRadius = .055f, Height = len, RadialSegments = 7, Rings = 0, Material = mats.Vertex }, -len / 2), (new SphereMesh { Radius = .12f, Height = .24f, RadialSegments = 8, Rings = 5, Material = mats.Vertex }, -len) }) { var o = new MeshInstance3D { Mesh = m, Position = Vector3.Up * y, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; ropes[i].AddChild(o); o.SetInstanceShaderParameter(TintName, new Color(.42f, .32f, .22f)); }
+            }
+        }
+        /// <summary>Co klatkę: liny idą za rdzeniem ruchu.</summary>
+        public void Step() { for (int i = 0; i < ropes.Length; i++) ropes[i].Quaternion = Convert.Between(Vector3.Down, Layout.Motor.Ropes[i].Dir.ToGodot()); }
         void Halos(Materials mats)
         {
             int n = Layout.Halos.Count; if (n == 0) return; var p = new Vector3[n * 4]; var u = new float[n * 12]; var c = new Color[n * 4]; var t = new int[n * 6];

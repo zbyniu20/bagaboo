@@ -103,6 +103,24 @@ Zasady i ograniczenia:
 - Konta, rangi ekipy, bany na nick i miejsce szefa nie są jeszcze przeniesione. Do tego czasu nicki ekipy są zablokowane dla wszystkich.
 - W The Maze każdy gracz ma własny pościg w tym samym układzie, tak jak w oryginale.
 
+## Etap 6: Last Tile, Red Light, Floor is Lava
+
+- Ostatni SHA poprzedniego etapu: `38b317f810c8865797f4208e3bdf1799fef76164`
+
+| Zakres | Wynik | Dowód |
+| --- | --- | --- |
+| Harmonogram płytek, fazy biegu, wyniki i nagrody jak w oryginale | PASS | `ModeTests`, dane z `golden/rules.mjs` |
+| Rundy w pokoju: wspólne ziarno, gospodarz liczy upadki i metę, gość bez gospodarza gra sam | PASS | `ModeTests`, próba na dwóch procesach |
+| Liny: chwyt, wspinanie, bujanie; przelot nad przepaścią w Lava | PASS w silniku ruchu | `RopesCarryThePlayerOverTheLavaPit` |
+| Duch rekordu, instrukcja, wynik nad wzrokiem | PASS w podglądzie | zdjęcia robocze |
+| Liczba wywołań rysowania na oko | 80 / 53 / 59 | `-- tour=...` |
+
+Zmiany względem oryginału:
+
+- Last Tile: przed rundą pod graczem i pod drzwiami GAMES nie było podłogi, więc gracz spadał, a drzwi były nieosiągalne. Dodana platforma startowa, zamknięta w czasie rundy.
+- Rozbujanie liny ruchem dłoni: bez tego lot nad lawą zależał wyłącznie od rozbiegu.
+- Lawa podświetla otoczenie, w Last Tile są neony i łuna z przepaści, w Red Light światła hali zmieniają kolor razem z sygnałem.
+
 ## Odtworzenie
 
 ```
@@ -125,4 +143,4 @@ node tools/quest3/parity.mjs --check
 
 ## Następny krok
 
-Kolejne poziomy, zaczynając od trybów rundowych, bo korzystają z gotowej gry razem.
+Poziomy z sali Levels typu „zbierz przedmioty, unikaj potwora, wyjdź”, na wspólnym silniku.

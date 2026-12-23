@@ -1,31 +1,261 @@
 {
   "_opis": "Ręcznie prowadzony stan przeniesienia. Klucz = ID funkcji z PARITY.csv. Pola: cs (ścieżka od unity/BagaBooQuest/Assets/BagaBoo), test (Klasa.Metoda), result, gap. Brak wpisu = NOT RUN i nieprzeniesione.",
-  "core/player.js": { "cs": "core/Player/PlayerMotor.cs", "test": "PlayerMotorGoldenTests.FollowsOriginalTrajectory", "result": "NOT RUN", "gap": "Ruch, wspinaczka, ślizg, trampoliny i limity zgodne z oryginałem; brak lin, chwytania i rzucania piłek, obserwatora i raportu skoków" },
-  "core/bodylogic.js": { "cs": "core/Player/BodyLogic.cs", "test": "RulesGoldenTests.TorsoTiltIsIdentical", "result": "PASS", "gap": "" },
-  "core/glidelogic.js": { "cs": "core/Player/BodyLogic.cs", "test": "PlayerMotorGoldenTests.FollowsOriginalTrajectory", "result": "PASS", "gap": "" },
-  "core/divelogic.js": { "cs": "core/Player/BodyLogic.cs", "test": "PlayerMotorGoldenTests.FollowsOriginalTrajectory", "result": "PASS", "gap": "" },
-  "core/recoverlogic.js": { "cs": "core/Player/BodyLogic.cs", "test": "PlayerMotorGoldenTests.FollowsOriginalTrajectory", "result": "NOT RUN", "gap": "Powrót po zaklinowaniu zgodny; wykrywacz skoków do raportu sesji nieprzeniesiony" },
-  "core/registry.js": { "cs": "core/GameData.cs", "test": "GameDataTests.RegistryIsComplete", "result": "PASS", "gap": "" },
-  "core/gridmaze.js": { "cs": "core/World/GridMaze.cs", "test": "RulesGoldenTests.GridMazeIsIdentical", "result": "NOT RUN", "gap": "Układ i trasy zgodne; bryły ścian nieprzeniesione" },
-  "core/workshoplogic.js": { "cs": "core/Rules/WorkshopMap.cs", "test": "RulesGoldenTests.WorkshopCodesAndRoutesAreIdentical", "result": "NOT RUN", "gap": "Edycja, walidacja, trasa i kod mapy zgodne; levelOf i atFinish nieprzeniesione" },
-  "core/mutators.js": { "cs": "core/Rules/VisitRules.cs", "test": "RulesGoldenTests.VisitMoodsAndMutatorsAreIdentical", "result": "PASS", "gap": "" },
-  "core/silencelogic.js": { "cs": "core/Rules/VisitRules.cs", "test": "RulesGoldenTests.SilenceWindowsAreIdentical", "result": "PASS", "gap": "" },
-  "core/memorylogic.js": { "cs": "core/Rules/VisitRules.cs", "test": "RulesGoldenTests.MonsterMemoryIsIdentical", "result": "PASS", "gap": "" },
-  "core/minigames.js": { "cs": "core/Rules/LobbyRules.cs", "test": "RulesGoldenTests.LobbyGamesScoreIdentically", "result": "NOT RUN", "gap": "Punktacja zgodna; walidacja migawki sieciowej (cleanMinigames) nieprzeniesiona" },
-  "core/secretlogic.js": { "cs": "core/Rules/LobbyRules.cs", "test": "RulesGoldenTests.SecretsClimbAndRailsAreIdentical", "result": "PASS", "gap": "" },
-  "core/climblogic.js": { "cs": "core/Rules/LobbyRules.cs", "test": "RulesGoldenTests.SecretsClimbAndRailsAreIdentical", "result": "NOT RUN", "gap": "Stoper zgodny; normalizeAnnex i formatTime nieprzeniesione" },
-  "core/ziplogic.js": { "cs": "core/Rules/LobbyRules.cs", "test": "RulesGoldenTests.SecretsClimbAndRailsAreIdentical", "result": "NOT RUN", "gap": "Jazda zgodna; uchwyty i platforma nieprzeniesione" },
-  "core/slidelogic.js": { "cs": "core/Rules/LobbyRules.cs", "test": "RulesGoldenTests.SecretsClimbAndRailsAreIdentical", "result": "NOT RUN", "gap": "Jazda zgodna; platforma, dźwignia i ukryte uchwyty nieprzeniesione" },
-  "core/economy.js": { "cs": "core/Save/WebSave.cs", "test": "SaveTests.ReadsTheWebFormat", "result": "NOT RUN", "gap": "Tylko odczyt formatu zapisu i import; sklep, zadania, osiągnięcia i nagrody nieprzeniesione" },
-  "system:doorlock": { "cs": "core/World/DoorLock.cs", "test": "RulesGoldenTests.DoorsLockForFiveSecondsAndUntilThePlayerLeaves", "result": "PASS", "gap": "" },
-  "system:save": { "cs": "core/Save/SaveStore.cs", "test": "SaveTests.InterruptedSaveNeverLosesProgress", "result": "PASS", "gap": "" },
-  "system:webimport": { "cs": "core/Save/WebSave.cs", "test": "SaveTests.ImportTakesTheBetterValueAndNeverPaysTwice", "result": "NOT RUN", "gap": "Łączenie zapisu gotowe; import ustawień, duchów, graffiti i warsztatu oraz ekran podglądu nieprzeniesione" },
-  "core/network.js": { "cs": "core/Net/Room.cs", "test": "RoomTests.EveryoneSeesEveryone", "result": "NOT RUN", "gap": "Pokoje, pozy, zaproszenia, głos, zgłoszenia i zmiana gospodarza działają; konta, rangi, bany, prezenty i wspólne przedmioty nieprzeniesione" },
-  "core/statelogic.js": { "cs": "core/Net/PlayerState.cs", "test": "RoomTests.GarbageFromAGuestChangesNothing", "result": "PASS", "gap": "" },
-  "levels/maze.js": { "cs": "core/World/Maze.cs", "test": "RulesGoldenTests.MazeLayoutIsIdentical", "result": "NOT RUN", "gap": "Układ i trasa zgodne; pościg, właz, zjawy, scena i nagrody nieprzeniesione" },
-  "place:maze:fail": { "cs": "core/Rules/MazeRun.cs", "test": "MazeRunTests.SlowPlayerIsCaughtAndRunsOutOfRespawns", "result": "NOT RUN", "gap": "Zasady pościgu, bliźniaka i powrotów przetestowane w rdzeniu; warstwa Unity ma tylko kontrolę typów" },
-  "place:maze:goal": { "cs": "core/Rules/MazeRun.cs", "test": "MazeRunTests.FastPlayerEscapesOnEveryDifficulty", "result": "NOT RUN", "gap": "Ucieczka, nagroda i zapadnia przetestowane w rdzeniu; nie uruchomione w Unity" },
-  "place:maze:record": { "cs": "core/Rules/Difficulty.cs", "test": "MazeRunTests.RecordsKeepTheFiveBestTimes", "result": "NOT RUN", "gap": "Zapis rekordu i pięciu czasów przetestowany; restart gry i duch rekordu nie" },
-  "place:maze:difficulty": { "cs": "core/Rules/Difficulty.cs", "test": "MazeRunTests.TwinAppearsOnlyAfterItsDelay", "result": "NOT RUN", "gap": "Mnożniki, punkty kontrolne i osobne rekordy działają w rdzeniu; brak wyboru trudności w terminalu Levels" },
-  "achievement:maze_runner": { "cs": "core/Rules/Achievements.cs", "test": "MazeRunTests.AchievementGivesItsRewardOnce", "result": "PASS", "gap": "" }
+  "core/player.js": {
+    "cs": "core/Player/PlayerMotor.cs",
+    "test": "PlayerMotorGoldenTests.FollowsOriginalTrajectory",
+    "result": "NOT RUN",
+    "gap": "Ruch, wspinaczka, ślizg, trampoliny i limity zgodne z oryginałem; brak lin, chwytania i rzucania piłek, obserwatora i raportu skoków"
+  },
+  "core/bodylogic.js": {
+    "cs": "core/Player/BodyLogic.cs",
+    "test": "RulesGoldenTests.TorsoTiltIsIdentical",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/glidelogic.js": {
+    "cs": "core/Player/BodyLogic.cs",
+    "test": "PlayerMotorGoldenTests.FollowsOriginalTrajectory",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/divelogic.js": {
+    "cs": "core/Player/BodyLogic.cs",
+    "test": "PlayerMotorGoldenTests.FollowsOriginalTrajectory",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/recoverlogic.js": {
+    "cs": "core/Player/BodyLogic.cs",
+    "test": "PlayerMotorGoldenTests.FollowsOriginalTrajectory",
+    "result": "NOT RUN",
+    "gap": "Powrót po zaklinowaniu zgodny; wykrywacz skoków do raportu sesji nieprzeniesiony"
+  },
+  "core/registry.js": {
+    "cs": "core/GameData.cs",
+    "test": "GameDataTests.RegistryIsComplete",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/gridmaze.js": {
+    "cs": "core/World/GridMaze.cs",
+    "test": "RulesGoldenTests.GridMazeIsIdentical",
+    "result": "NOT RUN",
+    "gap": "Układ i trasy zgodne; bryły ścian nieprzeniesione"
+  },
+  "core/workshoplogic.js": {
+    "cs": "core/Rules/WorkshopMap.cs",
+    "test": "RulesGoldenTests.WorkshopCodesAndRoutesAreIdentical",
+    "result": "NOT RUN",
+    "gap": "Edycja, walidacja, trasa i kod mapy zgodne; levelOf i atFinish nieprzeniesione"
+  },
+  "core/mutators.js": {
+    "cs": "core/Rules/VisitRules.cs",
+    "test": "RulesGoldenTests.VisitMoodsAndMutatorsAreIdentical",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/silencelogic.js": {
+    "cs": "core/Rules/VisitRules.cs",
+    "test": "RulesGoldenTests.SilenceWindowsAreIdentical",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/memorylogic.js": {
+    "cs": "core/Rules/VisitRules.cs",
+    "test": "RulesGoldenTests.MonsterMemoryIsIdentical",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/minigames.js": {
+    "cs": "core/Rules/LobbyRules.cs",
+    "test": "RulesGoldenTests.LobbyGamesScoreIdentically",
+    "result": "NOT RUN",
+    "gap": "Punktacja zgodna; walidacja migawki sieciowej (cleanMinigames) nieprzeniesiona"
+  },
+  "core/secretlogic.js": {
+    "cs": "core/Rules/LobbyRules.cs",
+    "test": "RulesGoldenTests.SecretsClimbAndRailsAreIdentical",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/climblogic.js": {
+    "cs": "core/Rules/LobbyRules.cs",
+    "test": "RulesGoldenTests.SecretsClimbAndRailsAreIdentical",
+    "result": "NOT RUN",
+    "gap": "Stoper zgodny; normalizeAnnex i formatTime nieprzeniesione"
+  },
+  "core/ziplogic.js": {
+    "cs": "core/Rules/LobbyRules.cs",
+    "test": "RulesGoldenTests.SecretsClimbAndRailsAreIdentical",
+    "result": "NOT RUN",
+    "gap": "Jazda zgodna; uchwyty i platforma nieprzeniesione"
+  },
+  "core/slidelogic.js": {
+    "cs": "core/Rules/LobbyRules.cs",
+    "test": "RulesGoldenTests.SecretsClimbAndRailsAreIdentical",
+    "result": "NOT RUN",
+    "gap": "Jazda zgodna; platforma, dźwignia i ukryte uchwyty nieprzeniesione"
+  },
+  "core/economy.js": {
+    "cs": "core/Save/WebSave.cs",
+    "test": "SaveTests.ReadsTheWebFormat",
+    "result": "NOT RUN",
+    "gap": "Tylko odczyt formatu zapisu i import; sklep, zadania, osiągnięcia i nagrody nieprzeniesione"
+  },
+  "system:doorlock": {
+    "cs": "core/World/DoorLock.cs",
+    "test": "RulesGoldenTests.DoorsLockForFiveSecondsAndUntilThePlayerLeaves",
+    "result": "PASS",
+    "gap": ""
+  },
+  "system:save": {
+    "cs": "core/Save/SaveStore.cs",
+    "test": "SaveTests.InterruptedSaveNeverLosesProgress",
+    "result": "PASS",
+    "gap": ""
+  },
+  "system:webimport": {
+    "cs": "core/Save/WebSave.cs",
+    "test": "SaveTests.ImportTakesTheBetterValueAndNeverPaysTwice",
+    "result": "NOT RUN",
+    "gap": "Łączenie zapisu gotowe; import ustawień, duchów, graffiti i warsztatu oraz ekran podglądu nieprzeniesione"
+  },
+  "core/network.js": {
+    "cs": "core/Net/Room.cs",
+    "test": "RoomTests.EveryoneSeesEveryone",
+    "result": "NOT RUN",
+    "gap": "Pokoje, pozy, zaproszenia, głos, zgłoszenia i zmiana gospodarza działają; konta, rangi, bany, prezenty i wspólne przedmioty nieprzeniesione"
+  },
+  "core/statelogic.js": {
+    "cs": "core/Net/PlayerState.cs",
+    "test": "RoomTests.GarbageFromAGuestChangesNothing",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/maze.js": {
+    "cs": "core/World/Maze.cs",
+    "test": "RulesGoldenTests.MazeLayoutIsIdentical",
+    "result": "NOT RUN",
+    "gap": "Układ i trasa zgodne; pościg, właz, zjawy, scena i nagrody nieprzeniesione"
+  },
+  "place:maze:fail": {
+    "cs": "core/Rules/MazeRun.cs",
+    "test": "MazeRunTests.SlowPlayerIsCaughtAndRunsOutOfRespawns",
+    "result": "NOT RUN",
+    "gap": "Zasady pościgu, bliźniaka i powrotów przetestowane w rdzeniu; warstwa Unity ma tylko kontrolę typów"
+  },
+  "place:maze:goal": {
+    "cs": "core/Rules/MazeRun.cs",
+    "test": "MazeRunTests.FastPlayerEscapesOnEveryDifficulty",
+    "result": "NOT RUN",
+    "gap": "Ucieczka, nagroda i zapadnia przetestowane w rdzeniu; nie uruchomione w Unity"
+  },
+  "place:maze:record": {
+    "cs": "core/Rules/Difficulty.cs",
+    "test": "MazeRunTests.RecordsKeepTheFiveBestTimes",
+    "result": "NOT RUN",
+    "gap": "Zapis rekordu i pięciu czasów przetestowany; restart gry i duch rekordu nie"
+  },
+  "place:maze:difficulty": {
+    "cs": "core/Rules/Difficulty.cs",
+    "test": "MazeRunTests.TwinAppearsOnlyAfterItsDelay",
+    "result": "NOT RUN",
+    "gap": "Mnożniki, punkty kontrolne i osobne rekordy działają w rdzeniu; brak wyboru trudności w terminalu Levels"
+  },
+  "achievement:maze_runner": {
+    "cs": "core/Rules/Achievements.cs",
+    "test": "MazeRunTests.AchievementGivesItsRewardOnce",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/racelogic.js": {
+    "cs": "core/Rules/Round.cs",
+    "test": "ModeTests.RacePhasesAndOutcomesAreIdentical",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/runkit.js": {
+    "cs": "core/Rules/Ghost.cs",
+    "test": "ModeTests.GhostRepeatsTheBestRun",
+    "result": "NOT RUN",
+    "gap": "Duch działa w Red Light i Lava; Daily Run nieprzeniesiony"
+  },
+  "core/roundkit.js": {
+    "cs": "core/Rules/Round.cs",
+    "test": "ModeTests.GuestPlaysAloneWhenTheHostIsElsewhere",
+    "result": "NOT RUN",
+    "gap": "Role i uczestnicy działają; dotyk dłoni i boty nieprzeniesione"
+  },
+  "core/netguard.js": {
+    "cs": "core/Rules/Round.cs",
+    "test": "ModeTests.HostDoesNotTrustAFakeFinish",
+    "result": "NOT RUN",
+    "gap": "Straż mety działa; cel poziomy, indeksy i wyniki nieprzeniesione"
+  },
+  "levels/lasttile.js": {
+    "cs": "core/Rules/LastTile.cs",
+    "test": "ModeTests.SoloTileRoundEndsWithTheFall",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione; przejście w goglach czeka na urządzenie"
+  },
+  "place:lasttile:goal": {
+    "cs": "core/Rules/LastTile.cs",
+    "test": "ModeTests.SoloTileRoundEndsWithTheFall",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:lasttile:fail": {
+    "cs": "core/Rules/LastTile.cs",
+    "test": "ModeTests.SoloTileRoundEndsWithTheFall",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:lasttile:net": {
+    "cs": "core/Rules/LastTile.cs",
+    "test": "ModeTests.LastPlayerStandingWinsEverywhere",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/redlight.js": {
+    "cs": "core/Rules/RedLight.cs",
+    "test": "ModeTests.CarefulRunnerFinishesUnderPar",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione; przejście w goglach czeka na urządzenie"
+  },
+  "place:redlight:goal": {
+    "cs": "core/Rules/RedLight.cs",
+    "test": "ModeTests.CarefulRunnerFinishesUnderPar",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:redlight:fail": {
+    "cs": "core/Rules/RedLight.cs",
+    "test": "ModeTests.MovingOnRedSendsBack",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:redlight:net": {
+    "cs": "core/Rules/RedLight.cs",
+    "test": "ModeTests.HostDoesNotTrustAFakeFinish",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/lava.js": {
+    "cs": "core/Rules/LavaRun.cs",
+    "test": "ModeTests.RopesCarryThePlayerOverTheLavaPit",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione; przejście w goglach czeka na urządzenie"
+  },
+  "place:lava:goal": {
+    "cs": "core/Rules/LavaRun.cs",
+    "test": "ModeTests.RopesCarryThePlayerOverTheLavaPit",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:lava:fail": {
+    "cs": "core/Rules/LavaRun.cs",
+    "test": "ModeTests.TouchingLavaWithAHandBurns",
+    "result": "PASS",
+    "gap": ""
+  }
 }

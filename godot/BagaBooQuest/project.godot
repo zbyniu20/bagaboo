@@ -60,6 +60,10 @@ baga_ambient={
 "type": "vec4",
 "value": Vector4(1, 1, 1, 1)
 }
+baga_glow={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 
 [xr]
 

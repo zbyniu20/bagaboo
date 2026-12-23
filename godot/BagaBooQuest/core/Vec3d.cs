@@ -15,6 +15,7 @@ namespace BagaBoo.Core
         public static Vec3d operator -(Vec3d a, Vec3d b) => new Vec3d(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
         public static Vec3d operator *(Vec3d a, double k) => new Vec3d(a.X * k, a.Y * k, a.Z * k);
         public static double Distance(Vec3d a, Vec3d b) => (a - b).Length;
+        public static double Dot(Vec3d a, Vec3d b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
     }
 
     public struct Quatd
@@ -40,6 +41,7 @@ namespace BagaBoo.Core
     {
         public Vec3d Min, Max;
         public Box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) { Min = new Vec3d(minX, minY, minZ); Max = new Vec3d(maxX, maxY, maxZ); }
+        public Box(Vec3d min, Vec3d max) { Min = min; Max = max; }
         public static Box Centered(double x, double y, double z, double w, double h, double d) => new Box(x - w / 2, y - h / 2, z - d / 2, x + w / 2, y + h / 2, z + d / 2);
         public bool Contains(Vec3d p) => p.X >= Min.X && p.X <= Max.X && p.Y >= Min.Y && p.Y <= Max.Y && p.Z >= Min.Z && p.Z <= Max.Z;
         public Vec3d Clamp(Vec3d p) => new Vec3d(JsMath.Clamp(p.X, Min.X, Max.X), JsMath.Clamp(p.Y, Min.Y, Max.Y), JsMath.Clamp(p.Z, Min.Z, Max.Z));

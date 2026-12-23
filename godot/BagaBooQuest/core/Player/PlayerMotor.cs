@@ -18,6 +18,8 @@ namespace BagaBoo.Core.Player
         public int Generation;
         public readonly List<Obstacle> Obstacles = new List<Obstacle>();
         public readonly List<Box> Trampolines = new List<Box>();
+        public readonly List<Rope> Ropes = new List<Rope>();
+        public double ExtraGravity;                   // cięższy ruch w niektórych trybach (m/s2)
         public Box Bounds = new Box(-14.6, double.NegativeInfinity, -14.6, 14.6, 19.6, 14.6);
         public double FloorY = PlayerMotor.Radius;    // poziomy z przepaścią obniżają twardą podłogę
         public double MoveScale = LobbyMoveScale;
@@ -46,7 +48,7 @@ namespace BagaBoo.Core.Player
 
     /// <summary>
     /// Ruch gracza z core/player.js: dłoń na powierzchni jest zakotwiczona, a ciało przesuwa się przeciwnie do ruchu dłoni.
-    /// Liny i chwytanie piłek nie są tu jeszcze przeniesione (docs/quest3/PARITY.csv).
+    /// Chwytanie piłek nie jest tu jeszcze przeniesione (docs/quest3/PARITY.csv).
     /// </summary>
     public sealed class PlayerMotor
     {
@@ -62,6 +64,7 @@ namespace BagaBoo.Core.Player
         public readonly IMotorEvents Events;
 
         // Opcje: ustawienia gracza i menu moderatora (uprawnienia sprawdza wywołujący)
+        public bool Held;                             // scenka albo odliczanie: ciało stoi, głowa i dłonie działają
         public bool GlideEnabled = true, SnapTurn, Boost, Fly, NoClip, ExternalMove;
         public double Size = 1, PersonalSpeed = 1;
 
@@ -73,6 +76,9 @@ namespace BagaBoo.Core.Player
         public double HeadYaw { get; private set; }
         public Vec3d HandPosition(int i) => hands[i];
         public bool Touching(int i) => wasTouch[i];
+        /// <summary>Dłoń trzymająca linę albo -1.</summary>
+        public int RopeHand { get; private set; } = -1;
+        public void ReleaseRope() { rope = null; RopeHand = -1; }
 
         readonly Recover recover = new Recover();
         readonly Vec3d[] hands = new Vec3d[2], prevLocal = new Vec3d[2], anchorVel = new Vec3d[2];
@@ -82,6 +88,7 @@ namespace BagaBoo.Core.Player
         int historyCount;
         bool wasAnchored, handPushing, stepped;
         double lastDt = 1.0 / 72, slideAir, slideBuzz, standRef, simTime, rigScale = 1, lastPushTime = -10, lastTrampTime = -10, accumulator, baseYaw;
+        Rope rope; double ropeAt; Vec3d ropeGrip, rigBase; readonly bool[] gripWas = new bool[2];
         DiveState dive = DiveState.New();
         MotorInput input;
         double nx, ny, nz, depth;                      // wynik ostatniego SphereVsBox
@@ -92,10 +99,12 @@ namespace BagaBoo.Core.Player
 
         public void Teleport(Vec3d to)
         {
-            Position = to; Velocity = Vec3d.Zero;
+            Position = to; Velocity = Vec3d.Zero; ReleaseRope();
             recover.Invalidate();
             prevLocal[0] = prevLocal[1] = Vec3d.Zero;
         }
+        /// <summary>Przesunięcie razem z ruchomą platformą.</summary>
+        public void Carry(Vec3d d) => Position += d;
         public double SeatBodyY(double eyeY) => eyeY - input.Head.Y * Size + Radius + Stance * Size - Lift;
         public void TurnRig(double delta) { if (JsMath.Fin(delta)) baseYaw = JsMath.WrapAngle(baseYaw + delta); }
         public void ResetYaw() => baseYaw = 0;
@@ -110,7 +119,7 @@ namespace BagaBoo.Core.Player
 
         public void Update(double dt, double time, in MotorInput sample)
         {
-            input = sample; simTime = time; lastDt = Math.Min(dt, 0.05);
+            input = sample; simTime = time; lastDt = Math.Min(dt, 0.05); if (Held) { Velocity = Vec3d.Zero; ReleaseRope(); historyCount = 0; wasAnchored = false; } else
             accumulator += dt;
             for (int n = 0; accumulator >= FixedDt && n < MaxSubSteps; n++) { FixedStep(); accumulator -= FixedDt; }
             accumulator %= FixedDt;
@@ -126,7 +135,8 @@ namespace BagaBoo.Core.Player
             if (input.Presenting)
             {
                 PlaceHand(0, input.LeftHand); PlaceHand(1, input.RightHand);
-                MoveHand(0, input.LeftHand, dt); MoveHand(1, input.RightHand, dt);
+                HoldRope(0, input.LeftGrip); HoldRope(1, input.RightGrip); ClimbRope();
+                if (Held) { prevLocal[0] = input.LeftHand; prevLocal[1] = input.RightHand; anchored[0] = anchored[1] = false; } else { MoveHand(0, input.LeftHand, dt); MoveHand(1, input.RightHand, dt); }
                 if (Fly) { anchored[0] = anchored[1] = false; historyCount = 0; wasAnchored = false; }
                 else ApplyAnchors();
             }
@@ -138,7 +148,7 @@ namespace BagaBoo.Core.Player
             RigRotation = Quatd.AroundY(baseYaw - HeadYaw); rigScale = Size;   // dłonie używają skali platformy z poprzedniej klatki, jak w oryginale
             var head = RigRotation.Rotate(input.Head * Size);
             Lift += (BodyLogic.LiftFor(standRef) - Lift) * Math.Min(1, (lastDt == 0 ? 0.016 : lastDt) * 2);
-            RigPosition = new Vec3d(Position.X - head.X, Position.Y - Radius - Stance * Size + Lift, Position.Z - head.Z);
+            rigBase = Position; RigPosition = new Vec3d(Position.X - head.X, Position.Y - Radius - Stance * Size + Lift, Position.Z - head.Z);
         }
 
         double ReadStick()
@@ -164,8 +174,10 @@ namespace BagaBoo.Core.Player
         void FixedStep()
         {
             Velocity *= Damping;
-            Velocity.Y += Gravity * FixedDt;
+            Velocity.Y += (Gravity - Level.ExtraGravity) * FixedDt;
             Position += Velocity * FixedDt;
+            foreach (var r in Level.Ropes) if (r != rope) r.Swing(FixedDt, -Gravity);
+            if (rope != null) HangOnRope();
             stepped = true;
 
             var obstacles = Level.Obstacles;
@@ -184,7 +196,7 @@ namespace BagaBoo.Core.Player
             }
             Grounded = false;
             for (int i = 0; i < obstacles.Count; i++) if (SphereVsBox(Position.X, Position.Y, Position.Z, Radius + 0.03, obstacles[i].Box) && ny > 0.5) { Grounded = true; break; }
-            if (recover.Step(Level.Generation, Position, unresolved, Grounded, NoClip || Fly, FixedDt, out var safe))
+            if (recover.Step(Level.Generation, Position, unresolved, Grounded, NoClip || Fly || rope != null, FixedDt, out var safe))
             {
                 Position = safe; Velocity = Vec3d.Zero;
                 Events?.Buzz(2, 0.4, 60); Events?.Recovered(safe);
@@ -196,7 +208,7 @@ namespace BagaBoo.Core.Player
                 if (sp > 1e-6) { double k = DiveState.SlideSpeed(sp, FixedDt) / sp; Velocity.X *= k; Velocity.Z *= k; }
                 Velocity.Y = DiveState.SlideVy(Velocity.Y);
             }
-            else if (Grounded && !ExternalMove && !handPushing) ApplyFriction();
+            else if (Grounded && rope == null && !ExternalMove && !handPushing) ApplyFriction();
             LimitSpeed();
         }
 
@@ -225,7 +237,7 @@ namespace BagaBoo.Core.Player
 
         void UpdateSlide()
         {
-            if (!input.Presenting || Fly || Level.NoSlide) { Sliding = false; dive = DiveState.New(); return; }
+            if (!input.Presenting || rope != null || Fly || Level.NoSlide) { Sliding = false; dive = DiveState.New(); return; }
             double head = input.Head.Y;
             standRef = Math.Max(standRef - 0.03 / 90, head);
             bool low = head < standRef - SlideCrouch;
@@ -306,7 +318,8 @@ namespace BagaBoo.Core.Player
             bool hasPrev = prev.LengthSq > 0, touching = false;
             double step = Math.Max(dt, 1.0 / 120), speed = hasPrev ? Vec3d.Distance(current, prev) / step : 0;
             string material = null;
-            if (hasPrev)
+            if (rope != null) anchored[i] = false;
+            else if (hasPrev)
             {
                 bool ground = false, wall = false; double grip = 1;
                 if (hw.Y <= 0.1) ground = true;
@@ -354,8 +367,26 @@ namespace BagaBoo.Core.Player
             wasTouch[i] = touching; lastSpeed[i] = speed; prevLocal[i] = current;
         }
 
+        // ---------- liny ----------
+        void HoldRope(int i, bool grip)
+        {
+            bool start = grip && !gripWas[i]; gripWas[i] = grip; if (!grip && RopeHand == i) ReleaseRope(); if (!start || Fly) return;
+            foreach (var r in Level.Ropes) if (r.Hold(hands[i]) is double at) { rope = r; ropeAt = at; RopeHand = i; ropeGrip = hands[i] - rigBase; Events?.Buzz(i, 0.4, 60); return; }
+        }
+        /// <summary>Dłoń zostaje na linie, a przesuwa się ciało: ciągnięcie w dół podciąga gracza, ruch w bok rozbujuje linę.</summary>
+        void ClimbRope()
+        {
+            if (rope == null) return; var o = hands[RopeHand] - rigBase; var d = o - ropeGrip; ropeGrip = o; if (d.Length > 0.32 * Size) return;   // skok śledzenia
+            Position -= d; Velocity.X -= d.X * Rope.Pump; Velocity.Z -= d.Z * Rope.Pump;
+        }
+        void HangOnRope()
+        {
+            var r = Position + ropeGrip - rope.Anchor; double d = r.Length; if (d < 1e-6) return; var n = r * (1 / d); Position += n * (ropeAt - d); Velocity -= n * Vec3d.Dot(Velocity, n); rope.Follow(rope.Anchor + n * ropeAt, Velocity);
+        }
+
         void ApplyAnchors()
         {
+            if (rope != null) { historyCount = 0; wasAnchored = false; return; }
             int count = (anchored[0] ? 1 : 0) + (anchored[1] ? 1 : 0);
             if (count > 0)
             {
