@@ -53,7 +53,8 @@ function bakeLevel(id) {
     for (const o of objs) {
         let dyn = o.ob >= 0 ? isGate(info.obstacles[o.ob].b) : 0; if (!dyn && o.ob < 0 && near(loose.drop, o.at)) dyn = -1; else if (!dyn && (o.moving || (o.ob < 0 && near(loose.part, o.at)))) { skip.ruch++; dyn = mover(o.name, o.at); } if (o.add) { skip.blask++; continue; }
         if (o.img >= 0) { signs.push(o); continue; } if (o.trans && (o.alphaTex || o.op < .3)) { skip.przezr++; continue; }
-        const mat = (o.tex ? MATS[o.tex] || 0 : o.metal > .5 ? 5 : 0) + (o.wet || o.rough < .4 ? 128 : 0), P = F(o.P), C = F(o.C), n = P.length / 3; before += n / 3; const map = new Map(), pos = [], src = [], ix = new Uint32Array(n);
+        const mat = (o.tex ? MATS[o.tex] || 0 : o.metal > .5 ? 5 : 0) + (o.wet || o.rough < .4 ? 128 : 0), P = F(o.P), C = F(o.C), n = P.length / 3; for (const [from, to] of loose.paint || []) if (from.every((v, k) => Math.abs(C[k] - v) < .004)) for (let i = 0; i < C.length; i += 6) for (let k = 0; k < 3; k++) C[i + k] *= to[k] / from[k];
+        before += n / 3; const map = new Map(), pos = [], src = [], ix = new Uint32Array(n);
         for (let i = 0; i < n; i++) { const k = Math.round(P[i * 3] * 2000) + ',' + Math.round(P[i * 3 + 1] * 2000) + ',' + Math.round(P[i * 3 + 2] * 2000); let j = map.get(k); if (j === undefined) { j = pos.length / 3; map.set(k, j); pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); src.push(i); } ix[i] = j; }
         let out = ix; if (n / 3 > 120) out = MeshoptSimplifier.simplify(ix, new Float32Array(pos), 3, Math.max(120, Math.round(n * (n / 3 > 2000 ? .16 : .34) / 3) * 3), .018, ['ErrorAbsolute'])[0];
         const same = out === ix;
@@ -85,7 +86,8 @@ function bakeLevel(id) {
         a.forEach((p, q) => { const L = glow ? null : memo.get(keys[q]), li = L ? shade(L.v.map(v => v * ex + floor * (.4 + .6 * L.ao))) : [128, 128, 128], vk = keys[q].slice(0, keys[q].length) + '|' + al + '|' + li + '|' + mat; let j = cell.ix.get(vk); if (j === undefined) { j = cell.v.length; cell.ix.set(vk, j); cell.v.push([p, al, li, mat]); } cell.t.push(j); });
     }
     // Poświaty: tylko przy lampach, które mają świecącą obudowę
-    const lamps = faces.filter(f => f[2] && f[4] < 100).map(f => f[0][0]), halos = pts.filter(l => lamps.some(p => Math.hypot(p[0] - l.p[0], p[1] - l.p[1], p[2] - l.p[2]) < .9)).slice(0, 48).map(l => ({ p: l.p.map(v => Math.round(v * 1000) / 1000), c: l.c.map(v => Math.round(v * 1000) / 1000), r: Math.round(Math.min(1.6, .5 + l.i * .02) * 100) / 100 }));
+    const lamps = faces.filter(f => f[2] && f[4] < 100).map(f => [0, 1, 2].map(k => (f[0][0][k] + f[0][1][k] + f[0][2][k]) / 3)), r2 = (v) => Math.round(v * 1000) / 1000, halos = pts.filter(l => lamps.some(p => Math.hypot(p[0] - l.p[0], p[1] - l.p[1], p[2] - l.p[2]) < .9)).map(l => ({ p: l.p.map(r2), c: l.c.map(r2), r: Math.round(Math.min(1.6, .5 + l.i * .02) * 100) / 100 }));
+    for (const g of info.glows || []) if (!halos.some(h => Math.hypot(h.p[0] - g.p[0], h.p[1] - g.p[1], h.p[2] - g.p[2]) < .5)) halos.push({ p: g.p.map(r2), c: g.c.map(v => r2(Math.min(2, v * 1.6))), r: r2(Math.max(.25, g.r * 1.3)) }); halos.splice(96);
     // 4. Zapis siatek: sektor = granice, wierzchołki (3 x int16 w granicach, kolor RGBA, światło RGBA), indeksy
     const parts = [], w32 = (v) => { const b = Buffer.alloc(4); b.writeInt32LE(v); parts.push(b); }, wf = (v) => { const b = Buffer.alloc(4); b.writeFloatLE(v); parts.push(b); }; parts.push(Buffer.from('BGL2')); let nt = 0, nv = 0; const chunks = [];
     for (const c of cells.values()) for (let s = 0; s < c.t.length;) { const m = new Map(), v = [], t = []; while (s < c.t.length && v.length < 65000) { for (let q = 0; q < 3; q++) { const j = c.t[s + q]; let k = m.get(j); if (k === undefined) { k = v.length; m.set(j, k); v.push(c.v[j]); } t.push(k); } s += 3; } chunks.push({ v, t, gate: c.gate }); }

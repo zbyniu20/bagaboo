@@ -79,12 +79,13 @@ namespace BagaBoo.Game
         static long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         public void Unlock(string id) { var t = Achievements.Unlock(Save, Data, id, NowMs); if (t != null) Toast(t); }
         /// <summary>Twarz potwora tuż przed oczami i krzyk; bez błysków, żeby nie szkodzić osobom wrażliwym na światło.</summary>
-        public void Scare() { Audio.Play("scream", Player.HeadAt, 1, 1.15f); Player.Buzz(2, 1, 350); scareLeft = .75f; if (scareDoll == null) { scareDoll = Doll.Create("mannequin", Mats, this); scareDoll.Eyes(true); scareDoll.Hunting = true; } }
+        public void Scare(string model = "mannequin") { Audio.Play("scream", Player.HeadAt, 1, 1.15f); Player.Buzz(2, 1, 350); scareLeft = .75f; if (scareDoll?.Name != model) { scareDoll?.QueueFree(); scareDoll = Doll.Create(model, Mats, this); scareDoll.Eyes(true); scareDoll.Hunting = true; } }
         void ShowScare(float dt)
         {
             if (scareDoll == null) return; scareLeft -= dt; scareDoll.Visible = scareLeft > 0; if (scareLeft <= 0) return; var f = Player.Forward; f.Y = 0; f = f.LengthSquared() < .01f ? Vector3.Forward : f.Normalized(); float k = Mathf.Clamp(1 - scareLeft / .75f, 0, 1); var at = Player.HeadAt + f * Mathf.Lerp(1.1f, .5f, Mathf.Min(1, k * 4)); at.Y = Player.HeadAt.Y - 1.72f; scareDoll.Move(at, -f, dt);
         }
 
+        public T ScriptNode<T>() where T : LevelScript => Script as T;
         SignalAwaiter Frame() => ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         /// <param name="data">Dane od gospodarza (ziarno układu): idziemy za nim, więc sami nikogo nie prowadzimy.</param>
         public async Task Go(string id, Vec3d? spawn = null, bool first = false, JObject data = null)

@@ -10,7 +10,7 @@ namespace BagaBoo.Game
         readonly Dictionary<string, Joint> joints = new Dictionary<string, Joint>(); readonly Dictionary<string, (Vector3 p, Quaternion d)> now = new Dictionary<string, (Vector3, Quaternion)>(); float phase, speed, reach, twitch, clock; Vector3 last; bool placed;
         static readonly (string, float)[] Sides = { ("L", 1f), ("R", -1f) }; const float Stride = .82f;   // droga na pół okresu kroku
         /// <summary>Obrót głowy względem tułowia w stopniach (dodatni = w prawo).</summary>
-        public float Look, Size = 1; public bool Hunting;
+        public float Look, Size = 1, Crouch; public bool Hunting;
 
         public static Doll Create(string model, Materials mats, Node parent)
         {
@@ -20,7 +20,7 @@ namespace BagaBoo.Game
                 d.joints[t.Name] = new Joint { T = t, P = at.Origin, R = at.Basis.GetRotationQuaternion() }; t.Owner = null; t.GetParent().RemoveChild(t); d.AddChild(t); t.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; for (int i = 0; i < t.Mesh.GetSurfaceCount(); i++) t.SetSurfaceOverrideMaterial(i, mats.Vertex);
             }
             m.QueueFree();
-            d.joints["Eyes"].T.SetInstanceShaderParameter("glow", 3.5f); d.Eyes(false); return d;
+            foreach (var n in new[] { "Eyes", "Lamp" }) if (d.joints.TryGetValue(n, out var g)) g.T.SetInstanceShaderParameter("glow", 3.5f); d.Eyes(false); return d;
         }
         /// <summary>Części modelu od najgłębszych, z położeniem względem całej lalki.</summary>
         static List<(MeshInstance3D, Transform3D)> Parts(Node n, Transform3D at)
@@ -38,19 +38,22 @@ namespace BagaBoo.Game
         void Pose()
         {
             float walk = Mathf.Clamp(speed / 1.2f, 0, 1), run = Mathf.Clamp((speed - 1.5f) / 3, 0, 1), s = Mathf.Sin(phase), c = Mathf.Cos(phase), jerk = twitch < 0 && Hunting ? Mathf.Sin(twitch * 90) * 16 : 0, idle = Mathf.Sin(clock * 1.7f), swing = Mathf.Lerp(24, 42, run) * walk;
-            Set("Hips", null, Convert.Turn(4 * run, s * 7 * walk, c * 3 * walk), (Mathf.Abs(c) - 1) * .045f * walk);
-            Set("Torso", "Hips", Convert.Turn(Mathf.Lerp(3, 20, run) * walk + idle * .8f, -s * 11 * walk, 0)); Set("Head", "Torso", Convert.Turn(-Mathf.Lerp(2, 16, run) * walk + jerk * .3f, Look, jerk)); Set("Eyes", "Head", Quaternion.Identity);
+            Set("Hips", null, Convert.Turn(4 * run, s * 7 * walk, c * 3 * walk), (Mathf.Abs(c) - 1) * .045f * walk - Crouch * .34f);
+            Set("Torso", "Hips", Convert.Turn(Mathf.Lerp(3, 20, run) * walk + idle * .8f + Crouch * 34, -s * 11 * walk, 0)); Set("Head", "Torso", Convert.Turn(-Mathf.Lerp(2, 16, run) * walk + jerk * .3f - Crouch * 26, Look, jerk)); Set("Eyes", "Head", Quaternion.Identity);
             foreach (var (side, k) in Sides)
             {
-                float leg = s * k, lift = Mathf.Max(0, c * k); Set("Thigh_" + side, "Hips", Convert.Turn(-leg * swing - lift * 16 * walk, 0, 0)); Set("Shin_" + side, "Thigh_" + side, Convert.Turn(lift * Mathf.Lerp(42, 82, run) * walk + 3, 0, 0)); Set("Foot_" + side, "Shin_" + side, Convert.Turn(-lift * 14 * walk, 0, 0));
+                float leg = s * k, lift = Mathf.Max(0, c * k); Set("Thigh_" + side, "Hips", Convert.Turn(-leg * swing - lift * 16 * walk - Crouch * 58, 0, 0)); Set("Shin_" + side, "Thigh_" + side, Convert.Turn(lift * Mathf.Lerp(42, 82, run) * walk + 3 + Crouch * 96, 0, 0)); Set("Foot_" + side, "Shin_" + side, Convert.Turn(-lift * 14 * walk - Crouch * 38, 0, 0));
                 float arm = -leg * swing * .9f * (1 - reach) - (62 + 9 * Mathf.Sin(phase * .5f + k)) * reach; Set("UpperArm_" + side, "Torso", Convert.Turn(arm, 0, k * 4)); Set("Forearm_" + side, "UpperArm_" + side, Convert.Turn(-Mathf.Lerp(12 + 10 * walk, 34 + 10 * s * k, reach), 0, 0)); Set("Hand_" + side, "Forearm_" + side, Convert.Turn(28 * reach + idle * 4, 0, 0));
             }
+            if (joints.ContainsKey("Lamp")) Set("Lamp", "Hand_L", Quaternion.Identity); if (joints.ContainsKey("Tail")) Set("Tail", "Hips", Convert.Turn(idle * 5 - run * 24, Mathf.Sin(clock * (Crouch > .1f ? 38 : 2 + 3 * run)) * (Crouch > .1f ? 12 : 20), 0));
         }
         void Set(string name, string parent, Quaternion turn, float lift = 0)
         {
             var j = joints[name]; Vector3 p; if (parent == null) p = j.P + Vector3.Up * lift; else { var up = now[parent]; turn = (up.d * turn).Normalized(); p = up.p + up.d * (j.P - joints[parent].P); }
             now[name] = (p, turn); j.T.Position = p; j.T.Quaternion = (turn * j.R).Normalized();
         }
+        /// <summary>Świecąca latarnia odmiany z lampą.</summary>
+        public Node3D Lamp => joints.TryGetValue("Lamp", out var l) ? l.T : null;
         public Vector3 Face => GlobalTransform * (now.TryGetValue("Head", out var h) ? h.p + h.d * new Vector3(0, .13f, -.1f) : Vector3.Up * 1.7f);
     }
 }

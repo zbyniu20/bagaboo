@@ -44,7 +44,7 @@ namespace BagaBoo.Game
             Halos(mats); Ropes(mats);
             var sky = Vec(Layout.SkyColor ?? Layout.FogColor); var fog = Vec(Layout.FogColor ?? Layout.SkyColor); Background = new Color(sky.X, sky.Y, sky.Z).LinearToSrgb();
             var dome = (ShaderMaterial)mats.Sky.Duplicate(); dome.SetShaderParameter(SkyColor, sky); var so = Add("sky", new SphereMesh { Radius = 1, Height = 2, RadialSegments = 32, Rings = 16, Material = dome }); so.CustomAabb = new Aabb(-Vector3.One * 5000, Vector3.One * 10000);   // kopuła nigdy nie znika z kadru, położenie liczy shader
-            fog.W = Layout.FogColor == null ? 0 : (float)(Layout.FogDensity > 0 ? Layout.FogDensity : 1.2 / Math.Max(1, Layout.FogFar)) * .8f; FogDensity = fog.W; RenderingServer.GlobalShaderParameterSet(Fog, fog); SetGlow(Colors.Black, 0);
+            fog.W = Layout.FogColor == null ? 0 : (float)(Layout.FogDensity > 0 ? Layout.FogDensity : 1.2 / Math.Max(1, Layout.FogFar)) * .8f; FogDensity = fog.W; RenderingServer.GlobalShaderParameterSet(Fog, fog); SetGlow(Colors.Black, 0); SetLamp(Vector3.Down * 999, Colors.Black, 1);
         }
         static Vector4 Vec(double[] c) => c == null ? new Vector4(0, 0, 0, 1) : new Vector4((float)c[0], (float)c[1], (float)c[2], 1);
         MeshInstance3D Add(string n, Mesh m) { var o = new MeshInstance3D { Name = n, Mesh = m, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; AddChild(o); return o; }
@@ -67,7 +67,14 @@ namespace BagaBoo.Game
         public void SetFog(Color c, float density) => RenderingServer.GlobalShaderParameterSet(Fog, new Vector4(c.R, c.G, c.B, density));
         /// <summary>Łuna od świecącej podłogi: rozjaśnia wszystko, co jest nisko nad nią.</summary>
         public static void SetGlow(Color c, float y) => RenderingServer.GlobalShaderParameterSet(Glow, new Vector4(c.R, c.G, c.B, y));
-        static readonly StringName Glow = "baga_glow"; Node3D[] ropes;
+        /// <summary>Jedno ruchome światło w poziomie, np. latarnia potwora.</summary>
+        public static void SetLamp(Vector3 at, Color c, float range) { RenderingServer.GlobalShaderParameterSet(LampPos, new Vector4(at.X, at.Y, at.Z, range)); RenderingServer.GlobalShaderParameterSet(LampColor, new Vector4(c.R, c.G, c.B, 0)); }
+        /// <summary>Poświata; pair = dwoje oczu.</summary>
+        public static MeshInstance3D Shine(Materials mats, Node parent, Vector3 at, Color c, float radius, bool pair = false)
+        {
+            var o = new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One, Material = mats.Glow }, Position = at, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(-Vector3.One * radius, Vector3.One * radius * 2) }; parent.AddChild(o); o.SetInstanceShaderParameter("color", c); o.SetInstanceShaderParameter("radius", radius); o.SetInstanceShaderParameter("pair", pair ? 1f : 0f); return o;
+        }
+        static readonly StringName LampPos = "baga_lamp_pos", LampColor = "baga_lamp_color", Glow = "baga_glow"; Node3D[] ropes;
         void Ropes(Materials mats)
         {
             ropes = new Node3D[Layout.Motor.Ropes.Count]; for (int i = 0; i < ropes.Length; i++)
@@ -78,6 +85,8 @@ namespace BagaBoo.Game
         }
         /// <summary>Co klatkę: liny idą za rdzeniem ruchu.</summary>
         public void Step() { for (int i = 0; i < ropes.Length; i++) ropes[i].Quaternion = Convert.Between(Vector3.Down, Layout.Motor.Ropes[i].Dir.ToGodot()); }
+        /// <summary>Usuwa poświaty rzeczy, które rysuje skrypt poziomu (przedmioty, brama, potwór).</summary>
+        public void DropHalos(Materials mats, System.Predicate<Vector3> gone) { if (Layout.Halos.RemoveAll(h => gone(h.At.ToGodot())) == 0) return; GetNodeOrNull("halos")?.Free(); Halos(mats); }
         void Halos(Materials mats)
         {
             int n = Layout.Halos.Count; if (n == 0) return; var p = new Vector3[n * 4]; var u = new float[n * 12]; var c = new Color[n * 4]; var t = new int[n * 6];
@@ -93,7 +102,7 @@ namespace BagaBoo.Game
     /// <summary>Wspólne materiały gry.</summary>
     public sealed class Materials
     {
-        public readonly ShaderMaterial World = M("world"), Sign = M("sign"), Gorilla = M("gorilla"), Vertex = M("vertex_color"), Ui = M("ui"), Sky = M("sky"), Halo = M("halo"), Fade = M("fade");
+        public readonly ShaderMaterial World = M("world"), Sign = M("sign"), Gorilla = M("gorilla"), Vertex = M("vertex_color"), Ui = M("ui"), Sky = M("sky"), Halo = M("halo"), Glow = M("glow"), Fade = M("fade");
         static ShaderMaterial M(string s) => new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/" + s + ".gdshader") };
         public Materials()
         {

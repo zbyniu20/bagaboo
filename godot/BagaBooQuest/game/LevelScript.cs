@@ -9,10 +9,17 @@ namespace BagaBoo.Game
         protected GameRoot Root;
         public static LevelScript For(string id, LevelView view, GameRoot root)
         {
-            LevelScript s = id switch { "maze" => new MazeLevel(), "lasttile" => new LastTileLevel(), "redlight" => new RedLightLevel(), "lava" => new LavaLevel(), _ => null }; if (s == null) return null; s.Root = root; view.AddChild(s); s.Begin(view); return s;
+            LevelScript s = id switch { "maze" => new MazeLevel(), "lasttile" => new LastTileLevel(), "redlight" => new RedLightLevel(), "lava" => new LavaLevel(), _ => BagaBoo.Core.Rules.Hunt.IsHunt(id) ? new HuntLevel() : null }; if (s == null) return null; s.Root = root; view.AddChild(s); s.Begin(view); return s;
         }
         protected abstract void Begin(LevelView view);
         public abstract void Step(float dt);
+        float beat;
+        /// <summary>Bicie serca i drżenie dłoni: im bliżej potwór, tym szybciej (fear 0..1).</summary>
+        protected void Heart(float dt, float fear)
+        {
+            Root.Player.Body.Fear = Mathf.MoveToward(Root.Player.Body.Fear, fear, dt * 2); if (fear <= .05f) return; beat -= dt; if (beat > 0) return;
+            beat = Mathf.Lerp(1.15f, .42f, fear); Root.Audio.Play("heart", Root.Player.HeadAt, .25f + fear * .75f); Root.Player.Buzz(2, fear * .35, 40);
+        }
         /// <summary>Wiadomość poziomu z sieci: u gospodarza od gościa o tym numerze, u gościa zawsze od gospodarza (0). Dane są niezaufane.</summary>
         public virtual void Receive(Newtonsoft.Json.Linq.JObject data, int from) { }
         /// <summary>Gracz wszedł w drzwi o tym numerze i zaraz opuści poziom.</summary>

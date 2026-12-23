@@ -63,6 +63,16 @@ out.rail = [Z.ZIP, SL.SLIDE].map(rail => { let st = Z.newZip(); const v = []; fo
   out.raceEnd = [[[0], 1, 100], [[0], 1, 106], [[], 1, 0], [[0, 1], 2, 50], [[1, 0], 2, 50], [[1], 3, 0]].map(([order, total, time]) => { const o = RL.raceOutcome(order, total, { 0: time }, 105, 0); return { order, total, time, kind: o.kind, place: o.place || 0, reward: RL.outcomeReward(o) }; });
   out.finish = [-60, -48, -44.1, -44, -43.9, 0].map(z => [z, NG.pastFinishLine({ x: 0, y: 1, z }, -48) ? 1 : 0]); }
 
+// Ruch potwora: prawdziwy stepBot z core/botkit.js na przeszkodach przeniesionych poziomów, cel krąży, co drugi przebieg to pościg
+const bk = src('core/botkit.js').replace(/^import.*$/gm, '').replace(/export /g, '');
+out.bot = [['cemetery', 0, 2, -30, 11], ['cemetery', 1, -14, -26, 12], ['furas', 0, 0, -8, 13], ['furas', 1, 10, -42, 14], ['hospital', 1, -6, -18, 15]].map(([level, chase, x, z, seed]) => {
+    const obs = JSON.parse(src(`godot/BagaBooQuest/levels/${level}.json`)).obstacles.map(o => ({ box3: { min: { x: o.b[0], y: o.b[1], z: o.b[2] }, max: { x: o.b[3], y: o.b[4], z: o.b[5] } } })), rnd = T.mkRng(seed);
+    const { createBot, stepBot } = new Function('L', 'Math', bk + '; return { createBot, stepBot };')({ obstacles: obs }, Object.assign({}, Object.fromEntries(Object.getOwnPropertyNames(Math).map(k => [k, Math[k]])), { random: rnd }));
+    const b = createBot(x, z), at = []; b.listen = !chase; for (let f = 0; f < 1800; f++) { const a = f / 200, tx = x + Math.cos(a) * 9, tz = z + Math.sin(a * 1.7) * 9; stepBot(b, 1 / 60, tx, tz, .65, chase ? 5.75 : 3, !!chase); if (f % 45 === 0) at.push([b.x, b.y, b.z, b.dir]); }
+    return { level, chase, x, z, seed, at };
+});
+const cc = src('levels/catacombs.js'); out.bones = new Function('T', 'createGridMaze', cc.slice(cc.indexOf('const N = 8'), cc.indexOf('const SEE_DIST')) + cc.slice(cc.indexOf('const GM ='), cc.indexOf('export function build')).replace('KEYS, START', '4, START') + '; return { bones: BONES, keys: KEY_POS };')(T, G.createGridMaze);
+
 // Syntetyczne zapisy podpisane tak jak w core/economy.js (sól i funkcja sign czytane ze źródła)
 const eco = src('core/economy.js'), sign = new Function(eco.match(/const SALT = .*\n/)[0] + eco.match(/function sign\(text\).*\n/)[0] + 'return sign;')();
 const pack = (d) => JSON.stringify({ d, s: sign(JSON.stringify(d)) });

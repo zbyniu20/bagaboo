@@ -257,5 +257,101 @@
     "test": "ModeTests.TouchingLavaWithAHandBurns",
     "result": "PASS",
     "gap": ""
+  },
+  "core/botkit.js": {
+    "cs": "core/World/Bot.cs",
+    "test": "HuntTests.BotMovesExactlyLikeTheOriginal",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/hospital.js": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione, przejście sprawdzone w silniku; brak zdarzeń losowych, wyboru trudności w terminalu i próby w goglach"
+  },
+  "place:hospital:goal": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:hospital:fail": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.CaughtPlayerReturnsThreeTimesThenStartsOver",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/cemetery.js": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione, przejście sprawdzone w silniku; brak zdarzeń losowych, wyboru trudności w terminalu i próby w goglach"
+  },
+  "place:cemetery:goal": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:cemetery:fail": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.CaughtPlayerReturnsThreeTimesThenStartsOver",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/catacombs.js": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione, przejście sprawdzone w silniku; brak zdarzeń losowych, wyboru trudności w terminalu i próby w goglach"
+  },
+  "place:catacombs:goal": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:catacombs:fail": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.CaughtPlayerReturnsThreeTimesThenStartsOver",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/nursery.js": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione, przejście sprawdzone w silniku; brak zdarzeń losowych, wyboru trudności w terminalu i próby w goglach"
+  },
+  "place:nursery:goal": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:nursery:fail": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.CaughtPlayerReturnsThreeTimesThenStartsOver",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/furas.js": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione, przejście sprawdzone w silniku; brak zdarzeń losowych, wyboru trudności w terminalu i próby w goglach"
+  },
+  "place:furas:goal": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:furas:fail": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.CaughtPlayerReturnsThreeTimesThenStartsOver",
+    "result": "PASS",
+    "gap": ""
   }
 }

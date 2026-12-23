@@ -121,6 +121,23 @@ Zmiany względem oryginału:
 - Rozbujanie liny ruchem dłoni: bez tego lot nad lawą zależał wyłącznie od rozbiegu.
 - Lawa podświetla otoczenie, w Last Tile są neony i łuna z przepaści, w Red Light światła hali zmieniają kolor razem z sygnałem.
 
+## Etap 7: Hospital, Cemetery, Catacombs, Nursery, Fur Den i światło wszystkich miejsc
+
+- Ostatni SHA poprzedniego etapu: `081df1862fba5a963038c399edd1a948464e25c6`
+
+| Zakres | Wynik | Dowód |
+| --- | --- | --- |
+| Ruch potworów zgodny z oryginałem klatka po klatce | PASS, różnica poniżej 1e-6 | `HuntTests`, dane z `golden/rules.mjs` |
+| Zasady pięciu poziomów i automatyczny gracz, który je kończy | PASS | `HuntTests` |
+| Cały przebieg w silniku: przedmiot, złapanie, odrodzenie, brama, EXIT, nagroda, zapis | PASS, 5 z 5; próba przenosi gracza między punktami | `-- tour=<poziom>:70::play` |
+| Pięć własnych modeli potworów (2,6–6,7 tys. trójkątów) | obejrzane w grze | `art/quest3/mannequin.py` |
+| Wywołania rysowania na oko | 40–74, do 134 tys. trójkątów | `-- tour=...` |
+| Wspólna wizyta w pokoju, płynność i strach w goglach | NOT RUN, PENDING_DEVICE | `QUEST3_LATER.md` |
+
+Światło: przechwytywanie poziomów gubiło prawie wszystkie lampy, bo oryginał gasi je i świeci kopiami kilku najbliższych (`core/lightpool.js`). Wszystkie 38 miejsc ma teraz komplet lamp z cieniami oraz płomienie i poświaty (np. lobby: 30 lamp zamiast 2). Kolizje poziomów się nie zmieniły.
+
+Każdy gracz ma w tych poziomach własne potwory, tak jak w oryginale. Brakuje jeszcze zdarzeń losowych i wyboru trudności w terminalu Levels.
+
 ## Odtworzenie
 
 ```
@@ -143,4 +160,4 @@ node tools/quest3/parity.mjs --check
 
 ## Następny krok
 
-Poziomy z sali Levels typu „zbierz przedmioty, unikaj potwora, wyjdź”, na wspólnym silniku.
+Kolejne poziomy z sali Levels (krampus, room000, metro, biolab, mine) i działający terminal Levels z wyborem trudności.

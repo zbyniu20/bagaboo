@@ -13,13 +13,13 @@ namespace BagaBoo.Game
     public abstract partial class ModeLevel : LevelScript, IParty
     {
         static readonly HashSet<string> seen = new HashSet<string>(); public static bool SkipIntro;
-        protected LevelView View; protected Hud Hud; Panel intro; float introLeft; Ghost ghost; Node3D ghostBody; string id;
+        protected LevelView View; protected bool FirstVisit { get; private set; } protected Hud Hud; Panel intro; float introLeft; Ghost ghost; Node3D ghostBody; string id;
         protected Sounds Audio => Root.Audio; protected PlayerRig Me => Root.Player;
 
         protected override void Begin(LevelView view)
         {
-            View = view; id = view.Layout.Id; Hud = Hud.Create(Root.Player); var (title, lines) = Intro; Build(); if (!seen.Add(id) || SkipIntro) return; introLeft = 12;
-            intro = Panel.Create(Root.Mats, this, 1.5f, .24f + lines.Length * .125f, new Color(.05f, .04f, .07f, .92f)); float top = .07f + lines.Length * .0625f; intro.Text(title, 0, top - .03f, .075f, new Color(1, .5f, .12f)); for (int i = 0; i < lines.Length; i++) intro.Text(lines[i], 0, top - .16f - i * .125f, .038f, Colors.White, HorizontalAlignment.Center, 1.38f);
+            View = view; id = view.Layout.Id; Hud = Hud.Create(Root.Player); FirstVisit = seen.Add(id) && !SkipIntro; Build(); if (!FirstVisit) return; introLeft = 12; var (title, lines) = Intro; var rows = lines.Select(l => (l.Length + 75) / 76 * .05f + .045f).ToArray(); float h = .24f + rows.Sum(), y = h / 2 - .19f;
+            intro = Panel.Create(Root.Mats, this, 1.6f, h, new Color(.05f, .04f, .07f, .94f)); intro.Text(title, 0, h / 2 - .09f, .075f, new Color(1, .5f, .12f)); for (int i = 0; i < lines.Length; i++) { intro.Text(lines[i], 0, y - rows[i] / 2, .036f, Colors.White, HorizontalAlignment.Center, 1.48f); y -= rows[i]; }
         }
         protected abstract (string title, string[] lines) Intro { get; }
         protected abstract void Build(); protected abstract void Tick(float dt);
@@ -27,7 +27,7 @@ namespace BagaBoo.Game
         {
             if (introLeft > 0) { if (introLeft == 12) intro.PlaceBefore(Me.HeadAt, Me.Forward, 2.1f); introLeft -= dt; if (introLeft <= 0) { intro.QueueFree(); intro = null; } } Hud.Visible = intro == null; Tick(dt);
         }
-        public override void End() { Hud.QueueFree(); Me.Frozen = false; }
+        public override void End() { Hud.QueueFree(); Me.Frozen = false; Me.Body.Fear = 0; }
         /// <summary>Przeniesienie gracza z krótkim ściemnieniem, żeby nagły skok nie męczył.</summary>
         protected void MoveTo(Vec3d p) { Root.Blink(); Me.MoveTo(p); }
         protected void Haptic(double strength, int ms) => Me.Buzz(2, strength, ms);

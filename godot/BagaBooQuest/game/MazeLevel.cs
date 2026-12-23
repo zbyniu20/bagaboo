@@ -10,7 +10,7 @@ namespace BagaBoo.Game
     public sealed partial class MazeLevel : LevelScript
     {
         static Maze next;
-        MazeRun run; LevelView view; Doll hunter, twin, phantom; Node3D cageDoor, hatch; MeshInstance3D[][] posts; float hatchOpen, beat, step, shake, lamp = 1; Vector3 cageDoorHome; bool finished;
+        MazeRun run; LevelView view; Doll hunter, twin, phantom; Node3D cageDoor, hatch; MeshInstance3D[][] posts; float hatchOpen, step, shake, lamp = 1; Vector3 cageDoorHome; bool finished;
         static readonly StringName ColorName = "color"; static float Rnd => GD.Randf();
 
         /// <summary>Nowy układ przy każdej wizycie; wołane przed budową siatek.</summary>
@@ -52,16 +52,11 @@ namespace BagaBoo.Game
 
             // Lampa czołowa gaśnie, gdy znika zjawa, i przerywa, gdy manekin jest blisko
             double near = JsMath.Hypot(p.Motor.Position.X - run.Mannequin.X, p.Motor.Position.Z - run.Mannequin.Z); lamp = run.Blackout > 0 ? 0 : run.State == MazeRun.Phase.Chase && near < 10 && Rnd < .12f ? .15f : 1; p.TorchPower = lamp; p.SetAmbient(run.Blackout > 0 ? new Color(.08f, .08f, .10f) : new Color(.62f, .62f, .68f));
-            Heart(dt); Steps(dt);
+            Heart(dt, Mathf.Clamp(1 - (float)run.Danger / 22, 0, 1)); Steps(dt);
         }
         void Show(Doll d, MazeRun.Hunter h, Vector3 eyes, float dt, float? look)
         {
             var at = At(h.X, h.Z); var f = Facing(h.Yaw); var to = eyes - at; to.Y = 0; float want = look ?? Mathf.Clamp(-Mathf.RadToDeg(f.SignedAngleTo(to, Vector3.Up)), -75, 75); d.Look = Mathf.Lerp(d.Look, want, Mathf.Min(1, dt * 12)); d.Move(at, f, dt);
-        }
-        void Heart(float dt)
-        {
-            float fear = Mathf.Clamp(1 - (float)run.Danger / 22, 0, 1); Root.Player.Body.Fear = Mathf.MoveToward(Root.Player.Body.Fear, fear, dt * 2); if (fear <= .05f) return; beat -= dt; if (beat > 0) return;
-            beat = Mathf.Lerp(1.15f, .42f, fear); Root.Audio.Play("heart", Root.Player.HeadAt, .25f + fear * .75f); Root.Player.Buzz(2, fear * .35, 40);
         }
         void Steps(float dt)
         {
