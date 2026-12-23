@@ -26,9 +26,9 @@ namespace BagaBoo.Core.Tests
         {
             readonly Table table; readonly Rng rng; public Round Game; public Vec3d At = new Vec3d(0, 1, 14); public bool Here_ = true;
             public Seat(Table t, int slot) { table = t; Me = slot; rng = new Rng((uint)slot + 5); }
-            public int Me { get; } public bool Solo => table.Seats.Count < 2; public bool Guest => Me > 0; public bool HostHere => table.Seats[0].Here_;
+            public int Me { get; } public bool Solo => table.Seats.Count < 2; public int Lead => Here_ ? table.Seats.First(s => s.Here_).Me : Me;
             public IReadOnlyList<int> Here => table.Seats.Where(s => s.Here_).Select(s => s.Me).ToArray(); public Vec3d? Head(int slot) => table.Seats[slot].At; public double Random() => rng.Next();
-            public void Send(JObject d) { string j = d.ToString(); foreach (var s in table.Seats) if (Guest ? s.Me == 0 : s.Me != 0) s.Game.Receive(JObject.Parse(j), Me); }
+            public void Send(JObject d) { string j = d.ToString(); foreach (var s in table.Seats) if (s != this && s.Here_ && Here_ && (Lead == Me || s.Me == Lead)) s.Game.Receive(JObject.Parse(j), Me); }
             public void Step(double dt) => Game.Update(dt, At);
         }
 

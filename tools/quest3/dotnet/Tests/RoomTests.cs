@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace BagaBoo.Core.Tests
 {
     /// <summary>Kilka gier połączonych siecią w pamięci: te same klasy, które działają w goglach.</summary>
-    public class RoomTests
+    public partial class RoomTests
     {
         sealed class Net
         {
@@ -20,8 +20,8 @@ namespace BagaBoo.Core.Tests
         }
         sealed class Link : ILink
         {
-            public Link Other; public Net Net; public string Id { get; set; } public bool Open { get; set; } = true; public Action<Channel, byte[]> Received { get; set; } public Action Closed { get; set; } public int Sent;
-            public void Send(Channel c, byte[] d) { Sent++; var copy = (byte[])d.Clone(); Net.Mail.Enqueue(() => { if (Other.Open) Other.Received?.Invoke(c, copy); }); }
+            public Link Other; public Net Net; public string Id { get; set; } public bool Open { get; set; } = true; public Action<Channel, byte[]> Received { get; set; } public Action Closed { get; set; } public int Sent, Bytes, Largest;
+            public void Send(Channel c, byte[] d) { Sent++; Bytes += d.Length; Largest = Math.Max(Largest, d.Length); var copy = (byte[])d.Clone(); Net.Mail.Enqueue(() => { if (Other.Open) Other.Received?.Invoke(c, copy); }); }
             public void Close() { if (!Open) return; Open = false; Net.Mail.Enqueue(() => { if (!Other.Open) return; Other.Open = false; Other.Closed?.Invoke(); }); }
         }
         sealed class Fake : ITransport
@@ -37,10 +37,10 @@ namespace BagaBoo.Core.Tests
         }
         sealed class Game
         {
-            public readonly Room Room; public readonly Fake Transport; public readonly List<string> Toasts = new List<string>(), Follows = new List<string>(); public readonly List<(JObject, int)> Events = new List<(JObject, int)>(); public readonly List<(int slot, byte[] data)> Heard = new List<(int, byte[])>(); public bool Dead;
+            public readonly Room Room; public readonly Fake Transport; public readonly List<string> Toasts = new List<string>(), Follows = new List<string>(); public readonly List<(JObject, int)> Events = new List<(JObject, int)>(); public readonly List<(int slot, byte[] data)> Heard = new List<(int, byte[])>(); public readonly List<string> Invites = new List<string>(); public readonly List<Invite> Calls = new List<Invite>(); public int Scares; public bool Dead;
             public Game(Net net, string id, string name)
             {
-                Transport = new Fake(net, id); Room = new Room(Transport, () => net.Time, new HashSet<string> { "zbyniu" }, () => new JObject { ["name"] = name, ["color"] = "#336699" }); Room.Toast = Toasts.Add; Room.Follow = (l, d) => Follows.Add(l + ":" + d["seed"]); Room.LevelEvent = (d, s) => Events.Add((d, s)); Room.Voice = (s, d) => Heard.Add((s, d)); Room.SetPlace("lobby");
+                Transport = new Fake(net, id); Room = new Room(Transport, () => net.Time, new HashSet<string> { "zbyniu" }, () => new JObject { ["name"] = name, ["color"] = "#336699" }); Room.Toast = Toasts.Add; Room.Called = i => { Calls.Add(i); if (i.Door) Follows.Add(i.Level + ":" + i.Data["seed"]); }; Room.LevelEvent = (d, s) => Events.Add((d, s)); Room.Voice = (s, d) => Heard.Add((s, d)); Room.Invited = Invites.Add; Room.Gooby = () => Scares++; Room.SetPlace("lobby");
             }
             /// <summary>Gogle nagle zgasły: połączenia znikają bez pożegnania.</summary>
             public void Crash() { Dead = true; Transport.Close(); }
@@ -53,14 +53,14 @@ namespace BagaBoo.Core.Tests
         [Test]
         public void EveryoneSeesEveryone()
         {
-            var (n, h, g) = Party(3); Assert.That(h.Room.Mode, Is.EqualTo(Room.Modes.Host)); Assert.That(h.Room.Code, Is.EqualTo("ABC1")); Assert.That(h.Room.Status, Does.Contain("4 of 10")); var all = new[] { h }.Concat(g).ToArray(); for (int i = 0; i < all.Length; i++) all[i].Room.SetState(Pose(i * 10)); n.Run(.3);
+            var (n, h, g) = Party(3); Assert.That(h.Room.Mode, Is.EqualTo(Room.Modes.Host)); Assert.That(h.Room.Code, Is.EqualTo("ABC1")); Assert.That(h.Room.Status, Does.Contain("4 of 30")); var all = new[] { h }.Concat(g).ToArray(); for (int i = 0; i < all.Length; i++) all[i].Room.SetState(Pose(i * 10)); n.Run(.3);
             foreach (var me in all) { Assert.That(me.Room.Players.Count, Is.EqualTo(3)); foreach (var p in me.Room.Players.Values) { Assert.That(p.State.Head.X, Is.EqualTo(p.Slot * 10f)); Assert.That(p.Name, Is.EqualTo(p.Slot == 0 ? "Host" : "Guest" + p.Slot)); Assert.That(p.Place, Is.EqualTo("lobby")); Assert.That((string)p.Look["color"], Is.EqualTo("#336699")); } }
             g[0].Room.Leave(); n.Run(); Assert.That(h.Room.Players.Keys, Is.EqualTo(new[] { 2, 3 })); Assert.That(g[1].Room.Players.Keys, Is.EqualTo(new[] { 0, 3 }));
         }
         [Test]
-        public void RoomHoldsTenPlayers()
+        public void RoomHoldsThirtyPlayers()
         {
-            var (n, h, g) = Party(10); Assert.That(h.Room.Players.Count, Is.EqualTo(9)); Assert.That(g[9].Room.Mode, Is.EqualTo(Room.Modes.Solo)); Assert.That(g[9].Room.Status, Does.Contain("full")); n.Run(1); Assert.That(h.Transport.Links.Count(l => l.Open), Is.EqualTo(9));
+            var (n, h, g) = Party(30); Assert.That(h.Room.Players.Count, Is.EqualTo(29)); Assert.That(g[29].Room.Mode, Is.EqualTo(Room.Modes.Solo)); Assert.That(g[29].Room.Status, Does.Contain("full")); n.Run(1); Assert.That(h.Transport.Links.Count(l => l.Open), Is.EqualTo(29));
         }
         [Test]
         public void TakenCodeAndMissingHostAreExplained() { var (n, h, _) = Party(0); var x = n.Add("X"); x.Room.Host("ABC1"); n.Run(); Assert.That(x.Room.Status, Does.Contain("already has a host")); x.Room.Join("NOPE"); n.Run(); Assert.That(x.Room.Status, Does.Contain("No host is online")); Assert.That(x.Room.Busy, Is.False); x.Room.Join("!!"); Assert.That(x.Room.Status, Does.Contain("Type a room code")); }
@@ -74,7 +74,7 @@ namespace BagaBoo.Core.Tests
         {
             var (n, h, g) = Party(2); g[1].Room.SetPlace("maze-1"); n.Run(); h.Room.SendLevel(new JObject { ["k"] = "round" }); g[0].Room.SendLevel(new JObject { ["k"] = "hit" }); g[1].Room.SendLevel(new JObject { ["k"] = "far" }); n.Run();
             Assert.That(g[0].Events.Single().Item2, Is.EqualTo(0)); Assert.That(g[1].Events, Is.Empty); Assert.That(h.Events.Count, Is.EqualTo(1)); Assert.That(h.Events[0].Item2, Is.EqualTo(1)); Assert.That((string)h.Events[0].Item1["k"], Is.EqualTo("hit"));
-            Raw(g[0], new JObject { ["t"] = "at", ["s"] = 2, ["at"] = "x" }); Raw(g[0], new JObject { ["t"] = "left", ["s"] = 2 }); Raw(g[0], new JObject { ["t"] = "follow", ["level"] = "maze" }); n.Run(); Assert.That(h.Room.Players[1].Place, Is.EqualTo("x")); Assert.That(h.Room.Players[2].Place, Is.EqualTo("maze-1")); Assert.That(g[1].Room.Players.Count, Is.EqualTo(2)); Assert.That(g[1].Follows, Is.Empty);
+            Raw(g[0], new JObject { ["t"] = "at", ["s"] = 2, ["at"] = "x" }); Raw(g[0], new JObject { ["t"] = "left", ["s"] = 2 }); Raw(g[0], new JObject { ["t"] = "called", ["id"] = 5, ["s"] = 0, ["door"] = true, ["level"] = "maze" }); n.Run(); Assert.That(h.Room.Players[1].Place, Is.EqualTo("x")); Assert.That(h.Room.Players[2].Place, Is.EqualTo("maze-1")); Assert.That(g[1].Room.Players.Count, Is.EqualTo(2)); Assert.That(g[1].Follows, Is.Empty);
         }
         [Test]
         public void VoiceReachesEveryoneExceptTheSpeakerAndTheMuted()
@@ -108,7 +108,7 @@ namespace BagaBoo.Core.Tests
         public void GarbageFromAHostDoesNotCrashAGuest()
         {
             var (n, h, g) = Party(1); var to = h.Transport.Links.Last(); var r = new Random(5); for (int i = 0; i < 600; i++) { var d = new byte[r.Next(0, 160)]; r.NextBytes(d); to.Send((Channel)(i % 3), d); }
-            foreach (var bad in new[] { "{\"t\":\"welcome\"}", "{\"t\":\"join\",\"p\":{\"s\":77}}", "{\"t\":\"join\",\"p\":{\"s\":1}}", "{\"t\":\"left\"}", "{\"t\":\"follow\"}", "{\"t\":\"lvl\"}" }) to.Send(Channel.Events, Encoding.UTF8.GetBytes(bad)); Assert.DoesNotThrow(() => n.Run()); Assert.That(g[0].Room.Players.Keys, Is.EqualTo(new[] { 0 }));
+            foreach (var bad in new[] { "{\"t\":\"welcome\"}", "{\"t\":\"join\",\"p\":{\"s\":77}}", "{\"t\":\"join\",\"p\":{\"s\":1}}", "{\"t\":\"left\"}", "{\"t\":\"called\"}", "{\"t\":\"reply\"}", "{\"t\":\"lvl\"}" }) to.Send(Channel.Events, Encoding.UTF8.GetBytes(bad)); Assert.DoesNotThrow(() => n.Run()); Assert.That(g[0].Room.Players.Keys, Is.EqualTo(new[] { 0 }));
         }
         [Test]
         public void FloodOfStatesIsDroppedButEventsAreNot()
@@ -136,7 +136,7 @@ namespace BagaBoo.Core.Tests
         [Test]
         public void ReportsReachTheHost() { var (n, h, g) = Party(2); g[0].Room.SendReport(2, "Rude language that is far too long to keep"); n.Run(); Assert.That(h.Room.Reports.Single().Target, Is.EqualTo("Guest2")); Assert.That(h.Room.Reports[0].Reason.Length, Is.EqualTo(24)); Assert.That(h.Room.Reports[0].From, Is.EqualTo("Guest1")); }
         [Test]
-        public void WholeRoomFitsInOnePacket() => Assert.That(3 + (Room.MaxGuests + 1) * (PlayerState.Size + 1), Is.LessThan(1200));
+        public void FullPacketFitsInOneDatagram() => Assert.That(3 + Room.MaxPacket * (PlayerState.Size + 1), Is.LessThan(1200));
         [Test]
         public void ProfileKeepsOnlySimpleValues()
         {

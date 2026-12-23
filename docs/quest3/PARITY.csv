@@ -668,7 +668,7 @@ core/annextunnel.js,core/annextunnel.js,buildAnnexTunnel updateAnnexTunnel dispo
 core/annexzip.js,core/annexzip.js,buildAnnexZip updateAnnexZip disposeAnnexZip debugAnnexZip debugZipGrab,TYROLKA W ANEKSIE LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/artlogic.js,core/artlogic.js,FAMILIES familyName familyFor TILE tileStrength knownLevels +5,SPÓJNA RĘKA ARTYSTYCZNA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/audio.js,core/audio.js,hooks bumpThreat threatLevel audioBus setAmbientDuck spatial +48,DŹWIĘK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/auth.js,core/auth.js,API_URL NICK_RE onAuthChange logout accountsOn account +9,KONTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/auth.js,core/auth.js,API_URL NICK_RE onAuthChange logout accountsOn account +9,KONTA,game/Net/Account.cs,Testy modułu,Zgodność z oryginałem,StaffTests.OnlyTheProvenNicknameMakesAnAdmin,NOT RUN,,"Dowody i klucz admina PASS; logowanie hasłem niesprawdzone na prawdziwym serwerze, brak zakładania konta w grze"
 core/avatar.js,core/avatar.js,furColor createRealHand poseHand buildHat buildGlasses buildMask +17,DŁONIE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/avatarfxlogic.js,core/avatarfxlogic.js,FUR WOUND_MAX shellCount shellsVisible shellOffset shellCut +9,AWATAR,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/avatarmodel.js,core/avatarmodel.js,modelReady NODES MATS loadAvatarModel whenLoaded node +3,Model awatara gracza z pliku assets/avatar/avatar,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -725,7 +725,7 @@ core/gfxlogic.js,core/gfxlogic.js,AO aoFor,GRAFIKA,,Testy modułu,Zgodność z o
 core/glblogic.js,core/glblogic.js,MONSTERS BOT_KINDS MAX_BYTES MAX_TRIS pickClip SHOTS +9,MODELE POTWORÓW Z PLIKÓW GLB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/glbmonster.js,core/glbmonster.js,skinBump loadGlbMonster swapRoot swapModel updateGlbMonsters glbMonstersLive,MODELE POTWORÓW Z PLIKÓW GLB,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/glidelogic.js,core/glidelogic.js,GLIDE glideK isUpright glideStep glideRun,POŚLIZG GRACZA,core/Player/BodyLogic.cs,Testy modułu,Zgodność z oryginałem,PlayerMotorGoldenTests.FollowsOriginalTrajectory,PASS,dotnet test (Linux x64),
-core/gooby.js,core/gooby.js,GOOBY_IMAGE goobyTexture,GOOBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/gooby.js,core/gooby.js,GOOBY_IMAGE goobyTexture,GOOBY,game/GameRootAccount.cs,Testy modułu,Zgodność z oryginałem,StaffTests.GoobyOnlyFromStaffAndNotTooOften,PASS,dotnet test (Linux x64),
 core/gorillamachine.js,core/gorillamachine.js,CATS itemsFor M machineLook resetTry machine +3,MASZYNA GORYLA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/graffiti.js,core/graffiti.js,buildGraffiti debugGrafHaunt disposeGraffiti onGraffitiMsg updateGraffiti debugGraffiti,ŚCIANA GRAFFITI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/graffitilogic.js,core/graffitilogic.js,WALL emptyWall dayKey cleanCells brushCells paintCells +8,ŚCIANA GRAFFITI,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -792,11 +792,11 @@ core/gtaweapons.js,core/gtaweapons.js,SHOTGUN shotgunSpots shotgunSpot weaponPro
 core/gunlogic.js,core/gunlogic.js,GUN WEAPONS WEAPON_KINDS MAX_RESERVE modeFor friendlyFire +22,"SCARY GTA, ETAP 3b",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/haleclues.js,core/haleclues.js,ARRIVAL_FROM_HALE prebuild build update dispose debugClues +2,GABINET PROFESORA HALE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/halelogic.js,core/halelogic.js,HALE POSTER_TITLE GEAR_INFO CLOCK_RHYME normalizeHale addGear +50,GABINET PROFESORA HALE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/hammer.js,core/hammer.js,updateHammer,MŁOTKI EKIPY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/hammer.js,core/hammer.js,updateHammer,MŁOTKI EKIPY,game/AdminTools.cs,Testy modułu,Zgodność z oryginałem,StaffTests.HammersAndSizeWorkOnlyForStaff,PASS,dotnet test (Linux x64),
 core/hapticlogic.js,core/hapticlogic.js,HAPTIC attenuate sideOf PATTERNS shape canPulse,Wzory wibracji kontrolerów,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/haptics.js,core/haptics.js,hapticStats buzz hapticPlay,WIBRACJE KONTROLERÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/hauntedui.js,core/hauntedui.js,PROX WHISPERS TICKER BEAT MONO BONE +13,NAWIEDZONY TERMINAL,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/hauntlogic.js,core/hauntlogic.js,HAUNT HAUNT_STATE nextIn manStep poseVariant pickKind +17,NAWIEDZONE LOBBY I MÓJ POKÓJ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/hauntlogic.js,core/hauntlogic.js,HAUNT HAUNT_STATE nextIn manStep poseVariant pickKind +17,NAWIEDZONE LOBBY I MÓJ POKÓJ,core/Rules/StaffHaunt.cs,Testy modułu,Zgodność z oryginałem,HauntTests.StaffRoomGetsWorseAndGoesDarkOnce,NOT RUN,,Przeniesiony Staff room; nawiedzone lobby i Mój pokój nie
 core/heightlogic.js,core/heightlogic.js,SURFACES HEIGHT noise heightField normalsFromHeight,Mapy wysokości powierzchni,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/heli.js,core/heli.js,createHeli,"SCARY GTA, ETAP 4",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/helilogic.js,core/helilogic.js,HELI sweepHz newHeli heliWants heliStep heliSees +1,"SCARY GTA, ETAP 4",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -834,7 +834,7 @@ core/minelogic.js,core/minelogic.js,GEOM NODES IDX EDGES neighbours edgeKind +15
 core/minigames.js,core/minigames.js,HOOP TARGET STREAK_WINDOW BALL_COOLDOWN MAX_SCORE hoopScored +7,KĄCIK GIER W LOBBY,core/Rules/LobbyRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.LobbyGamesScoreIdentically,NOT RUN,,Punktacja zgodna; walidacja migawki sieciowej (cleanMinigames) nieprzeniesiona
 core/mlablogic.js,core/mlablogic.js,MLAB STATS STAT_NAMES COLORS PARTS SLOTS +22,LABORATORIUM POTWORÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/mlabmodel.js,core/mlabmodel.js,buildMonsterModel avatarExtras,LABORATORIUM POTWORÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/modmenu.js,core/modmenu.js,updateModMenu,BagaBooModMenu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/modmenu.js,core/modmenu.js,updateModMenu,BagaBooModMenu,game/AdminTools.cs,Testy modułu,Zgodność z oryginałem,StaffTests.InvisibleAdminIsHiddenByTheHost,PASS,dotnet test (Linux x64),
 core/modstate.js,core/modstate.js,MOD PERSONAL BOOST_MULT capMul resetMods,BagaBooModMenu,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/monstermaps.js,core/monstermaps.js,MAPS MAP_IDS MAX_SEED rng cleanMapPick pickMap +13,"MAPY DLA ""BECOME THE MONSTER""",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/monsterskins.js,core/monsterskins.js,lavaBeast MONSTER_SKINS buildMonsterSkin,SKÓRKI POTWORÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -847,7 +847,7 @@ core/musiclogic.js,core/musiclogic.js,TENSION tensionSmooth tensionParams hushMu
 core/mutators.js,core/mutators.js,MUTATORS MUT_ORDER MUT_LEVELS MOODS rollMood mutatorAllowed +9,Zmienność wizyt w poziomach,core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.VisitMoodsAndMutatorsAreIdentical,PASS,dotnet test (Linux x64),
 core/netconfig.js,core/netconfig.js,NET_CONFIG STORE_KEY DEFAULT_ICE cleanIce cleanSignal peerOptions +2,Konfiguracja połączeń PeerJS,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/netguard.js,core/netguard.js,TOL validHead pastFinishLine nearTarget validIndex clampScore +2,STRAŻNIK HOSTA,core/Rules/Round.cs,Testy modułu,Zgodność z oryginałem,ModeTests.HostDoesNotTrustAFakeFinish,NOT RUN,,"Straż mety działa; cel poziomy, indeksy i wyniki nieprzeniesione"
-core/network.js,core/network.js,GAME_PREFIX MAX_GUESTS NET voice playersState remoteAvatars +58,SIEĆ,core/Net/Room.cs,Testy modułu,Zgodność z oryginałem,RoomTests.EveryoneSeesEveryone,NOT RUN,,"Pokoje, pozy, zaproszenia, głos, zgłoszenia i zmiana gospodarza działają; konta, rangi, bany, prezenty i wspólne przedmioty nieprzeniesione"
+core/network.js,core/network.js,GAME_PREFIX MAX_GUESTS NET voice playersState remoteAvatars +58,SIEĆ,core/Net/Room.cs,Testy modułu,Zgodność z oryginałem,RoomTests.EveryoneSeesEveryone,NOT RUN,,"Pokoje do 30 osób, pozy, zaproszenia, głos, zgłoszenia, konta, ranga admina, bany i zmiana gospodarza działają; prezenty i wspólne przedmioty nieprzeniesione"
 core/newyear.js,core/newyear.js,addLobbyNewYear updateNewYear disposeNewYear debugNewYear,SYLWESTER W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/newyearlogic.js,core/newyearlogic.js,NY localIso nyActive nyOverride nyNow secondsToNewYear +11,SYLWESTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/nightchest.js,core/nightchest.js,getChest rarePool openChest buildNightChest updateNightChest disposeNightChest +2,SKRZYNIA NOCNA W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -902,7 +902,7 @@ core/streamlogic.js,core/streamlogic.js,STREAM rectDist viewDist chunksWanted fr
 core/terminal.js,core/terminal.js,AMBER terminals Terminal wrapText markAllDirty redrawTerminals +7,EKRANY W GRZE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/textures.js,core/textures.js,mkRng makeCanvas toTex normalFor radial crackWalk +27,Proceduralne tekstury rysowane na canvasie,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/totemlogic.js,core/totemlogic.js,TOTEM floorFree reachableCells HIDE_KINDS placeTotems newTotems +4,BECOME THE MONSTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/trainingdummy.js,core/trainingdummy.js,buildTrainingDummy updateTrainingDummy disposeTrainingDummy,MANEKIN TRENINGOWY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/trainingdummy.js,core/trainingdummy.js,buildTrainingDummy updateTrainingDummy disposeTrainingDummy,MANEKIN TRENINGOWY,game/StaffLevel.cs,Testy modułu,Zgodność z oryginałem,,NOT RUN,,"Działa w silniku, bez osobnego testu"
 core/treasureclues.js,core/treasureclues.js,ARRIVAL_FROM_COVE prebuild build drawSym update dispose +2,SKARB UPIORA-PIRATA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/treasurelogic.js,core/treasurelogic.js,TREASURE SYMBOLS CHAIN BOTTLE DOOR RIDDLES +25,SKARB UPIORA-PIRATA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/tutorial.js,core/tutorial.js,startTutorial skipTutorial nextStep autoStartTutorial updateTutorial debugTutorial,SAMOUCZEK,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -960,7 +960,7 @@ levels/redlight.js,levels/redlight.js,info build update dispose,GAME MODE,core/R
 levels/room000.js,levels/room000.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/scarygta.js,levels/scarygta.js,info build update debugFinish testState debugStream +115,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/silence.js,levels/silence.js,info build update testState dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-levels/staff.js,levels/staff.js,info build debugStaff update dispose,POZIOM,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+levels/staff.js,levels/staff.js,info build debugStaff update dispose,POZIOM,game/StaffLevel.cs,Testy modułu,Zgodność z oryginałem,HauntTests.StaffRoomGetsWorseAndGoesDarkOnce,NOT RUN,,Bez strony Moderators (decyzja właściciela: jeden admin); sprawdzone w silniku na PC
 levels/wardrobe.js,levels/wardrobe.js,info build setBlueScreen update dispose,SZATNIA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/well.js,levels/well.js,info build update testState dispose,POZIOM 3,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 levels/workshop.js,levels/workshop.js,info build update dispose _press debug,GAME MODE,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione

@@ -1,0 +1,10 @@
+{
+ "note": "klucz testowy, niczyj",
+ "nick": "BoyIsGamer",
+ "pin": "482615",
+ "audience": "bagaboo-q3-test",
+ "nonce": "0123456789abcdef",
+ "exported": "{\"nick\":\"BoyIsGamer\",\"pub\":{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"ZxV_m-oUYamD0gnJzyyTVsKHntYD9I8RCQ4Gaml3WU4\",\"y\":\"WsW8nC7o3B_efs_3jlkpo1TmmNnn_E2oVZN4ouu6cJ8\"},\"enc\":{\"salt\":\"L9Y5_Pkq0394lqmSI5wUKQ\",\"iv\":\"5VzgCFB6VQlCUE8b\",\"data\":\"yPC0senmG88gk6zQbJrh7oLEftTqyRxlH6jYgW6JIIyU-zxOJQV7NpHkAhoT4GT5QB-0aEZXCgio2AFlqOLhlCG_2ebvJHYISmZ9pABdafg1Fml9DoLZpXNLmu2Yd_UQYSWRUvxZTcKZwYUl5oYJgMMQEswJ0onH1EJU5UV9E46zCOCe6Fg3R__XJMPJFg8rAV1DLZyRTqfPKhFR0qQgprOMvUrlF3JVuOuZ80qXly41m78mKRMfudNf_477-6TahtixXsg1whWzfWmMApO3SXSAEaRK3mD6mWZJHyUf\"}}",
+ "webProof": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkxPQ0FMIn0.eyJ0eXAiOiJqb2luIiwiYXVkIjoiYmFnYWJvby1xMy10ZXN0Iiwibm9uY2UiOiIwMTIzNDU2Nzg5YWJjZGVmIiwibmljayI6IkJveUlzR2FtZXIiLCJleHAiOjQ5NTE2MjQ2ODd9.L1c63NDAIbXeefH5d1qrKNS2eiO_9e23ugOD5XmMT0ZYFJkBhXMo8spn29TM2rj94qDyC8V25dKj0R81OohuRQ",
+ "csharpProof": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkxPQ0FMIn0.eyJ0eXAiOiJqb2luIiwiYXVkIjoiYmFnYWJvby1xMy10ZXN0Iiwibm9uY2UiOiIwMTIzNDU2Nzg5YWJjZGVmIiwibmljayI6IkJveUlzR2FtZXIiLCJleHAiOjM5ODAwMDAxMjB9.uBEYlyGlosWoDLcs3zjY5vUT2vMEsL6SrFLk-Qm4dsunuygpbzvshecqM5zH-Cm2Okyj04ebwrDEi_Jge-nmgw"
+}

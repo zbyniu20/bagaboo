@@ -2,7 +2,7 @@ using Godot;
 
 namespace BagaBoo.Game
 {
-    public struct HandSample { public bool Tracked, PrimaryDown, SecondaryDown, MenuDown; public Vector3 Position; public Quaternion Rotation, Aim; public Vector3 AimFrom; public float Trigger, Grip; public Vector2 Stick; }
+    public struct HandSample { public bool Tracked, PrimaryDown, SecondaryDown, MenuDown, Secondary; public Vector3 Position; public Quaternion Rotation, Aim; public Vector3 AimFrom; public float Trigger, Grip; public Vector2 Stick; }
     public struct RigSample { public bool Presenting; public Vector3 Head; public Quaternion HeadRotation; public HandSample Left, Right; public HandSample Hand(int i) => i == 0 ? Left : Right; }
 
     /// <summary>Źródło próbek śledzenia. Testy podają własne próbki do tego samego kodu gry.</summary>
@@ -19,11 +19,11 @@ namespace BagaBoo.Game
             public Hand(string name, float x) { Name = name; last.Rotation = last.Aim = Quaternion.Identity; last.Position = last.AimFrom = new Vector3(x, 1.0f, -.3f); }
             public HandSample Read(float scale)
             {
-                if (XRServer.GetTracker(Name) is not XRControllerTracker t) { last.Tracked = last.PrimaryDown = last.SecondaryDown = last.MenuDown = false; last.Trigger = last.Grip = 0; last.Stick = default; return last; }
+                if (XRServer.GetTracker(Name) is not XRControllerTracker t) { last.Tracked = last.PrimaryDown = last.SecondaryDown = last.MenuDown = last.Secondary = false; last.Trigger = last.Grip = 0; last.Stick = default; return last; }
                 var g = t.GetPose(GripPose); last.Tracked = g != null && g.HasTrackingData; if (last.Tracked) { var x = g.GetAdjustedTransform(); last.Position = x.Origin / scale; last.Rotation = x.Basis.GetRotationQuaternion(); }
                 var i = t.GetPose(AimPose); if (i != null && i.HasTrackingData) { var x = i.GetAdjustedTransform(); last.AimFrom = x.Origin / scale; last.Aim = x.Basis.GetRotationQuaternion(); }
                 last.Trigger = Num(t, Trigger); last.Grip = Num(t, GripName); var s = t.GetInput(Stick); last.Stick = s.VariantType == Variant.Type.Vector2 ? s.AsVector2() : default;
-                last.PrimaryDown = Pressed(t, Ax, ref a); last.SecondaryDown = Pressed(t, By, ref b); last.MenuDown = Pressed(t, Menu, ref m); return last;
+                last.PrimaryDown = Pressed(t, Ax, ref a); last.SecondaryDown = Pressed(t, By, ref b); last.Secondary = b; last.MenuDown = Pressed(t, Menu, ref m); return last;
             }
             static float Num(XRControllerTracker t, StringName n) { var v = t.GetInput(n); return v.VariantType == Variant.Type.Float ? v.AsSingle() : 0; }
             static bool Pressed(XRControllerTracker t, StringName n, ref bool was) { bool now = t.GetInput(n).AsBool(), down = now && !was; was = now; return down; }

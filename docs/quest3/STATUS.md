@@ -153,6 +153,25 @@ Każdy gracz ma w tych poziomach własne potwory, tak jak w oryginale. Brakuje j
 Zmiana względem oryginału: Krampus, który stał na węźle obok gracza, co 0,35 s zawracał do węzła i mógł nigdy gracza nie dosięgnąć. Teraz z tego samego węzła idzie prosto na gracza.
 Miejsca bez przeniesionych zasad są na terminalu oznaczone COMING SOON i nie dają się uruchomić.
 
+## Etap 9: admin, Staff room, zaproszenia i pokój 30 osób
+
+- Ostatni SHA poprzedniego etapu: `8f93f27dfd2838cab52e40b0bda11243636c880b`
+
+| Zakres | Wynik | Dowód |
+| --- | --- | --- |
+| Jeden admin, BoyIsGamer. Ranga tylko z podpisanego dowodu (ten sam klucz co w grze WWW); nie ma rangi moderatora i nikt inny nie dostanie uprawnień | PASS | `StaffTests`, w tym `NobodyElseCanEverGetPowers`; dowód z C# przyjął oryginalny kod JS |
+| BagaBooModMenu (BOOST, FLY, NO CLIP, SIZE, XRAY, INVISIBLE), młotki Kick, Ban, Nothing, tabliczki ról | PASS w silniku na PC | `game/AdminTools.cs` |
+| Staff room: telewizor z listą graczy, komputer z banami i młotkami, manekin, narastający strach; ściany rozjaśnione, bo były prawie czarne | PASS w silniku na PC | `game/StaffLevel.cs`, `HauntTests` |
+| Zaproszenia gracza do gracza: 10 s na odpowiedź, 3 próby bez zgody, limit liczy gospodarz | PASS | `InviteTests`, próba trzech gier przez WebRTC |
+| Runda w trybie Games bez gospodarza pokoju: prowadzi obecny gracz o najniższym numerze | PASS | `GuestsPlayTogetherWithoutTheHost`, ta sama próba |
+| 30 graczy: każdy widzi każdego, głos z miejsca gracza, 6 najbliższych mówiących naraz | PASS w symulacji | `StaffTests`, 187 wywołań rysowania w Lobby |
+| Logowanie nickiem i hasłem na prawdziwym serwerze kont | NOT RUN | serwer niedostępny ze środowiska budowania |
+| Publiczny serwer PeerJS, dwie prawdziwe sieci, prawdziwy mikrofon | NOT RUN | j.w. |
+| Gogle | PENDING_DEVICE | `QUEST3_LATER.md` 13-16 |
+
+Zmiany względem oryginału: licznik zaproszeń zeruje zgoda zaproszonego albo nowy pokój, ponowne wejście go nie zeruje. Gospodarz przechodzący przez drzwi nadal zaprasza wszystkich, ale kto trzy razy nie poszedł, tego pyta już tylko osobiście.
+W pokoju nie ma strony Moderators na komputerze.
+
 ## Odtworzenie
 
 ```

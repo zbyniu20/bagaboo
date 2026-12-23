@@ -46,10 +46,10 @@ namespace BagaBoo.Game
             var n = new Node3D { Name = "Ghost" }; AddChild(n); foreach (var (m, y) in new (Mesh, float)[] { (new CylinderMesh { TopRadius = .2f, BottomRadius = .24f, Height = .95f, RadialSegments = 10, Rings = 1, Material = Root.Mats.Ui }, .55f), (new SphereMesh { Radius = .16f, Height = .32f, RadialSegments = 10, Rings = 6, Material = Root.Mats.Ui }, 1.22f) }) { var o = new MeshInstance3D { Mesh = m, Position = Vector3.Up * y, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; n.AddChild(o); o.SetInstanceShaderParameter("color", new Color(.5f, .91f, 1, .38f)); } return n;
         }
 
+        public override void Covered(bool on) { Hud.Visible = !on; if (IsInstanceValid(intro)) intro.Visible = !on; }
         // ---------- gracze z pokoju ----------
         Room Room => Root.Online.Room;
-        public bool Solo => !Root.Online.Active; public bool Guest => Room.Mode == Room.Modes.Guest; int IParty.Me => Solo ? 0 : Room.MySlot; protected int MySlot => ((IParty)this).Me;
-        public bool HostHere => Room.Players.TryGetValue(0, out var h) && h.Place == Root.Place;
+        public bool Solo => !Root.Online.Active; int IParty.Lead => Solo ? 0 : Room.Leader; int IParty.Me => Solo ? 0 : Room.MySlot; protected int MySlot => ((IParty)this).Me;
         public IReadOnlyList<int> Here => Solo ? new[] { 0 } : Room.Players.Values.Where(p => p.Place == Root.Place && p.State != null).Select(p => p.Slot).Append(MySlot).OrderBy(s => s).ToArray();
         public Vec3d? Head(int slot) => slot == MySlot ? Me.HeadAt.ToCore() : Room.Players.TryGetValue(slot, out var p) && p.State != null ? new Vec3d(p.State.Head.X, p.State.Head.Y, p.State.Head.Z) : (Vec3d?)null;
         public void Send(JObject data) => Room.SendLevel(data);

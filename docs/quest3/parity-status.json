@@ -124,7 +124,7 @@
     "cs": "core/Net/Room.cs",
     "test": "RoomTests.EveryoneSeesEveryone",
     "result": "NOT RUN",
-    "gap": "Pokoje, pozy, zaproszenia, głos, zgłoszenia i zmiana gospodarza działają; konta, rangi, bany, prezenty i wspólne przedmioty nieprzeniesione"
+    "gap": "Pokoje do 30 osób, pozy, zaproszenia, głos, zgłoszenia, konta, ranga admina, bany i zmiana gospodarza działają; prezenty i wspólne przedmioty nieprzeniesione"
   },
   "core/statelogic.js": {
     "cs": "core/Net/PlayerState.cs",
@@ -389,5 +389,47 @@
     "test": "HallTests.EveryDoorOnTheTerminalLeadsSomewhere",
     "result": "NOT RUN",
     "gap": "Terminal trzech działów działa; tryby jeszcze nieprzeniesione są oznaczone COMING SOON"
+  },
+  "core/auth.js": {
+    "cs": "game/Net/Account.cs",
+    "test": "StaffTests.OnlyTheProvenNicknameMakesAnAdmin",
+    "result": "NOT RUN",
+    "gap": "Dowody i klucz admina PASS; logowanie hasłem niesprawdzone na prawdziwym serwerze, brak zakładania konta w grze"
+  },
+  "core/gooby.js": {
+    "cs": "game/GameRootAccount.cs",
+    "test": "StaffTests.GoobyOnlyFromStaffAndNotTooOften",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/hammer.js": {
+    "cs": "game/AdminTools.cs",
+    "test": "StaffTests.HammersAndSizeWorkOnlyForStaff",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/modmenu.js": {
+    "cs": "game/AdminTools.cs",
+    "test": "StaffTests.InvisibleAdminIsHiddenByTheHost",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/trainingdummy.js": {
+    "cs": "game/StaffLevel.cs",
+    "test": "",
+    "result": "NOT RUN",
+    "gap": "Działa w silniku, bez osobnego testu"
+  },
+  "core/hauntlogic.js": {
+    "cs": "core/Rules/StaffHaunt.cs",
+    "test": "HauntTests.StaffRoomGetsWorseAndGoesDarkOnce",
+    "result": "NOT RUN",
+    "gap": "Przeniesiony Staff room; nawiedzone lobby i Mój pokój nie"
+  },
+  "levels/staff.js": {
+    "cs": "game/StaffLevel.cs",
+    "test": "HauntTests.StaffRoomGetsWorseAndGoesDarkOnce",
+    "result": "NOT RUN",
+    "gap": "Bez strony Moderators (decyzja właściciela: jeden admin); sprawdzone w silniku na PC"
   }
 }

@@ -9,13 +9,17 @@ namespace BagaBoo.Game
         protected GameRoot Root;
         public static LevelScript For(string id, LevelView view, GameRoot root)
         {
-            LevelScript s = id switch { "maze" => new MazeLevel(), "lasttile" => new LastTileLevel(), "redlight" => new RedLightLevel(), "lava" => new LavaLevel(), "levels" or "games" => new HallLevel(), _ => BagaBoo.Core.Rules.Hunt.IsHunt(id) ? new HuntLevel() : null }; if (s == null) return null; s.Root = root; view.AddChild(s); s.Begin(view); return s;
+            LevelScript s = id switch { "maze" => new MazeLevel(), "lasttile" => new LastTileLevel(), "redlight" => new RedLightLevel(), "lava" => new LavaLevel(), "levels" or "games" => new HallLevel(), "staff" => new StaffLevel(), _ => BagaBoo.Core.Rules.Hunt.IsHunt(id) ? new HuntLevel() : null }; if (s == null) return null; s.Root = root; view.AddChild(s); s.Begin(view); return s;
         }
         /// <summary>Miejsce ma już swoje zasady, a nie samą scenę.</summary>
         public static bool Playable(string id) => id == "maze" || id == "lasttile" || id == "redlight" || id == "lava" || BagaBoo.Core.Rules.Hunt.IsHunt(id);
         /// <summary>Laser dłoni na ekranach poziomu, gdy nie ma otwartego panelu.</summary>
         public virtual bool Point(Vector3 from, Vector3 dir, bool click, out Vector3 at, out bool over) { at = default; over = false; return false; }
         public virtual void PointLost() { }
+        /// <summary>Otwarty panel zasłania widok: poziom chowa własne napisy przed oczami.</summary>
+        public virtual void Covered(bool on) { }
+        /// <summary>Młotek admina: true, gdy trafił w coś z poziomu (manekin treningowy).</summary>
+        public virtual bool Hammered(Vector3 head, BagaBoo.Core.Net.Tool tool) => false;
         protected abstract void Begin(LevelView view);
         public abstract void Step(float dt);
         float beat;
