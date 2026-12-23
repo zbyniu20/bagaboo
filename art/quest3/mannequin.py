@@ -1,5 +1,5 @@
 # Manekin (Quest 3): kanciasta lalka z osobnych części na stawach; ruch liczy kod gry (Game/Monster.cs), więc plik nie ma szkieletu ani animacji.
-# Użycie: python art/quest3/mannequin.py <katalog wyjściowy> [mannequin|patient|gravedigger|warden|doll|furas]   (Python z modułem bpy). Wynik: <nazwa>.glb i podglądy.
+# Użycie: python art/quest3/mannequin.py <katalog wyjściowy> [mannequin|patient|gravedigger|warden|doll|furas|krampus]   (Python z modułem bpy). Wynik: <nazwa>.glb i podglądy.
 # Odmiany mają te same stawy; różnią się barwami, grubością i dodatkami z EXTRA (ubranie, kapelusz, rogi, futro, ogon).
 # Osie Blendera: twarz +Y, góra +Z, prawa strona +X, metry, stopy w zerze. Początek każdej części leży w jej stawie. Kolory: atrybut wierzchołków.
 import sys, os, math, random
@@ -13,6 +13,7 @@ if KIND == 'gravedigger': SKIN, DARK, JOINT, EYE, LIMB, BODY = (.50, .46, .36), 
 if KIND == 'warden': SKIN, DARK, JOINT, LIMB, BULK = (.70, .64, .50), (.10, .08, .07), (.045, .038, .034), (.050, .042, .038), .92
 if KIND == 'doll': SKIN, DARK, JOINT, LIMB, HEAD = (.84, .74, .68), (.50, .40, .36), (.20, .13, .11), (.80, .70, .64), 1.22
 if KIND == 'furas': SKIN, DARK, JOINT, EYE, LIMB, BULK, BODY, HEAD = (.46, .37, .28), (.12, .095, .085), (.70, .64, .50), (.10, 1, .22), (.15, .115, .10), 1.75, 1.55, 1.55
+if KIND == 'krampus': SKIN, DARK, JOINT, EYE, LIMB, BULK, BODY, HEAD = (.40, .25, .18), (.62, .56, .44), (.60, .54, .42), (1, .07, .02), (.135, .080, .052), 1.35, 1.28, 1.32
 mat = bpy.data.materials.new('Doll'); mat.use_nodes = True; nt = mat.node_tree; a = nt.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'Col'; bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); nt.links.new(a.outputs['Color'], bsdf.inputs['Base Color']); bsdf.inputs['Roughness'].default_value = .45
 glow = bpy.data.materials.new('EyeGlow'); glow.use_nodes = True; gb = next(n for n in glow.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); gb.inputs['Base Color'].default_value = (*EYE, 1); gb.inputs['Emission Color'].default_value = (*EYE, 1); gb.inputs['Emission Strength'].default_value = 6
 class Part:
@@ -101,12 +102,36 @@ def EXTRA(s):
                 for k in range(3): s.ball((sx * (.128 + k * .012), -.02, 1.785 - k * .066), .046 - k * .008, hair, 6)
                 s.spike((sx * .095, -.01, 1.835), (sx * .150, .0, 1.885), .026, dress, 4); s.spike((sx * .095, -.01, 1.835), (sx * .150, .0, 1.800), .026, dress, 4)
                 y = fy(sx * .052, 1.71) + .002; s.tri([(sx * .052 + .014 * math.cos(t), y, 1.712 + .014 * math.sin(t)) for t in (0, 1.05, 2.1, 3.14, 4.2, 5.25)], (.62, .16, .14))
-    if KIND == 'furas':
-        fur, mid, cream = (.15, .115, .10), (.27, .21, .165), (.52, .43, .32)
+    if KIND in ('furas', 'krampus'):
+        fur, mid, cream = ((.15, .115, .10), (.27, .21, .165), (.52, .43, .32)) if KIND == 'furas' else ((.125, .075, .050), (.22, .135, .088), (.40, .28, .19))
         def coat(a, b, r, m, ln):
             a, b = Vector(a), Vector(b); d = (b - a).normalized(); u = d.cross(Vector((0, 1, 0))); u = (u if u.length > .1 else Vector((1, 0, 0))).normalized(); v = d.cross(u)
             for k in range(m): t = 2.4 * k; w = u * math.cos(t) + v * math.sin(t); c = a.lerp(b, (k + .5) / m) + w * r * .85; s.spike(c, c + (w * .75 + d * .8).normalized() * ln * U(.7, 1.2), r * .34, tuple(x * U(.8, 1.2) for x in (mid if k % 3 == 0 else fur)))
         sx = -1 if n.endswith('_L') else 1
+    if KIND == 'krampus':
+        bone, iron, gold, sack = (.70, .62, .46), (.16, .16, .18), (.78, .52, .10), (.34, .22, .12)
+        if n == 'Torso':
+            coat((0, 0, 1.54), (0, 0, 1.14), .205, 40, .17); s.loft([((0, -.17, 1.10), .10, .08, X, Y), ((0, -.26, 1.18), .20, .16, X, Y), ((0, -.29, 1.34), .23, .18, X, Y), ((0, -.24, 1.50), .15, .12, X, Y), ((0, -.20, 1.58), .055, .05, X, Y), ((0, -.21, 1.66), .10, .085, X, Y)], sack, 9, 0, .16, True)   # worek na plecach
+            for k in range(22): t = 2 * math.pi * k / 22; s.ball((math.cos(t) * .225, .012 + math.sin(t) * .165, 1.46 - math.sin(t) * .10 + math.cos(t) * .10), .021, iron, 5)   # łańcuch przez pierś
+            s.loft([((0, .185, 1.33), .014, .014, X, Y), ((0, .190, 1.31), .040, .040, X, Y), ((0, .195, 1.26), .052, .052, X, Y), ((0, .195, 1.235), .066, .066, X, Y)], gold, 8, 0, .06, True); s.ball((0, .195, 1.225), .016, iron, 5)
+        if n == 'Hips':
+            coat((0, 0, 1.10), (0, 0, .90), .185, 20, .16)
+            for k in range(20): t = 2 * math.pi * k / 20; s.ball((math.cos(t) * .215, math.sin(t) * .170, 1.075 + .012 * (k % 2)), .024, iron, 5)
+            for sx in (-1, 1): s.loft([((sx * .15, .150, 1.05), .012, .012, X, Y), ((sx * .15, .155, 1.03), .030, .030, X, Y), ((sx * .15, .158, .985), .045, .045, X, Y)], gold, 7, 0, .06, True)
+        if n.startswith('UpperArm'): coat((sx * .222, -.005, 1.47), (sx * .262, -.015, 1.185), .068, 16, .12)
+        if n.startswith('Forearm'): coat((sx * .267, -.012, 1.14), (sx * .285, .03, .87), .052, 16, .12)
+        if n.startswith('Thigh'): coat((sx * .09, .002, .90), (sx * .10, .004, .535), .092, 18, .13)
+        if n.startswith('Shin'): coat((sx * .102, .004, .48), (sx * .104, -.012, .115), .064, 18, .12)
+        if n.startswith('Foot'): s.loft([((sx * .106, .040, .075), .040, .058, X, Y), ((sx * .107, .055, .004), .056, .082, X, Y)], (.045, .036, .030), 7, 0, .1, True)   # kopyto
+        if n == 'Head':
+            for q in (-1, 1):
+                h = [Vector((q * .050, .010, 1.835)), Vector((q * .105, .000, 1.915)), Vector((q * .150, -.045, 1.995)), Vector((q * .160, -.110, 2.065)), Vector((q * .135, -.175, 2.100)), Vector((q * .095, -.215, 2.090))]
+                for k in range(5): s.limb(h[k], h[k + 1], [(0, .034 - k * .0062), (.5, .035 - k * .0062), (1, .0278 - k * .0062)], tuple(c * (.42 + .13 * k) for c in bone), 7, True)   # rogi z pierścieniami
+                s.spike((q * .078, -.005, 1.765), (q * .175, -.030, 1.800), .030, mid, 4); s.spike((q * .040, .110, 1.655), (q * .052, .150, 1.735), .010, bone, 4); s.spike((q * .020, .118, 1.785), (q * .080, .100, 1.812), .014, fur, 4)
+            s.limb((0, .112, 1.665), (.006, .165, 1.600), [(0, .016), (1, .020)], (.52, .03, .03), 6, True); s.limb((.006, .165, 1.602), (.016, .150, 1.475), [(0, .020), (.6, .017), (1, .003)], (.52, .03, .03), 6, True)   # długi język
+            for k in range(26): t = math.pi * (1 + 1.5 * (k / 25) - .25); z = 1.64 + .22 * ((k * 7) % 26) / 25; c = Vector((math.cos(t) * .078, math.sin(t) * .088, z)); s.spike(c, c + Vector((math.cos(t) * .7, math.sin(t) * .7 - .1, -.55)) * .15, .028, mid if k % 3 == 0 else fur)
+            for k in range(9): x = (k - 4) * .014; s.spike((x, .100 - abs(x) * .5, 1.632), (x * 1.5, .105, 1.52 + abs(x) * .9), .013, mid if k % 2 else fur)   # broda
+    if KIND == 'furas':
         if n == 'Torso': coat((0, 0, 1.56), (0, 0, 1.14), .255, 46, .16); s.limb((0, .10, 1.45), (0, .155, 1.18), [(0, .05), (.4, .11), (.8, .10), (1, .03)], cream, 7, True)
         if n == 'Hips': coat((0, 0, 1.10), (0, 0, .90), .21, 20, .15)
         if n.startswith('UpperArm'): coat((sx * .222, -.005, 1.47), (sx * .262, -.015, 1.185), .088, 16, .11)

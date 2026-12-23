@@ -60,6 +60,10 @@ baga_ambient={
 "type": "vec4",
 "value": Vector4(1, 1, 1, 1)
 }
+baga_light={
+"type": "float",
+"value": 1.0
+}
 baga_lamp_pos={
 "type": "vec4",
 "value": Vector4(0, -999, 0, 1)

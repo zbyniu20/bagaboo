@@ -33,7 +33,7 @@ namespace BagaBoo.Game
         protected void Haptic(double strength, int ms) => Me.Buzz(2, strength, ms);
 
         // ---------- duch rekordu ----------
-        protected void StartGhost() { ghost = new Ghost(Root.Save, id); }
+        protected void StartGhost() { ghost = new Ghost(Root.Save, Root.RecordKey(id)); }
         protected void GhostStep(float dt, bool active)
         {
             bool was = ghost.Running; var at = ghost.Tick(dt, Me.Motor.Position, active); if (active && !was && ghost.BestTime is double t) Root.Toast("Ghost: your best run " + GameRoot.Clock(t)); if (at == null) { if (ghostBody != null) ghostBody.Visible = false; return; }

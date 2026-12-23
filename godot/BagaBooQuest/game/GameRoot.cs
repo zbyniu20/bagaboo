@@ -26,6 +26,10 @@ namespace BagaBoo.Game
         public LevelScript Script { get; private set; }
         public Panel Panel { get; private set; }
         public Online Online { get; private set; }
+        public Halls Halls { get; private set; }
+        /// <summary>Bieżąca wizyta: mutator, nastrój i data Daily Run (null poza nim).</summary>
+        public Visit Visit { get; private set; }
+        public string DailyDate { get; private set; }
         public string LevelId => Level?.Layout.Id;
         /// <summary>Miejsce z układem: gracze widzą się tylko w tym samym. Gospodarz i goście mają wspólne ziarno.</summary>
         public string Place { get; private set; } = "";
@@ -39,7 +43,7 @@ namespace BagaBoo.Game
 
         public override void _Ready()
         {
-            Data = new GameData(FileAccess.GetFileAsString("res://game-data.json")); store = new SaveStore(new DiskSaveFiles(DevTools.SaveDir ?? ProjectSettings.GlobalizePath("user://"))); var loaded = store.Load(out var data); Save = data ?? new JObject(); if (loaded == LoadResult.Unreadable) store.SetAside("unreadable-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
+            Data = new GameData(FileAccess.GetFileAsString("res://game-data.json")); Halls = new Halls(Data); store = new SaveStore(new DiskSaveFiles(DevTools.SaveDir ?? ProjectSettings.GlobalizePath("user://"))); var loaded = store.Load(out var data); Save = data ?? new JObject(); if (loaded == LoadResult.Unreadable) store.SetAside("unreadable-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
             loadNote = loaded == LoadResult.Unreadable ? "Your save could not be read. It was kept, and a new game started." : loaded == LoadResult.RestoredBackup ? "Your save was restored from the backup." : null;
             AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = Colors.Black, AmbientLightSource = Godot.Environment.AmbientSource.Disabled, ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled } });
             Mats = new Materials(); Audio = new Sounds { Name = "Sounds" }; AddChild(Audio); var xr = StartXr(); Player = PlayerRig.Create(Mats, xr != null ? new XrInput(xr) : new StillInput(), xr != null, Audio, Fur()); AddChild(Player); Online = Online.Create(this, DevTools.Server);
@@ -70,11 +74,11 @@ namespace BagaBoo.Game
         public void Reward(string level, int first, int repeat, string label, double seconds) { Pay(level, first, repeat, label); RecordTime(level, seconds); }
         public void Pay(string level, int first, int repeat, string label)
         {
-            var now = DateTime.Now; var df = Difficulty.For(Save, level); var r = LevelReward.Give(Save, level, first, repeat, now.Year + "-" + now.Month + "-" + now.Day, NowMs);
+            if (Visit?.GivesRewards == false) { Toast("Mutator run: no reward, no record, no progress"); return; } var now = DateTime.Now; var df = Difficulty.For(Save, level); var r = LevelReward.Give(Save, level, first, repeat, now.Year + "-" + now.Month + "-" + now.Day, NowMs, DailyDate);
             Toast(r.LimitReached ? "Daily reward limit for this level reached. Come back tomorrow!" : $"+{r.Amount} Bones: {(r.First ? "first " : "")}{label}{(df == Difficulty.Normal ? "" : " [" + df.Name + "]")}"); if (r.NightmareBonus > 0) Toast($"+{r.NightmareBonus} Bones: first Nightmare clear!");
         }
-        public bool RecordTime(string level, double seconds) { if (Difficulty.For(Save, level) == Difficulty.Easy) { Toast("Easy runs do not count for records"); return false; } bool best = LevelReward.Record(Save, level, seconds); if (best) Toast("New record: " + Clock(seconds)); return best; }
-        public bool RecordScore(string level, int score) => LevelReward.Score(Save, level, score);
+        public bool RecordTime(string level, double seconds) { if (Visit?.GivesRewards == false) return false; if (Difficulty.For(Save, level) == Difficulty.Easy) { Toast("Easy runs do not count for records"); return false; } bool best = LevelReward.Record(Save, level, seconds, DailyDate); if (best) Toast((DailyDate != null ? "Daily time: " : "New record: ") + Clock(seconds)); return best; }
+        public bool RecordScore(string level, int score) => Visit?.GivesRewards != false && LevelReward.Score(Save, level, score);
         public static string Clock(double seconds) { int s = (int)seconds; return $"{s / 60}:{s % 60:00}"; }
         static long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         public void Unlock(string id) { var t = Achievements.Unlock(Save, Data, id, NowMs); if (t != null) Toast(t); }
@@ -86,6 +90,8 @@ namespace BagaBoo.Game
         }
 
         public T ScriptNode<T>() where T : LevelScript => Script as T;
+        /// <summary>Klucz rekordu i ducha: osobny dla Nightmare i dla każdego dnia Daily Run.</summary>
+        public string RecordKey(string level) { var d = Difficulty.For(Save, level); return DailyDate != null ? Daily.Key(level, d, DailyDate) : d == Difficulty.Nightmare ? level + "_nm" : level; }
         SignalAwaiter Frame() => ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         /// <param name="data">Dane od gospodarza (ziarno układu): idziemy za nim, więc sami nikogo nie prowadzimy.</param>
         public async Task Go(string id, Vec3d? spawn = null, bool first = false, JObject data = null)
@@ -93,9 +99,9 @@ namespace BagaBoo.Game
             if (Busy) return; Busy = true; Close(); if (!first) { Audio.Play("door", Player.HeadAt, .7f); while (fade < 1) await Frame(); }
             if (!LevelView.Exists(id)) { Toast("This place is not in the preview yet"); Busy = false; return; }
             if (Level != null) { previous = LevelId; Script?.End(); Script = null; Level.QueueFree(); Level = null; toasts.Clear(); await Frame(); }
-            uint seed = Online.Seed(data) ?? (uint)Random.Shared.Next(1, 1000000000); if (data == null && id != "staff") Online.Room.Lead(id, new JObject { ["seed"] = seed });
-            Level = await LevelView.Load(id, Mats, async () => await Frame(), id == "maze" ? (l, g) => MazeLevel.Prepare(l, g, seed) : null); AddChild(Level); Place = PlaceOf(id, seed); Online.Room.SetPlace(Place); var info = Data.Levels.First(l => l.Id == id); var at = spawn ?? Level.Layout.Spawn; Calm = info.Kind == "game"; Player.TorchOn = info.Kind == "level"; Player.Enter(Level.Layout.Motor, at, info.Kind == "level" ? new Color(.62f, .62f, .68f) : new Color(.95f, .92f, .90f));
-            Script = LevelScript.For(id, Level, this); portals = Level.Layout.Portals.Select(p => new Portal(p.Target, p.Box)).ToArray(); doors = new DoorLock(id, previous, at, portals); Audio.Ambient(info.Theme ?? "calm"); await Frame(); Busy = false; Toast(info.Name, 1.8f);
+            string date = Daily.Date(DateTime.UtcNow); bool daily = data == null && Difficulty.For(Save, id) != Difficulty.Easy && Daily.On(Save, id); uint seed = Online.Seed(data) ?? (daily ? Daily.Seed(id, date) : (uint)Random.Shared.Next(1, 1000000000)); DailyDate = Daily.Is(id, seed, date) ? date : null; Visit = new Visit(id, DailyDate != null, Halls.Mutator(id), Random.Shared.NextDouble); if (data == null && id != "staff") Online.Room.Lead(id, new JObject { ["seed"] = seed });
+            Level = await LevelView.Load(id, Mats, async () => await Frame(), id == "maze" ? (l, g) => MazeLevel.Prepare(l, g, seed) : null); AddChild(Level); if (Visit.Mutator is { } mut) Level.Dim((float)mut.Hemi, (float)mut.Fog); Place = PlaceOf(id, seed); Online.Room.SetPlace(Place); var info = Data.Levels.First(l => l.Id == id); var at = spawn ?? Level.Layout.Spawn; Calm = info.Kind == "game"; Player.TorchOn = info.Kind == "level"; Player.Enter(Level.Layout.Motor, at, info.Kind == "level" ? new Color(.62f, .62f, .68f) : new Color(.95f, .92f, .90f));
+            Script = LevelScript.For(id, Level, this); portals = Level.Layout.Portals.Select(p => new Portal(p.Target, p.Box)).ToArray(); doors = new DoorLock(id, previous, at, portals); Audio.Ambient(info.Theme ?? "calm"); await Frame(); Busy = false; Toast(info.Name, 1.8f); if (DailyDate != null) Toast("Daily Run " + date + ": same layout for everyone"); if (Visit.Mutator != null) Toast("Mutator: " + Visit.Mutator.Name + ". No rewards, no records."); if (Script == null && (info.Kind == "level" || info.Kind == "game")) Toast("Preview: you can look around, this place has no rules yet.", 4);
             if (first) Title(); if (first && loadNote != null) Toast(loadNote, 6);
         }
         public override void _Process(double delta)
@@ -114,11 +120,13 @@ namespace BagaBoo.Game
         }
         void Point()
         {
+            bool any = false;
             for (int i = 0; i < 2; i++)
             {
-                bool down = Player.Sample.Hand(i).Trigger > .6f, click = down && !wasTrigger[i]; wasTrigger[i] = down; lasers[i].Visible = false; if (Panel == null) continue; var (from, dir) = Player.Laser(i); if (!Panel.Point(from, dir, click && guard <= 0, out var at, out bool over)) continue; if (click) Audio.Play("click", at, .6f);
-                if (Panel == null || at.DistanceTo(from) < .05f) continue; lasers[i].Visible = true; lasers[i].GlobalTransform = new Transform3D(new Basis(Convert.Look(at - from, Mathf.Abs(dir.Y) > .95f ? Vector3.Right : Vector3.Up)) * Basis.FromScale(new Vector3(.004f, .004f, at.DistanceTo(from))), (from + at) / 2); lasers[i].SetInstanceShaderParameter("color", over ? new Color(1, .5f, .1f) : new Color(1, 1, 1, .5f));
+                bool down = Player.Sample.Hand(i).Trigger > .6f, click = down && !wasTrigger[i]; wasTrigger[i] = down; lasers[i].Visible = false; var (from, dir) = Player.Laser(i); bool over; Vector3 at; if (Panel != null ? !Panel.Point(from, dir, click && guard <= 0, out at, out over) : Script == null || !HasPlace || !Script.Point(from, dir, click && guard <= 0, out at, out over)) continue; any = true; if (click) Audio.Play("click", at, .6f);
+                if (at.DistanceTo(from) < .05f) continue; lasers[i].Visible = true; lasers[i].GlobalTransform = new Transform3D(new Basis(Convert.Look(at - from, Mathf.Abs(dir.Y) > .95f ? Vector3.Right : Vector3.Up)) * Basis.FromScale(new Vector3(.004f, .004f, at.DistanceTo(from))), (from + at) / 2); lasers[i].SetInstanceShaderParameter("color", over ? new Color(1, .5f, .1f) : new Color(1, 1, 1, .5f));
             }
+            if (!any && Panel == null) Script?.PointLost();
         }
         public void Close() { Panel?.QueueFree(); Panel = null; onlinePage = false; }
         /// <param name="stay">Odświeżenie otwartego panelu: zostaje w tym samym miejscu.</param>

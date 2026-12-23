@@ -1,4 +1,437 @@
 {
+ "halls": {
+  "levels": [
+   {
+    "target": "maze",
+    "rec": "maze",
+    "label": "THE MAZE",
+    "type": "CHASE",
+    "threat": 3,
+    "daily": true,
+    "msg": "You open the door...",
+    "desc": [
+     "A huge random maze.",
+     "A mannequin hunts you.",
+     "Find the exit."
+    ]
+   },
+   {
+    "target": "silence",
+    "rec": "silence",
+    "label": "SILENCE",
+    "type": "STEALTH",
+    "threat": 4,
+    "msg": "Shhh...",
+    "desc": [
+     "The Blind One hears",
+     "every move you make.",
+     "Survive 3 minutes."
+    ]
+   },
+   {
+    "target": "well",
+    "rec": "well",
+    "label": "THE WELL",
+    "type": "ESCAPE",
+    "threat": 3,
+    "daily": true,
+    "msg": "Do not look down...",
+    "desc": [
+     "Climb a 64 m shaft",
+     "before the black",
+     "ooze takes you."
+    ]
+   },
+   {
+    "target": "laundry",
+    "rec": "laundry",
+    "label": "LAUNDROMAT",
+    "type": "CHASE",
+    "threat": 4,
+    "msg": "Something is walking between the washers...",
+    "desc": [
+     "Close 4 steam valves.",
+     "The Threadman",
+     "hunts in the steam."
+    ]
+   },
+   {
+    "target": "memory",
+    "rec": "memory",
+    "label": "BURNING MEMORY",
+    "type": "MEMORY",
+    "threat": 3,
+    "daily": true,
+    "msg": "Remember or burn...",
+    "desc": [
+     "Cross 20 rows of stones",
+     "over lava. Remember the",
+     "safe ones. Run!"
+    ]
+   },
+   {
+    "target": "hospital",
+    "rec": "hospital",
+    "label": "THE HOSPITAL",
+    "type": "STEALTH",
+    "threat": 4,
+    "msg": "Do not blink...",
+    "desc": [
+     "Find 3 keycards.",
+     "Patients move when your",
+     "flashlight is not on them."
+    ]
+   },
+   {
+    "target": "cemetery",
+    "rec": "cemetery",
+    "label": "THE CEMETERY",
+    "type": "STEALTH",
+    "threat": 4,
+    "msg": "Stay out of the lantern light...",
+    "desc": [
+     "Steal 5 relics.",
+     "A gravedigger hunts with",
+     "a lantern. Hide in crypts."
+    ]
+   },
+   {
+    "target": "catacombs",
+    "rec": "catacombs",
+    "label": "CATACOMBS",
+    "type": "STEALTH",
+    "threat": 5,
+    "msg": "Do not run. It is listening...",
+    "desc": [
+     "Find 4 screaming skulls.",
+     "The Warden has no light,",
+     "only red eyes. He hears all."
+    ]
+   },
+   {
+    "target": "nursery",
+    "rec": "nursery",
+    "label": "THE NURSERY",
+    "type": "SURVIVAL",
+    "threat": 5,
+    "msg": "Keep the music playing...",
+    "desc": [
+     "Find 4 teddy bears.",
+     "A doll sleeps while your",
+     "music box plays. Wind it!"
+    ]
+   },
+   {
+    "target": "hotel",
+    "rec": "hotel",
+    "label": "THE HOTEL",
+    "type": "SURVIVAL",
+    "threat": 5,
+    "msg": "Do not stop. Hide when the lights flicker...",
+    "desc": [
+     "Open 100 doors. Find 3 keys in",
+     "the key halls, hide in wardrobes.",
+     "Door 50: a blind monster hears you."
+    ]
+   },
+   {
+    "target": "furas",
+    "rec": "furas",
+    "label": "THE FUR DEN",
+    "type": "CHASE",
+    "threat": 5,
+    "msg": "Something soft is purring in the dark...",
+    "desc": [
+     "Find 4 golden fish.",
+     "FURAS hunts you: fluffy tail,",
+     "a mouth full of teeth. Dodge the pounce!"
+    ]
+   },
+   {
+    "target": "room000",
+    "rec": "room000",
+    "label": "ROOM 000",
+    "type": "HORROR",
+    "threat": 5,
+    "msg": "Do not open the cell doors...",
+    "desc": [
+     "Find 3 books, a pistol and a knife.",
+     "An abandoned prison, almost no light.",
+     "A white ghost hunts you."
+    ]
+   },
+   {
+    "target": "mine",
+    "rec": "mine",
+    "label": "THE MINE",
+    "type": "CLIMB",
+    "threat": 4,
+    "msg": "Keep your lamp low. It sees light...",
+    "desc": [
+     "Find 3 power cells in the side",
+     "chambers, then climb to the exit.",
+     "The Digger sees light, hears noise."
+    ]
+   },
+   {
+    "target": "scarygta",
+    "rec": "scarygta",
+    "label": "SCARY GTA",
+    "type": "HEIST",
+    "threat": 5,
+    "msg": "Welcome to the night shift...",
+    "desc": [
+     "A huge neon city. Steal 6 bags,",
+     "slip past the dead cops and reach",
+     "the pier. Walls are slippery."
+    ]
+   },
+   {
+    "target": "biolab",
+    "rec": "biolab",
+    "label": "BIO LAB",
+    "type": "INFILTRATE",
+    "threat": 5,
+    "msg": "The lights are still on in there...",
+    "desc": [
+     "Find 3 access cards on 3 floors of",
+     "an abandoned server lab. Use stairs",
+     "and ladders. A red Specimen hunts."
+    ]
+   },
+   {
+    "target": "metro",
+    "rec": "metro",
+    "label": "FLOODED METRO",
+    "type": "SURVIVAL",
+    "threat": 4,
+    "msg": "Do not splash. It is listening...",
+    "desc": [
+     "Find 3 fuses in stalled wagons.",
+     "Platforms are quiet, the water is fast",
+     "but loud. The Conductor hears it all."
+    ]
+   },
+   {
+    "target": "krampus",
+    "rec": "krampus",
+    "label": "KRAMPUS' WORKSHOP",
+    "type": "XMAS HUNT",
+    "threat": 4,
+    "season": true,
+    "msg": "Do you hear bells?",
+    "desc": [
+     "Find 5 broken gifts in the frozen",
+     "workshop. Krampus wears bells: when",
+     "they go silent, he is listening."
+    ]
+   },
+   {
+    "target": "dreamcore",
+    "rec": "dreamcore",
+    "label": "DREAM CORE",
+    "type": "DREAM",
+    "threat": 3,
+    "msg": "It is such a lovely day...",
+    "desc": [
+     "A sunny meadow, five houses and a",
+     "friendly man with a star for a head.",
+     "Do not make him angry. Find the cellar."
+    ]
+   },
+   {
+    "secret": true,
+    "label": "LAB",
+    "type": "UNKNOWN",
+    "threat": 5,
+    "msg": "It was never on the list.",
+    "desc": [
+     "No one has opened this door.",
+     "It opens from the other side.",
+     "Do not knock twice."
+    ]
+   }
+  ],
+  "modes": [
+   {
+    "cat": "race",
+    "label": "FLOOR IS LAVA",
+    "color": "#ff8a3a",
+    "glow": 16734736,
+    "target": "lava",
+    "desc": [
+     "Do not touch the floor.",
+     "Heavy jumps, sinking platforms,",
+     "ropes and rising lava.",
+     "Solo or with friends."
+    ]
+   },
+   {
+    "cat": "race",
+    "label": "LAST TILE",
+    "color": "#ffd060",
+    "glow": 16756768,
+    "target": "lasttile",
+    "desc": [
+     "The floor tiles fall away.",
+     "Be the last one standing",
+     "for 200 Bagabucks.",
+     "Solo: survive as long as you can."
+    ]
+   },
+   {
+    "cat": "race",
+    "label": "RED LIGHT",
+    "color": "#ff5a5a",
+    "glow": 16719904,
+    "target": "redlight",
+    "desc": [
+     "Run on green, freeze on red.",
+     "Move on red and you go back.",
+     "First to the line wins.",
+     "Solo: beat the par time."
+    ]
+   },
+   {
+    "cat": "race",
+    "label": "CUSTOM RACE",
+    "color": "#7ad0ff",
+    "glow": 3186943,
+    "target": "custom",
+    "desc": [
+     "Race on a course built in the",
+     "Workshop. The host picks the map,",
+     "everyone runs it together.",
+     "No Bagabucks on custom maps."
+    ]
+   },
+   {
+    "cat": "race",
+    "label": "RACING LEAGUE",
+    "color": "#ffb04a",
+    "glow": 16748576,
+    "target": "racing",
+    "desc": [
+     "Lap races on three tracks",
+     "over a canyon: boosts, mud,",
+     "trampolines and rope shortcuts.",
+     "Medals, Grand Prix, up to 4+."
+    ]
+   },
+   {
+    "cat": "race",
+    "label": "SHOOTING RANGE",
+    "color": "#60d0ff",
+    "glow": 3186943,
+    "target": "range",
+    "desc": [
+     "Shoot the monsters that pop up.",
+     "2 minutes. Most kills wins",
+     "200 Bagabucks.",
+     "Pull the trigger to shoot."
+    ]
+   },
+   {
+    "cat": "party",
+    "label": "HIDE AND SEEK",
+    "color": "#7fe8ff",
+    "glow": 3195135,
+    "target": "hideseek",
+    "desc": [
+     "One seeker, everyone else hides",
+     "in a dark warehouse. 25 s to hide,",
+     "then 2 minutes of hunt. 200 Bagabucks.",
+     "Alone? A mannequin seeks you."
+    ]
+   },
+   {
+    "cat": "party",
+    "label": "WORKSHOP",
+    "color": "#ffd86a",
+    "glow": 16760880,
+    "target": "workshop",
+    "desc": [
+     "Build your own parkour course",
+     "from blocks on a grid. Check it,",
+     "save it, then test it in a race.",
+     "Host a friend to run it too."
+    ]
+   },
+   {
+    "cat": "party",
+    "label": "BECOME THE MONSTER",
+    "color": "#ff4a4a",
+    "glow": 16719904,
+    "target": "monster",
+    "desc": [
+     "One player becomes the monster.",
+     "Everyone else runs for 2 minutes.",
+     "Not caught = 200 Bagabucks.",
+     "Best with 2 or more players."
+    ]
+   },
+   {
+    "cat": "team",
+    "label": "CAPTURE THE BANANA",
+    "color": "#ffe040",
+    "glow": 16760864,
+    "target": "banana",
+    "desc": [
+     "Two teams, two bananas.",
+     "Steal theirs, bring it home.",
+     "First to 3 captures wins",
+     "200 Bagabucks. Solo: vs a guard."
+    ]
+   },
+   {
+    "cat": "team",
+    "label": "DODGEBALL",
+    "color": "#ff9a4a",
+    "glow": 16742944,
+    "target": "dodgeball",
+    "desc": [
+     "Two teams, one center line.",
+     "Hit enemies with fast balls.",
+     "Last team standing wins.",
+     "Solo: hit 4 mannequins."
+    ]
+   }
+  ],
+  "wings": {
+   "race": {
+    "title": "RACE & SKILL",
+    "sub": "Beat the clock and the course",
+    "color": "#ff9a4a",
+    "hex": 16742944
+   },
+   "party": {
+    "title": "PARTY GAMES",
+    "sub": "Chaos for everyone",
+    "color": "#ff7aff",
+    "hex": 16726783
+   },
+   "team": {
+    "title": "TEAM GAMES",
+    "sub": "Win together",
+    "color": "#6ad0ff",
+    "hex": 3186943
+   }
+  },
+  "mutable": [
+   "hospital",
+   "cemetery",
+   "catacombs",
+   "nursery",
+   "laundry",
+   "hotel",
+   "furas",
+   "room000",
+   "biolab",
+   "metro",
+   "krampus",
+   "scarygta"
+  ]
+ },
  "levels": [
   {
    "id": "lobby",

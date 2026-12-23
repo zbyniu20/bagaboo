@@ -7,6 +7,7 @@
 | OpenXR loader (Khronos) | 1.1.63 | Apache-2.0 | org.khronos.openxr, Maven Central |
 | webrtc-native, libdatachannel, libjuice, libsrtp, usrsctp, mbedTLS, plog | 1.2.2 | MIT, MPL-2.0, MPL-2.0, BSD-3, BSD-3, Apache-2.0, MIT | teksty w `addons/webrtc_native` po `setup.sh` |
 | Concentus (Opus w C#) | 2.2.2 | BSD-3 (Opus/SILK/CELT) | NuGet |
+| VT323, IM Fell English SC, Creepster (czcionki) | Google Fonts | SIL OFL 1.1 | teksty w `godot/BagaBooQuest/fonts/*-OFL.txt` |
 | Newtonsoft.Json | 13.0.3 | MIT | NuGet |
 
 Modele, faktury i dźwięki gry są własne (generatory: `art/quest3/`, `game/Sounds.cs`).

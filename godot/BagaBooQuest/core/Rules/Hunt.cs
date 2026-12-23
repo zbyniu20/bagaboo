@@ -15,19 +15,19 @@ namespace BagaBoo.Core.Rules
     /// </summary>
     public abstract class Hunt
     {
-        public enum Event { Go, Item, Checkpoint, Wake, Gate, Alert, Caught, Respawn, OutOfRespawns, Restart, Noise, Telegraph, Pounce, WindUp, Silence, Frozen }
+        public enum Event { Go, Item, Checkpoint, Wake, Gate, Alert, Caught, Respawn, OutOfRespawns, Restart, Noise, Telegraph, Pounce, WindUp, Silence, Frozen, Lost }
         public sealed class Mob
         {
             public readonly Bot Bot; public string Mode = "patrol"; public bool Active = true, Moving; public double HomeX, HomeZ, Near = 99, Crouch;
-            internal double Lost, Smell, SmellR, Investigate, Repath, WatchT, WatchX, WatchZ, T, Cool; internal int Stuck, Node, Before = -1; internal (double x, double z)? Last, Goal; internal List<(int i, int j)> Path = new List<(int i, int j)>(); internal Vec3d Leap;
+            internal double Lost, Smell, SmellR, Investigate, Repath, WatchT, WatchX, WatchZ, T, Cool; internal int Stuck, Node, Before = -1; internal double Wait = 3, Hunting; internal (double x, double z)? Last, Goal; internal List<(int i, int j)> Path = new List<(int i, int j)>(); internal Vec3d Leap;
             public Mob(double x, double z) { Bot = new Bot(HomeX = x, HomeZ = z); WatchX = x; WatchZ = z; }
             internal void Reset(double x, double z) { Bot.Place(x, z); Mode = "patrol"; Goal = Last = null; Path.Clear(); Lost = Smell = SmellR = Investigate = Repath = WatchT = T = Crouch = 0; WatchX = x; WatchZ = z; Stuck = 0; Before = -1; }
         }
         public const double Pace = 1.15, IntroTime = 10, CaughtTime = 1.6;
-        public static bool IsHunt(string level) => level == "hospital" || level == "cemetery" || level == "catacombs" || level == "nursery" || level == "furas";
+        public static bool IsHunt(string level) => level == "hospital" || level == "cemetery" || level == "catacombs" || level == "nursery" || level == "furas" || level == "krampus";
         public static Hunt Create(LevelLayout l, Difficulty d, Func<double> random, Action<Event, int, Vec3d> emit, double intro)
         {
-            switch (l.Id) { case "hospital": return new Hospital(l, d, random, emit, intro); case "cemetery": return new Cemetery(l, d, random, emit, intro); case "catacombs": return new Catacombs(l, d, random, emit, intro); case "nursery": return new Nursery(l, d, random, emit, intro); case "furas": return new FurDen(l, d, random, emit, intro); default: throw new ArgumentException(l.Id); }
+            switch (l.Id) { case "hospital": return new Hospital(l, d, random, emit, intro); case "cemetery": return new Cemetery(l, d, random, emit, intro); case "catacombs": return new Catacombs(l, d, random, emit, intro); case "nursery": return new Nursery(l, d, random, emit, intro); case "furas": return new FurDen(l, d, random, emit, intro); case "krampus": return new Krampus(l, d, random, emit, intro); default: throw new ArgumentException(l.Id); }
         }
 
         public readonly Difficulty Difficulty; public readonly List<Mob> Mobs = new List<Mob>(); public IReadOnlyList<(double x, double z)> Items { get; } public readonly bool[] Got;
@@ -43,6 +43,8 @@ namespace BagaBoo.Core.Rules
 
         protected Hunt(LevelLayout l, Difficulty d, Func<double> random, Action<Event, int, Vec3d> emit, double intro, IReadOnlyList<(double, double)> items) { Layout = l; Difficulty = d; Random = random; Emit = emit; Intro = intro; Items = items; Got = new bool[items.Count]; Solid = l.Motor.Obstacles; Gate = l.Gates[1]; }
 
+        /// <summary>Numer drzwi EXIT na liście drzwi poziomu.</summary>
+        public virtual int Exit => 0;
         public virtual Vec3d RespawnAt => new Vec3d(Items[Checkpoint].x, 1, Items[Checkpoint].z + 1.2);
         public void Update(double dt, Prey p)
         {
@@ -67,7 +69,9 @@ namespace BagaBoo.Core.Rules
         protected Mob Wake(double x, double z, string mode = "patrol") { var m = new Mob(x, z) { Mode = mode }; Mobs.Add(m); Emit(Event.Wake, Mobs.Count - 1, new Vec3d(x, 1.5, z)); return m; }
         protected static (double x, double z) Farthest(IEnumerable<(double x, double z)> spots, Vec3d from) => spots.OrderByDescending(s => JsMath.Hypot(s.x - from.X, s.z - from.Z)).First();
         /// <summary>Zasięg głosu (core/hauntlogic.js): 6 m przy cichej mowie, 20 m przy krzyku.</summary>
-        protected static bool HeardVoice(double level, double dist, double mul) => level > 0 && dist < (6 + 14 * Math.Min(1, level)) * mul;
+        /// <summary>Słuch potworów na głos gracza (mutator Restless: 1,5).</summary>
+        public double Ears = 1;
+        protected bool HeardVoice(double level, double dist, double mul) => level > 0 && dist < (6 + 14 * Math.Min(1, level)) * mul * Ears;
         public void Leave() => over = true;
         protected virtual void Always(double dt, Prey p) { } protected virtual void Taken(int i, Prey p) { } protected virtual void Returned() { } protected abstract void Think(double dt, Prey p);
     }
@@ -270,6 +274,63 @@ namespace BagaBoo.Core.Rules
                 default: if (m.Mode != "chase" || !sees || m.Cool > 0 || d >= PounceRange || d <= PounceMin) return false; m.Mode = "telegraph"; m.T = 0; Emit(Event.Telegraph, k, at); return true;
             }
             if (Touches(m, p, CatchDist, 1.6)) Catch(m); return true;
+        }
+    }
+
+    /// <summary>levels/krampus.js: Krampus chodzi po grafie hali, idzie na dźwięk, a gdy jego dzwonki milkną, stoi i nasłuchuje.</summary>
+    public sealed class Krampus : Hunt
+    {
+        static readonly (double, double)[] Gifts = { (-29, -15.5), (-18, 16), (1.5, 16.5), (18, -16), (30, 15) }, Points = { (-30, -9), (-18, 9), (0, 7), (18, -9), (30, 9) };
+        const double Breath = 3.2, HearRun = 10, RunSpeed = 3.8 * Pace, GiftNoise = 30, LoseTime = 6, BellRange = 24;
+        public readonly List<(double x, double z)> Nodes = new List<(double x, double z)>(); public readonly List<int>[] Next; public override int RewardFirst => 3200; protected override double CatchDist => 1.15; public override int Exit => 1; double Mul => Easy ? .8 : Nightmare ? 1.25 : 1;
+        public Krampus(LevelLayout l, Difficulty d, Func<double> random, Action<Event, int, Vec3d> emit, double intro) : base(l, d, random, emit, intro, Gifts)
+        {
+            bool Free(double x, double z, double r) => !Solid.Any(o => o != Gate && o.Box.Min.Y < 1.7 && o.Box.Max.Y > .35 && x > o.Box.Min.X - r && x < o.Box.Max.X + r && z > o.Box.Min.Z - r && z < o.Box.Max.Z + r); for (int x = -34; x <= 34; x += 4) for (int z = -16; z <= 16; z += 4) if (Free(x, z, .5)) Nodes.Add((x, z));
+            Next = Nodes.Select(_ => new List<int>()).ToArray(); for (int a = 0; a < Nodes.Count; a++) foreach (var (dx, dz) in new[] { (4, 0), (0, 4) }) { var (x, z) = Nodes[a]; int b = Nodes.IndexOf((x + dx, z + dz)); if (b < 0 || !Enumerable.Range(0, 17).All(i => Free(x + dx * i / 16.0, z + dz * i / 16.0, .4))) continue; Next[a].Add(b); Next[b].Add(a); }
+            var home = Nodes[Far(l.Spawn.X, l.Spawn.Z)]; Mobs.Add(new Mob(home.x, home.z));
+        }
+        public int Near(double x, double z) => Enumerable.Range(0, Nodes.Count).OrderBy(i => JsMath.Hypot(Nodes[i].x - x, Nodes[i].z - z)).First();
+        public int Far(double x, double z, int skip = -1) => Enumerable.Range(0, Nodes.Count).Where(i => i != skip).OrderByDescending(i => JsMath.Hypot(Nodes[i].x - x, Nodes[i].z - z)).First();
+        public List<int> Path(int from, int to)
+        {
+            var prev = Enumerable.Repeat(-1, Nodes.Count).ToArray(); prev[from] = from; var q = new Queue<int>(); q.Enqueue(from); while (q.Count > 0 && prev[to] < 0) { int c = q.Dequeue(); foreach (int n in Next[c]) if (prev[n] < 0) { prev[n] = c; q.Enqueue(n); } } var r = new List<int>(); if (prev[to] < 0) return r; for (int c = to; ; c = prev[c]) { r.Insert(0, c); if (c == from) return r; }
+        }
+        /// <summary>Głośność dzwonków: rośnie z bliskością, a gdy Krampus stoi, milkną.</summary>
+        public static double Bells(Mob m) => !m.Moving || m.Near >= BellRange ? 0 : 1 - m.Near / BellRange;
+        public override Vec3d RespawnAt => new Vec3d(Points[Checkpoint].Item1, 1, Points[Checkpoint].Item2);
+        protected override void Returned() { int first = -1; foreach (var m in Mobs) { int n = Far(RespawnAt.X, RespawnAt.Z, first); first = n; m.Bot.Place(Nodes[n].x, Nodes[n].z); m.Wait = 3; m.Hunting = 0; m.Moving = false; } }
+        protected override void Taken(int i, Prey p)
+        {
+            foreach (var m in Mobs) if (m.Mode != "chase" && JsMath.Hypot(Items[i].x - m.Bot.X, Items[i].z - m.Bot.Z) < GiftNoise * Mul) Search(m, Near(Items[i].x, Items[i].z)); if (Count != 3 || !Nightmare || Mobs.Count > 1) return; var (x, z) = Nodes[Far(p.Body.X, p.Body.Z)]; Wake(x, z);
+        }
+        void Search(Mob m, int node) { m.Mode = "investigate"; m.Node = node; m.Wait = 0; Plan(m, node); }
+        void Plan(Mob m, int goal)
+        {
+            var b = m.Bot; var r = Path(Near(b.X, b.Z), goal); if (r.Count > 1) { var (ax, az) = Nodes[r[0]]; var (bx, bz) = Nodes[r[1]]; if (JsMath.Hypot(b.X - bx, b.Z - bz) < JsMath.Hypot(ax - bx, az - bz) || JsMath.Hypot(b.X - ax, b.Z - az) < .05) r.RemoveAt(0); } m.Path = r.Select(n => (n, 0)).ToList();
+        }
+        void Walk(Mob m, double step)
+        {
+            var b = m.Bot; var (x, z) = Nodes[m.Path[0].i]; double dx = x - b.X, dz = z - b.Z, d = JsMath.Hypot(dx, dz); m.Moving = true; if (d <= step) { b.X = x; b.Z = z; m.Path.RemoveAt(0); return; } b.X += dx / d * step; b.Z += dz / d * step; if (d > .05) b.Dir = Math.Atan2(dx, dz);
+        }
+        protected override void Think(double dt, Prey p)
+        {
+            Seen = 0; int here = Near(p.Body.X, p.Body.Z); double speed = Pace * (Easy ? .8 : Nightmare ? 1.2 : 1); for (int k = 0; k < Mobs.Count; k++)
+            {
+                var m = Mobs[k]; var b = m.Bot; double d = JsMath.Hypot(p.Body.X - b.X, p.Body.Z - b.Z); bool breath = d < Breath * Mul, noise = HeardVoice(p.Voice, d, Nightmare ? 1.3 : 1) || (p.Speed > RunSpeed && d < HearRun * Mul);
+                if (breath) { if (m.Mode != "chase") { m.Mode = "chase"; m.Repath = m.Wait = 0; Emit(Event.Alert, k, new Vec3d(b.X, 1.8, b.Z)); } m.Lost = 0; }
+                else if (noise) { if (m.Mode == "chase") m.Lost = 0; else if (m.Mode != "investigate" || m.Node != here) Search(m, here); }
+                else if (m.Mode == "chase" && (m.Lost += dt) > LoseTime) { m.Mode = "patrol"; m.Hunting = 14; m.Wait = 1.5; m.Path.Clear(); Emit(Event.Lost, k, b.At); }
+                if (m.Mode == "chase")
+                {
+                    // Oryginał przy graczu obok węzła zawracał do węzła co 0,35 s i mógł go nigdy nie dosięgnąć; tu z tego samego węzła idzie prosto na gracza.
+                    Seen++; m.Repath -= dt; if (m.Repath <= 0) { m.Repath = .35; if (Near(b.X, b.Z) == here) m.Path.Clear(); else Plan(m, here); } if (m.Path.Count > 0) Walk(m, 3.6 * speed * dt); else { m.Moving = true; b.Step(dt, p.Body.X, p.Body.Z, p.Body.Y - .35, 3.6 * speed, false, false, Solid, Random); }
+                }
+                else if (m.Path.Count > 0) Walk(m, (m.Mode == "investigate" ? 2.7 : 1.8) * speed * dt);
+                else if (m.Wait > 0) { m.Moving = false; m.Wait -= dt; b.Dir += Math.Sin(Clock * 2) * dt * .8; }
+                else if (m.Mode == "investigate") { m.Moving = false; m.Mode = "patrol"; m.Hunting = 10; m.Wait = 2.2; }
+                else { m.Moving = false; int go; if (m.Hunting > 0) { var by = Next[here].Append(here).ToArray(); go = by[(int)(Random() * by.Length)]; } else go = (int)(Random() * Nodes.Count); m.Hunting = Math.Max(0, m.Hunting - 5); m.Wait = 1.2 + Random() * 2.5; Plan(m, go); }
+                if (Touches(m, p, CatchDist, 1.6)) { Catch(m); return; }
+            }
         }
     }
 }

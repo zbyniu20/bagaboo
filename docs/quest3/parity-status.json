@@ -160,7 +160,7 @@
     "cs": "core/Rules/Difficulty.cs",
     "test": "MazeRunTests.TwinAppearsOnlyAfterItsDelay",
     "result": "NOT RUN",
-    "gap": "Mnożniki, punkty kontrolne i osobne rekordy działają w rdzeniu; brak wyboru trudności w terminalu Levels"
+    "gap": "Mnożniki, punkty kontrolne i osobne rekordy działają w rdzeniu; wybór trudności w terminalu Levels"
   },
   "achievement:maze_runner": {
     "cs": "core/Rules/Achievements.cs",
@@ -353,5 +353,41 @@
     "test": "HuntTests.CaughtPlayerReturnsThreeTimesThenStartsOver",
     "result": "PASS",
     "gap": ""
+  },
+  "levels/krampus.js": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "NOT RUN",
+    "gap": "Zasady i widok przeniesione, przejście sprawdzone w silniku; brak zdarzeń losowych, wyboru trudności w terminalu i próby w goglach"
+  },
+  "place:krampus:goal": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.EveryLevelCanBeFinished",
+    "result": "PASS",
+    "gap": ""
+  },
+  "place:krampus:fail": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.CaughtPlayerReturnsThreeTimesThenStartsOver",
+    "result": "PASS",
+    "gap": ""
+  },
+  "core/krampuslogic.js": {
+    "cs": "core/Rules/Hunt.cs",
+    "test": "HuntTests.KrampusGraphIsIdentical",
+    "result": "PASS",
+    "gap": ""
+  },
+  "levels/levels.js": {
+    "cs": "game/HallLevel.cs",
+    "test": "HallTests.EveryDoorOnTheTerminalLeadsSomewhere",
+    "result": "NOT RUN",
+    "gap": "Terminal, trudność, Daily Run, mutatory, rekordy i sezon działają; brak losowych zdarzeń sali"
+  },
+  "levels/games.js": {
+    "cs": "game/HallLevel.cs",
+    "test": "HallTests.EveryDoorOnTheTerminalLeadsSomewhere",
+    "result": "NOT RUN",
+    "gap": "Terminal trzech działów działa; tryby jeszcze nieprzeniesione są oznaczone COMING SOON"
   }
 }

@@ -12,7 +12,7 @@ namespace BagaBoo.Core.Tests
     /// <summary>Poziomy z potworami: ruch potwora zgodny z oryginałem, każda zasada osobno i pełne przejście przez automatycznego gracza.</summary>
     public class HuntTests
     {
-        static readonly JObject G = (JObject)GoldenFile.Load("rules.json"); static readonly string[] Levels = { "hospital", "cemetery", "catacombs", "nursery", "furas" };
+        static readonly JObject G = (JObject)GoldenFile.Load("rules.json"); static readonly string[] Levels = { "hospital", "cemetery", "catacombs", "nursery", "furas", "krampus" };
         static LevelLayout Layout(string id) => LevelLayout.Read(File.ReadAllText(Path.Combine(GoldenFile.Project, "levels", id + ".json")));
         sealed class Run
         {
@@ -48,6 +48,22 @@ namespace BagaBoo.Core.Tests
         }
 
         [Test]
+        public void KrampusGraphIsIdentical()
+        {
+            var h = (Krampus)new Run("krampus").H; var g = G["krampus"]; Assert.That(h.Nodes.Select(n => new[] { n.x, n.z }), Is.EqualTo(g["nodes"].Select(n => new[] { (double)n[0], (double)n[1] }))); Assert.That(h.Next.Sum(n => n.Count) / 2, Is.EqualTo((int)g["edges"])); Assert.That(h.Far(-33, 0), Is.EqualTo((int)g["home"])); foreach (var p in g["paths"]) Assert.That(h.Path((int)p[0], (int)p[1]).Count, Is.EqualTo((int)p[2]));
+        }
+        [Test]
+        public void KrampusReachesAPlayerWhoStandsStill()
+        {
+            // Oryginał zawracał do węzła, gdy gracz stał w jego pobliżu; bieg na głos i pościg muszą się kończyć złapaniem.
+            foreach (var at in new[] { new Vec3d(-8, 1, 2), new Vec3d(16.5, 1, 1.6), new Vec3d(-26.4, 1, -13.5) }) { var r = new Run("krampus"); r.Stand(at); r.P.Voice = 1; var b = r.H.Mobs[0].Bot; var n = ((Krampus)r.H).Nodes[((Krampus)r.H).Near(at.X + 8, at.Z)]; b.Place(n.x, n.z); r.Wait(30, () => r.H.Held); Assert.That(r.H.Held, "gracz w " + at.X + ", " + at.Z); }
+        }
+        [Test]
+        public void KrampusStandsSilentThenWalksWithBells()
+        {
+            var r = new Run("krampus"); var m = r.H.Mobs[0]; r.Stand(new Vec3d(m.Bot.X - 12, 1, m.Bot.Z + 4)); r.Wait(1); Assert.That(Krampus.Bells(m), Is.Zero); bool rang = false; r.Wait(20, () => rang |= Krampus.Bells(m) > 0); Assert.That(rang);
+        }
+        [Test]
         public void BotMovesExactlyLikeTheOriginal()
         {
             foreach (var c in G["bot"])
@@ -65,12 +81,12 @@ namespace BagaBoo.Core.Tests
         [Test]
         public void EveryLevelCanBeFinished([ValueSource(nameof(Levels))] string level)
         {
-            double pace = level == "catacombs" ? 3.3 : 6.5;   // w katakumbach bieg słychać, więc gracz idzie cicho i omija kości
+            double pace = level == "catacombs" || level == "krampus" ? 3.3 : 6.5;   // w katakumbach bieg słychać, więc gracz idzie cicho i omija kości
             int won = 0; for (uint seed = 1; seed <= 6; seed++)
             {
                 var r = new Run(level, "easy", seed); Vec3d Light() { var m = r.H.Mobs.OrderBy(q => q.Near).First().Bot; var d = new Vec3d(m.X, 1.3, m.Z) - r.P.Eye; return d * (1 / Math.Max(1e-6, d.Length)); } var look = level == "hospital" ? Light : (Func<Vec3d>)null; bool ok = true;
                 while (ok && !r.H.Open) { var left = Enumerable.Range(0, r.H.Items.Count).Where(i => !r.H.Got[i]).OrderBy(i => JsMath.Hypot(r.H.Items[i].x - r.P.Body.X, r.H.Items[i].z - r.P.Body.Z)).First(); int had = r.H.Count; ok = r.Go(r.H.Items[left], pace, 180, look); if (r.H.Count == had) r.Wait(.1); }
-                var exit = r.L.Portals[0].Box; if (ok && r.Go(((exit.Min.X + exit.Max.X) / 2, (exit.Min.Z + exit.Max.Z) / 2), pace, 180, look)) won++;
+                var exit = r.L.Portals[r.H.Exit].Box; if (ok && r.Go(((exit.Min.X + exit.Max.X) / 2, (exit.Min.Z + exit.Max.Z) / 2), pace, 180, look)) won++;
             }
             Assert.That(won, Is.GreaterThanOrEqualTo(1), "żaden z 6 przebiegów nie doszedł do wyjścia"); TestContext.WriteLine(level + ": " + won + "/6");
         }
@@ -88,10 +104,12 @@ namespace BagaBoo.Core.Tests
         [Test]
         public void NightmareHasNoCheckpointsAndMoreMonsters([ValueSource(nameof(Levels))] string level)
         {
-            var n = new Run(level, "nightmare"); Assert.That(n.H.Mobs.Count, Is.EqualTo(new Run(level).H.Mobs.Count + 1)); n.Stand(new Vec3d(n.H.Items[0].x, 1, n.H.Items[0].z)); n.Wait(.05); Assert.That(n.H.Checkpoint, Is.EqualTo(-1));
+            var n = new Run(level, "nightmare"); Assert.That(n.H.Mobs.Count, Is.EqualTo(new Run(level).H.Mobs.Count + (level == "krampus" ? 0 : 1)));   // drugi Krampus budzi się dopiero po trzecim prezencie
+            if (level == "krampus") { var k = new Run(level, "nightmare"); for (int i = 0; i < 3; i++) { k.Stand(new Vec3d(k.H.Items[i].x, 1, k.H.Items[i].z)); k.Wait(.05); } Assert.That(k.H.Mobs.Count, Is.EqualTo(2)); }
+            n.Stand(new Vec3d(n.H.Items[0].x, 1, n.H.Items[0].z)); n.Wait(.05); Assert.That(n.H.Checkpoint, Is.EqualTo(-1));
         }
         [Test]
-        public void MonstersNeverGetStuckOrLeaveTheLevel([Values("cemetery", "catacombs", "furas")] string level)
+        public void MonstersNeverGetStuckOrLeaveTheLevel([Values("cemetery", "catacombs", "furas", "krampus")] string level)
         {
             var r = new Run(level, "nightmare", 9); r.Stand(new Vec3d(0, 60, 0)); var b = r.L.Motor.Bounds; var from = r.H.Mobs.Select(m => m.Bot.At).ToArray(); double still = 0;
             for (int s = 0; s < 300; s++) { r.Wait(1); for (int i = 0; i < from.Length; i++) { var at = r.H.Mobs[i].Bot.At; Assert.That(at.X > b.Min.X - 1 && at.X < b.Max.X + 1 && at.Z > b.Min.Z - 1 && at.Z < b.Max.Z + 1, $"{level} {at.X:0.0},{at.Z:0.0}"); if (i == 0) { still = Vec3d.Distance(at, from[0]) < .3 ? still + 1 : 0; Assert.That(still, Is.LessThan(12), "stoi w " + at.X + "," + at.Z); } from[i] = at; } }

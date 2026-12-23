@@ -44,7 +44,7 @@ namespace BagaBoo.Game
             Halos(mats); Ropes(mats);
             var sky = Vec(Layout.SkyColor ?? Layout.FogColor); var fog = Vec(Layout.FogColor ?? Layout.SkyColor); Background = new Color(sky.X, sky.Y, sky.Z).LinearToSrgb();
             var dome = (ShaderMaterial)mats.Sky.Duplicate(); dome.SetShaderParameter(SkyColor, sky); var so = Add("sky", new SphereMesh { Radius = 1, Height = 2, RadialSegments = 32, Rings = 16, Material = dome }); so.CustomAabb = new Aabb(-Vector3.One * 5000, Vector3.One * 10000);   // kopuła nigdy nie znika z kadru, położenie liczy shader
-            fog.W = Layout.FogColor == null ? 0 : (float)(Layout.FogDensity > 0 ? Layout.FogDensity : 1.2 / Math.Max(1, Layout.FogFar)) * .8f; FogDensity = fog.W; RenderingServer.GlobalShaderParameterSet(Fog, fog); SetGlow(Colors.Black, 0); SetLamp(Vector3.Down * 999, Colors.Black, 1);
+            fog.W = Layout.FogColor == null ? 0 : (float)(Layout.FogDensity > 0 ? Layout.FogDensity : 1.2 / Math.Max(1, Layout.FogFar)) * .8f; FogDensity = fog.W; RenderingServer.GlobalShaderParameterSet(Fog, fog); SetGlow(Colors.Black, 0); RenderingServer.GlobalShaderParameterSet(Light, 1f); SetLamp(Vector3.Down * 999, Colors.Black, 1);
         }
         static Vector4 Vec(double[] c) => c == null ? new Vector4(0, 0, 0, 1) : new Vector4((float)c[0], (float)c[1], (float)c[2], 1);
         MeshInstance3D Add(string n, Mesh m) { var o = new MeshInstance3D { Name = n, Mesh = m, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; AddChild(o); return o; }
@@ -64,6 +64,8 @@ namespace BagaBoo.Game
         /// <summary>Barwi część poziomu; przezroczystość to siła koloru.</summary>
         public void Tint(int number, Color c) => Parts[number].SetInstanceShaderParameter(TintName, c);
         static readonly StringName TintName = "tint"; public float FogDensity { get; private set; }
+        /// <summary>Mutator Pitch black: ciemniejsze światło otoczenia i gęstsza mgła.</summary>
+        public void Dim(float light, float fog) { RenderingServer.GlobalShaderParameterSet(Light, light); FogDensity *= fog; var c = Layout.FogColor; if (c != null) SetFog(new Color((float)c[0], (float)c[1], (float)c[2]), FogDensity); }
         public void SetFog(Color c, float density) => RenderingServer.GlobalShaderParameterSet(Fog, new Vector4(c.R, c.G, c.B, density));
         /// <summary>Łuna od świecącej podłogi: rozjaśnia wszystko, co jest nisko nad nią.</summary>
         public static void SetGlow(Color c, float y) => RenderingServer.GlobalShaderParameterSet(Glow, new Vector4(c.R, c.G, c.B, y));
@@ -74,7 +76,7 @@ namespace BagaBoo.Game
         {
             var o = new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One, Material = mats.Glow }, Position = at, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(-Vector3.One * radius, Vector3.One * radius * 2) }; parent.AddChild(o); o.SetInstanceShaderParameter("color", c); o.SetInstanceShaderParameter("radius", radius); o.SetInstanceShaderParameter("pair", pair ? 1f : 0f); return o;
         }
-        static readonly StringName LampPos = "baga_lamp_pos", LampColor = "baga_lamp_color", Glow = "baga_glow"; Node3D[] ropes;
+        static readonly StringName Light = "baga_light", LampPos = "baga_lamp_pos", LampColor = "baga_lamp_color", Glow = "baga_glow"; Node3D[] ropes;
         void Ropes(Materials mats)
         {
             ropes = new Node3D[Layout.Motor.Ropes.Count]; for (int i = 0; i < ropes.Length; i++)

@@ -138,6 +138,21 @@ Zmiany względem oryginału:
 
 Każdy gracz ma w tych poziomach własne potwory, tak jak w oryginale. Brakuje jeszcze zdarzeń losowych i wyboru trudności w terminalu Levels.
 
+## Etap 8: działające terminale i Krampus' Workshop
+
+- Ostatni SHA poprzedniego etapu: `6e89788541946d832ec4bcb0267cc2bf105ceb49`
+
+| Zakres | Wynik | Dowód |
+| --- | --- | --- |
+| Terminale w Levels (5) i BagaBoo Games (6): lista, karta, trudność, Daily Run, mutator, rekordy, start laserem; ekrany ścienne z kartą miejsca | PASS w silniku na PC | `game/HallLevel.cs`, `HallTests` |
+| Ziarno Daily Run identyczne z grą WWW, osobne czasy dnia i jeden bonus na dzień | PASS | `HallTests.DailySeedIsIdentical`, `DailyRunHasItsOwnTimesAndOneBonusADay` |
+| Mutatory (Pitch black, Restless): bez nagród i rekordów | PASS | `HallTests.MutatorGivesNoRewardsAndIsNotSaved` |
+| Krampus' Workshop: własny model, dzwonki, nasłuch, graf identyczny z oryginałem, przejście od wejścia do nagrody w silniku | PASS | `HuntTests`, przebieg `tour=krampus::play` |
+| Zachowanie i czytelność na goglach | PENDING_DEVICE | `QUEST3_LATER.md` |
+
+Zmiana względem oryginału: Krampus, który stał na węźle obok gracza, co 0,35 s zawracał do węzła i mógł nigdy gracza nie dosięgnąć. Teraz z tego samego węzła idzie prosto na gracza.
+Miejsca bez przeniesionych zasad są na terminalu oznaczone COMING SOON i nie dają się uruchomić.
+
 ## Odtworzenie
 
 ```

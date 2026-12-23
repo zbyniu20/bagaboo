@@ -13080,9 +13080,9 @@
     "semantic_hash": ""
   },
   "docs/quest3/parity-status.json": {
-    "mtime": 1798023420.2202313,
-    "seen": 1798023432.692838,
-    "ast_hash": "d9e41a29271cb3e42ede9d67552a5918",
+    "mtime": 1798024167.4271646,
+    "seen": 1798024177.8350925,
+    "ast_hash": "0fc8e1399dfc50c5262fe9496417f321",
     "semantic_hash": ""
   },
   "tools/quest3/dotnet/Core/BagaBoo.Core.csproj": {
@@ -13098,9 +13098,9 @@
     "semantic_hash": ""
   },
   "tools/quest3/export-data.mjs": {
-    "mtime": 1798009568.4901788,
-    "seen": 1798011029.0394223,
-    "ast_hash": "2dafde9e24dfe8ded03c21a7278c3234",
+    "mtime": 1798023530.1095643,
+    "seen": 1798024177.8358061,
+    "ast_hash": "23cd69c377b4f1c533fe412d67fedf95",
     "semantic_hash": ""
   },
   "tools/quest3/golden/locomotion.mjs": {
@@ -13110,9 +13110,9 @@
     "semantic_hash": ""
   },
   "tools/quest3/golden/rules.mjs": {
-    "mtime": 1798013275.003569,
-    "seen": 1798023432.6933346,
-    "ast_hash": "4c31ac2c74860715f6ccce0163f98a48",
+    "mtime": 1798023928.6609075,
+    "seen": 1798024177.8358111,
+    "ast_hash": "7517c2278f7d96ecb5f4b3edfd843efa",
     "semantic_hash": ""
   },
   "tools/quest3/golden/stub-hooks.mjs": {
@@ -13140,9 +13140,9 @@
     "semantic_hash": ""
   },
   "docs/quest3/STATUS.md": {
-    "mtime": 1798023420.2204878,
-    "seen": 1798023432.6936145,
-    "ast_hash": "60907e4f968c3f7f61b3fb6182d27f43",
+    "mtime": 1798024167.428185,
+    "seen": 1798024177.8361797,
+    "ast_hash": "77ee130719d39b2aa995ccc2c6baabbd",
     "semantic_hash": ""
   },
   "art/quest3/detail.py": {
@@ -13212,9 +13212,9 @@
     "semantic_hash": ""
   },
   "art/quest3/mannequin.py": {
-    "mtime": 1798013530.2324927,
-    "seen": 1798023432.6921766,
-    "ast_hash": "cada1872d2cc589925480f18caa0f9eb",
+    "mtime": 1798023928.6607249,
+    "seen": 1798024177.8344116,
+    "ast_hash": "5c5f84444d246604dc755652aaac7a46",
     "semantic_hash": ""
   },
   "tools/quest3/levels/pack.mjs": {
@@ -13278,9 +13278,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/core/Rules/Difficulty.cs": {
-    "mtime": 1798012529.0723178,
-    "seen": 1798012951.0237837,
-    "ast_hash": "5b9a6c4558c52dc61a172adb2b13513e",
+    "mtime": 1798023550.638371,
+    "seen": 1798024177.8351197,
+    "ast_hash": "77d584972b48c588b3f6de3bcc718ec7",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/core/Rules/LobbyRules.cs": {
@@ -13368,9 +13368,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game-data.json": {
-    "mtime": 1798005062.819744,
-    "seen": 1798011029.0390441,
-    "ast_hash": "dfa187ed5146fb398ce0d1a81b59549d",
+    "mtime": 1798023530.1905456,
+    "seen": 1798024177.8351824,
+    "ast_hash": "825326a5381d96e411a77b7c280d965a",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/Convert.cs": {
@@ -13380,9 +13380,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/DevTools.cs": {
-    "mtime": 1798023377.3875232,
-    "seen": 1798023432.6928988,
-    "ast_hash": "f2448b08ce09a49ef3a015b0e56083ef",
+    "mtime": 1798023836.770597,
+    "seen": 1798024177.8351872,
+    "ast_hash": "dc2c0647f1714a442c1bc19ba6bd8d70",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/Doll.cs": {
@@ -13392,9 +13392,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/GameRoot.cs": {
-    "mtime": 1798013646.7142649,
-    "seen": 1798023432.6929018,
-    "ast_hash": "ef899be1e2bca7d8c847e3c833946f11",
+    "mtime": 1798023666.4112213,
+    "seen": 1798024177.8351915,
+    "ast_hash": "f5cc204ca88a8d922a6285b95b519a8c",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/GorillaView.cs": {
@@ -13404,15 +13404,15 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/LevelScript.cs": {
-    "mtime": 1798013530.2346325,
-    "seen": 1798023432.6929111,
-    "ast_hash": "c61584bdaaa737bfb3fa947eb1e76e93",
+    "mtime": 1798023681.3705544,
+    "seen": 1798024177.8352292,
+    "ast_hash": "07662475636f770773e8f20175b2285e",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/LevelView.cs": {
-    "mtime": 1798023302.3560207,
-    "seen": 1798023432.6929128,
-    "ast_hash": "59caeb0b169031d7173109bfebb88569",
+    "mtime": 1798023666.4118679,
+    "seen": 1798024177.8352318,
+    "ast_hash": "50d2bceb2e0c83a4a62888d46ac61339",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/MazeLevel.cs": {
@@ -13536,9 +13536,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/levels/krampus.json": {
-    "mtime": 1798022980.2739491,
-    "seen": 1798023432.6929526,
-    "ast_hash": "ec2151f6b7b9e7627643b7169412e2b2",
+    "mtime": 1798024100.4705794,
+    "seen": 1798024177.8352962,
+    "ast_hash": "6db11a274d906210eb95235bb5d2ad4c",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/levels/lasttile.json": {
@@ -13698,9 +13698,9 @@
     "semantic_hash": ""
   },
   "tools/quest3/dotnet/Tests/Golden/rules.json": {
-    "mtime": 1798013275.2840378,
-    "seen": 1798023432.6933117,
-    "ast_hash": "9c8c47f2d3f070e376755d3318208fea",
+    "mtime": 1798023929.1425693,
+    "seen": 1798024177.8357797,
+    "ast_hash": "b84350ccc8713bf2ed8859dbbb371c58",
     "semantic_hash": ""
   },
   "tools/quest3/dotnet/Tests/GoldenFile.cs": {
@@ -13752,9 +13752,9 @@
     "semantic_hash": ""
   },
   "docs/quest3/LICENCJE.md": {
-    "mtime": 1798011899.4384105,
-    "seen": 1798011911.6406825,
-    "ast_hash": "37a5d3cd3ca53216535fa0c29e241ab7",
+    "mtime": 1798024167.4278684,
+    "seen": 1798024177.8361757,
+    "ast_hash": "f7020ab69f7b5c54de3aa4b804589c13",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/icon.png": {
@@ -13854,8 +13854,8 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/levels/krampus_signs.png": {
-    "mtime": 1798022980.2745464,
-    "seen": 1798023432.6953058,
+    "mtime": 1798024099.7465794,
+    "seen": 1798024177.8389328,
     "ast_hash": "7dbd5966fe39c89f8b38bfa89ab01eb9",
     "semantic_hash": ""
   },
@@ -14094,9 +14094,9 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/ModeLevel.cs": {
-    "mtime": 1798013530.2349226,
-    "seen": 1798023432.6929154,
-    "ast_hash": "902c3996ff4116311575e5ee4c141f12",
+    "mtime": 1798023666.41155,
+    "seen": 1798024177.835237,
+    "ast_hash": "225abf2bcdc1c1e0323feeeab8e9d21c",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/RedLightLevel.cs": {
@@ -14112,15 +14112,15 @@
     "semantic_hash": ""
   },
   "tools/quest3/levels/loose.json": {
-    "mtime": 1798023222.4373014,
-    "seen": 1798023432.6933467,
-    "ast_hash": "ab1cd324ef3c886882d65faa76f56ac6",
+    "mtime": 1798024095.2923937,
+    "seen": 1798024177.835827,
+    "ast_hash": "2d0c27972035ab7c430adf4a93233614",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/core/Rules/Hunt.cs": {
-    "mtime": 1798013274.9898221,
-    "seen": 1798023432.6928623,
-    "ast_hash": "8365b71b032275b68f624b6bb5dc1374",
+    "mtime": 1798023928.659682,
+    "seen": 1798024177.8351293,
+    "ast_hash": "0a9795f420527ae14f45f3318f896bbd",
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/core/World/Bot.cs": {
@@ -14130,15 +14130,57 @@
     "semantic_hash": ""
   },
   "godot/BagaBooQuest/game/HuntLevel.cs": {
-    "mtime": 1798023377.3871217,
-    "seen": 1798023432.6929061,
-    "ast_hash": "9f30d4d9b3a0afc12569d73f8ddc1932",
+    "mtime": 1798023928.6601777,
+    "seen": 1798024177.8352153,
+    "ast_hash": "fd67c48fa4e31c1dfee588a94ee9e803",
     "semantic_hash": ""
   },
   "tools/quest3/dotnet/Tests/HuntTests.cs": {
-    "mtime": 1798013300.1905618,
-    "seen": 1798023432.6933148,
-    "ast_hash": "d14d400893d8e8e205d2d95c43672186",
+    "mtime": 1798024095.2927713,
+    "seen": 1798024177.8357866,
+    "ast_hash": "9be03ff0e84ca6a4a1693901c0ed8efa",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/core/Rules/Halls.cs": {
+    "mtime": 1798023550.6345468,
+    "seen": 1798024177.8351252,
+    "ast_hash": "92b837c96e63a52942fee10096b98815",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/game/HallLevel.cs": {
+    "mtime": 1798023836.7568142,
+    "seen": 1798024177.835196,
+    "ast_hash": "e0b894b14aa1fb10051cf90305b20ef6",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/game/TerminalScreen.cs": {
+    "mtime": 1798023666.3883612,
+    "seen": 1798024177.8352556,
+    "ast_hash": "62e6080658e54bebaf97e0bd05ec9fb8",
+    "semantic_hash": ""
+  },
+  "tools/quest3/dotnet/Tests/HallTests.cs": {
+    "mtime": 1798023783.9447675,
+    "seen": 1798024177.8357842,
+    "ast_hash": "3edd761a3127a14e4020d601a00f114a",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/fonts/Creepster-OFL.txt": {
+    "mtime": 1798023666.3843076,
+    "seen": 1798024177.8361893,
+    "ast_hash": "004bea72d006c1398d5ad82f78c89b08",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/fonts/IMFellEnglishSC-OFL.txt": {
+    "mtime": 1798023666.3856487,
+    "seen": 1798024177.8361914,
+    "ast_hash": "b4e8f2685fe103e6cb6eca378c02b303",
+    "semantic_hash": ""
+  },
+  "godot/BagaBooQuest/fonts/VT323-OFL.txt": {
+    "mtime": 1798023666.3828099,
+    "seen": 1798024177.8361936,
+    "ast_hash": "c0e4a8dc44030994b5f7f62afb80d2ee",
     "semantic_hash": ""
   },
   "package-lock.json": {
