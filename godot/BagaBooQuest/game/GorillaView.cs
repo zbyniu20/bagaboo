@@ -35,6 +35,9 @@ namespace BagaBoo.Game
             }
         }
         public void SetFur(Color c) { foreach (var r in meshes) r.SetInstanceShaderParameter(Fur, c); }
+        /// <summary>Inny gracz tuż przy oczach: widać tylko jego dłonie, a nie wnętrze ciała.</summary>
+        public void OnlyHands(bool on) { if (on == handsOnly) return; handsOnly = on; foreach (var r in meshes) if (!((string)r.Name).StartsWith("Hand")) r.Visible = !on; }
+        bool handsOnly;
         public void Shape(string name, float v) { if (shapes.TryGetValue(name, out var l)) foreach (var (r, i) in l) r.SetBlendShapeValue(i, Mathf.Clamp(v, 0, 1)); }
         static void Place(Bone b, Vector3 at, Quaternion turn) { b.At = at; b.Turn = turn; }
 

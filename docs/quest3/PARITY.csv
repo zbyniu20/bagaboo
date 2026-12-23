@@ -847,7 +847,7 @@ core/musiclogic.js,core/musiclogic.js,TENSION tensionSmooth tensionParams hushMu
 core/mutators.js,core/mutators.js,MUTATORS MUT_ORDER MUT_LEVELS MOODS rollMood mutatorAllowed +9,Zmienność wizyt w poziomach,core/Rules/VisitRules.cs,Testy modułu,Zgodność z oryginałem,RulesGoldenTests.VisitMoodsAndMutatorsAreIdentical,PASS,dotnet test (Linux x64),
 core/netconfig.js,core/netconfig.js,NET_CONFIG STORE_KEY DEFAULT_ICE cleanIce cleanSignal peerOptions +2,Konfiguracja połączeń PeerJS,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/netguard.js,core/netguard.js,TOL validHead pastFinishLine nearTarget validIndex clampScore +2,STRAŻNIK HOSTA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/network.js,core/network.js,GAME_PREFIX MAX_GUESTS NET voice playersState remoteAvatars +58,SIEĆ,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/network.js,core/network.js,GAME_PREFIX MAX_GUESTS NET voice playersState remoteAvatars +58,SIEĆ,core/Net/Room.cs,Testy modułu,Zgodność z oryginałem,RoomTests.EveryoneSeesEveryone,NOT RUN,,"Pokoje, pozy, zaproszenia, głos, zgłoszenia i zmiana gospodarza działają; konta, rangi, bany, prezenty i wspólne przedmioty nieprzeniesione"
 core/newyear.js,core/newyear.js,addLobbyNewYear updateNewYear disposeNewYear debugNewYear,SYLWESTER W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/newyearlogic.js,core/newyearlogic.js,NY localIso nyActive nyOverride nyNow secondsToNewYear +11,SYLWESTER,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/nightchest.js,core/nightchest.js,getChest rarePool openChest buildNightChest updateNightChest disposeNightChest +2,SKRZYNIA NOCNA W LOBBY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
@@ -894,7 +894,7 @@ core/spectatelogic.js,core/spectatelogic.js,SPEC CAM forwardFromQuat cameraSpot 
 core/spotlogic.js,core/spotlogic.js,SPOT makeSpots wallFaces faceIntervals,Wspólne reguły rozmieszczania dekoracji w poziomach,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/staffkey.js,core/staffkey.js,PIN_RE readKey hasKey registered canCreate createKey +9,KLUCZE EKIPY,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/starmanmodel.js,core/starmanmodel.js,COLORS eyeTexture starShape starGeometry part smooth +2,STARMAN,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
-core/statelogic.js,core/statelogic.js,LIMITS tuple quat cleanProfile cleanState RATE +4,Walidacja stanu gracza po stronie hosta,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
+core/statelogic.js,core/statelogic.js,LIMITS tuple quat cleanProfile cleanState RATE +4,Walidacja stanu gracza po stronie hosta,core/Net/PlayerState.cs,Testy modułu,Zgodność z oryginałem,RoomTests.GarbageFromAGuestChangesNothing,PASS,dotnet test (Linux x64),
 core/staticsweep.js,core/staticsweep.js,makeStaticSweep,FIZYKA,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/stationmap.js,core/stationmap.js,ST PLAT stationLayout walkField reachFrom stationNav +1,"MAPA ""TRAIN STATION"" DLA BECOME THE MONSTER",,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione
 core/statuelogic.js,core/statuelogic.js,GARDEN newGarden seenBy gardenStep gardenProblems,OGRÓD POSĄGÓW,,Testy modułu,Zgodność z oryginałem,,NOT RUN,,Nieprzeniesione

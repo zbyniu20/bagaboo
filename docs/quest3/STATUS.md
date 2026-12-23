@@ -84,6 +84,25 @@ Poprawki znalezione w prawdziwym silniku:
 
 Godot opisuje C# na Androidzie jako funkcję eksperymentalną. To ryzyko, które rozstrzygnie dopiero próba na goglach.
 
+## Etap 5: gra razem
+
+- Ostatni SHA poprzedniego etapu: `740582bdd8cc7e296473cad8f97ed7c4e209222e`
+
+| Zakres | Wynik | Dowód |
+| --- | --- | --- |
+| Zasady pokoju: 10 miejsc, kody, zaproszenia, wyciszanie, zgłoszenia, usuwanie, nicki ekipy, śmieciowe dane, zalew wiadomości | PASS: 19 testów | `RoomTests` |
+| Cztery procesy gry przez prawdziwy WebRTC i serwer PeerJS: wejście, pozy, głos (ramki Opus), wspólny labirynt | PASS na jednym komputerze | `-- net=host`, `-- net=guest` (`game/DevTools.cs`) |
+| Zmiana gospodarza | PASS: ok. 1 s po wyjściu, ok. 10 s po uśpieniu gogli; po nagłym zerwaniu do 60 s, bo tyle serwer trzyma kod | jw. i `RoomTests` |
+| Publiczny serwer PeerJS, dwie różne sieci domowe, mikrofon Questa | PENDING_DEVICE | `QUEST3_LATER.md` |
+
+Zasady i ograniczenia:
+
+- Pokoje mają własny przedrostek, więc nie spotykają się z pokojami gry WWW.
+- Gogle łączą się bezpośrednio. Bez serwera TURN część sieci komórkowych, szkolnych i firmowych się nie połączy. Własny serwer lub TURN wpisuje się w `user://net.json`: `{"server":"wss://...","ice":[{"url":"turn:...","user":"...","password":"..."}]}`.
+- Gracze w pokoju poznają nawzajem swoje adresy IP (tak działa WebRTC). Głos nie jest nagrywany.
+- Konta, rangi ekipy, bany na nick i miejsce szefa nie są jeszcze przeniesione. Do tego czasu nicki ekipy są zablokowane dla wszystkich.
+- W The Maze każdy gracz ma własny pościg w tym samym układzie, tak jak w oryginale.
+
 ## Odtworzenie
 
 ```
@@ -106,4 +125,4 @@ node tools/quest3/parity.mjs --check
 
 ## Następny krok
 
-Gra wieloosobowa (pokoje z kodem, gospodarz decyduje, głos), a potem kolejne poziomy.
+Kolejne poziomy, zaczynając od trybów rundowych, bo korzystają z gotowej gry razem.

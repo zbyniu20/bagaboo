@@ -25,6 +25,7 @@ namespace BagaBoo.Game
         {
             var c = !enabled ? new Color(.10f, .09f, .11f) : on ? new Color(.45f, .22f, .08f) : new Color(.20f, .16f, .24f); var r = Quad(x, y, w, h, c, .004f); Text(label, x, y, h * .42f, enabled ? Colors.White : new Color(.45f, .43f, .48f)); if (enabled) buttons.Add(new Button { Area = new Rect2(x - w / 2, y - h / 2, w, h), Click = click, Back = r, Base = c });
         }
+        public void AddSwatch(Color c, float x, float y, float size, Action click) { var r = Quad(x, y, size, size, c, .004f); buttons.Add(new Button { Area = new Rect2(x - size / 2, y - size / 2, size, size), Click = click, Back = r, Base = c }); }
         /// <summary>Sprawdza, czy promień trafia w panel, podświetla przycisk i go naciska.</summary>
         public bool Point(Vector3 from, Vector3 dir, bool click, out Vector3 at, out bool overButton)
         {

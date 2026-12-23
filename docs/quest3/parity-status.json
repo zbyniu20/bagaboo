@@ -20,6 +20,8 @@
   "system:doorlock": { "cs": "core/World/DoorLock.cs", "test": "RulesGoldenTests.DoorsLockForFiveSecondsAndUntilThePlayerLeaves", "result": "PASS", "gap": "" },
   "system:save": { "cs": "core/Save/SaveStore.cs", "test": "SaveTests.InterruptedSaveNeverLosesProgress", "result": "PASS", "gap": "" },
   "system:webimport": { "cs": "core/Save/WebSave.cs", "test": "SaveTests.ImportTakesTheBetterValueAndNeverPaysTwice", "result": "NOT RUN", "gap": "Łączenie zapisu gotowe; import ustawień, duchów, graffiti i warsztatu oraz ekran podglądu nieprzeniesione" },
+  "core/network.js": { "cs": "core/Net/Room.cs", "test": "RoomTests.EveryoneSeesEveryone", "result": "NOT RUN", "gap": "Pokoje, pozy, zaproszenia, głos, zgłoszenia i zmiana gospodarza działają; konta, rangi, bany, prezenty i wspólne przedmioty nieprzeniesione" },
+  "core/statelogic.js": { "cs": "core/Net/PlayerState.cs", "test": "RoomTests.GarbageFromAGuestChangesNothing", "result": "PASS", "gap": "" },
   "levels/maze.js": { "cs": "core/World/Maze.cs", "test": "RulesGoldenTests.MazeLayoutIsIdentical", "result": "NOT RUN", "gap": "Układ i trasa zgodne; pościg, właz, zjawy, scena i nagrody nieprzeniesione" },
   "place:maze:fail": { "cs": "core/Rules/MazeRun.cs", "test": "MazeRunTests.SlowPlayerIsCaughtAndRunsOutOfRespawns", "result": "NOT RUN", "gap": "Zasady pościgu, bliźniaka i powrotów przetestowane w rdzeniu; warstwa Unity ma tylko kontrolę typów" },
   "place:maze:goal": { "cs": "core/Rules/MazeRun.cs", "test": "MazeRunTests.FastPlayerEscapesOnEveryDifficulty", "result": "NOT RUN", "gap": "Ucieczka, nagroda i zapadnia przetestowane w rdzeniu; nie uruchomione w Unity" },

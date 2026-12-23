@@ -14,7 +14,7 @@ namespace BagaBoo.Game
         static readonly StringName ColorName = "color"; static float Rnd => GD.Randf();
 
         /// <summary>Nowy układ przy każdej wizycie; wołane przed budową siatek.</summary>
-        public static void Prepare(LevelLayout layout, LevelGeometry geometry) { next = new Maze((uint)Random.Shared.Next(1, 1000000000)); MazeBuild.Apply(layout, geometry, next, next.SolutionPath()); }
+        public static void Prepare(LevelLayout layout, LevelGeometry geometry, uint seed) { next = new Maze(seed); MazeBuild.Apply(layout, geometry, next, next.SolutionPath()); }
 
         protected override void Begin(LevelView v)
         {
@@ -43,7 +43,7 @@ namespace BagaBoo.Game
         {
             var p = Root.Player; var eyes = p.HeadAt; run.Update(dt, p.Motor.Position, p.HeadAt.ToCore(), p.Forward.ToCore()); p.Frozen = run.Frozen;
             if (finished) { hatchOpen = Mathf.Min(1, hatchOpen + dt * .8f); hatch.Rotation = new Vector3(0, 0, hatchOpen * 1.9f); return; }
-            if (run.State == MazeRun.Phase.Leaving) { p.Frozen = false; Root.Toast("The mannequin caught you. A new maze awaits...", 4); Root.Travel("maze"); return; }
+            if (run.State == MazeRun.Phase.Leaving) { p.Frozen = false; Root.Toast("The mannequin caught you. A new maze awaits...", 4); Root.Travel("maze", Root.Online.Active ? new Newtonsoft.Json.Linq.JObject { ["seed"] = next.Seed } : null); return; }
 
             float k = (float)run.PhaseTime; bool scene = run.State == MazeRun.Phase.Cutscene; shake = scene && k < 1.6f ? k * .05f : 0;
             cageDoor.Position = cageDoorHome + new Vector3(Rnd - .5f, 0, Rnd - .5f) * shake; if (scene && k >= 1.6f) cageDoor.Rotation = new Vector3(0, Mathf.Min(2.2f, (k - 1.6f) * 9), 0);

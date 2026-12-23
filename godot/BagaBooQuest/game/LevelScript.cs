@@ -12,6 +12,8 @@ namespace BagaBoo.Game
         }
         protected abstract void Begin(LevelView view);
         public abstract void Step(float dt);
+        /// <summary>Wiadomość poziomu z sieci: u gospodarza od gościa o tym numerze, u gościa zawsze od gospodarza (0). Dane są niezaufane.</summary>
+        public virtual void Receive(Newtonsoft.Json.Linq.JObject data, int from) { }
         /// <summary>Wołane przy wyjściu z poziomu, zanim zniknie.</summary>
         public virtual void End() { }
     }
